@@ -796,7 +796,115 @@
  transform-origin: 77% 68%;
  animation: staffCast 320ms cubic-bezier(0.22, 0.9, 0.32, 1);
  }
- .anim-attack-enemy { animation: axisEnemySwing 380ms ease-out; }
+ @keyframes enemyStepForward {
+ 0% { transform: translateX(0); }
+ 35% { transform: translateX(calc(var(--lunge-dist, 112px) * -0.22)); }
+ 65% { transform: translateX(calc(var(--lunge-dist, 112px) * -0.34)); }
+ 100% { transform: translateX(0); }
+ }
+ @keyframes enemyClubRiseFall {
+ 0% { transform: translate(0, 0) rotate(0deg); }
+ 22% { transform: translate(1px, -3px) rotate(12deg); }
+ 48% { transform: translate(2px, -8px) rotate(22deg); }
+ 74% { transform: translate(-3px, 3px) rotate(-18deg); }
+ 88% { transform: translate(-1px, 1px) rotate(-6deg); }
+ 100% { transform: translate(0, 0) rotate(0deg); }
+ }
+ @keyframes enemySwordSwing {
+ 0% { transform: translate(0, 0) rotate(0deg); }
+ 28% { transform: translate(3px, -2px) rotate(48deg); }
+ 64% { transform: translate(-10px, 4px) rotate(-68deg); }
+ 100% { transform: translate(0, 0) rotate(0deg); }
+ }
+ @keyframes enemyStaffMagic {
+ 0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+ 32% { transform: translate(-2px, -5px) rotate(-14deg) scale(1.06); }
+ 68% { transform: translate(-8px, -2px) rotate(12deg) scale(1.16); }
+ 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+ }
+ @keyframes enemyBowDrawFire {
+ 0% { transform: translate(0, 0) scaleX(1); }
+ 38% { transform: translate(4px, 0) scaleX(0.84); }
+ 72% { transform: translate(-10px, 0) scaleX(1.14); }
+ 100% { transform: translate(0, 0) scaleX(1); }
+ }
+ @keyframes enemyLungeBite {
+ 0% { transform: translate(0, 0) rotate(0deg); }
+ 28% { transform: translate(6px, -4px) rotate(-12deg); }
+ 62% { transform: translate(-18px, 4px) rotate(16deg); }
+ 100% { transform: translate(0, 0) rotate(0deg); }
+ }
+ @keyframes dragonWingFlap {
+ 0%, 100% { transform: rotate(0deg); }
+ 35% { transform: rotate(-16deg); }
+ 70% { transform: rotate(12deg); }
+ }
+ .anim-attack-enemy { animation: enemyStepForward 420ms cubic-bezier(0.22, 0.9, 0.32, 1); }
+ .anim-attack-enemy .enemy-wpn-club {
+ transform-box: fill-box;
+ transform-origin: 72% 84%;
+ animation: enemyClubRiseFall 420ms cubic-bezier(0.25, 0.85, 0.3, 1);
+ }
+ .anim-attack-enemy .enemy-wpn-sword {
+ transform-box: fill-box;
+ transform-origin: 78% 82%;
+ animation: enemySwordSwing 400ms cubic-bezier(0.22, 0.9, 0.32, 1);
+ }
+ .anim-attack-enemy .enemy-wpn-staff {
+ transform-box: fill-box;
+ transform-origin: 55% 75%;
+ animation: enemyStaffMagic 420ms ease-in-out;
+ }
+ .anim-attack-enemy .enemy-wpn-bow {
+ transform-box: fill-box;
+ transform-origin: 65% 50%;
+ animation: enemyBowDrawFire 380ms cubic-bezier(0.22, 0.9, 0.32, 1);
+ }
+ @keyframes enemyDaggerPierce {
+ 0% { transform: translate(0, 0) rotate(0deg); }
+ 30% { transform: translate(4px, 0) rotate(12deg); }
+ 68% { transform: translate(-18px, -2px) rotate(-18deg); }
+ 100% { transform: translate(0, 0) rotate(0deg); }
+ }
+ .anim-attack-enemy .enemy-wpn-pierce {
+ transform-box: fill-box;
+ transform-origin: 75% 65%;
+ animation: enemyDaggerPierce 360ms cubic-bezier(0.22, 0.9, 0.32, 1);
+ }
+ @keyframes enemyHandStrike {
+ 0% { transform: translate(0, 0) rotate(0deg); }
+ 32% { transform: translate(3px, -5px) rotate(14deg); }
+ 68% { transform: translate(-14px, 2px) rotate(-16deg); }
+ 100% { transform: translate(0, 0) rotate(0deg); }
+ }
+ .anim-attack-enemy .enemy-frost_giant .enemy-hand-strike,
+ .anim-attack-enemy.enemy-frost_giant .enemy-hand-strike {
+ transform-box: fill-box;
+ transform-origin: 85% 20%;
+ animation: enemyClubRiseFall 420ms cubic-bezier(0.25, 0.85, 0.3, 1);
+ }
+ .anim-attack-enemy .enemy-wolf .enemy-head,
+ .anim-attack-enemy.enemy-wolf .enemy-head,
+ .anim-attack-enemy .enemy-drake .enemy-head,
+ .anim-attack-enemy.enemy-drake .enemy-head,
+ .anim-attack-enemy .enemy-wyrm .enemy-head,
+ .anim-attack-enemy.enemy-wyrm .enemy-head,
+ .anim-attack-enemy .enemy-sovereign .enemy-head,
+ .anim-attack-enemy.enemy-sovereign .enemy-head {
+ transform-box: fill-box;
+ transform-origin: 25% 65%;
+ animation: enemyLungeBite 420ms cubic-bezier(0.22, 0.9, 0.32, 1);
+ }
+ .anim-attack-enemy .enemy-drake .enemy-wings,
+ .anim-attack-enemy .enemy-wyrm .enemy-wings,
+ .anim-attack-enemy .enemy-sovereign .enemy-wings,
+ .anim-attack-enemy.enemy-drake .enemy-wings,
+ .anim-attack-enemy.enemy-wyrm .enemy-wings,
+ .anim-attack-enemy.enemy-sovereign .enemy-wings {
+ transform-box: fill-box;
+ transform-origin: 50% 80%;
+ animation: dragonWingFlap 420ms ease-in-out;
+ }
  .anim-hurt { animation: axisHitShake 340ms ease-in-out; }
  .anim-hurt::after {
  content: '';
@@ -1119,44 +1227,510 @@
  const GEAR_SLOTS = ['mainHand', 'offhand', 'chest', 'helm', 'legs', 'boots', 'gloves', 'necklace', 'ring'];
  const SLOT_LABELS = { mainHand: 'Main Hand', offhand: 'Offhand', chest: 'Chest', helm: 'Helm', legs: 'Legs', boots: 'Boots', gloves: 'Gloves', necklace: 'Necklace', ring: 'Ring' };
  const GEAR_CATALOG = [
- { id: 'rusty_sword', name: 'Rusty Sword', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'starter', color: '#7a5230', atk: 4, def: 0, hp: 0, price: 25, reqLvl: 1, questOnly: false },
- { id: 'wooden_shield', name: 'Wooden Shield', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'starter', color: '#8b5a2b', atk: 0, def: 3, hp: 10, price: 25, reqLvl: 1, questOnly: false },
- { id: 'apprentice_staff', name: 'Apprentice Staff', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'starter', color: '#7a5230', atk: 5, def: 0, hp: 5, price: 30, reqLvl: 1, questOnly: false },
- { id: 'short_bow', name: 'Shortbow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'starter', color: '#7a5230', atk: 5, def: 0, hp: 0, price: 30, reqLvl: 1, questOnly: false },
- { id: 'bronze_sword', name: 'Bronze Sword', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'bronze', color: '#c87533', atk: 9, def: 0, hp: 0, price: 85, reqLvl: 1, questOnly: false },
- { id: 'bronze_shield', name: 'Bronze Shield', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'bronze', color: '#c87533', atk: 0, def: 7, hp: 20, price: 80, reqLvl: 1, questOnly: false },
- { id: 'bronze_plate', name: 'Bronze Platebody', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'bronze', color: '#c87533', atk: 1, def: 8, hp: 25, price: 110, reqLvl: 1, questOnly: false },
- { id: 'bronze_helm', name: 'Bronze Helm', slot: 'helm', cat: 'armours', spec: 'Melee', tier: 'bronze', color: '#c87533', atk: 0, def: 5, hp: 15, price: 75, reqLvl: 1, questOnly: false },
- { id: 'iron_blade', name: 'Iron Broadsword', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'iron', color: '#8b97a8', atk: 14, def: 0, hp: 0, price: 165, reqLvl: 6, questOnly: false },
- { id: 'iron_shield', name: 'Iron Shield', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'iron', color: '#8b97a8', atk: 0, def: 12, hp: 35, price: 150, reqLvl: 6, questOnly: false },
- { id: 'iron_plate', name: 'Iron Platebody', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'iron', color: '#8b97a8', atk: 2, def: 13, hp: 45, price: 210, reqLvl: 6, questOnly: false },
- { id: 'oak_bow', name: 'Oak Longbow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'iron', color: '#8b5a2b', atk: 14, def: 0, hp: 0, price: 160, reqLvl: 6, questOnly: false },
- { id: 'studded_leather', name: 'Studded Leather Tunic', slot: 'chest', cat: 'armours', spec: 'Ranged', tier: 'iron', color: '#6b4226', atk: 2, def: 10, hp: 35, price: 185, reqLvl: 6, questOnly: false },
- { id: 'arcane_staff', name: 'Arcane Staff', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'iron', color: '#4ea8de', atk: 15, def: 0, hp: 15, price: 175, reqLvl: 6, questOnly: false },
- { id: 'cloth_robes', name: 'Enchanted Robes', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'iron', color: '#5b2d8e', atk: 4, def: 9, hp: 30, price: 180, reqLvl: 6, questOnly: false },
- { id: 'steel_axe', name: 'Steel Battleaxe', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'steel', color: '#cbd5e0', atk: 24, def: 0, hp: 0, price: 340, reqLvl: 16, questOnly: false },
- { id: 'steel_plate', name: 'Steel Platebody', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'steel', color: '#cbd5e0', atk: 3, def: 20, hp: 70, price: 390, reqLvl: 16, questOnly: false },
- { id: 'yew_bow', name: 'Yew Composite Bow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'steel', color: '#c9a44c', atk: 24, def: 0, hp: 0, price: 330, reqLvl: 16, questOnly: false },
- { id: 'mystic_staff', name: 'Mystic Staff', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'steel', color: '#9f7aea', atk: 25, def: 0, hp: 25, price: 350, reqLvl: 16, questOnly: false },
- { id: 'mithril_blade', name: 'Mithril Greatsword', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'mithril', color: '#4ea8de', atk: 38, def: 0, hp: 0, price: 780, reqLvl: 32, questOnly: false },
- { id: 'mithril_plate', name: 'Mithril Platebody', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'mithril', color: '#4ea8de', atk: 5, def: 32, hp: 110, price: 860, reqLvl: 32, questOnly: false },
- { id: 'mithril_bow', name: 'Mithril Recurve Bow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'mithril', color: '#4ea8de', atk: 38, def: 0, hp: 0, price: 770, reqLvl: 32, questOnly: false },
- { id: 'mithril_robes', name: 'Mithrilweave Robes', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'mithril', color: '#4ea8de', atk: 8, def: 24, hp: 85, price: 810, reqLvl: 32, questOnly: false },
- { id: 'runite_blade', name: 'Runite Longsword', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'runite', color: '#38b2ac', atk: 58, def: 0, hp: 0, price: 0, reqLvl: 55, questOnly: true },
- { id: 'runite_plate', name: 'Runite Platebody', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'runite', color: '#38b2ac', atk: 8, def: 48, hp: 170, price: 0, reqLvl: 55, questOnly: true },
- { id: 'runite_bow', name: 'Runite Warbow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'runite', color: '#38b2ac', atk: 58, def: 0, hp: 0, price: 0, reqLvl: 55, questOnly: true },
- { id: 'runite_robes', name: 'Runic Silk Robes', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'runite', color: '#38b2ac', atk: 12, def: 36, hp: 135, price: 0, reqLvl: 55, questOnly: true },
- { id: 'dragon_blade', name: 'Dragon Scimitar', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'dragon', color: '#d94336', atk: 86, def: 4, hp: 30, price: 0, reqLvl: 75, questOnly: true },
- { id: 'dragon_plate', name: 'Dragon Platebody', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'dragon', color: '#d94336', atk: 12, def: 72, hp: 260, price: 0, reqLvl: 75, questOnly: true },
- { id: 'dragonhide_bow', name: 'Dragonhide Greatbow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'dragonhide', color: '#9b2c2c', atk: 86, def: 3, hp: 25, price: 0, reqLvl: 75, questOnly: true },
- { id: 'dragonhide_tunic', name: 'Dragonhide Brigandine', slot: 'chest', cat: 'armours', spec: 'Ranged', tier: 'dragonhide', color: '#9b2c2c', atk: 14, def: 64, hp: 235, price: 0, reqLvl: 75, questOnly: true },
- { id: 'crystal_staff', name: 'Crystal Thread Staff', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'crystal', color: '#9f7aea', atk: 88, def: 4, hp: 40, price: 0, reqLvl: 75, questOnly: true },
- { id: 'crystal_robes', name: 'Crystal Thread Vestments', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'crystal', color: '#9f7aea', atk: 18, def: 56, hp: 210, price: 0, reqLvl: 75, questOnly: true },
- { id: 'march_boots', name: 'Marching Boots', slot: 'boots', cat: 'armours', spec: 'All', tier: 'starter', color: '#6b4226', atk: 0, def: 4, hp: 15, price: 70, reqLvl: 1, questOnly: false },
- { id: 'plate_greaves', name: 'Iron Greaves', slot: 'legs', cat: 'armours', spec: 'Melee', tier: 'iron', color: '#8b97a8', atk: 0, def: 8, hp: 25, price: 115, reqLvl: 6, questOnly: false },
- { id: 'gauntlets', name: 'Smith Gauntlets', slot: 'gloves', cat: 'armours', spec: 'Melee', tier: 'bronze', color: '#c87533', atk: 3, def: 4, hp: 0, price: 85, reqLvl: 1, questOnly: false },
- { id: 'amber_torc', name: 'Amber Torc', slot: 'necklace', cat: 'armours', spec: 'All', tier: 'bronze', color: '#c9a44c', atk: 2, def: 2, hp: 20, price: 125, reqLvl: 5, questOnly: false },
- { id: 'signet_ring', name: 'Guild Signet', slot: 'ring', cat: 'armours', spec: 'All', tier: 'steel', color: '#e5c675', atk: 4, def: 2, hp: 15, price: 165, reqLvl: 15, questOnly: false }
+ { id: 'rusty_sword', name: 'Rusty Sword', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'tier0', color: '#7a5230', atk: 4, def: 0, hp: 0, price: 21, reqLvl: 1, questOnly: false },
+ { id: 'melee_t0_mainHand_2', name: 'Rusty Blade II', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'tier0', color: '#7a5230', atk: 6, def: 0, hp: 0, price: 25, reqLvl: 1, questOnly: false },
+ { id: 'melee_t0_offhand_1', name: 'Wooden Buckler', slot: 'offhand', cat: 'armours', spec: 'Melee', tier: 'tier0', color: '#7a5230', atk: 2, def: 3, hp: 6, price: 24, reqLvl: 1, questOnly: false },
+ { id: 'melee_t0_offhand_2', name: 'Wooden Parrying Dagger II', slot: 'offhand', cat: 'armours', spec: 'Melee', tier: 'tier0', color: '#7a5230', atk: 2, def: 5, hp: 6, price: 28, reqLvl: 1, questOnly: false },
+ { id: 'melee_t0_chest_1', name: 'Padded Cuirass', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'tier0', color: '#7a5230', atk: 1, def: 5, hp: 20, price: 27, reqLvl: 1, questOnly: false },
+ { id: 'melee_t0_chest_2', name: 'Padded Breastplate II', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'tier0', color: '#7a5230', atk: 1, def: 7, hp: 20, price: 31, reqLvl: 1, questOnly: false },
+ { id: 'melee_t0_helm_1', name: 'Padded Helm', slot: 'helm', cat: 'armours', spec: 'Melee', tier: 'tier0', color: '#7a5230', atk: 0, def: 2, hp: 5, price: 21, reqLvl: 1, questOnly: false },
+ { id: 'melee_t0_helm_2', name: 'Padded Basinet II', slot: 'helm', cat: 'armours', spec: 'Melee', tier: 'tier0', color: '#7a5230', atk: 0, def: 3, hp: 5, price: 25, reqLvl: 1, questOnly: false },
+ { id: 'melee_t0_legs_1', name: 'Padded Greaves', slot: 'legs', cat: 'armours', spec: 'Melee', tier: 'tier0', color: '#7a5230', atk: 0, def: 2, hp: 5, price: 24, reqLvl: 1, questOnly: false },
+ { id: 'melee_t0_legs_2', name: 'Padded Cuisses II', slot: 'legs', cat: 'armours', spec: 'Melee', tier: 'tier0', color: '#7a5230', atk: 0, def: 3, hp: 5, price: 28, reqLvl: 1, questOnly: false },
+ { id: 'melee_t0_boots_1', name: 'Padded Sabatons', slot: 'boots', cat: 'armours', spec: 'Melee', tier: 'tier0', color: '#7a5230', atk: 0, def: 2, hp: 4, price: 27, reqLvl: 1, questOnly: false },
+ { id: 'melee_t0_boots_2', name: 'Padded War Boots II', slot: 'boots', cat: 'armours', spec: 'Melee', tier: 'tier0', color: '#7a5230', atk: 0, def: 2, hp: 4, price: 31, reqLvl: 1, questOnly: false },
+ { id: 'melee_t0_gloves_1', name: 'Padded Gauntlets', slot: 'gloves', cat: 'armours', spec: 'Melee', tier: 'tier0', color: '#7a5230', atk: 2, def: 1, hp: 0, price: 21, reqLvl: 1, questOnly: false },
+ { id: 'melee_t0_gloves_2', name: 'Padded Bracers II', slot: 'gloves', cat: 'armours', spec: 'Melee', tier: 'tier0', color: '#7a5230', atk: 2, def: 2, hp: 0, price: 25, reqLvl: 1, questOnly: false },
+ { id: 'melee_t0_necklace_1', name: 'Copper Torc', slot: 'necklace', cat: 'armours', spec: 'Melee', tier: 'tier0', color: '#7a5230', atk: 2, def: 1, hp: 4, price: 24, reqLvl: 1, questOnly: false },
+ { id: 'melee_t0_necklace_2', name: 'Copper Medallion II', slot: 'necklace', cat: 'armours', spec: 'Melee', tier: 'tier0', color: '#7a5230', atk: 3, def: 2, hp: 4, price: 28, reqLvl: 1, questOnly: false },
+ { id: 'melee_t0_ring_1', name: 'Copper Signet', slot: 'ring', cat: 'armours', spec: 'Melee', tier: 'tier0', color: '#7a5230', atk: 2, def: 1, hp: 4, price: 27, reqLvl: 1, questOnly: false },
+ { id: 'melee_t0_ring_2', name: 'Copper Band II', slot: 'ring', cat: 'armours', spec: 'Melee', tier: 'tier0', color: '#7a5230', atk: 3, def: 2, hp: 4, price: 31, reqLvl: 1, questOnly: false },
+ { id: 'defense_t0_mainHand_1', name: 'Wooden Mace', slot: 'mainHand', cat: 'weapons', spec: 'Defense', tier: 'tier0', color: '#8b5a2b', atk: 4, def: 1, hp: 0, price: 21, reqLvl: 1, questOnly: false },
+ { id: 'defense_t0_mainHand_2', name: 'Wooden Warhammer II', slot: 'mainHand', cat: 'weapons', spec: 'Defense', tier: 'tier0', color: '#8b5a2b', atk: 6, def: 1, hp: 0, price: 25, reqLvl: 1, questOnly: false },
+ { id: 'wooden_shield', name: 'Wooden Shield', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'tier0', color: '#8b5a2b', atk: 0, def: 3, hp: 6, price: 24, reqLvl: 1, questOnly: false },
+ { id: 'defense_t0_offhand_2', name: 'Wooden Tower Shield II', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'tier0', color: '#8b5a2b', atk: 0, def: 5, hp: 6, price: 28, reqLvl: 1, questOnly: false },
+ { id: 'defense_t0_chest_1', name: 'Leather Bulwark Plate', slot: 'chest', cat: 'armours', spec: 'Defense', tier: 'tier0', color: '#8b5a2b', atk: 1, def: 5, hp: 20, price: 27, reqLvl: 1, questOnly: false },
+ { id: 'defense_t0_chest_2', name: 'Leather Bastion Mail II', slot: 'chest', cat: 'armours', spec: 'Defense', tier: 'tier0', color: '#8b5a2b', atk: 1, def: 7, hp: 20, price: 31, reqLvl: 1, questOnly: false },
+ { id: 'defense_t0_helm_1', name: 'Leather Barbute', slot: 'helm', cat: 'armours', spec: 'Defense', tier: 'tier0', color: '#8b5a2b', atk: 0, def: 2, hp: 5, price: 21, reqLvl: 1, questOnly: false },
+ { id: 'defense_t0_helm_2', name: 'Leather Warden Helm II', slot: 'helm', cat: 'armours', spec: 'Defense', tier: 'tier0', color: '#8b5a2b', atk: 0, def: 3, hp: 5, price: 25, reqLvl: 1, questOnly: false },
+ { id: 'defense_t0_legs_1', name: 'Leather Bastion Greaves', slot: 'legs', cat: 'armours', spec: 'Defense', tier: 'tier0', color: '#8b5a2b', atk: 0, def: 2, hp: 5, price: 24, reqLvl: 1, questOnly: false },
+ { id: 'defense_t0_legs_2', name: 'Leather Warden Tassets II', slot: 'legs', cat: 'armours', spec: 'Defense', tier: 'tier0', color: '#8b5a2b', atk: 0, def: 3, hp: 5, price: 28, reqLvl: 1, questOnly: false },
+ { id: 'defense_t0_boots_1', name: 'Leather Bastion Boots', slot: 'boots', cat: 'armours', spec: 'Defense', tier: 'tier0', color: '#8b5a2b', atk: 0, def: 2, hp: 4, price: 27, reqLvl: 1, questOnly: false },
+ { id: 'defense_t0_boots_2', name: 'Leather Anchor Boots II', slot: 'boots', cat: 'armours', spec: 'Defense', tier: 'tier0', color: '#8b5a2b', atk: 0, def: 2, hp: 4, price: 31, reqLvl: 1, questOnly: false },
+ { id: 'defense_t0_gloves_1', name: 'Leather Bastion Gloves', slot: 'gloves', cat: 'armours', spec: 'Defense', tier: 'tier0', color: '#8b5a2b', atk: 1, def: 1, hp: 0, price: 21, reqLvl: 1, questOnly: false },
+ { id: 'defense_t0_gloves_2', name: 'Leather Shield Gauntlets II', slot: 'gloves', cat: 'armours', spec: 'Defense', tier: 'tier0', color: '#8b5a2b', atk: 1, def: 2, hp: 0, price: 25, reqLvl: 1, questOnly: false },
+ { id: 'defense_t0_necklace_1', name: 'Copper Aegis Pendant', slot: 'necklace', cat: 'armours', spec: 'Defense', tier: 'tier0', color: '#8b5a2b', atk: 2, def: 1, hp: 4, price: 24, reqLvl: 1, questOnly: false },
+ { id: 'defense_t0_necklace_2', name: 'Copper Warden Charm II', slot: 'necklace', cat: 'armours', spec: 'Defense', tier: 'tier0', color: '#8b5a2b', atk: 3, def: 2, hp: 4, price: 28, reqLvl: 1, questOnly: false },
+ { id: 'defense_t0_ring_1', name: 'Copper Bastion Ring', slot: 'ring', cat: 'armours', spec: 'Defense', tier: 'tier0', color: '#8b5a2b', atk: 2, def: 1, hp: 4, price: 27, reqLvl: 1, questOnly: false },
+ { id: 'defense_t0_ring_2', name: 'Copper Aegis Band II', slot: 'ring', cat: 'armours', spec: 'Defense', tier: 'tier0', color: '#8b5a2b', atk: 3, def: 2, hp: 4, price: 31, reqLvl: 1, questOnly: false },
+ { id: 'short_bow', name: 'Short Bow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'tier0', color: '#7a5230', atk: 4, def: 0, hp: 0, price: 21, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t0_mainHand_2', name: 'Short Longbow II', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'tier0', color: '#7a5230', atk: 6, def: 0, hp: 0, price: 25, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t0_offhand_1', name: 'Cloth Quiver', slot: 'offhand', cat: 'armours', spec: 'Ranged', tier: 'tier0', color: '#7a5230', atk: 2, def: 3, hp: 6, price: 24, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t0_offhand_2', name: 'Cloth Bolt Case II', slot: 'offhand', cat: 'armours', spec: 'Ranged', tier: 'tier0', color: '#7a5230', atk: 2, def: 5, hp: 6, price: 28, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t0_chest_1', name: 'Cloth Jerkin', slot: 'chest', cat: 'armours', spec: 'Ranged', tier: 'tier0', color: '#7a5230', atk: 1, def: 5, hp: 20, price: 27, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t0_chest_2', name: 'Cloth Ranger Tunic II', slot: 'chest', cat: 'armours', spec: 'Ranged', tier: 'tier0', color: '#7a5230', atk: 1, def: 7, hp: 20, price: 31, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t0_helm_1', name: 'Cloth Hood', slot: 'helm', cat: 'armours', spec: 'Ranged', tier: 'tier0', color: '#7a5230', atk: 0, def: 2, hp: 5, price: 21, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t0_helm_2', name: 'Cloth Tracker Cowl II', slot: 'helm', cat: 'armours', spec: 'Ranged', tier: 'tier0', color: '#7a5230', atk: 0, def: 3, hp: 5, price: 25, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t0_legs_1', name: 'Cloth Ranger Hose', slot: 'legs', cat: 'armours', spec: 'Ranged', tier: 'tier0', color: '#7a5230', atk: 0, def: 2, hp: 5, price: 24, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t0_legs_2', name: 'Cloth Stride Breeches II', slot: 'legs', cat: 'armours', spec: 'Ranged', tier: 'tier0', color: '#7a5230', atk: 0, def: 3, hp: 5, price: 28, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t0_boots_1', name: 'Cloth Scout Boots', slot: 'boots', cat: 'armours', spec: 'Ranged', tier: 'tier0', color: '#7a5230', atk: 0, def: 2, hp: 4, price: 27, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t0_boots_2', name: 'Cloth Trail Striders II', slot: 'boots', cat: 'armours', spec: 'Ranged', tier: 'tier0', color: '#7a5230', atk: 0, def: 2, hp: 4, price: 31, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t0_gloves_1', name: 'Cloth Archer Bracers', slot: 'gloves', cat: 'armours', spec: 'Ranged', tier: 'tier0', color: '#7a5230', atk: 2, def: 1, hp: 0, price: 21, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t0_gloves_2', name: 'Cloth Draw Gloves II', slot: 'gloves', cat: 'armours', spec: 'Ranged', tier: 'tier0', color: '#7a5230', atk: 2, def: 2, hp: 0, price: 25, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t0_necklace_1', name: 'Twine Feather Charm', slot: 'necklace', cat: 'armours', spec: 'Ranged', tier: 'tier0', color: '#7a5230', atk: 2, def: 1, hp: 4, price: 24, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t0_necklace_2', name: 'Twine Hawk Amulet II', slot: 'necklace', cat: 'armours', spec: 'Ranged', tier: 'tier0', color: '#7a5230', atk: 3, def: 2, hp: 4, price: 28, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t0_ring_1', name: 'Twine Hawk Ring', slot: 'ring', cat: 'armours', spec: 'Ranged', tier: 'tier0', color: '#7a5230', atk: 2, def: 1, hp: 4, price: 27, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t0_ring_2', name: 'Twine Sight Band II', slot: 'ring', cat: 'armours', spec: 'Ranged', tier: 'tier0', color: '#7a5230', atk: 3, def: 2, hp: 4, price: 31, reqLvl: 1, questOnly: false },
+ { id: 'apprentice_staff', name: 'Apprentice Staff', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'tier0', color: '#7a5230', atk: 4, def: 0, hp: 4, price: 21, reqLvl: 1, questOnly: false },
+ { id: 'magic_t0_mainHand_2', name: 'Apprentice Wand II', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'tier0', color: '#7a5230', atk: 6, def: 0, hp: 4, price: 25, reqLvl: 1, questOnly: false },
+ { id: 'magic_t0_offhand_1', name: 'Torn Grimoire', slot: 'offhand', cat: 'armours', spec: 'Magic', tier: 'tier0', color: '#7a5230', atk: 0, def: 3, hp: 6, price: 24, reqLvl: 1, questOnly: false },
+ { id: 'magic_t0_offhand_2', name: 'Torn Focus Orb II', slot: 'offhand', cat: 'armours', spec: 'Magic', tier: 'tier0', color: '#7a5230', atk: 0, def: 5, hp: 6, price: 28, reqLvl: 1, questOnly: false },
+ { id: 'magic_t0_chest_1', name: 'Wool Robes', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'tier0', color: '#7a5230', atk: 2, def: 5, hp: 20, price: 27, reqLvl: 1, questOnly: false },
+ { id: 'magic_t0_chest_2', name: 'Wool Vestments II', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'tier0', color: '#7a5230', atk: 2, def: 7, hp: 20, price: 31, reqLvl: 1, questOnly: false },
+ { id: 'magic_t0_helm_1', name: 'Wool Circlet', slot: 'helm', cat: 'armours', spec: 'Magic', tier: 'tier0', color: '#7a5230', atk: 1, def: 2, hp: 5, price: 21, reqLvl: 1, questOnly: false },
+ { id: 'magic_t0_helm_2', name: 'Wool Wizard Hat II', slot: 'helm', cat: 'armours', spec: 'Magic', tier: 'tier0', color: '#7a5230', atk: 1, def: 3, hp: 5, price: 25, reqLvl: 1, questOnly: false },
+ { id: 'magic_t0_legs_1', name: 'Wool Leggings', slot: 'legs', cat: 'armours', spec: 'Magic', tier: 'tier0', color: '#7a5230', atk: 1, def: 2, hp: 5, price: 24, reqLvl: 1, questOnly: false },
+ { id: 'magic_t0_legs_2', name: 'Wool Arcane Hose II', slot: 'legs', cat: 'armours', spec: 'Magic', tier: 'tier0', color: '#7a5230', atk: 1, def: 3, hp: 5, price: 28, reqLvl: 1, questOnly: false },
+ { id: 'magic_t0_boots_1', name: 'Wool Slippers', slot: 'boots', cat: 'armours', spec: 'Magic', tier: 'tier0', color: '#7a5230', atk: 0, def: 2, hp: 4, price: 27, reqLvl: 1, questOnly: false },
+ { id: 'magic_t0_boots_2', name: 'Wool Astral Boots II', slot: 'boots', cat: 'armours', spec: 'Magic', tier: 'tier0', color: '#7a5230', atk: 0, def: 2, hp: 4, price: 31, reqLvl: 1, questOnly: false },
+ { id: 'magic_t0_gloves_1', name: 'Wool Spell Gloves', slot: 'gloves', cat: 'armours', spec: 'Magic', tier: 'tier0', color: '#7a5230', atk: 2, def: 1, hp: 0, price: 21, reqLvl: 1, questOnly: false },
+ { id: 'magic_t0_gloves_2', name: 'Wool Rune Cuffs II', slot: 'gloves', cat: 'armours', spec: 'Magic', tier: 'tier0', color: '#7a5230', atk: 2, def: 2, hp: 0, price: 25, reqLvl: 1, questOnly: false },
+ { id: 'magic_t0_necklace_1', name: 'Glass Mana Amulet', slot: 'necklace', cat: 'armours', spec: 'Magic', tier: 'tier0', color: '#7a5230', atk: 2, def: 1, hp: 4, price: 24, reqLvl: 1, questOnly: false },
+ { id: 'magic_t0_necklace_2', name: 'Glass Prism Pendant II', slot: 'necklace', cat: 'armours', spec: 'Magic', tier: 'tier0', color: '#7a5230', atk: 3, def: 2, hp: 4, price: 28, reqLvl: 1, questOnly: false },
+ { id: 'magic_t0_ring_1', name: 'Glass Arcane Ring', slot: 'ring', cat: 'armours', spec: 'Magic', tier: 'tier0', color: '#7a5230', atk: 2, def: 1, hp: 4, price: 27, reqLvl: 1, questOnly: false },
+ { id: 'magic_t0_ring_2', name: 'Glass Mana Band II', slot: 'ring', cat: 'armours', spec: 'Magic', tier: 'tier0', color: '#7a5230', atk: 3, def: 2, hp: 4, price: 31, reqLvl: 1, questOnly: false },
+ { id: 'bronze_sword', name: 'Bronze Sword', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'tier1', color: '#c87533', atk: 11, def: 0, hp: 0, price: 72, reqLvl: 1, questOnly: false },
+ { id: 'melee_t1_mainHand_2', name: 'Bronze Blade II', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'tier1', color: '#c87533', atk: 13, def: 0, hp: 0, price: 84, reqLvl: 1, questOnly: false },
+ { id: 'melee_t1_offhand_1', name: 'Bronze Buckler', slot: 'offhand', cat: 'armours', spec: 'Melee', tier: 'tier1', color: '#c87533', atk: 2, def: 9, hp: 16, price: 82, reqLvl: 1, questOnly: false },
+ { id: 'melee_t1_offhand_2', name: 'Bronze Parrying Dagger II', slot: 'offhand', cat: 'armours', spec: 'Melee', tier: 'tier1', color: '#c87533', atk: 2, def: 11, hp: 16, price: 94, reqLvl: 1, questOnly: false },
+ { id: 'bronze_plate', name: 'Bronze Cuirass', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'tier1', color: '#c87533', atk: 1, def: 11, hp: 39, price: 93, reqLvl: 1, questOnly: false },
+ { id: 'melee_t1_chest_2', name: 'Bronze Breastplate II', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'tier1', color: '#c87533', atk: 1, def: 13, hp: 39, price: 105, reqLvl: 1, questOnly: false },
+ { id: 'bronze_helm', name: 'Bronze Helm', slot: 'helm', cat: 'armours', spec: 'Melee', tier: 'tier1', color: '#c87533', atk: 0, def: 6, hp: 13, price: 72, reqLvl: 1, questOnly: false },
+ { id: 'melee_t1_helm_2', name: 'Bronze Basinet II', slot: 'helm', cat: 'armours', spec: 'Melee', tier: 'tier1', color: '#c87533', atk: 0, def: 7, hp: 13, price: 84, reqLvl: 1, questOnly: false },
+ { id: 'melee_t1_legs_1', name: 'Bronze Greaves', slot: 'legs', cat: 'armours', spec: 'Melee', tier: 'tier1', color: '#c87533', atk: 0, def: 6, hp: 13, price: 82, reqLvl: 1, questOnly: false },
+ { id: 'melee_t1_legs_2', name: 'Bronze Cuisses II', slot: 'legs', cat: 'armours', spec: 'Melee', tier: 'tier1', color: '#c87533', atk: 0, def: 7, hp: 13, price: 94, reqLvl: 1, questOnly: false },
+ { id: 'melee_t1_boots_1', name: 'Bronze Sabatons', slot: 'boots', cat: 'armours', spec: 'Melee', tier: 'tier1', color: '#c87533', atk: 0, def: 4, hp: 12, price: 93, reqLvl: 1, questOnly: false },
+ { id: 'melee_t1_boots_2', name: 'Bronze War Boots II', slot: 'boots', cat: 'armours', spec: 'Melee', tier: 'tier1', color: '#c87533', atk: 0, def: 5, hp: 12, price: 105, reqLvl: 1, questOnly: false },
+ { id: 'melee_t1_gloves_1', name: 'Bronze Gauntlets', slot: 'gloves', cat: 'armours', spec: 'Melee', tier: 'tier1', color: '#c87533', atk: 2, def: 4, hp: 0, price: 72, reqLvl: 1, questOnly: false },
+ { id: 'melee_t1_gloves_2', name: 'Bronze Bracers II', slot: 'gloves', cat: 'armours', spec: 'Melee', tier: 'tier1', color: '#c87533', atk: 2, def: 5, hp: 0, price: 84, reqLvl: 1, questOnly: false },
+ { id: 'melee_t1_necklace_1', name: 'Bronze Torc', slot: 'necklace', cat: 'armours', spec: 'Melee', tier: 'tier1', color: '#c87533', atk: 2, def: 3, hp: 11, price: 82, reqLvl: 1, questOnly: false },
+ { id: 'melee_t1_necklace_2', name: 'Bronze Medallion II', slot: 'necklace', cat: 'armours', spec: 'Melee', tier: 'tier1', color: '#c87533', atk: 4, def: 4, hp: 11, price: 94, reqLvl: 1, questOnly: false },
+ { id: 'melee_t1_ring_1', name: 'Bronze Signet', slot: 'ring', cat: 'armours', spec: 'Melee', tier: 'tier1', color: '#c87533', atk: 2, def: 3, hp: 11, price: 93, reqLvl: 1, questOnly: false },
+ { id: 'melee_t1_ring_2', name: 'Bronze Band II', slot: 'ring', cat: 'armours', spec: 'Melee', tier: 'tier1', color: '#c87533', atk: 4, def: 4, hp: 11, price: 105, reqLvl: 1, questOnly: false },
+ { id: 'defense_t1_mainHand_1', name: 'Bronze Mace', slot: 'mainHand', cat: 'weapons', spec: 'Defense', tier: 'tier1', color: '#b87333', atk: 11, def: 1, hp: 0, price: 72, reqLvl: 1, questOnly: false },
+ { id: 'defense_t1_mainHand_2', name: 'Bronze Warhammer II', slot: 'mainHand', cat: 'weapons', spec: 'Defense', tier: 'tier1', color: '#b87333', atk: 13, def: 1, hp: 0, price: 84, reqLvl: 1, questOnly: false },
+ { id: 'bronze_shield', name: 'Bronze Shield', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'tier1', color: '#b87333', atk: 0, def: 9, hp: 16, price: 82, reqLvl: 1, questOnly: false },
+ { id: 'defense_t1_offhand_2', name: 'Bronze Tower Shield II', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'tier1', color: '#b87333', atk: 0, def: 11, hp: 16, price: 94, reqLvl: 1, questOnly: false },
+ { id: 'defense_t1_chest_1', name: 'Bronze Bulwark Plate', slot: 'chest', cat: 'armours', spec: 'Defense', tier: 'tier1', color: '#b87333', atk: 1, def: 11, hp: 39, price: 93, reqLvl: 1, questOnly: false },
+ { id: 'defense_t1_chest_2', name: 'Bronze Bastion Mail II', slot: 'chest', cat: 'armours', spec: 'Defense', tier: 'tier1', color: '#b87333', atk: 1, def: 13, hp: 39, price: 105, reqLvl: 1, questOnly: false },
+ { id: 'defense_t1_helm_1', name: 'Bronze Barbute', slot: 'helm', cat: 'armours', spec: 'Defense', tier: 'tier1', color: '#b87333', atk: 0, def: 6, hp: 13, price: 72, reqLvl: 1, questOnly: false },
+ { id: 'defense_t1_helm_2', name: 'Bronze Warden Helm II', slot: 'helm', cat: 'armours', spec: 'Defense', tier: 'tier1', color: '#b87333', atk: 0, def: 7, hp: 13, price: 84, reqLvl: 1, questOnly: false },
+ { id: 'defense_t1_legs_1', name: 'Bronze Bastion Greaves', slot: 'legs', cat: 'armours', spec: 'Defense', tier: 'tier1', color: '#b87333', atk: 0, def: 6, hp: 13, price: 82, reqLvl: 1, questOnly: false },
+ { id: 'defense_t1_legs_2', name: 'Bronze Warden Tassets II', slot: 'legs', cat: 'armours', spec: 'Defense', tier: 'tier1', color: '#b87333', atk: 0, def: 7, hp: 13, price: 94, reqLvl: 1, questOnly: false },
+ { id: 'defense_t1_boots_1', name: 'Bronze Bastion Boots', slot: 'boots', cat: 'armours', spec: 'Defense', tier: 'tier1', color: '#b87333', atk: 0, def: 4, hp: 12, price: 93, reqLvl: 1, questOnly: false },
+ { id: 'defense_t1_boots_2', name: 'Bronze Anchor Boots II', slot: 'boots', cat: 'armours', spec: 'Defense', tier: 'tier1', color: '#b87333', atk: 0, def: 5, hp: 12, price: 105, reqLvl: 1, questOnly: false },
+ { id: 'defense_t1_gloves_1', name: 'Bronze Bastion Gloves', slot: 'gloves', cat: 'armours', spec: 'Defense', tier: 'tier1', color: '#b87333', atk: 1, def: 4, hp: 0, price: 72, reqLvl: 1, questOnly: false },
+ { id: 'defense_t1_gloves_2', name: 'Bronze Shield Gauntlets II', slot: 'gloves', cat: 'armours', spec: 'Defense', tier: 'tier1', color: '#b87333', atk: 1, def: 5, hp: 0, price: 84, reqLvl: 1, questOnly: false },
+ { id: 'defense_t1_necklace_1', name: 'Bronze Aegis Pendant', slot: 'necklace', cat: 'armours', spec: 'Defense', tier: 'tier1', color: '#b87333', atk: 2, def: 3, hp: 11, price: 82, reqLvl: 1, questOnly: false },
+ { id: 'defense_t1_necklace_2', name: 'Bronze Warden Charm II', slot: 'necklace', cat: 'armours', spec: 'Defense', tier: 'tier1', color: '#b87333', atk: 4, def: 4, hp: 11, price: 94, reqLvl: 1, questOnly: false },
+ { id: 'defense_t1_ring_1', name: 'Bronze Bastion Ring', slot: 'ring', cat: 'armours', spec: 'Defense', tier: 'tier1', color: '#b87333', atk: 2, def: 3, hp: 11, price: 93, reqLvl: 1, questOnly: false },
+ { id: 'defense_t1_ring_2', name: 'Bronze Aegis Band II', slot: 'ring', cat: 'armours', spec: 'Defense', tier: 'tier1', color: '#b87333', atk: 4, def: 4, hp: 11, price: 105, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t1_mainHand_1', name: 'Oak Bow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'tier1', color: '#9c6644', atk: 11, def: 0, hp: 0, price: 72, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t1_mainHand_2', name: 'Oak Longbow II', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'tier1', color: '#9c6644', atk: 13, def: 0, hp: 0, price: 84, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t1_offhand_1', name: 'Leather Quiver', slot: 'offhand', cat: 'armours', spec: 'Ranged', tier: 'tier1', color: '#9c6644', atk: 2, def: 9, hp: 16, price: 82, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t1_offhand_2', name: 'Leather Bolt Case II', slot: 'offhand', cat: 'armours', spec: 'Ranged', tier: 'tier1', color: '#9c6644', atk: 2, def: 11, hp: 16, price: 94, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t1_chest_1', name: 'Leather Jerkin', slot: 'chest', cat: 'armours', spec: 'Ranged', tier: 'tier1', color: '#9c6644', atk: 1, def: 11, hp: 39, price: 93, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t1_chest_2', name: 'Leather Ranger Tunic II', slot: 'chest', cat: 'armours', spec: 'Ranged', tier: 'tier1', color: '#9c6644', atk: 1, def: 13, hp: 39, price: 105, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t1_helm_1', name: 'Leather Hood', slot: 'helm', cat: 'armours', spec: 'Ranged', tier: 'tier1', color: '#9c6644', atk: 0, def: 6, hp: 13, price: 72, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t1_helm_2', name: 'Leather Tracker Cowl II', slot: 'helm', cat: 'armours', spec: 'Ranged', tier: 'tier1', color: '#9c6644', atk: 0, def: 7, hp: 13, price: 84, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t1_legs_1', name: 'Leather Ranger Hose', slot: 'legs', cat: 'armours', spec: 'Ranged', tier: 'tier1', color: '#9c6644', atk: 0, def: 6, hp: 13, price: 82, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t1_legs_2', name: 'Leather Stride Breeches II', slot: 'legs', cat: 'armours', spec: 'Ranged', tier: 'tier1', color: '#9c6644', atk: 0, def: 7, hp: 13, price: 94, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t1_boots_1', name: 'Leather Scout Boots', slot: 'boots', cat: 'armours', spec: 'Ranged', tier: 'tier1', color: '#9c6644', atk: 0, def: 4, hp: 12, price: 93, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t1_boots_2', name: 'Leather Trail Striders II', slot: 'boots', cat: 'armours', spec: 'Ranged', tier: 'tier1', color: '#9c6644', atk: 0, def: 5, hp: 12, price: 105, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t1_gloves_1', name: 'Leather Archer Bracers', slot: 'gloves', cat: 'armours', spec: 'Ranged', tier: 'tier1', color: '#9c6644', atk: 2, def: 4, hp: 0, price: 72, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t1_gloves_2', name: 'Leather Draw Gloves II', slot: 'gloves', cat: 'armours', spec: 'Ranged', tier: 'tier1', color: '#9c6644', atk: 2, def: 5, hp: 0, price: 84, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t1_necklace_1', name: 'Bone Feather Charm', slot: 'necklace', cat: 'armours', spec: 'Ranged', tier: 'tier1', color: '#9c6644', atk: 2, def: 3, hp: 11, price: 82, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t1_necklace_2', name: 'Bone Hawk Amulet II', slot: 'necklace', cat: 'armours', spec: 'Ranged', tier: 'tier1', color: '#9c6644', atk: 4, def: 4, hp: 11, price: 94, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t1_ring_1', name: 'Bone Hawk Ring', slot: 'ring', cat: 'armours', spec: 'Ranged', tier: 'tier1', color: '#9c6644', atk: 2, def: 3, hp: 11, price: 93, reqLvl: 1, questOnly: false },
+ { id: 'ranged_t1_ring_2', name: 'Bone Sight Band II', slot: 'ring', cat: 'armours', spec: 'Ranged', tier: 'tier1', color: '#9c6644', atk: 4, def: 4, hp: 11, price: 105, reqLvl: 1, questOnly: false },
+ { id: 'magic_t1_mainHand_1', name: 'Birch Staff', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'tier1', color: '#8a63d2', atk: 11, def: 0, hp: 5, price: 72, reqLvl: 1, questOnly: false },
+ { id: 'magic_t1_mainHand_2', name: 'Birch Wand II', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'tier1', color: '#8a63d2', atk: 13, def: 0, hp: 5, price: 84, reqLvl: 1, questOnly: false },
+ { id: 'magic_t1_offhand_1', name: 'Leather Grimoire', slot: 'offhand', cat: 'armours', spec: 'Magic', tier: 'tier1', color: '#8a63d2', atk: 0, def: 9, hp: 16, price: 82, reqLvl: 1, questOnly: false },
+ { id: 'magic_t1_offhand_2', name: 'Leather Focus Orb II', slot: 'offhand', cat: 'armours', spec: 'Magic', tier: 'tier1', color: '#8a63d2', atk: 0, def: 11, hp: 16, price: 94, reqLvl: 1, questOnly: false },
+ { id: 'magic_t1_chest_1', name: 'Linen Robes', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'tier1', color: '#8a63d2', atk: 2, def: 11, hp: 39, price: 93, reqLvl: 1, questOnly: false },
+ { id: 'magic_t1_chest_2', name: 'Linen Vestments II', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'tier1', color: '#8a63d2', atk: 2, def: 13, hp: 39, price: 105, reqLvl: 1, questOnly: false },
+ { id: 'magic_t1_helm_1', name: 'Linen Circlet', slot: 'helm', cat: 'armours', spec: 'Magic', tier: 'tier1', color: '#8a63d2', atk: 1, def: 6, hp: 13, price: 72, reqLvl: 1, questOnly: false },
+ { id: 'magic_t1_helm_2', name: 'Linen Wizard Hat II', slot: 'helm', cat: 'armours', spec: 'Magic', tier: 'tier1', color: '#8a63d2', atk: 1, def: 7, hp: 13, price: 84, reqLvl: 1, questOnly: false },
+ { id: 'magic_t1_legs_1', name: 'Linen Leggings', slot: 'legs', cat: 'armours', spec: 'Magic', tier: 'tier1', color: '#8a63d2', atk: 1, def: 6, hp: 13, price: 82, reqLvl: 1, questOnly: false },
+ { id: 'magic_t1_legs_2', name: 'Linen Arcane Hose II', slot: 'legs', cat: 'armours', spec: 'Magic', tier: 'tier1', color: '#8a63d2', atk: 1, def: 7, hp: 13, price: 94, reqLvl: 1, questOnly: false },
+ { id: 'magic_t1_boots_1', name: 'Linen Slippers', slot: 'boots', cat: 'armours', spec: 'Magic', tier: 'tier1', color: '#8a63d2', atk: 0, def: 4, hp: 12, price: 93, reqLvl: 1, questOnly: false },
+ { id: 'magic_t1_boots_2', name: 'Linen Astral Boots II', slot: 'boots', cat: 'armours', spec: 'Magic', tier: 'tier1', color: '#8a63d2', atk: 0, def: 5, hp: 12, price: 105, reqLvl: 1, questOnly: false },
+ { id: 'magic_t1_gloves_1', name: 'Linen Spell Gloves', slot: 'gloves', cat: 'armours', spec: 'Magic', tier: 'tier1', color: '#8a63d2', atk: 2, def: 4, hp: 0, price: 72, reqLvl: 1, questOnly: false },
+ { id: 'magic_t1_gloves_2', name: 'Linen Rune Cuffs II', slot: 'gloves', cat: 'armours', spec: 'Magic', tier: 'tier1', color: '#8a63d2', atk: 2, def: 5, hp: 0, price: 84, reqLvl: 1, questOnly: false },
+ { id: 'magic_t1_necklace_1', name: 'Quartz Mana Amulet', slot: 'necklace', cat: 'armours', spec: 'Magic', tier: 'tier1', color: '#8a63d2', atk: 2, def: 3, hp: 11, price: 82, reqLvl: 1, questOnly: false },
+ { id: 'magic_t1_necklace_2', name: 'Quartz Prism Pendant II', slot: 'necklace', cat: 'armours', spec: 'Magic', tier: 'tier1', color: '#8a63d2', atk: 4, def: 4, hp: 11, price: 94, reqLvl: 1, questOnly: false },
+ { id: 'magic_t1_ring_1', name: 'Quartz Arcane Ring', slot: 'ring', cat: 'armours', spec: 'Magic', tier: 'tier1', color: '#8a63d2', atk: 2, def: 3, hp: 11, price: 93, reqLvl: 1, questOnly: false },
+ { id: 'magic_t1_ring_2', name: 'Quartz Mana Band II', slot: 'ring', cat: 'armours', spec: 'Magic', tier: 'tier1', color: '#8a63d2', atk: 4, def: 4, hp: 11, price: 105, reqLvl: 1, questOnly: false },
+ { id: 'iron_blade', name: 'Iron Sword', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'tier2', color: '#8b97a8', atk: 22, def: 0, hp: 0, price: 149, reqLvl: 6, questOnly: false },
+ { id: 'melee_t2_mainHand_2', name: 'Iron Blade II', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'tier2', color: '#8b97a8', atk: 24, def: 0, hp: 0, price: 173, reqLvl: 6, questOnly: false },
+ { id: 'melee_t2_offhand_1', name: 'Iron Buckler', slot: 'offhand', cat: 'armours', spec: 'Melee', tier: 'tier2', color: '#8b97a8', atk: 3, def: 17, hp: 35, price: 170, reqLvl: 6, questOnly: false },
+ { id: 'melee_t2_offhand_2', name: 'Iron Parrying Dagger II', slot: 'offhand', cat: 'armours', spec: 'Melee', tier: 'tier2', color: '#8b97a8', atk: 3, def: 20, hp: 35, price: 194, reqLvl: 6, questOnly: false },
+ { id: 'iron_plate', name: 'Iron Cuirass', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'tier2', color: '#8b97a8', atk: 1, def: 20, hp: 72, price: 191, reqLvl: 6, questOnly: false },
+ { id: 'melee_t2_chest_2', name: 'Iron Breastplate II', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'tier2', color: '#8b97a8', atk: 1, def: 23, hp: 72, price: 215, reqLvl: 6, questOnly: false },
+ { id: 'melee_t2_helm_1', name: 'Iron Helm', slot: 'helm', cat: 'armours', spec: 'Melee', tier: 'tier2', color: '#8b97a8', atk: 0, def: 11, hp: 29, price: 149, reqLvl: 6, questOnly: false },
+ { id: 'melee_t2_helm_2', name: 'Iron Basinet II', slot: 'helm', cat: 'armours', spec: 'Melee', tier: 'tier2', color: '#8b97a8', atk: 0, def: 13, hp: 29, price: 173, reqLvl: 6, questOnly: false },
+ { id: 'melee_t2_legs_1', name: 'Iron Greaves', slot: 'legs', cat: 'armours', spec: 'Melee', tier: 'tier2', color: '#8b97a8', atk: 0, def: 11, hp: 29, price: 170, reqLvl: 6, questOnly: false },
+ { id: 'melee_t2_legs_2', name: 'Iron Cuisses II', slot: 'legs', cat: 'armours', spec: 'Melee', tier: 'tier2', color: '#8b97a8', atk: 0, def: 13, hp: 29, price: 194, reqLvl: 6, questOnly: false },
+ { id: 'melee_t2_boots_1', name: 'Iron Sabatons', slot: 'boots', cat: 'armours', spec: 'Melee', tier: 'tier2', color: '#8b97a8', atk: 0, def: 9, hp: 26, price: 191, reqLvl: 6, questOnly: false },
+ { id: 'melee_t2_boots_2', name: 'Iron War Boots II', slot: 'boots', cat: 'armours', spec: 'Melee', tier: 'tier2', color: '#8b97a8', atk: 0, def: 10, hp: 26, price: 215, reqLvl: 6, questOnly: false },
+ { id: 'melee_t2_gloves_1', name: 'Iron Gauntlets', slot: 'gloves', cat: 'armours', spec: 'Melee', tier: 'tier2', color: '#8b97a8', atk: 3, def: 8, hp: 0, price: 149, reqLvl: 6, questOnly: false },
+ { id: 'melee_t2_gloves_2', name: 'Iron Bracers II', slot: 'gloves', cat: 'armours', spec: 'Melee', tier: 'tier2', color: '#8b97a8', atk: 3, def: 9, hp: 0, price: 173, reqLvl: 6, questOnly: false },
+ { id: 'melee_t2_necklace_1', name: 'Iron Torc', slot: 'necklace', cat: 'armours', spec: 'Melee', tier: 'tier2', color: '#8b97a8', atk: 3, def: 6, hp: 23, price: 170, reqLvl: 6, questOnly: false },
+ { id: 'melee_t2_necklace_2', name: 'Iron Medallion II', slot: 'necklace', cat: 'armours', spec: 'Melee', tier: 'tier2', color: '#8b97a8', atk: 4, def: 7, hp: 23, price: 194, reqLvl: 6, questOnly: false },
+ { id: 'melee_t2_ring_1', name: 'Iron Signet', slot: 'ring', cat: 'armours', spec: 'Melee', tier: 'tier2', color: '#8b97a8', atk: 3, def: 6, hp: 23, price: 191, reqLvl: 6, questOnly: false },
+ { id: 'melee_t2_ring_2', name: 'Iron Band II', slot: 'ring', cat: 'armours', spec: 'Melee', tier: 'tier2', color: '#8b97a8', atk: 4, def: 7, hp: 23, price: 215, reqLvl: 6, questOnly: false },
+ { id: 'defense_t2_mainHand_1', name: 'Iron Mace', slot: 'mainHand', cat: 'weapons', spec: 'Defense', tier: 'tier2', color: '#6c7a89', atk: 22, def: 1, hp: 0, price: 149, reqLvl: 6, questOnly: false },
+ { id: 'defense_t2_mainHand_2', name: 'Iron Warhammer II', slot: 'mainHand', cat: 'weapons', spec: 'Defense', tier: 'tier2', color: '#6c7a89', atk: 24, def: 1, hp: 0, price: 173, reqLvl: 6, questOnly: false },
+ { id: 'iron_shield', name: 'Iron Shield', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'tier2', color: '#6c7a89', atk: 0, def: 17, hp: 35, price: 170, reqLvl: 6, questOnly: false },
+ { id: 'defense_t2_offhand_2', name: 'Iron Tower Shield II', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'tier2', color: '#6c7a89', atk: 0, def: 20, hp: 35, price: 194, reqLvl: 6, questOnly: false },
+ { id: 'defense_t2_chest_1', name: 'Iron Bulwark Plate', slot: 'chest', cat: 'armours', spec: 'Defense', tier: 'tier2', color: '#6c7a89', atk: 1, def: 20, hp: 72, price: 191, reqLvl: 6, questOnly: false },
+ { id: 'defense_t2_chest_2', name: 'Iron Bastion Mail II', slot: 'chest', cat: 'armours', spec: 'Defense', tier: 'tier2', color: '#6c7a89', atk: 1, def: 23, hp: 72, price: 215, reqLvl: 6, questOnly: false },
+ { id: 'defense_t2_helm_1', name: 'Iron Barbute', slot: 'helm', cat: 'armours', spec: 'Defense', tier: 'tier2', color: '#6c7a89', atk: 0, def: 11, hp: 29, price: 149, reqLvl: 6, questOnly: false },
+ { id: 'defense_t2_helm_2', name: 'Iron Warden Helm II', slot: 'helm', cat: 'armours', spec: 'Defense', tier: 'tier2', color: '#6c7a89', atk: 0, def: 13, hp: 29, price: 173, reqLvl: 6, questOnly: false },
+ { id: 'defense_t2_legs_1', name: 'Iron Bastion Greaves', slot: 'legs', cat: 'armours', spec: 'Defense', tier: 'tier2', color: '#6c7a89', atk: 0, def: 11, hp: 29, price: 170, reqLvl: 6, questOnly: false },
+ { id: 'defense_t2_legs_2', name: 'Iron Warden Tassets II', slot: 'legs', cat: 'armours', spec: 'Defense', tier: 'tier2', color: '#6c7a89', atk: 0, def: 13, hp: 29, price: 194, reqLvl: 6, questOnly: false },
+ { id: 'defense_t2_boots_1', name: 'Iron Bastion Boots', slot: 'boots', cat: 'armours', spec: 'Defense', tier: 'tier2', color: '#6c7a89', atk: 0, def: 9, hp: 26, price: 191, reqLvl: 6, questOnly: false },
+ { id: 'defense_t2_boots_2', name: 'Iron Anchor Boots II', slot: 'boots', cat: 'armours', spec: 'Defense', tier: 'tier2', color: '#6c7a89', atk: 0, def: 10, hp: 26, price: 215, reqLvl: 6, questOnly: false },
+ { id: 'defense_t2_gloves_1', name: 'Iron Bastion Gloves', slot: 'gloves', cat: 'armours', spec: 'Defense', tier: 'tier2', color: '#6c7a89', atk: 1, def: 8, hp: 0, price: 149, reqLvl: 6, questOnly: false },
+ { id: 'defense_t2_gloves_2', name: 'Iron Shield Gauntlets II', slot: 'gloves', cat: 'armours', spec: 'Defense', tier: 'tier2', color: '#6c7a89', atk: 1, def: 9, hp: 0, price: 173, reqLvl: 6, questOnly: false },
+ { id: 'defense_t2_necklace_1', name: 'Iron Aegis Pendant', slot: 'necklace', cat: 'armours', spec: 'Defense', tier: 'tier2', color: '#6c7a89', atk: 3, def: 6, hp: 23, price: 170, reqLvl: 6, questOnly: false },
+ { id: 'defense_t2_necklace_2', name: 'Iron Warden Charm II', slot: 'necklace', cat: 'armours', spec: 'Defense', tier: 'tier2', color: '#6c7a89', atk: 4, def: 7, hp: 23, price: 194, reqLvl: 6, questOnly: false },
+ { id: 'defense_t2_ring_1', name: 'Iron Bastion Ring', slot: 'ring', cat: 'armours', spec: 'Defense', tier: 'tier2', color: '#6c7a89', atk: 3, def: 6, hp: 23, price: 191, reqLvl: 6, questOnly: false },
+ { id: 'defense_t2_ring_2', name: 'Iron Aegis Band II', slot: 'ring', cat: 'armours', spec: 'Defense', tier: 'tier2', color: '#6c7a89', atk: 4, def: 7, hp: 23, price: 215, reqLvl: 6, questOnly: false },
+ { id: 'oak_bow', name: 'Ash Bow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'tier2', color: '#b08968', atk: 22, def: 0, hp: 0, price: 149, reqLvl: 6, questOnly: false },
+ { id: 'ranged_t2_mainHand_2', name: 'Ash Longbow II', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'tier2', color: '#b08968', atk: 24, def: 0, hp: 0, price: 173, reqLvl: 6, questOnly: false },
+ { id: 'ranged_t2_offhand_1', name: 'Hardleather Quiver', slot: 'offhand', cat: 'armours', spec: 'Ranged', tier: 'tier2', color: '#b08968', atk: 3, def: 17, hp: 35, price: 170, reqLvl: 6, questOnly: false },
+ { id: 'ranged_t2_offhand_2', name: 'Hardleather Bolt Case II', slot: 'offhand', cat: 'armours', spec: 'Ranged', tier: 'tier2', color: '#b08968', atk: 3, def: 20, hp: 35, price: 194, reqLvl: 6, questOnly: false },
+ { id: 'studded_leather', name: 'Hardleather Jerkin', slot: 'chest', cat: 'armours', spec: 'Ranged', tier: 'tier2', color: '#b08968', atk: 1, def: 20, hp: 72, price: 191, reqLvl: 6, questOnly: false },
+ { id: 'ranged_t2_chest_2', name: 'Hardleather Ranger Tunic II', slot: 'chest', cat: 'armours', spec: 'Ranged', tier: 'tier2', color: '#b08968', atk: 1, def: 23, hp: 72, price: 215, reqLvl: 6, questOnly: false },
+ { id: 'ranged_t2_helm_1', name: 'Hardleather Hood', slot: 'helm', cat: 'armours', spec: 'Ranged', tier: 'tier2', color: '#b08968', atk: 0, def: 11, hp: 29, price: 149, reqLvl: 6, questOnly: false },
+ { id: 'ranged_t2_helm_2', name: 'Hardleather Tracker Cowl II', slot: 'helm', cat: 'armours', spec: 'Ranged', tier: 'tier2', color: '#b08968', atk: 0, def: 13, hp: 29, price: 173, reqLvl: 6, questOnly: false },
+ { id: 'ranged_t2_legs_1', name: 'Hardleather Ranger Hose', slot: 'legs', cat: 'armours', spec: 'Ranged', tier: 'tier2', color: '#b08968', atk: 0, def: 11, hp: 29, price: 170, reqLvl: 6, questOnly: false },
+ { id: 'ranged_t2_legs_2', name: 'Hardleather Stride Breeches II', slot: 'legs', cat: 'armours', spec: 'Ranged', tier: 'tier2', color: '#b08968', atk: 0, def: 13, hp: 29, price: 194, reqLvl: 6, questOnly: false },
+ { id: 'ranged_t2_boots_1', name: 'Hardleather Scout Boots', slot: 'boots', cat: 'armours', spec: 'Ranged', tier: 'tier2', color: '#b08968', atk: 0, def: 9, hp: 26, price: 191, reqLvl: 6, questOnly: false },
+ { id: 'ranged_t2_boots_2', name: 'Hardleather Trail Striders II', slot: 'boots', cat: 'armours', spec: 'Ranged', tier: 'tier2', color: '#b08968', atk: 0, def: 10, hp: 26, price: 215, reqLvl: 6, questOnly: false },
+ { id: 'ranged_t2_gloves_1', name: 'Hardleather Archer Bracers', slot: 'gloves', cat: 'armours', spec: 'Ranged', tier: 'tier2', color: '#b08968', atk: 3, def: 8, hp: 0, price: 149, reqLvl: 6, questOnly: false },
+ { id: 'ranged_t2_gloves_2', name: 'Hardleather Draw Gloves II', slot: 'gloves', cat: 'armours', spec: 'Ranged', tier: 'tier2', color: '#b08968', atk: 3, def: 9, hp: 0, price: 173, reqLvl: 6, questOnly: false },
+ { id: 'ranged_t2_necklace_1', name: 'Amber Feather Charm', slot: 'necklace', cat: 'armours', spec: 'Ranged', tier: 'tier2', color: '#b08968', atk: 3, def: 6, hp: 23, price: 170, reqLvl: 6, questOnly: false },
+ { id: 'ranged_t2_necklace_2', name: 'Amber Hawk Amulet II', slot: 'necklace', cat: 'armours', spec: 'Ranged', tier: 'tier2', color: '#b08968', atk: 4, def: 7, hp: 23, price: 194, reqLvl: 6, questOnly: false },
+ { id: 'ranged_t2_ring_1', name: 'Amber Hawk Ring', slot: 'ring', cat: 'armours', spec: 'Ranged', tier: 'tier2', color: '#b08968', atk: 3, def: 6, hp: 23, price: 191, reqLvl: 6, questOnly: false },
+ { id: 'ranged_t2_ring_2', name: 'Amber Sight Band II', slot: 'ring', cat: 'armours', spec: 'Ranged', tier: 'tier2', color: '#b08968', atk: 4, def: 7, hp: 23, price: 215, reqLvl: 6, questOnly: false },
+ { id: 'arcane_staff', name: 'Willow Staff', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'tier2', color: '#4ea8de', atk: 22, def: 0, hp: 6, price: 149, reqLvl: 6, questOnly: false },
+ { id: 'magic_t2_mainHand_2', name: 'Willow Wand II', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'tier2', color: '#4ea8de', atk: 24, def: 0, hp: 6, price: 173, reqLvl: 6, questOnly: false },
+ { id: 'magic_t2_offhand_1', name: 'Bound Grimoire', slot: 'offhand', cat: 'armours', spec: 'Magic', tier: 'tier2', color: '#4ea8de', atk: 0, def: 17, hp: 35, price: 170, reqLvl: 6, questOnly: false },
+ { id: 'magic_t2_offhand_2', name: 'Bound Focus Orb II', slot: 'offhand', cat: 'armours', spec: 'Magic', tier: 'tier2', color: '#4ea8de', atk: 0, def: 20, hp: 35, price: 194, reqLvl: 6, questOnly: false },
+ { id: 'cloth_robes', name: 'Silk Robes', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'tier2', color: '#4ea8de', atk: 3, def: 20, hp: 72, price: 191, reqLvl: 6, questOnly: false },
+ { id: 'magic_t2_chest_2', name: 'Silk Vestments II', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'tier2', color: '#4ea8de', atk: 3, def: 23, hp: 72, price: 215, reqLvl: 6, questOnly: false },
+ { id: 'magic_t2_helm_1', name: 'Silk Circlet', slot: 'helm', cat: 'armours', spec: 'Magic', tier: 'tier2', color: '#4ea8de', atk: 1, def: 11, hp: 29, price: 149, reqLvl: 6, questOnly: false },
+ { id: 'magic_t2_helm_2', name: 'Silk Wizard Hat II', slot: 'helm', cat: 'armours', spec: 'Magic', tier: 'tier2', color: '#4ea8de', atk: 1, def: 13, hp: 29, price: 173, reqLvl: 6, questOnly: false },
+ { id: 'magic_t2_legs_1', name: 'Silk Leggings', slot: 'legs', cat: 'armours', spec: 'Magic', tier: 'tier2', color: '#4ea8de', atk: 1, def: 11, hp: 29, price: 170, reqLvl: 6, questOnly: false },
+ { id: 'magic_t2_legs_2', name: 'Silk Arcane Hose II', slot: 'legs', cat: 'armours', spec: 'Magic', tier: 'tier2', color: '#4ea8de', atk: 1, def: 13, hp: 29, price: 194, reqLvl: 6, questOnly: false },
+ { id: 'magic_t2_boots_1', name: 'Silk Slippers', slot: 'boots', cat: 'armours', spec: 'Magic', tier: 'tier2', color: '#4ea8de', atk: 0, def: 9, hp: 26, price: 191, reqLvl: 6, questOnly: false },
+ { id: 'magic_t2_boots_2', name: 'Silk Astral Boots II', slot: 'boots', cat: 'armours', spec: 'Magic', tier: 'tier2', color: '#4ea8de', atk: 0, def: 10, hp: 26, price: 215, reqLvl: 6, questOnly: false },
+ { id: 'magic_t2_gloves_1', name: 'Silk Spell Gloves', slot: 'gloves', cat: 'armours', spec: 'Magic', tier: 'tier2', color: '#4ea8de', atk: 3, def: 8, hp: 0, price: 149, reqLvl: 6, questOnly: false },
+ { id: 'magic_t2_gloves_2', name: 'Silk Rune Cuffs II', slot: 'gloves', cat: 'armours', spec: 'Magic', tier: 'tier2', color: '#4ea8de', atk: 3, def: 9, hp: 0, price: 173, reqLvl: 6, questOnly: false },
+ { id: 'magic_t2_necklace_1', name: 'Sapphire Mana Amulet', slot: 'necklace', cat: 'armours', spec: 'Magic', tier: 'tier2', color: '#4ea8de', atk: 3, def: 6, hp: 23, price: 170, reqLvl: 6, questOnly: false },
+ { id: 'magic_t2_necklace_2', name: 'Sapphire Prism Pendant II', slot: 'necklace', cat: 'armours', spec: 'Magic', tier: 'tier2', color: '#4ea8de', atk: 4, def: 7, hp: 23, price: 194, reqLvl: 6, questOnly: false },
+ { id: 'magic_t2_ring_1', name: 'Sapphire Arcane Ring', slot: 'ring', cat: 'armours', spec: 'Magic', tier: 'tier2', color: '#4ea8de', atk: 3, def: 6, hp: 23, price: 191, reqLvl: 6, questOnly: false },
+ { id: 'magic_t2_ring_2', name: 'Sapphire Mana Band II', slot: 'ring', cat: 'armours', spec: 'Magic', tier: 'tier2', color: '#4ea8de', atk: 4, def: 7, hp: 23, price: 215, reqLvl: 6, questOnly: false },
+ { id: 'steel_axe', name: 'Steel Sword', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'tier3', color: '#cbd5e0', atk: 42, def: 0, hp: 0, price: 306, reqLvl: 16, questOnly: false },
+ { id: 'melee_t3_mainHand_2', name: 'Steel Blade II', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'tier3', color: '#cbd5e0', atk: 45, def: 0, hp: 0, price: 356, reqLvl: 16, questOnly: false },
+ { id: 'melee_t3_offhand_1', name: 'Steel Buckler', slot: 'offhand', cat: 'armours', spec: 'Melee', tier: 'tier3', color: '#cbd5e0', atk: 3, def: 35, hp: 70, price: 349, reqLvl: 16, questOnly: false },
+ { id: 'melee_t3_offhand_2', name: 'Steel Parrying Dagger II', slot: 'offhand', cat: 'armours', spec: 'Melee', tier: 'tier3', color: '#cbd5e0', atk: 3, def: 38, hp: 70, price: 400, reqLvl: 16, questOnly: false },
+ { id: 'steel_plate', name: 'Steel Cuirass', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'tier3', color: '#cbd5e0', atk: 2, def: 38, hp: 133, price: 392, reqLvl: 16, questOnly: false },
+ { id: 'melee_t3_chest_2', name: 'Steel Breastplate II', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'tier3', color: '#cbd5e0', atk: 2, def: 42, hp: 133, price: 443, reqLvl: 16, questOnly: false },
+ { id: 'melee_t3_helm_1', name: 'Steel Helm', slot: 'helm', cat: 'armours', spec: 'Melee', tier: 'tier3', color: '#cbd5e0', atk: 0, def: 23, hp: 58, price: 306, reqLvl: 16, questOnly: false },
+ { id: 'melee_t3_helm_2', name: 'Steel Basinet II', slot: 'helm', cat: 'armours', spec: 'Melee', tier: 'tier3', color: '#cbd5e0', atk: 0, def: 24, hp: 58, price: 356, reqLvl: 16, questOnly: false },
+ { id: 'melee_t3_legs_1', name: 'Steel Greaves', slot: 'legs', cat: 'armours', spec: 'Melee', tier: 'tier3', color: '#cbd5e0', atk: 0, def: 23, hp: 58, price: 349, reqLvl: 16, questOnly: false },
+ { id: 'melee_t3_legs_2', name: 'Steel Cuisses II', slot: 'legs', cat: 'armours', spec: 'Melee', tier: 'tier3', color: '#cbd5e0', atk: 0, def: 24, hp: 58, price: 400, reqLvl: 16, questOnly: false },
+ { id: 'melee_t3_boots_1', name: 'Steel Sabatons', slot: 'boots', cat: 'armours', spec: 'Melee', tier: 'tier3', color: '#cbd5e0', atk: 0, def: 17, hp: 52, price: 392, reqLvl: 16, questOnly: false },
+ { id: 'melee_t3_boots_2', name: 'Steel War Boots II', slot: 'boots', cat: 'armours', spec: 'Melee', tier: 'tier3', color: '#cbd5e0', atk: 0, def: 19, hp: 52, price: 443, reqLvl: 16, questOnly: false },
+ { id: 'melee_t3_gloves_1', name: 'Steel Gauntlets', slot: 'gloves', cat: 'armours', spec: 'Melee', tier: 'tier3', color: '#cbd5e0', atk: 3, def: 16, hp: 0, price: 306, reqLvl: 16, questOnly: false },
+ { id: 'melee_t3_gloves_2', name: 'Steel Bracers II', slot: 'gloves', cat: 'armours', spec: 'Melee', tier: 'tier3', color: '#cbd5e0', atk: 3, def: 17, hp: 0, price: 356, reqLvl: 16, questOnly: false },
+ { id: 'melee_t3_necklace_1', name: 'Silver Torc', slot: 'necklace', cat: 'armours', spec: 'Melee', tier: 'tier3', color: '#cbd5e0', atk: 3, def: 12, hp: 46, price: 349, reqLvl: 16, questOnly: false },
+ { id: 'melee_t3_necklace_2', name: 'Silver Medallion II', slot: 'necklace', cat: 'armours', spec: 'Melee', tier: 'tier3', color: '#cbd5e0', atk: 5, def: 14, hp: 46, price: 400, reqLvl: 16, questOnly: false },
+ { id: 'melee_t3_ring_1', name: 'Silver Signet', slot: 'ring', cat: 'armours', spec: 'Melee', tier: 'tier3', color: '#cbd5e0', atk: 3, def: 12, hp: 46, price: 392, reqLvl: 16, questOnly: false },
+ { id: 'melee_t3_ring_2', name: 'Silver Band II', slot: 'ring', cat: 'armours', spec: 'Melee', tier: 'tier3', color: '#cbd5e0', atk: 5, def: 14, hp: 46, price: 443, reqLvl: 16, questOnly: false },
+ { id: 'defense_t3_mainHand_1', name: 'Steel Mace', slot: 'mainHand', cat: 'weapons', spec: 'Defense', tier: 'tier3', color: '#c9a44c', atk: 42, def: 2, hp: 0, price: 306, reqLvl: 16, questOnly: false },
+ { id: 'defense_t3_mainHand_2', name: 'Steel Warhammer II', slot: 'mainHand', cat: 'weapons', spec: 'Defense', tier: 'tier3', color: '#c9a44c', atk: 45, def: 2, hp: 0, price: 356, reqLvl: 16, questOnly: false },
+ { id: 'defense_t3_offhand_1', name: 'Steel Shield', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'tier3', color: '#c9a44c', atk: 0, def: 35, hp: 70, price: 349, reqLvl: 16, questOnly: false },
+ { id: 'defense_t3_offhand_2', name: 'Steel Tower Shield II', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'tier3', color: '#c9a44c', atk: 0, def: 38, hp: 70, price: 400, reqLvl: 16, questOnly: false },
+ { id: 'defense_t3_chest_1', name: 'Steel Bulwark Plate', slot: 'chest', cat: 'armours', spec: 'Defense', tier: 'tier3', color: '#c9a44c', atk: 2, def: 38, hp: 133, price: 392, reqLvl: 16, questOnly: false },
+ { id: 'defense_t3_chest_2', name: 'Steel Bastion Mail II', slot: 'chest', cat: 'armours', spec: 'Defense', tier: 'tier3', color: '#c9a44c', atk: 2, def: 42, hp: 133, price: 443, reqLvl: 16, questOnly: false },
+ { id: 'defense_t3_helm_1', name: 'Steel Barbute', slot: 'helm', cat: 'armours', spec: 'Defense', tier: 'tier3', color: '#c9a44c', atk: 0, def: 23, hp: 58, price: 306, reqLvl: 16, questOnly: false },
+ { id: 'defense_t3_helm_2', name: 'Steel Warden Helm II', slot: 'helm', cat: 'armours', spec: 'Defense', tier: 'tier3', color: '#c9a44c', atk: 0, def: 24, hp: 58, price: 356, reqLvl: 16, questOnly: false },
+ { id: 'defense_t3_legs_1', name: 'Steel Bastion Greaves', slot: 'legs', cat: 'armours', spec: 'Defense', tier: 'tier3', color: '#c9a44c', atk: 0, def: 23, hp: 58, price: 349, reqLvl: 16, questOnly: false },
+ { id: 'defense_t3_legs_2', name: 'Steel Warden Tassets II', slot: 'legs', cat: 'armours', spec: 'Defense', tier: 'tier3', color: '#c9a44c', atk: 0, def: 24, hp: 58, price: 400, reqLvl: 16, questOnly: false },
+ { id: 'defense_t3_boots_1', name: 'Steel Bastion Boots', slot: 'boots', cat: 'armours', spec: 'Defense', tier: 'tier3', color: '#c9a44c', atk: 0, def: 17, hp: 52, price: 392, reqLvl: 16, questOnly: false },
+ { id: 'defense_t3_boots_2', name: 'Steel Anchor Boots II', slot: 'boots', cat: 'armours', spec: 'Defense', tier: 'tier3', color: '#c9a44c', atk: 0, def: 19, hp: 52, price: 443, reqLvl: 16, questOnly: false },
+ { id: 'defense_t3_gloves_1', name: 'Steel Bastion Gloves', slot: 'gloves', cat: 'armours', spec: 'Defense', tier: 'tier3', color: '#c9a44c', atk: 2, def: 16, hp: 0, price: 306, reqLvl: 16, questOnly: false },
+ { id: 'defense_t3_gloves_2', name: 'Steel Shield Gauntlets II', slot: 'gloves', cat: 'armours', spec: 'Defense', tier: 'tier3', color: '#c9a44c', atk: 2, def: 17, hp: 0, price: 356, reqLvl: 16, questOnly: false },
+ { id: 'defense_t3_necklace_1', name: 'Silver Aegis Pendant', slot: 'necklace', cat: 'armours', spec: 'Defense', tier: 'tier3', color: '#c9a44c', atk: 3, def: 12, hp: 46, price: 349, reqLvl: 16, questOnly: false },
+ { id: 'defense_t3_necklace_2', name: 'Silver Warden Charm II', slot: 'necklace', cat: 'armours', spec: 'Defense', tier: 'tier3', color: '#c9a44c', atk: 5, def: 14, hp: 46, price: 400, reqLvl: 16, questOnly: false },
+ { id: 'defense_t3_ring_1', name: 'Silver Bastion Ring', slot: 'ring', cat: 'armours', spec: 'Defense', tier: 'tier3', color: '#c9a44c', atk: 3, def: 12, hp: 46, price: 392, reqLvl: 16, questOnly: false },
+ { id: 'defense_t3_ring_2', name: 'Silver Aegis Band II', slot: 'ring', cat: 'armours', spec: 'Defense', tier: 'tier3', color: '#c9a44c', atk: 5, def: 14, hp: 46, price: 443, reqLvl: 16, questOnly: false },
+ { id: 'yew_bow', name: 'Yew Bow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'tier3', color: '#c9a44c', atk: 42, def: 0, hp: 0, price: 306, reqLvl: 16, questOnly: false },
+ { id: 'ranged_t3_mainHand_2', name: 'Yew Longbow II', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'tier3', color: '#c9a44c', atk: 45, def: 0, hp: 0, price: 356, reqLvl: 16, questOnly: false },
+ { id: 'ranged_t3_offhand_1', name: 'Studded Quiver', slot: 'offhand', cat: 'armours', spec: 'Ranged', tier: 'tier3', color: '#c9a44c', atk: 3, def: 35, hp: 70, price: 349, reqLvl: 16, questOnly: false },
+ { id: 'ranged_t3_offhand_2', name: 'Studded Bolt Case II', slot: 'offhand', cat: 'armours', spec: 'Ranged', tier: 'tier3', color: '#c9a44c', atk: 3, def: 38, hp: 70, price: 400, reqLvl: 16, questOnly: false },
+ { id: 'ranged_t3_chest_1', name: 'Studded Jerkin', slot: 'chest', cat: 'armours', spec: 'Ranged', tier: 'tier3', color: '#c9a44c', atk: 2, def: 38, hp: 133, price: 392, reqLvl: 16, questOnly: false },
+ { id: 'ranged_t3_chest_2', name: 'Studded Ranger Tunic II', slot: 'chest', cat: 'armours', spec: 'Ranged', tier: 'tier3', color: '#c9a44c', atk: 2, def: 42, hp: 133, price: 443, reqLvl: 16, questOnly: false },
+ { id: 'ranged_t3_helm_1', name: 'Studded Hood', slot: 'helm', cat: 'armours', spec: 'Ranged', tier: 'tier3', color: '#c9a44c', atk: 0, def: 23, hp: 58, price: 306, reqLvl: 16, questOnly: false },
+ { id: 'ranged_t3_helm_2', name: 'Studded Tracker Cowl II', slot: 'helm', cat: 'armours', spec: 'Ranged', tier: 'tier3', color: '#c9a44c', atk: 0, def: 24, hp: 58, price: 356, reqLvl: 16, questOnly: false },
+ { id: 'ranged_t3_legs_1', name: 'Studded Ranger Hose', slot: 'legs', cat: 'armours', spec: 'Ranged', tier: 'tier3', color: '#c9a44c', atk: 0, def: 23, hp: 58, price: 349, reqLvl: 16, questOnly: false },
+ { id: 'ranged_t3_legs_2', name: 'Studded Stride Breeches II', slot: 'legs', cat: 'armours', spec: 'Ranged', tier: 'tier3', color: '#c9a44c', atk: 0, def: 24, hp: 58, price: 400, reqLvl: 16, questOnly: false },
+ { id: 'ranged_t3_boots_1', name: 'Studded Scout Boots', slot: 'boots', cat: 'armours', spec: 'Ranged', tier: 'tier3', color: '#c9a44c', atk: 0, def: 17, hp: 52, price: 392, reqLvl: 16, questOnly: false },
+ { id: 'ranged_t3_boots_2', name: 'Studded Trail Striders II', slot: 'boots', cat: 'armours', spec: 'Ranged', tier: 'tier3', color: '#c9a44c', atk: 0, def: 19, hp: 52, price: 443, reqLvl: 16, questOnly: false },
+ { id: 'ranged_t3_gloves_1', name: 'Studded Archer Bracers', slot: 'gloves', cat: 'armours', spec: 'Ranged', tier: 'tier3', color: '#c9a44c', atk: 3, def: 16, hp: 0, price: 306, reqLvl: 16, questOnly: false },
+ { id: 'ranged_t3_gloves_2', name: 'Studded Draw Gloves II', slot: 'gloves', cat: 'armours', spec: 'Ranged', tier: 'tier3', color: '#c9a44c', atk: 3, def: 17, hp: 0, price: 356, reqLvl: 16, questOnly: false },
+ { id: 'ranged_t3_necklace_1', name: 'Silver Feather Charm', slot: 'necklace', cat: 'armours', spec: 'Ranged', tier: 'tier3', color: '#c9a44c', atk: 3, def: 12, hp: 46, price: 349, reqLvl: 16, questOnly: false },
+ { id: 'ranged_t3_necklace_2', name: 'Silver Hawk Amulet II', slot: 'necklace', cat: 'armours', spec: 'Ranged', tier: 'tier3', color: '#c9a44c', atk: 5, def: 14, hp: 46, price: 400, reqLvl: 16, questOnly: false },
+ { id: 'ranged_t3_ring_1', name: 'Silver Hawk Ring', slot: 'ring', cat: 'armours', spec: 'Ranged', tier: 'tier3', color: '#c9a44c', atk: 3, def: 12, hp: 46, price: 392, reqLvl: 16, questOnly: false },
+ { id: 'ranged_t3_ring_2', name: 'Silver Sight Band II', slot: 'ring', cat: 'armours', spec: 'Ranged', tier: 'tier3', color: '#c9a44c', atk: 5, def: 14, hp: 46, price: 443, reqLvl: 16, questOnly: false },
+ { id: 'mystic_staff', name: 'Mystic Staff', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'tier3', color: '#9f7aea', atk: 42, def: 0, hp: 7, price: 306, reqLvl: 16, questOnly: false },
+ { id: 'magic_t3_mainHand_2', name: 'Mystic Wand II', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'tier3', color: '#9f7aea', atk: 45, def: 0, hp: 7, price: 356, reqLvl: 16, questOnly: false },
+ { id: 'magic_t3_offhand_1', name: 'Arcane Grimoire', slot: 'offhand', cat: 'armours', spec: 'Magic', tier: 'tier3', color: '#9f7aea', atk: 0, def: 35, hp: 70, price: 349, reqLvl: 16, questOnly: false },
+ { id: 'magic_t3_offhand_2', name: 'Arcane Focus Orb II', slot: 'offhand', cat: 'armours', spec: 'Magic', tier: 'tier3', color: '#9f7aea', atk: 0, def: 38, hp: 70, price: 400, reqLvl: 16, questOnly: false },
+ { id: 'magic_t3_chest_1', name: 'Mystic Robes', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'tier3', color: '#9f7aea', atk: 3, def: 38, hp: 133, price: 392, reqLvl: 16, questOnly: false },
+ { id: 'magic_t3_chest_2', name: 'Mystic Vestments II', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'tier3', color: '#9f7aea', atk: 3, def: 42, hp: 133, price: 443, reqLvl: 16, questOnly: false },
+ { id: 'magic_t3_helm_1', name: 'Mystic Circlet', slot: 'helm', cat: 'armours', spec: 'Magic', tier: 'tier3', color: '#9f7aea', atk: 2, def: 23, hp: 58, price: 306, reqLvl: 16, questOnly: false },
+ { id: 'magic_t3_helm_2', name: 'Mystic Wizard Hat II', slot: 'helm', cat: 'armours', spec: 'Magic', tier: 'tier3', color: '#9f7aea', atk: 2, def: 24, hp: 58, price: 356, reqLvl: 16, questOnly: false },
+ { id: 'magic_t3_legs_1', name: 'Mystic Leggings', slot: 'legs', cat: 'armours', spec: 'Magic', tier: 'tier3', color: '#9f7aea', atk: 2, def: 23, hp: 58, price: 349, reqLvl: 16, questOnly: false },
+ { id: 'magic_t3_legs_2', name: 'Mystic Arcane Hose II', slot: 'legs', cat: 'armours', spec: 'Magic', tier: 'tier3', color: '#9f7aea', atk: 2, def: 24, hp: 58, price: 400, reqLvl: 16, questOnly: false },
+ { id: 'magic_t3_boots_1', name: 'Mystic Slippers', slot: 'boots', cat: 'armours', spec: 'Magic', tier: 'tier3', color: '#9f7aea', atk: 0, def: 17, hp: 52, price: 392, reqLvl: 16, questOnly: false },
+ { id: 'magic_t3_boots_2', name: 'Mystic Astral Boots II', slot: 'boots', cat: 'armours', spec: 'Magic', tier: 'tier3', color: '#9f7aea', atk: 0, def: 19, hp: 52, price: 443, reqLvl: 16, questOnly: false },
+ { id: 'magic_t3_gloves_1', name: 'Mystic Spell Gloves', slot: 'gloves', cat: 'armours', spec: 'Magic', tier: 'tier3', color: '#9f7aea', atk: 3, def: 16, hp: 0, price: 306, reqLvl: 16, questOnly: false },
+ { id: 'magic_t3_gloves_2', name: 'Mystic Rune Cuffs II', slot: 'gloves', cat: 'armours', spec: 'Magic', tier: 'tier3', color: '#9f7aea', atk: 3, def: 17, hp: 0, price: 356, reqLvl: 16, questOnly: false },
+ { id: 'magic_t3_necklace_1', name: 'Amethyst Mana Amulet', slot: 'necklace', cat: 'armours', spec: 'Magic', tier: 'tier3', color: '#9f7aea', atk: 3, def: 12, hp: 46, price: 349, reqLvl: 16, questOnly: false },
+ { id: 'magic_t3_necklace_2', name: 'Amethyst Prism Pendant II', slot: 'necklace', cat: 'armours', spec: 'Magic', tier: 'tier3', color: '#9f7aea', atk: 5, def: 14, hp: 46, price: 400, reqLvl: 16, questOnly: false },
+ { id: 'magic_t3_ring_1', name: 'Amethyst Arcane Ring', slot: 'ring', cat: 'armours', spec: 'Magic', tier: 'tier3', color: '#9f7aea', atk: 3, def: 12, hp: 46, price: 392, reqLvl: 16, questOnly: false },
+ { id: 'magic_t3_ring_2', name: 'Amethyst Mana Band II', slot: 'ring', cat: 'armours', spec: 'Magic', tier: 'tier3', color: '#9f7aea', atk: 5, def: 14, hp: 46, price: 443, reqLvl: 16, questOnly: false },
+ { id: 'mithril_blade', name: 'Mithril Sword', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'tier4', color: '#4ea8de', atk: 75, def: 0, hp: 0, price: 663, reqLvl: 32, questOnly: false },
+ { id: 'melee_t4_mainHand_2', name: 'Mithril Blade II', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'tier4', color: '#4ea8de', atk: 79, def: 0, hp: 0, price: 772, reqLvl: 32, questOnly: false },
+ { id: 'melee_t4_offhand_1', name: 'Mithril Buckler', slot: 'offhand', cat: 'armours', spec: 'Melee', tier: 'tier4', color: '#4ea8de', atk: 4, def: 62, hp: 124, price: 757, reqLvl: 32, questOnly: false },
+ { id: 'melee_t4_offhand_2', name: 'Mithril Parrying Dagger II', slot: 'offhand', cat: 'armours', spec: 'Melee', tier: 'tier4', color: '#4ea8de', atk: 4, def: 66, hp: 124, price: 866, reqLvl: 32, questOnly: false },
+ { id: 'mithril_plate', name: 'Mithril Cuirass', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'tier4', color: '#4ea8de', atk: 2, def: 66, hp: 226, price: 850, reqLvl: 32, questOnly: false },
+ { id: 'melee_t4_chest_2', name: 'Mithril Breastplate II', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'tier4', color: '#4ea8de', atk: 2, def: 70, hp: 226, price: 959, reqLvl: 32, questOnly: false },
+ { id: 'melee_t4_helm_1', name: 'Mithril Helm', slot: 'helm', cat: 'armours', spec: 'Melee', tier: 'tier4', color: '#4ea8de', atk: 0, def: 40, hp: 103, price: 663, reqLvl: 32, questOnly: false },
+ { id: 'melee_t4_helm_2', name: 'Mithril Basinet II', slot: 'helm', cat: 'armours', spec: 'Melee', tier: 'tier4', color: '#4ea8de', atk: 0, def: 42, hp: 103, price: 772, reqLvl: 32, questOnly: false },
+ { id: 'melee_t4_legs_1', name: 'Mithril Greaves', slot: 'legs', cat: 'armours', spec: 'Melee', tier: 'tier4', color: '#4ea8de', atk: 0, def: 40, hp: 103, price: 757, reqLvl: 32, questOnly: false },
+ { id: 'melee_t4_legs_2', name: 'Mithril Cuisses II', slot: 'legs', cat: 'armours', spec: 'Melee', tier: 'tier4', color: '#4ea8de', atk: 0, def: 42, hp: 103, price: 866, reqLvl: 32, questOnly: false },
+ { id: 'melee_t4_boots_1', name: 'Mithril Sabatons', slot: 'boots', cat: 'armours', spec: 'Melee', tier: 'tier4', color: '#4ea8de', atk: 0, def: 31, hp: 93, price: 850, reqLvl: 32, questOnly: false },
+ { id: 'melee_t4_boots_2', name: 'Mithril War Boots II', slot: 'boots', cat: 'armours', spec: 'Melee', tier: 'tier4', color: '#4ea8de', atk: 0, def: 33, hp: 93, price: 959, reqLvl: 32, questOnly: false },
+ { id: 'melee_t4_gloves_1', name: 'Mithril Gauntlets', slot: 'gloves', cat: 'armours', spec: 'Melee', tier: 'tier4', color: '#4ea8de', atk: 4, def: 28, hp: 0, price: 663, reqLvl: 32, questOnly: false },
+ { id: 'melee_t4_gloves_2', name: 'Mithril Bracers II', slot: 'gloves', cat: 'armours', spec: 'Melee', tier: 'tier4', color: '#4ea8de', atk: 4, def: 30, hp: 0, price: 772, reqLvl: 32, questOnly: false },
+ { id: 'melee_t4_necklace_1', name: 'Mithril Torc', slot: 'necklace', cat: 'armours', spec: 'Melee', tier: 'tier4', color: '#4ea8de', atk: 4, def: 22, hp: 83, price: 757, reqLvl: 32, questOnly: false },
+ { id: 'melee_t4_necklace_2', name: 'Mithril Medallion II', slot: 'necklace', cat: 'armours', spec: 'Melee', tier: 'tier4', color: '#4ea8de', atk: 6, def: 24, hp: 83, price: 866, reqLvl: 32, questOnly: false },
+ { id: 'melee_t4_ring_1', name: 'Mithril Signet', slot: 'ring', cat: 'armours', spec: 'Melee', tier: 'tier4', color: '#4ea8de', atk: 4, def: 22, hp: 83, price: 850, reqLvl: 32, questOnly: false },
+ { id: 'melee_t4_ring_2', name: 'Mithril Band II', slot: 'ring', cat: 'armours', spec: 'Melee', tier: 'tier4', color: '#4ea8de', atk: 6, def: 24, hp: 83, price: 959, reqLvl: 32, questOnly: false },
+ { id: 'defense_t4_mainHand_1', name: 'Mithril Mace', slot: 'mainHand', cat: 'weapons', spec: 'Defense', tier: 'tier4', color: '#3b82f6', atk: 75, def: 2, hp: 0, price: 663, reqLvl: 32, questOnly: false },
+ { id: 'defense_t4_mainHand_2', name: 'Mithril Warhammer II', slot: 'mainHand', cat: 'weapons', spec: 'Defense', tier: 'tier4', color: '#3b82f6', atk: 79, def: 2, hp: 0, price: 772, reqLvl: 32, questOnly: false },
+ { id: 'defense_t4_offhand_1', name: 'Mithril Shield', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'tier4', color: '#3b82f6', atk: 0, def: 62, hp: 124, price: 757, reqLvl: 32, questOnly: false },
+ { id: 'defense_t4_offhand_2', name: 'Mithril Tower Shield II', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'tier4', color: '#3b82f6', atk: 0, def: 66, hp: 124, price: 866, reqLvl: 32, questOnly: false },
+ { id: 'defense_t4_chest_1', name: 'Mithril Bulwark Plate', slot: 'chest', cat: 'armours', spec: 'Defense', tier: 'tier4', color: '#3b82f6', atk: 2, def: 66, hp: 226, price: 850, reqLvl: 32, questOnly: false },
+ { id: 'defense_t4_chest_2', name: 'Mithril Bastion Mail II', slot: 'chest', cat: 'armours', spec: 'Defense', tier: 'tier4', color: '#3b82f6', atk: 2, def: 70, hp: 226, price: 959, reqLvl: 32, questOnly: false },
+ { id: 'defense_t4_helm_1', name: 'Mithril Barbute', slot: 'helm', cat: 'armours', spec: 'Defense', tier: 'tier4', color: '#3b82f6', atk: 0, def: 40, hp: 103, price: 663, reqLvl: 32, questOnly: false },
+ { id: 'defense_t4_helm_2', name: 'Mithril Warden Helm II', slot: 'helm', cat: 'armours', spec: 'Defense', tier: 'tier4', color: '#3b82f6', atk: 0, def: 42, hp: 103, price: 772, reqLvl: 32, questOnly: false },
+ { id: 'defense_t4_legs_1', name: 'Mithril Bastion Greaves', slot: 'legs', cat: 'armours', spec: 'Defense', tier: 'tier4', color: '#3b82f6', atk: 0, def: 40, hp: 103, price: 757, reqLvl: 32, questOnly: false },
+ { id: 'defense_t4_legs_2', name: 'Mithril Warden Tassets II', slot: 'legs', cat: 'armours', spec: 'Defense', tier: 'tier4', color: '#3b82f6', atk: 0, def: 42, hp: 103, price: 866, reqLvl: 32, questOnly: false },
+ { id: 'defense_t4_boots_1', name: 'Mithril Bastion Boots', slot: 'boots', cat: 'armours', spec: 'Defense', tier: 'tier4', color: '#3b82f6', atk: 0, def: 31, hp: 93, price: 850, reqLvl: 32, questOnly: false },
+ { id: 'defense_t4_boots_2', name: 'Mithril Anchor Boots II', slot: 'boots', cat: 'armours', spec: 'Defense', tier: 'tier4', color: '#3b82f6', atk: 0, def: 33, hp: 93, price: 959, reqLvl: 32, questOnly: false },
+ { id: 'defense_t4_gloves_1', name: 'Mithril Bastion Gloves', slot: 'gloves', cat: 'armours', spec: 'Defense', tier: 'tier4', color: '#3b82f6', atk: 2, def: 28, hp: 0, price: 663, reqLvl: 32, questOnly: false },
+ { id: 'defense_t4_gloves_2', name: 'Mithril Shield Gauntlets II', slot: 'gloves', cat: 'armours', spec: 'Defense', tier: 'tier4', color: '#3b82f6', atk: 2, def: 30, hp: 0, price: 772, reqLvl: 32, questOnly: false },
+ { id: 'defense_t4_necklace_1', name: 'Mithril Aegis Pendant', slot: 'necklace', cat: 'armours', spec: 'Defense', tier: 'tier4', color: '#3b82f6', atk: 4, def: 22, hp: 83, price: 757, reqLvl: 32, questOnly: false },
+ { id: 'defense_t4_necklace_2', name: 'Mithril Warden Charm II', slot: 'necklace', cat: 'armours', spec: 'Defense', tier: 'tier4', color: '#3b82f6', atk: 6, def: 24, hp: 83, price: 866, reqLvl: 32, questOnly: false },
+ { id: 'defense_t4_ring_1', name: 'Mithril Bastion Ring', slot: 'ring', cat: 'armours', spec: 'Defense', tier: 'tier4', color: '#3b82f6', atk: 4, def: 22, hp: 83, price: 850, reqLvl: 32, questOnly: false },
+ { id: 'defense_t4_ring_2', name: 'Mithril Aegis Band II', slot: 'ring', cat: 'armours', spec: 'Defense', tier: 'tier4', color: '#3b82f6', atk: 6, def: 24, hp: 83, price: 959, reqLvl: 32, questOnly: false },
+ { id: 'mithril_bow', name: 'Elderwood Bow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'tier4', color: '#52b788', atk: 75, def: 0, hp: 0, price: 663, reqLvl: 32, questOnly: false },
+ { id: 'ranged_t4_mainHand_2', name: 'Elderwood Longbow II', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'tier4', color: '#52b788', atk: 79, def: 0, hp: 0, price: 772, reqLvl: 32, questOnly: false },
+ { id: 'ranged_t4_offhand_1', name: 'Scale Quiver', slot: 'offhand', cat: 'armours', spec: 'Ranged', tier: 'tier4', color: '#52b788', atk: 4, def: 62, hp: 124, price: 757, reqLvl: 32, questOnly: false },
+ { id: 'ranged_t4_offhand_2', name: 'Scale Bolt Case II', slot: 'offhand', cat: 'armours', spec: 'Ranged', tier: 'tier4', color: '#52b788', atk: 4, def: 66, hp: 124, price: 866, reqLvl: 32, questOnly: false },
+ { id: 'ranged_t4_chest_1', name: 'Scale Jerkin', slot: 'chest', cat: 'armours', spec: 'Ranged', tier: 'tier4', color: '#52b788', atk: 2, def: 66, hp: 226, price: 850, reqLvl: 32, questOnly: false },
+ { id: 'ranged_t4_chest_2', name: 'Scale Ranger Tunic II', slot: 'chest', cat: 'armours', spec: 'Ranged', tier: 'tier4', color: '#52b788', atk: 2, def: 70, hp: 226, price: 959, reqLvl: 32, questOnly: false },
+ { id: 'ranged_t4_helm_1', name: 'Scale Hood', slot: 'helm', cat: 'armours', spec: 'Ranged', tier: 'tier4', color: '#52b788', atk: 0, def: 40, hp: 103, price: 663, reqLvl: 32, questOnly: false },
+ { id: 'ranged_t4_helm_2', name: 'Scale Tracker Cowl II', slot: 'helm', cat: 'armours', spec: 'Ranged', tier: 'tier4', color: '#52b788', atk: 0, def: 42, hp: 103, price: 772, reqLvl: 32, questOnly: false },
+ { id: 'ranged_t4_legs_1', name: 'Scale Ranger Hose', slot: 'legs', cat: 'armours', spec: 'Ranged', tier: 'tier4', color: '#52b788', atk: 0, def: 40, hp: 103, price: 757, reqLvl: 32, questOnly: false },
+ { id: 'ranged_t4_legs_2', name: 'Scale Stride Breeches II', slot: 'legs', cat: 'armours', spec: 'Ranged', tier: 'tier4', color: '#52b788', atk: 0, def: 42, hp: 103, price: 866, reqLvl: 32, questOnly: false },
+ { id: 'ranged_t4_boots_1', name: 'Scale Scout Boots', slot: 'boots', cat: 'armours', spec: 'Ranged', tier: 'tier4', color: '#52b788', atk: 0, def: 31, hp: 93, price: 850, reqLvl: 32, questOnly: false },
+ { id: 'ranged_t4_boots_2', name: 'Scale Trail Striders II', slot: 'boots', cat: 'armours', spec: 'Ranged', tier: 'tier4', color: '#52b788', atk: 0, def: 33, hp: 93, price: 959, reqLvl: 32, questOnly: false },
+ { id: 'ranged_t4_gloves_1', name: 'Scale Archer Bracers', slot: 'gloves', cat: 'armours', spec: 'Ranged', tier: 'tier4', color: '#52b788', atk: 4, def: 28, hp: 0, price: 663, reqLvl: 32, questOnly: false },
+ { id: 'ranged_t4_gloves_2', name: 'Scale Draw Gloves II', slot: 'gloves', cat: 'armours', spec: 'Ranged', tier: 'tier4', color: '#52b788', atk: 4, def: 30, hp: 0, price: 772, reqLvl: 32, questOnly: false },
+ { id: 'ranged_t4_necklace_1', name: 'Emerald Feather Charm', slot: 'necklace', cat: 'armours', spec: 'Ranged', tier: 'tier4', color: '#52b788', atk: 4, def: 22, hp: 83, price: 757, reqLvl: 32, questOnly: false },
+ { id: 'ranged_t4_necklace_2', name: 'Emerald Hawk Amulet II', slot: 'necklace', cat: 'armours', spec: 'Ranged', tier: 'tier4', color: '#52b788', atk: 6, def: 24, hp: 83, price: 866, reqLvl: 32, questOnly: false },
+ { id: 'ranged_t4_ring_1', name: 'Emerald Hawk Ring', slot: 'ring', cat: 'armours', spec: 'Ranged', tier: 'tier4', color: '#52b788', atk: 4, def: 22, hp: 83, price: 850, reqLvl: 32, questOnly: false },
+ { id: 'ranged_t4_ring_2', name: 'Emerald Sight Band II', slot: 'ring', cat: 'armours', spec: 'Ranged', tier: 'tier4', color: '#52b788', atk: 6, def: 24, hp: 83, price: 959, reqLvl: 32, questOnly: false },
+ { id: 'magic_t4_mainHand_1', name: 'Arcane Staff', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'tier4', color: '#38bdf8', atk: 75, def: 0, hp: 8, price: 663, reqLvl: 32, questOnly: false },
+ { id: 'magic_t4_mainHand_2', name: 'Arcane Wand II', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'tier4', color: '#38bdf8', atk: 79, def: 0, hp: 8, price: 772, reqLvl: 32, questOnly: false },
+ { id: 'magic_t4_offhand_1', name: 'Gilded Grimoire', slot: 'offhand', cat: 'armours', spec: 'Magic', tier: 'tier4', color: '#38bdf8', atk: 0, def: 62, hp: 124, price: 757, reqLvl: 32, questOnly: false },
+ { id: 'magic_t4_offhand_2', name: 'Gilded Focus Orb II', slot: 'offhand', cat: 'armours', spec: 'Magic', tier: 'tier4', color: '#38bdf8', atk: 0, def: 66, hp: 124, price: 866, reqLvl: 32, questOnly: false },
+ { id: 'mithril_robes', name: 'Enchanted Robes', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'tier4', color: '#38bdf8', atk: 4, def: 66, hp: 226, price: 850, reqLvl: 32, questOnly: false },
+ { id: 'magic_t4_chest_2', name: 'Enchanted Vestments II', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'tier4', color: '#38bdf8', atk: 4, def: 70, hp: 226, price: 959, reqLvl: 32, questOnly: false },
+ { id: 'magic_t4_helm_1', name: 'Enchanted Circlet', slot: 'helm', cat: 'armours', spec: 'Magic', tier: 'tier4', color: '#38bdf8', atk: 2, def: 40, hp: 103, price: 663, reqLvl: 32, questOnly: false },
+ { id: 'magic_t4_helm_2', name: 'Enchanted Wizard Hat II', slot: 'helm', cat: 'armours', spec: 'Magic', tier: 'tier4', color: '#38bdf8', atk: 2, def: 42, hp: 103, price: 772, reqLvl: 32, questOnly: false },
+ { id: 'magic_t4_legs_1', name: 'Enchanted Leggings', slot: 'legs', cat: 'armours', spec: 'Magic', tier: 'tier4', color: '#38bdf8', atk: 2, def: 40, hp: 103, price: 757, reqLvl: 32, questOnly: false },
+ { id: 'magic_t4_legs_2', name: 'Enchanted Arcane Hose II', slot: 'legs', cat: 'armours', spec: 'Magic', tier: 'tier4', color: '#38bdf8', atk: 2, def: 42, hp: 103, price: 866, reqLvl: 32, questOnly: false },
+ { id: 'magic_t4_boots_1', name: 'Enchanted Slippers', slot: 'boots', cat: 'armours', spec: 'Magic', tier: 'tier4', color: '#38bdf8', atk: 0, def: 31, hp: 93, price: 850, reqLvl: 32, questOnly: false },
+ { id: 'magic_t4_boots_2', name: 'Enchanted Astral Boots II', slot: 'boots', cat: 'armours', spec: 'Magic', tier: 'tier4', color: '#38bdf8', atk: 0, def: 33, hp: 93, price: 959, reqLvl: 32, questOnly: false },
+ { id: 'magic_t4_gloves_1', name: 'Enchanted Spell Gloves', slot: 'gloves', cat: 'armours', spec: 'Magic', tier: 'tier4', color: '#38bdf8', atk: 4, def: 28, hp: 0, price: 663, reqLvl: 32, questOnly: false },
+ { id: 'magic_t4_gloves_2', name: 'Enchanted Rune Cuffs II', slot: 'gloves', cat: 'armours', spec: 'Magic', tier: 'tier4', color: '#38bdf8', atk: 4, def: 30, hp: 0, price: 772, reqLvl: 32, questOnly: false },
+ { id: 'magic_t4_necklace_1', name: 'Aether Mana Amulet', slot: 'necklace', cat: 'armours', spec: 'Magic', tier: 'tier4', color: '#38bdf8', atk: 4, def: 22, hp: 83, price: 757, reqLvl: 32, questOnly: false },
+ { id: 'magic_t4_necklace_2', name: 'Aether Prism Pendant II', slot: 'necklace', cat: 'armours', spec: 'Magic', tier: 'tier4', color: '#38bdf8', atk: 6, def: 24, hp: 83, price: 866, reqLvl: 32, questOnly: false },
+ { id: 'magic_t4_ring_1', name: 'Aether Arcane Ring', slot: 'ring', cat: 'armours', spec: 'Magic', tier: 'tier4', color: '#38bdf8', atk: 4, def: 22, hp: 83, price: 850, reqLvl: 32, questOnly: false },
+ { id: 'magic_t4_ring_2', name: 'Aether Mana Band II', slot: 'ring', cat: 'armours', spec: 'Magic', tier: 'tier4', color: '#38bdf8', atk: 6, def: 24, hp: 83, price: 959, reqLvl: 32, questOnly: false },
+ { id: 'melee_t5_mainHand_1', name: 'Runite Sword', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'tier5', color: '#38b2ac', atk: 130, def: 0, hp: 0, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'melee_t5_mainHand_2', name: 'Runite Blade II', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'tier5', color: '#38b2ac', atk: 134, def: 0, hp: 0, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'melee_t5_offhand_1', name: 'Runite Buckler', slot: 'offhand', cat: 'armours', spec: 'Melee', tier: 'tier5', color: '#38b2ac', atk: 4, def: 105, hp: 214, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'melee_t5_offhand_2', name: 'Runite Parrying Dagger II', slot: 'offhand', cat: 'armours', spec: 'Melee', tier: 'tier5', color: '#38b2ac', atk: 4, def: 109, hp: 214, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'melee_t5_chest_1', name: 'Runite Cuirass', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'tier5', color: '#38b2ac', atk: 2, def: 109, hp: 378, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'melee_t5_chest_2', name: 'Runite Breastplate II', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'tier5', color: '#38b2ac', atk: 2, def: 113, hp: 378, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'melee_t5_helm_1', name: 'Runite Helm', slot: 'helm', cat: 'armours', spec: 'Melee', tier: 'tier5', color: '#38b2ac', atk: 0, def: 68, hp: 178, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'melee_t5_helm_2', name: 'Runite Basinet II', slot: 'helm', cat: 'armours', spec: 'Melee', tier: 'tier5', color: '#38b2ac', atk: 0, def: 70, hp: 178, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'melee_t5_legs_1', name: 'Runite Greaves', slot: 'legs', cat: 'armours', spec: 'Melee', tier: 'tier5', color: '#38b2ac', atk: 0, def: 68, hp: 178, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'melee_t5_legs_2', name: 'Runite Cuisses II', slot: 'legs', cat: 'armours', spec: 'Melee', tier: 'tier5', color: '#38b2ac', atk: 0, def: 70, hp: 178, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'melee_t5_boots_1', name: 'Runite Sabatons', slot: 'boots', cat: 'armours', spec: 'Melee', tier: 'tier5', color: '#38b2ac', atk: 0, def: 52, hp: 161, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'melee_t5_boots_2', name: 'Runite War Boots II', slot: 'boots', cat: 'armours', spec: 'Melee', tier: 'tier5', color: '#38b2ac', atk: 0, def: 55, hp: 161, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'melee_t5_gloves_1', name: 'Runite Gauntlets', slot: 'gloves', cat: 'armours', spec: 'Melee', tier: 'tier5', color: '#38b2ac', atk: 4, def: 47, hp: 0, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'melee_t5_gloves_2', name: 'Runite Bracers II', slot: 'gloves', cat: 'armours', spec: 'Melee', tier: 'tier5', color: '#38b2ac', atk: 4, def: 49, hp: 0, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'melee_t5_necklace_1', name: 'Gold Torc', slot: 'necklace', cat: 'armours', spec: 'Melee', tier: 'tier5', color: '#38b2ac', atk: 4, def: 37, hp: 143, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'melee_t5_necklace_2', name: 'Gold Medallion II', slot: 'necklace', cat: 'armours', spec: 'Melee', tier: 'tier5', color: '#38b2ac', atk: 6, def: 39, hp: 143, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'melee_t5_ring_1', name: 'Gold Signet', slot: 'ring', cat: 'armours', spec: 'Melee', tier: 'tier5', color: '#38b2ac', atk: 4, def: 37, hp: 143, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'melee_t5_ring_2', name: 'Gold Band II', slot: 'ring', cat: 'armours', spec: 'Melee', tier: 'tier5', color: '#38b2ac', atk: 6, def: 39, hp: 143, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'defense_t5_mainHand_1', name: 'Runite Mace', slot: 'mainHand', cat: 'weapons', spec: 'Defense', tier: 'tier5', color: '#2dd4bf', atk: 130, def: 2, hp: 0, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'defense_t5_mainHand_2', name: 'Runite Warhammer II', slot: 'mainHand', cat: 'weapons', spec: 'Defense', tier: 'tier5', color: '#2dd4bf', atk: 134, def: 2, hp: 0, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'defense_t5_offhand_1', name: 'Runite Shield', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'tier5', color: '#2dd4bf', atk: 0, def: 105, hp: 214, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'defense_t5_offhand_2', name: 'Runite Tower Shield II', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'tier5', color: '#2dd4bf', atk: 0, def: 109, hp: 214, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'defense_t5_chest_1', name: 'Runite Bulwark Plate', slot: 'chest', cat: 'armours', spec: 'Defense', tier: 'tier5', color: '#2dd4bf', atk: 2, def: 109, hp: 378, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'defense_t5_chest_2', name: 'Runite Bastion Mail II', slot: 'chest', cat: 'armours', spec: 'Defense', tier: 'tier5', color: '#2dd4bf', atk: 2, def: 113, hp: 378, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'defense_t5_helm_1', name: 'Runite Barbute', slot: 'helm', cat: 'armours', spec: 'Defense', tier: 'tier5', color: '#2dd4bf', atk: 0, def: 68, hp: 178, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'defense_t5_helm_2', name: 'Runite Warden Helm II', slot: 'helm', cat: 'armours', spec: 'Defense', tier: 'tier5', color: '#2dd4bf', atk: 0, def: 70, hp: 178, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'defense_t5_legs_1', name: 'Runite Bastion Greaves', slot: 'legs', cat: 'armours', spec: 'Defense', tier: 'tier5', color: '#2dd4bf', atk: 0, def: 68, hp: 178, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'defense_t5_legs_2', name: 'Runite Warden Tassets II', slot: 'legs', cat: 'armours', spec: 'Defense', tier: 'tier5', color: '#2dd4bf', atk: 0, def: 70, hp: 178, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'defense_t5_boots_1', name: 'Runite Bastion Boots', slot: 'boots', cat: 'armours', spec: 'Defense', tier: 'tier5', color: '#2dd4bf', atk: 0, def: 52, hp: 161, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'defense_t5_boots_2', name: 'Runite Anchor Boots II', slot: 'boots', cat: 'armours', spec: 'Defense', tier: 'tier5', color: '#2dd4bf', atk: 0, def: 55, hp: 161, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'defense_t5_gloves_1', name: 'Runite Bastion Gloves', slot: 'gloves', cat: 'armours', spec: 'Defense', tier: 'tier5', color: '#2dd4bf', atk: 2, def: 47, hp: 0, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'defense_t5_gloves_2', name: 'Runite Shield Gauntlets II', slot: 'gloves', cat: 'armours', spec: 'Defense', tier: 'tier5', color: '#2dd4bf', atk: 2, def: 49, hp: 0, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'defense_t5_necklace_1', name: 'Gold Aegis Pendant', slot: 'necklace', cat: 'armours', spec: 'Defense', tier: 'tier5', color: '#2dd4bf', atk: 4, def: 37, hp: 143, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'defense_t5_necklace_2', name: 'Gold Warden Charm II', slot: 'necklace', cat: 'armours', spec: 'Defense', tier: 'tier5', color: '#2dd4bf', atk: 6, def: 39, hp: 143, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'defense_t5_ring_1', name: 'Gold Bastion Ring', slot: 'ring', cat: 'armours', spec: 'Defense', tier: 'tier5', color: '#2dd4bf', atk: 4, def: 37, hp: 143, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'defense_t5_ring_2', name: 'Gold Aegis Band II', slot: 'ring', cat: 'armours', spec: 'Defense', tier: 'tier5', color: '#2dd4bf', atk: 6, def: 39, hp: 143, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'ranged_t5_mainHand_1', name: 'Dragonwood Bow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'tier5', color: '#9b2c2c', atk: 130, def: 0, hp: 0, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'ranged_t5_mainHand_2', name: 'Dragonwood Longbow II', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'tier5', color: '#9b2c2c', atk: 134, def: 0, hp: 0, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'ranged_t5_offhand_1', name: 'Dragonhide Quiver', slot: 'offhand', cat: 'armours', spec: 'Ranged', tier: 'tier5', color: '#9b2c2c', atk: 4, def: 105, hp: 214, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'ranged_t5_offhand_2', name: 'Dragonhide Bolt Case II', slot: 'offhand', cat: 'armours', spec: 'Ranged', tier: 'tier5', color: '#9b2c2c', atk: 4, def: 109, hp: 214, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'ranged_t5_chest_1', name: 'Dragonhide Jerkin', slot: 'chest', cat: 'armours', spec: 'Ranged', tier: 'tier5', color: '#9b2c2c', atk: 2, def: 109, hp: 378, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'ranged_t5_chest_2', name: 'Dragonhide Ranger Tunic II', slot: 'chest', cat: 'armours', spec: 'Ranged', tier: 'tier5', color: '#9b2c2c', atk: 2, def: 113, hp: 378, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'ranged_t5_helm_1', name: 'Dragonhide Hood', slot: 'helm', cat: 'armours', spec: 'Ranged', tier: 'tier5', color: '#9b2c2c', atk: 0, def: 68, hp: 178, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'ranged_t5_helm_2', name: 'Dragonhide Tracker Cowl II', slot: 'helm', cat: 'armours', spec: 'Ranged', tier: 'tier5', color: '#9b2c2c', atk: 0, def: 70, hp: 178, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'ranged_t5_legs_1', name: 'Dragonhide Ranger Hose', slot: 'legs', cat: 'armours', spec: 'Ranged', tier: 'tier5', color: '#9b2c2c', atk: 0, def: 68, hp: 178, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'ranged_t5_legs_2', name: 'Dragonhide Stride Breeches II', slot: 'legs', cat: 'armours', spec: 'Ranged', tier: 'tier5', color: '#9b2c2c', atk: 0, def: 70, hp: 178, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'ranged_t5_boots_1', name: 'Dragonhide Scout Boots', slot: 'boots', cat: 'armours', spec: 'Ranged', tier: 'tier5', color: '#9b2c2c', atk: 0, def: 52, hp: 161, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'ranged_t5_boots_2', name: 'Dragonhide Trail Striders II', slot: 'boots', cat: 'armours', spec: 'Ranged', tier: 'tier5', color: '#9b2c2c', atk: 0, def: 55, hp: 161, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'ranged_t5_gloves_1', name: 'Dragonhide Archer Bracers', slot: 'gloves', cat: 'armours', spec: 'Ranged', tier: 'tier5', color: '#9b2c2c', atk: 4, def: 47, hp: 0, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'ranged_t5_gloves_2', name: 'Dragonhide Draw Gloves II', slot: 'gloves', cat: 'armours', spec: 'Ranged', tier: 'tier5', color: '#9b2c2c', atk: 4, def: 49, hp: 0, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'ranged_t5_necklace_1', name: 'Opal Feather Charm', slot: 'necklace', cat: 'armours', spec: 'Ranged', tier: 'tier5', color: '#9b2c2c', atk: 4, def: 37, hp: 143, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'ranged_t5_necklace_2', name: 'Opal Hawk Amulet II', slot: 'necklace', cat: 'armours', spec: 'Ranged', tier: 'tier5', color: '#9b2c2c', atk: 6, def: 39, hp: 143, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'ranged_t5_ring_1', name: 'Opal Hawk Ring', slot: 'ring', cat: 'armours', spec: 'Ranged', tier: 'tier5', color: '#9b2c2c', atk: 4, def: 37, hp: 143, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'ranged_t5_ring_2', name: 'Opal Sight Band II', slot: 'ring', cat: 'armours', spec: 'Ranged', tier: 'tier5', color: '#9b2c2c', atk: 6, def: 39, hp: 143, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'magic_t5_mainHand_1', name: 'Runic Staff', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'tier5', color: '#38b2ac', atk: 130, def: 0, hp: 8, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'magic_t5_mainHand_2', name: 'Runic Wand II', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'tier5', color: '#38b2ac', atk: 134, def: 0, hp: 8, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'magic_t5_offhand_1', name: 'Runic Grimoire', slot: 'offhand', cat: 'armours', spec: 'Magic', tier: 'tier5', color: '#38b2ac', atk: 0, def: 105, hp: 214, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'magic_t5_offhand_2', name: 'Runic Focus Orb II', slot: 'offhand', cat: 'armours', spec: 'Magic', tier: 'tier5', color: '#38b2ac', atk: 0, def: 109, hp: 214, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'magic_t5_chest_1', name: 'Runic Robes', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'tier5', color: '#38b2ac', atk: 4, def: 109, hp: 378, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'magic_t5_chest_2', name: 'Runic Vestments II', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'tier5', color: '#38b2ac', atk: 4, def: 113, hp: 378, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'magic_t5_helm_1', name: 'Runic Circlet', slot: 'helm', cat: 'armours', spec: 'Magic', tier: 'tier5', color: '#38b2ac', atk: 2, def: 68, hp: 178, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'magic_t5_helm_2', name: 'Runic Wizard Hat II', slot: 'helm', cat: 'armours', spec: 'Magic', tier: 'tier5', color: '#38b2ac', atk: 2, def: 70, hp: 178, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'magic_t5_legs_1', name: 'Runic Leggings', slot: 'legs', cat: 'armours', spec: 'Magic', tier: 'tier5', color: '#38b2ac', atk: 2, def: 68, hp: 178, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'magic_t5_legs_2', name: 'Runic Arcane Hose II', slot: 'legs', cat: 'armours', spec: 'Magic', tier: 'tier5', color: '#38b2ac', atk: 2, def: 70, hp: 178, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'magic_t5_boots_1', name: 'Runic Slippers', slot: 'boots', cat: 'armours', spec: 'Magic', tier: 'tier5', color: '#38b2ac', atk: 0, def: 52, hp: 161, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'magic_t5_boots_2', name: 'Runic Astral Boots II', slot: 'boots', cat: 'armours', spec: 'Magic', tier: 'tier5', color: '#38b2ac', atk: 0, def: 55, hp: 161, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'magic_t5_gloves_1', name: 'Runic Spell Gloves', slot: 'gloves', cat: 'armours', spec: 'Magic', tier: 'tier5', color: '#38b2ac', atk: 4, def: 47, hp: 0, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'magic_t5_gloves_2', name: 'Runic Rune Cuffs II', slot: 'gloves', cat: 'armours', spec: 'Magic', tier: 'tier5', color: '#38b2ac', atk: 4, def: 49, hp: 0, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'magic_t5_necklace_1', name: 'Starlight Mana Amulet', slot: 'necklace', cat: 'armours', spec: 'Magic', tier: 'tier5', color: '#38b2ac', atk: 4, def: 37, hp: 143, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'magic_t5_necklace_2', name: 'Starlight Prism Pendant II', slot: 'necklace', cat: 'armours', spec: 'Magic', tier: 'tier5', color: '#38b2ac', atk: 6, def: 39, hp: 143, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'magic_t5_ring_1', name: 'Starlight Arcane Ring', slot: 'ring', cat: 'armours', spec: 'Magic', tier: 'tier5', color: '#38b2ac', atk: 4, def: 37, hp: 143, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'magic_t5_ring_2', name: 'Starlight Mana Band II', slot: 'ring', cat: 'armours', spec: 'Magic', tier: 'tier5', color: '#38b2ac', atk: 6, def: 39, hp: 143, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'melee_t6_mainHand_1', name: 'Dragon Sword', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'tier6', color: '#d94336', atk: 204, def: 0, hp: 0, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'melee_t6_mainHand_2', name: 'Dragon Blade II', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'tier6', color: '#d94336', atk: 209, def: 0, hp: 0, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'melee_t6_offhand_1', name: 'Dragon Buckler', slot: 'offhand', cat: 'armours', spec: 'Melee', tier: 'tier6', color: '#d94336', atk: 5, def: 167, hp: 348, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'melee_t6_offhand_2', name: 'Dragon Parrying Dagger II', slot: 'offhand', cat: 'armours', spec: 'Melee', tier: 'tier6', color: '#d94336', atk: 5, def: 172, hp: 348, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'melee_t6_chest_1', name: 'Dragon Cuirass', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'tier6', color: '#d94336', atk: 2, def: 172, hp: 603, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'melee_t6_chest_2', name: 'Dragon Breastplate II', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'tier6', color: '#d94336', atk: 2, def: 176, hp: 603, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'melee_t6_helm_1', name: 'Dragon Helm', slot: 'helm', cat: 'armours', spec: 'Melee', tier: 'tier6', color: '#d94336', atk: 0, def: 109, hp: 290, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'melee_t6_helm_2', name: 'Dragon Basinet II', slot: 'helm', cat: 'armours', spec: 'Melee', tier: 'tier6', color: '#d94336', atk: 0, def: 111, hp: 290, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'melee_t6_legs_1', name: 'Dragon Greaves', slot: 'legs', cat: 'armours', spec: 'Melee', tier: 'tier6', color: '#d94336', atk: 0, def: 109, hp: 290, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'melee_t6_legs_2', name: 'Dragon Cuisses II', slot: 'legs', cat: 'armours', spec: 'Melee', tier: 'tier6', color: '#d94336', atk: 0, def: 111, hp: 290, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'melee_t6_boots_1', name: 'Dragon Sabatons', slot: 'boots', cat: 'armours', spec: 'Melee', tier: 'tier6', color: '#d94336', atk: 0, def: 84, hp: 261, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'melee_t6_boots_2', name: 'Dragon War Boots II', slot: 'boots', cat: 'armours', spec: 'Melee', tier: 'tier6', color: '#d94336', atk: 0, def: 86, hp: 261, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'melee_t6_gloves_1', name: 'Dragon Gauntlets', slot: 'gloves', cat: 'armours', spec: 'Melee', tier: 'tier6', color: '#d94336', atk: 5, def: 75, hp: 0, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'melee_t6_gloves_2', name: 'Dragon Bracers II', slot: 'gloves', cat: 'armours', spec: 'Melee', tier: 'tier6', color: '#d94336', atk: 5, def: 77, hp: 0, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'melee_t6_necklace_1', name: 'Ruby Torc', slot: 'necklace', cat: 'armours', spec: 'Melee', tier: 'tier6', color: '#d94336', atk: 5, def: 58, hp: 232, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'melee_t6_necklace_2', name: 'Ruby Medallion II', slot: 'necklace', cat: 'armours', spec: 'Melee', tier: 'tier6', color: '#d94336', atk: 7, def: 61, hp: 232, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'melee_t6_ring_1', name: 'Ruby Signet', slot: 'ring', cat: 'armours', spec: 'Melee', tier: 'tier6', color: '#d94336', atk: 5, def: 58, hp: 232, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'melee_t6_ring_2', name: 'Ruby Band II', slot: 'ring', cat: 'armours', spec: 'Melee', tier: 'tier6', color: '#d94336', atk: 7, def: 61, hp: 232, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'defense_t6_mainHand_1', name: 'Dragon Mace', slot: 'mainHand', cat: 'weapons', spec: 'Defense', tier: 'tier6', color: '#b91c1c', atk: 204, def: 2, hp: 0, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'defense_t6_mainHand_2', name: 'Dragon Warhammer II', slot: 'mainHand', cat: 'weapons', spec: 'Defense', tier: 'tier6', color: '#b91c1c', atk: 209, def: 2, hp: 0, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'defense_t6_offhand_1', name: 'Dragon Shield', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'tier6', color: '#b91c1c', atk: 0, def: 167, hp: 348, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'defense_t6_offhand_2', name: 'Dragon Tower Shield II', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'tier6', color: '#b91c1c', atk: 0, def: 172, hp: 348, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'defense_t6_chest_1', name: 'Dragon Bulwark Plate', slot: 'chest', cat: 'armours', spec: 'Defense', tier: 'tier6', color: '#b91c1c', atk: 2, def: 172, hp: 603, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'defense_t6_chest_2', name: 'Dragon Bastion Mail II', slot: 'chest', cat: 'armours', spec: 'Defense', tier: 'tier6', color: '#b91c1c', atk: 2, def: 176, hp: 603, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'defense_t6_helm_1', name: 'Dragon Barbute', slot: 'helm', cat: 'armours', spec: 'Defense', tier: 'tier6', color: '#b91c1c', atk: 0, def: 109, hp: 290, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'defense_t6_helm_2', name: 'Dragon Warden Helm II', slot: 'helm', cat: 'armours', spec: 'Defense', tier: 'tier6', color: '#b91c1c', atk: 0, def: 111, hp: 290, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'defense_t6_legs_1', name: 'Dragon Bastion Greaves', slot: 'legs', cat: 'armours', spec: 'Defense', tier: 'tier6', color: '#b91c1c', atk: 0, def: 109, hp: 290, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'defense_t6_legs_2', name: 'Dragon Warden Tassets II', slot: 'legs', cat: 'armours', spec: 'Defense', tier: 'tier6', color: '#b91c1c', atk: 0, def: 111, hp: 290, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'defense_t6_boots_1', name: 'Dragon Bastion Boots', slot: 'boots', cat: 'armours', spec: 'Defense', tier: 'tier6', color: '#b91c1c', atk: 0, def: 84, hp: 261, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'defense_t6_boots_2', name: 'Dragon Anchor Boots II', slot: 'boots', cat: 'armours', spec: 'Defense', tier: 'tier6', color: '#b91c1c', atk: 0, def: 86, hp: 261, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'defense_t6_gloves_1', name: 'Dragon Bastion Gloves', slot: 'gloves', cat: 'armours', spec: 'Defense', tier: 'tier6', color: '#b91c1c', atk: 2, def: 75, hp: 0, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'defense_t6_gloves_2', name: 'Dragon Shield Gauntlets II', slot: 'gloves', cat: 'armours', spec: 'Defense', tier: 'tier6', color: '#b91c1c', atk: 2, def: 77, hp: 0, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'defense_t6_necklace_1', name: 'Ruby Aegis Pendant', slot: 'necklace', cat: 'armours', spec: 'Defense', tier: 'tier6', color: '#b91c1c', atk: 5, def: 58, hp: 232, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'defense_t6_necklace_2', name: 'Ruby Warden Charm II', slot: 'necklace', cat: 'armours', spec: 'Defense', tier: 'tier6', color: '#b91c1c', atk: 7, def: 61, hp: 232, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'defense_t6_ring_1', name: 'Ruby Bastion Ring', slot: 'ring', cat: 'armours', spec: 'Defense', tier: 'tier6', color: '#b91c1c', atk: 5, def: 58, hp: 232, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'defense_t6_ring_2', name: 'Ruby Aegis Band II', slot: 'ring', cat: 'armours', spec: 'Defense', tier: 'tier6', color: '#b91c1c', atk: 7, def: 61, hp: 232, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'ranged_t6_mainHand_1', name: 'Wyrmwood Bow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'tier6', color: '#7f1d1d', atk: 204, def: 0, hp: 0, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'ranged_t6_mainHand_2', name: 'Wyrmwood Longbow II', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'tier6', color: '#7f1d1d', atk: 209, def: 0, hp: 0, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'ranged_t6_offhand_1', name: 'Wyrmhide Quiver', slot: 'offhand', cat: 'armours', spec: 'Ranged', tier: 'tier6', color: '#7f1d1d', atk: 5, def: 167, hp: 348, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'ranged_t6_offhand_2', name: 'Wyrmhide Bolt Case II', slot: 'offhand', cat: 'armours', spec: 'Ranged', tier: 'tier6', color: '#7f1d1d', atk: 5, def: 172, hp: 348, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'ranged_t6_chest_1', name: 'Wyrmhide Jerkin', slot: 'chest', cat: 'armours', spec: 'Ranged', tier: 'tier6', color: '#7f1d1d', atk: 2, def: 172, hp: 603, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'ranged_t6_chest_2', name: 'Wyrmhide Ranger Tunic II', slot: 'chest', cat: 'armours', spec: 'Ranged', tier: 'tier6', color: '#7f1d1d', atk: 2, def: 176, hp: 603, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'ranged_t6_helm_1', name: 'Wyrmhide Hood', slot: 'helm', cat: 'armours', spec: 'Ranged', tier: 'tier6', color: '#7f1d1d', atk: 0, def: 109, hp: 290, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'ranged_t6_helm_2', name: 'Wyrmhide Tracker Cowl II', slot: 'helm', cat: 'armours', spec: 'Ranged', tier: 'tier6', color: '#7f1d1d', atk: 0, def: 111, hp: 290, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'ranged_t6_legs_1', name: 'Wyrmhide Ranger Hose', slot: 'legs', cat: 'armours', spec: 'Ranged', tier: 'tier6', color: '#7f1d1d', atk: 0, def: 109, hp: 290, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'ranged_t6_legs_2', name: 'Wyrmhide Stride Breeches II', slot: 'legs', cat: 'armours', spec: 'Ranged', tier: 'tier6', color: '#7f1d1d', atk: 0, def: 111, hp: 290, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'ranged_t6_boots_1', name: 'Wyrmhide Scout Boots', slot: 'boots', cat: 'armours', spec: 'Ranged', tier: 'tier6', color: '#7f1d1d', atk: 0, def: 84, hp: 261, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'ranged_t6_boots_2', name: 'Wyrmhide Trail Striders II', slot: 'boots', cat: 'armours', spec: 'Ranged', tier: 'tier6', color: '#7f1d1d', atk: 0, def: 86, hp: 261, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'ranged_t6_gloves_1', name: 'Wyrmhide Archer Bracers', slot: 'gloves', cat: 'armours', spec: 'Ranged', tier: 'tier6', color: '#7f1d1d', atk: 5, def: 75, hp: 0, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'ranged_t6_gloves_2', name: 'Wyrmhide Draw Gloves II', slot: 'gloves', cat: 'armours', spec: 'Ranged', tier: 'tier6', color: '#7f1d1d', atk: 5, def: 77, hp: 0, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'ranged_t6_necklace_1', name: 'Diamond Feather Charm', slot: 'necklace', cat: 'armours', spec: 'Ranged', tier: 'tier6', color: '#7f1d1d', atk: 5, def: 58, hp: 232, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'ranged_t6_necklace_2', name: 'Diamond Hawk Amulet II', slot: 'necklace', cat: 'armours', spec: 'Ranged', tier: 'tier6', color: '#7f1d1d', atk: 7, def: 61, hp: 232, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'ranged_t6_ring_1', name: 'Diamond Hawk Ring', slot: 'ring', cat: 'armours', spec: 'Ranged', tier: 'tier6', color: '#7f1d1d', atk: 5, def: 58, hp: 232, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'ranged_t6_ring_2', name: 'Diamond Sight Band II', slot: 'ring', cat: 'armours', spec: 'Ranged', tier: 'tier6', color: '#7f1d1d', atk: 7, def: 61, hp: 232, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'magic_t6_mainHand_1', name: 'Crystal Staff', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'tier6', color: '#c084fc', atk: 204, def: 0, hp: 9, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'magic_t6_mainHand_2', name: 'Crystal Wand II', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'tier6', color: '#c084fc', atk: 209, def: 0, hp: 9, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'magic_t6_offhand_1', name: 'Crystal Grimoire', slot: 'offhand', cat: 'armours', spec: 'Magic', tier: 'tier6', color: '#c084fc', atk: 0, def: 167, hp: 348, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'magic_t6_offhand_2', name: 'Crystal Focus Orb II', slot: 'offhand', cat: 'armours', spec: 'Magic', tier: 'tier6', color: '#c084fc', atk: 0, def: 172, hp: 348, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'magic_t6_chest_1', name: 'Crystal Robes', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'tier6', color: '#c084fc', atk: 5, def: 172, hp: 603, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'magic_t6_chest_2', name: 'Crystal Vestments II', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'tier6', color: '#c084fc', atk: 5, def: 176, hp: 603, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'magic_t6_helm_1', name: 'Crystal Circlet', slot: 'helm', cat: 'armours', spec: 'Magic', tier: 'tier6', color: '#c084fc', atk: 2, def: 109, hp: 290, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'magic_t6_helm_2', name: 'Crystal Wizard Hat II', slot: 'helm', cat: 'armours', spec: 'Magic', tier: 'tier6', color: '#c084fc', atk: 2, def: 111, hp: 290, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'magic_t6_legs_1', name: 'Crystal Leggings', slot: 'legs', cat: 'armours', spec: 'Magic', tier: 'tier6', color: '#c084fc', atk: 2, def: 109, hp: 290, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'magic_t6_legs_2', name: 'Crystal Arcane Hose II', slot: 'legs', cat: 'armours', spec: 'Magic', tier: 'tier6', color: '#c084fc', atk: 2, def: 111, hp: 290, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'magic_t6_boots_1', name: 'Crystal Slippers', slot: 'boots', cat: 'armours', spec: 'Magic', tier: 'tier6', color: '#c084fc', atk: 0, def: 84, hp: 261, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'magic_t6_boots_2', name: 'Crystal Astral Boots II', slot: 'boots', cat: 'armours', spec: 'Magic', tier: 'tier6', color: '#c084fc', atk: 0, def: 86, hp: 261, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'magic_t6_gloves_1', name: 'Crystal Spell Gloves', slot: 'gloves', cat: 'armours', spec: 'Magic', tier: 'tier6', color: '#c084fc', atk: 5, def: 75, hp: 0, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'magic_t6_gloves_2', name: 'Crystal Rune Cuffs II', slot: 'gloves', cat: 'armours', spec: 'Magic', tier: 'tier6', color: '#c084fc', atk: 5, def: 77, hp: 0, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'magic_t6_necklace_1', name: 'Astral Mana Amulet', slot: 'necklace', cat: 'armours', spec: 'Magic', tier: 'tier6', color: '#c084fc', atk: 5, def: 58, hp: 232, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'magic_t6_necklace_2', name: 'Astral Prism Pendant II', slot: 'necklace', cat: 'armours', spec: 'Magic', tier: 'tier6', color: '#c084fc', atk: 7, def: 61, hp: 232, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'magic_t6_ring_1', name: 'Astral Arcane Ring', slot: 'ring', cat: 'armours', spec: 'Magic', tier: 'tier6', color: '#c084fc', atk: 5, def: 58, hp: 232, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'magic_t6_ring_2', name: 'Astral Mana Band II', slot: 'ring', cat: 'armours', spec: 'Magic', tier: 'tier6', color: '#c084fc', atk: 7, def: 61, hp: 232, price: 0, reqLvl: 75, questOnly: true }
  ];
  const SPEC_SKILLS = {
  Melee: [
@@ -1201,7 +1775,7 @@
  ]},
  { label: 'Tier 4: Levels 72–80', monsters: [
  { id: 'frost_giant', name: 'Frost Giant', level: 72, hp: 4300, atk: 88, xp: 6200, gold: 820, color: '#4d738a' },
- { id: 'abyssal_knight', name: 'Abyssal Knight', level: 80, hp: 6200, atk: 108, xp: 9800, gold: 1180, color: '#47304d' }
+ { id: 'abyssal_knight', name: 'Abyssal Mage', level: 80, hp: 6200, atk: 108, xp: 9800, gold: 1180, color: '#47304d' }
  ]},
  { label: 'Tier 5: Levels 86–120', monsters: [
  { id: 'wyrm', name: 'Elder Wyrm', level: 86, hp: 9600, atk: 138, xp: 18500, gold: 1850, color: '#a8362a' },
@@ -1316,7 +1890,7 @@
  foodCd: 0, hpPotCd: 0, enPotCd: 0, mpPotCd: 0,
  autoRestock: false, autoBuyMinGold: 500, autoBuyEnabled: { food: true, hp: false, en: false, mp: false },
  afkRunning: true, outOfSupplies: false, combatSpeed: 1, turnNumber: 1, turnPhase: 'player', interTurnPause: false, bonusActionUsed: false, activeFighterIdx: 0, lastCastSkillId: {}, selectedCombatMemberId: 'm1',
- gearOpen: false, combatSlotPicker: null, rosterSlotPicker: null, monsterDropdownOpen: false, monsterId: 'goblin', monsterHp: 75,
+ gearOpen: false, suppliesOpen: false, combatSlotPicker: null, rosterSlotPicker: null, monsterDropdownOpen: false, monsterId: 'goblin', monsterHp: 75,
  inventory: ['iron_blade', 'cloth_robes', 'march_boots'],
  treasures: [{ id: 't_goblin_idol', name: 'Gilded Goblin Idol', value: 36 }],
  members: [
@@ -1391,7 +1965,26 @@
  Magic: { label: 'Magic', icon: '🪄' },
  Defense: { label: 'Defense', icon: '🛡' }
  };
- const MATERIALS = ['all','starter','bronze','iron','steel','mithril','runite','dragon','dragonhide','crystal'];
+ const TIER_FILTERS = ['all', 'tier0', 'tier1', 'tier2', 'tier3', 'tier4'];
+ const TIER_FILTER_LABELS = {
+ all: 'All',
+ tier0: 'Tier 0',
+ tier1: 'Tier 1',
+ tier2: 'Tier 2',
+ tier3: 'Tier 3',
+ tier4: 'Tier 4'
+ };
+ const GEAR_TIER_TO_NUM = {
+ tier0: 0, starter: 0,
+ tier1: 1, bronze: 1,
+ tier2: 2, iron: 2,
+ tier3: 3, steel: 3,
+ tier4: 4, mithril: 4,
+ tier5: 5, runite: 5,
+ tier6: 6, dragon: 6, dragonhide: 5, crystal: 6
+ };
+ function getGearTierNum(g) { const t = g && g.tier; return GEAR_TIER_TO_NUM[t] ?? 0; }
+ function getGearTierKey(g) { return 'tier' + getGearTierNum(g); }
  const BIZ_SUB_SKILL = { Hospitality: 'Finance', Craft: 'Logistics', Logistics: 'Craft', Finance: 'Hospitality' };
  const RECRUIT_FIRST = ['Bram','Sera','Torin','Mirelle','Oswin','Rowan','Lyra','Garrick','Tamsin','Alden','Freya','Corvus','Mira','Dorian','Nadia','Halvar','Elowen','Kael','Zara','Fen'];
  const RECRUIT_LAST = ['Ironfoot','Frostveil','Ash','Dawn','Flint','Oakenshield','Thorn','Vane','Briar','Stone','Reed','Waverly','Crag','Ember','Hollow','Swift','Vale','Morrow','Kestrel','Dusk'];
@@ -1480,10 +2073,10 @@
  const spec = (r && r.spec) || 'Melee';
  const purchasable = GEAR_CATALOG.filter(g => !g.questOnly);
  const byTier = {
- commoner: ['starter', 'bronze'],
- apprentice: ['bronze', 'iron'],
- master: ['steel', 'mithril'],
- grandmaster: ['mithril', 'steel']
+ commoner: ['tier0', 'tier1'],
+ apprentice: ['tier1', 'tier2'],
+ master: ['tier3', 'tier4'],
+ grandmaster: ['tier4', 'tier3']
  };
  const tiers = byTier[tier] || ['starter'];
  const pickItem = (slot, preferSpecs) => {
@@ -1581,6 +2174,8 @@
  }
  function renderGearFilterBar(prefix, slotVal, styleVal, matVal) {
  const sm = STYLE_META[styleVal] || STYLE_META.All;
+ const tiers = TIER_FILTERS;
+ const activeTier = TIER_FILTERS.includes(matVal) ? matVal : 'all';
  return `
  <div class="filter-bar">
  <div class="dropdown-wrap">
@@ -1589,12 +2184,8 @@
  ${Object.entries(STYLE_META).map(([k,v])=>`<button type="button" class="dropdown-item" data-set-style="${prefix}" data-val="${k}">${v.icon} ${v.label}</button>`).join('')}
  </div>
  </div>
- <span class="filter-lbl">Material:</span>
- ${MATERIALS.map(m=>`<button type="button" class="btn-xs ${(matVal||'all')===m?'btn-gold':''}" data-set-mat="${prefix}" data-val="${m}">${m}</button>`).join('')}
- </div>
- <div class="sub-tabs">
- <button type="button" class="sub-tab-btn ${(slotVal||'all')==='all'?'active':''}" data-set-slot="${prefix}" data-val="all">All Gear</button>
- ${GEAR_SLOTS.map(s=>`<button type="button" class="sub-tab-btn ${slotVal===s?'active':''}" data-set-slot="${prefix}" data-val="${s}">${SLOT_LABELS[s]}</button>`).join('')}
+ <span class="filter-lbl">Tier:</span>
+ ${tiers.map(t=>`<button type="button" class="btn-xs ${activeTier===t?'btn-gold':''}" data-set-mat="${prefix}" data-val="${t}">${TIER_FILTER_LABELS[t]}</button>`).join('')}
  </div>`;
  }
  function drawSparklineWindow(canvas, history, winLen) {
@@ -1637,7 +2228,7 @@
  });
  }
  function waitMs(ms, epoch) { return new Promise((resolve) => { roundTimerId = setTimeout(() => { roundTimerId = null; resolve(epoch === combatEpoch); }, ms); }); }
- function clearSpriteAnims(...els) { for (const el of els) { if (!el) continue; const t = el.querySelector('.sprite-axis') || el; el.classList.remove('anim-attack-player', 'anim-swing', 'anim-fire', 'anim-spell', 'anim-attack-enemy', 'anim-hurt', 'anim-block', 'anim-dodge'); t.classList.remove('anim-attack-player', 'anim-swing', 'anim-fire', 'anim-spell', 'anim-attack-enemy', 'anim-hurt', 'anim-block', 'anim-dodge', 'anim-death'); el.style.transform = ''; t.style.transform = ''; } }
+ function clearSpriteAnims(...els) { for (const el of els) { if (!el) continue; const t = el.querySelector('.sprite-axis') || el; el.classList.remove('anim-attack-player', 'anim-swing', 'anim-fire', 'anim-spell', 'anim-attack-enemy', 'anim-hurt', 'anim-block', 'anim-dodge'); t.classList.remove('anim-attack-player', 'anim-swing', 'anim-fire', 'anim-spell', 'anim-attack-enemy', 'anim-hurt', 'anim-block', 'anim-dodge', 'anim-death'); el.querySelectorAll('.enemy-weapon, .enemy-head, .enemy-wings').forEach(n => { n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; }); el.style.transform = ''; t.style.transform = ''; } }
  function spawnArenaFloat(side, text, cls, tries) {
  if (!state.settings || !state.settings.floatingNumbers || !text) return;
  const arena = document.getElementById('combatArena') || document.querySelector('#tabContent .arena');
@@ -2288,29 +2879,156 @@
 
  function renderMonsterSvg(m) {
  const c = m.color || '#7a5230';
- const shadow = `<ellipse cx="50" cy="91" rx="31" ry="6.5" fill="rgba(0,0,0,0.5)"/>`;
- if (m.id === 'goblin') {
- return `<svg width="108" height="108" viewBox="0 0 100 100" aria-label="${escapeHtml(m.name)}">${shadow}<rect x="37" y="68" width="9" height="17" rx="2.5" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><rect x="54" y="68" width="9" height="17" rx="2.5" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><path d="M35 81 H48 V86 H35 Z M52 81 H65 V86 H52 Z" fill="#3a2515"/><path d="M31 45 L69 45 L65 72 L35 72 Z" fill="#4a311e" stroke="#1b1410" stroke-width="2.2"/><path d="M32 54 L18 62 L22 68 L36 60 Z" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><path d="M68 54 L82 62 L78 68 L64 60 Z" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><ellipse cx="50" cy="34" rx="17" ry="14.5" fill="${c}" stroke="#1b1410" stroke-width="2.4"/><path d="M33 31 L11 21 L31 40 Z M67 31 L89 21 L69 40 Z" fill="${c}" stroke="#1b1410" stroke-width="2"/><circle cx="43" cy="33" r="4" fill="#e5c675"/><circle cx="57" cy="33" r="4" fill="#e5c675"/><circle cx="43" cy="33" r="1.6" fill="#1b1410"/><circle cx="57" cy="33" r="1.6" fill="#1b1410"/><path d="M39 43 L44 39 L50 43 L56 39 L61 43" fill="none" stroke="#f7f3e8" stroke-width="2.2"/><path d="M21 82 L15 56 C13 48 16 42 22 42 C27 42 29 49 26 58 L25 82 Z" fill="#6b4226" stroke="#1b1410" stroke-width="2" stroke-linejoin="round"/></svg>`;
+ const shadow = `<ellipse cx="52" cy="91" rx="34" ry="6.5" fill="rgba(0,0,0,0.5)"/>`;
+ const cls = `enemy-sprite enemy-${m.id}`;
+
+ if (m.id === 'wolf') {
+ // Quadruped timber wolf facing left toward the hero, with snapping jaw head
+ return `<svg class="${cls}" width="116" height="108" viewBox="0 0 104 100" aria-label="${escapeHtml(m.name)}">
+ ${shadow}
+ <path d="M76 58 Q95 48 97 34 Q88 44 74 50 Z" fill="#5e5852" stroke="#1b1410" stroke-width="2" stroke-linejoin="round"/>
+ <rect x="66" y="64" width="8" height="22" rx="3" fill="#635d56" stroke="#1b1410" stroke-width="1.8"/>
+ <rect x="76" y="62" width="8" height="23" rx="3" fill="#524c46" stroke="#1b1410" stroke-width="1.8"/>
+ <rect x="34" y="65" width="8" height="21" rx="3" fill="#6e675f" stroke="#1b1410" stroke-width="1.8"/>
+ <rect x="44" y="66" width="8" height="21" rx="3" fill="#59534c" stroke="#1b1410" stroke-width="1.8"/>
+ <path d="M26 52 Q48 40 78 48 Q84 60 76 70 L32 69 Q22 62 26 52 Z" fill="${c}" stroke="#1b1410" stroke-width="2.2"/>
+ <path d="M44 52 L54 68 L64 53 Z" fill="#cfc7ba" opacity="0.7"/>
+ <g class="enemy-head">
+ <path d="M35 48 L12 45 L8 54 L22 60 L34 62 L40 52 Z" fill="${c}" stroke="#1b1410" stroke-width="2.2" stroke-linejoin="round"/>
+ <path d="M12 54 L26 57 L22 63 L11 59 Z" fill="#57514b" stroke="#1b1410" stroke-width="1.6"/>
+ <polygon points="15,55 17,59 19,55" fill="#f7f3e8"/>
+ <polygon points="29,34 36,49 26,48" fill="#5e5852" stroke="#1b1410" stroke-width="1.8"/>
+ <polygon points="37,35 43,49 34,49" fill="#8f877d" stroke="#1b1410" stroke-width="1.6"/>
+ <circle cx="24" cy="50" r="2.7" fill="#ff6b6b"/>
+ <circle cx="9" cy="50" r="2.2" fill="#1b1410"/>
+ </g>
+ </svg>`;
  }
- const legs = `<rect x="37" y="69" width="9" height="17" rx="3" fill="${c}" stroke="#1b1410" stroke-width="2"/><rect x="54" y="69" width="9" height="17" rx="3" fill="${c}" stroke="#1b1410" stroke-width="2"/><path d="M35 82 H48 V87 H35 Z M52 82 H65 V87 H52 Z" fill="#2b1e15"/>`;
- const torso = `<path d="M31 46 H69 L65 73 H35 Z" fill="#463225" stroke="#1b1410" stroke-width="2.2"/>`;
- const arms = `<path d="M32 52 L17 65 L22 71 L35 60 Z" fill="${c}" stroke="#1b1410" stroke-width="1.9"/><path d="M68 52 L83 65 L78 71 L65 60 Z" fill="${c}" stroke="#1b1410" stroke-width="1.9"/>`;
+
+ if (m.id === 'drake' || m.id === 'wyrm' || m.id === 'sovereign') {
+ const isSov = m.id === 'sovereign';
+ const isWyrm = m.id === 'wyrm';
+ const wingFill = isSov ? '#5c1414' : (isWyrm ? '#7d261e' : '#4d3363');
+ const bellyFill = isSov ? '#e5c675' : (isWyrm ? '#d98a4e' : '#9f7aea');
+ const hornFill = isSov ? '#ffd966' : '#e5c675';
+ const breathColor = isSov ? '#ffea85' : (isWyrm ? '#ff6b35' : '#b794f4');
+ const svgW = isSov ? 156 : 122;
+ const svgH = isSov ? 140 : 112;
+ const sovCrest = '';
+ return `<svg class="${cls}" width="${svgW}" height="${svgH}" viewBox="0 0 112 104" aria-label="${escapeHtml(m.name)}">
+ ${shadow}
+ <path d="M76 66 Q102 58 106 38 Q96 42 92 52 Q84 46 78 56 Z" fill="${c}" stroke="#1b1410" stroke-width="2" stroke-linejoin="round"/>
+ <g class="enemy-wings">
+ <path d="M58 46 Q88 10 108 22 Q94 42 98 58 Q78 52 64 58 Z" fill="${wingFill}" stroke="#1b1410" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M52 46 Q24 8 6 24 Q20 44 16 60 Q36 52 50 58 Z" fill="${wingFill}" stroke="#1b1410" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M52 48 L22 30 M56 48 L92 28" stroke="${hornFill}" stroke-width="1.5" opacity="0.75"/>
+ </g>
+ <path d="M68 68 L74 88 L84 88 L76 66 Z M42 68 L36 88 L46 88 L50 66 Z" fill="${c}" stroke="#1b1410" stroke-width="2"/>
+ <path d="M36 48 Q58 42 78 56 Q76 74 54 74 Q36 72 36 48 Z" fill="${c}" stroke="#1b1410" stroke-width="2.2"/>
+ <path d="M42 56 Q56 56 66 71 L46 72 Z" fill="${bellyFill}" opacity="0.85"/>
+ <g class="enemy-head">
+ <path d="M44 46 L22 34 L10 42 L14 55 L34 58 L45 55 Z" fill="${c}" stroke="#1b1410" stroke-width="2.2" stroke-linejoin="round"/>
+ <path d="M14 53 L30 55 L26 62 L13 58 Z" fill="${bellyFill}" stroke="#1b1410" stroke-width="1.5"/>
+ <polygon points="34,36 46,16 42,40" fill="${hornFill}" stroke="#1b1410" stroke-width="1.6"/>
+ <polygon points="41,39 54,23 48,43" fill="${hornFill}" stroke="#1b1410" stroke-width="1.6"/>
+ ${sovCrest}
+ <circle cx="24" cy="45" r="3.2" fill="${breathColor}"/>
+ </g>
+ </svg>`;
+ }
+
+ if (m.id === 'goblin') {
+ return `<svg class="${cls}" width="108" height="108" viewBox="0 0 100 100" aria-label="${escapeHtml(m.name)}">${shadow}<rect x="37" y="68" width="9" height="17" rx="2.5" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><rect x="54" y="68" width="9" height="17" rx="2.5" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><path d="M35 81 H48 V86 H35 Z M52 81 H65 V86 H52 Z" fill="#3a2515"/><path d="M31 45 L69 45 L65 72 L35 72 Z" fill="#4a311e" stroke="#1b1410" stroke-width="2.2"/><path d="M32 54 L18 62 L22 68 L36 60 Z" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><path d="M68 54 L82 62 L78 68 L64 60 Z" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><g class="enemy-head"><ellipse cx="50" cy="34" rx="17" ry="14.5" fill="${c}" stroke="#1b1410" stroke-width="2.4"/><path d="M33 31 L11 21 L31 40 Z M67 31 L89 21 L69 40 Z" fill="${c}" stroke="#1b1410" stroke-width="2"/><circle cx="43" cy="33" r="4" fill="#e5c675"/><circle cx="57" cy="33" r="4" fill="#e5c675"/><circle cx="43" cy="33" r="1.6" fill="#1b1410"/><circle cx="57" cy="33" r="1.6" fill="#1b1410"/><path d="M39 43 L44 39 L50 43 L56 39 L61 43" fill="none" stroke="#f7f3e8" stroke-width="2.2"/></g><g class="enemy-weapon enemy-wpn-club"><path d="M21 82 L15 56 C13 48 16 42 22 42 C27 42 29 49 26 58 L25 82 Z" fill="#6b4226" stroke="#1b1410" stroke-width="2" stroke-linejoin="round"/></g></svg>`;
+ }
+
+ if (m.id === 'golem') {
+ return `<svg class="${cls}" width="114" height="110" viewBox="0 0 104 100" aria-label="${escapeHtml(m.name)}">
+ ${shadow}
+ <rect x="28" y="66" width="16" height="22" rx="3" fill="#3f3c42" stroke="#1b1410" stroke-width="2.2"/>
+ <rect x="60" y="66" width="16" height="22" rx="3" fill="#3f3c42" stroke="#1b1410" stroke-width="2.2"/>
+ <path d="M20 26 H84 L78 70 H26 Z" fill="${c}" stroke="#1b1410" stroke-width="2.4"/>
+ <path d="M44 44 L52 38 L60 44 L52 54 Z" fill="#e6a23c" stroke="#1b1410" stroke-width="1.4"/>
+ <g class="enemy-weapon enemy-wpn-club">
+ <rect x="6" y="42" width="18" height="36" rx="4" fill="#5b575e" stroke="#1b1410" stroke-width="2.2"/>
+ <rect x="82" y="42" width="16" height="32" rx="4" fill="#4a464d" stroke="#1b1410" stroke-width="2"/>
+ </g>
+ <g class="enemy-head">
+ <rect x="36" y="14" width="32" height="18" rx="4" fill="#5c5861" stroke="#1b1410" stroke-width="2.2"/>
+ <rect x="41" y="21" width="22" height="5" rx="2" fill="#ff9f43"/>
+ </g>
+ </svg>`;
+ }
+
+ if (m.id === 'bog_troll') {
+ return `<svg class="${cls}" width="114" height="110" viewBox="0 0 104 100" aria-label="${escapeHtml(m.name)}">
+ ${shadow}
+ <rect x="31" y="68" width="14" height="19" rx="4" fill="${c}" stroke="#1b1410" stroke-width="2"/>
+ <rect x="59" y="68" width="14" height="19" rx="4" fill="${c}" stroke="#1b1410" stroke-width="2"/>
+ <path d="M22 44 C20 28 84 28 82 44 L76 74 H28 Z" fill="${c}" stroke="#1b1410" stroke-width="2.4"/>
+ <ellipse cx="52" cy="40" rx="18" ry="11" fill="#3d5939" opacity="0.75"/>
+ <g class="enemy-head">
+ <ellipse cx="52" cy="33" rx="18" ry="13" fill="${c}" stroke="#1b1410" stroke-width="2.2"/>
+ <circle cx="44" cy="31" r="3" fill="#9ae6b4"/>
+ <circle cx="60" cy="31" r="3" fill="#9ae6b4"/>
+ <path d="M42 42 L45 37 L48 42 M56 42 L59 37 L62 42" fill="#f7f3e8"/>
+ </g>
+ <g class="enemy-weapon enemy-wpn-club">
+ <path d="M18 78 L10 42 C8 34 15 28 22 31 C28 34 29 44 25 56 L24 78 Z" fill="#5c3a21" stroke="#1b1410" stroke-width="2"/>
+ </g>
+ </svg>`;
+ }
+
+ if (m.id === 'skeleton') {
+ return `<svg class="${cls}" width="108" height="108" viewBox="0 0 100 100" aria-label="${escapeHtml(m.name)}">
+ ${shadow}
+ <line x1="42" y1="66" x2="40" y2="86" stroke="#e5dec9" stroke-width="5" stroke-linecap="round"/>
+ <line x1="58" y1="66" x2="60" y2="86" stroke="#e5dec9" stroke-width="5" stroke-linecap="round"/>
+ <line x1="50" y1="38" x2="50" y2="68" stroke="#e5dec9" stroke-width="5" stroke-linecap="round"/>
+ <path d="M36 46 H64 M38 53 H62 M40 60 H60" stroke="#e5dec9" stroke-width="3.2" stroke-linecap="round"/>
+ <path d="M62 46 L76 58 L68 72" fill="none" stroke="#e5dec9" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M38 46 L23 61 L20 74" fill="none" stroke="#e5dec9" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="20" cy="75" r="3.4" fill="#e5dec9" stroke="#1b1410" stroke-width="1.4"/>
+ <g class="enemy-head">
+ <rect x="36" y="16" width="28" height="24" rx="9" fill="${c}" stroke="#1b1410" stroke-width="2.2"/>
+ <circle cx="44" cy="27" r="3.6" fill="#1b1410"/>
+ <circle cx="56" cy="27" r="3.6" fill="#1b1410"/>
+ <path d="M43 36 V41 M50 36 V41 M57 36 V41" stroke="#1b1410" stroke-width="2"/>
+ </g>
+ <g class="enemy-weapon enemy-wpn-sword">
+ <path d="M19 72 L14 32 L19 20 L24 32 L22 72 Z" fill="#cbd5e0" stroke="#1b1410" stroke-width="1.8" stroke-linejoin="round"/>
+ <rect x="12" y="69" width="16" height="4.5" rx="1.5" fill="#c9a44c" stroke="#1b1410" stroke-width="1.2"/>
+ <rect x="18" y="73.5" width="4" height="8" rx="1" fill="#6b4226"/>
+ </g>
+ </svg>`;
+ }
+
+ // Bandit, Orc, Frost Giant, Abyssal Mage
+ const isFrostGiant = m.id === 'frost_giant';
+ const legs = isFrostGiant
+ ? `<rect x="33" y="64" width="12" height="24" rx="3" fill="${c}" stroke="#1b1410" stroke-width="2.2"/><rect x="55" y="64" width="12" height="24" rx="3" fill="${c}" stroke="#1b1410" stroke-width="2.2"/><path d="M30 83 H48 V88 H30 Z M52 83 H70 V88 H52 Z" fill="#293d4d"/>`
+ : `<rect x="37" y="69" width="9" height="17" rx="3" fill="${c}" stroke="#1b1410" stroke-width="2"/><rect x="54" y="69" width="9" height="17" rx="3" fill="${c}" stroke="#1b1410" stroke-width="2"/><path d="M35 82 H48 V87 H35 Z M52 82 H65 V87 H52 Z" fill="#2b1e15"/>`;
+ const torso = isFrostGiant
+ ? `<path d="M27 30 H73 L68 67 H32 Z" fill="#3a5d75" stroke="#1b1410" stroke-width="2.4"/><path d="M34 45 H66 L64 53 H36 Z" fill="#b8e8ff" opacity="0.55"/>`
+ : `<path d="M31 46 H69 L65 73 H35 Z" fill="#463225" stroke="#1b1410" stroke-width="2.2"/>`;
+ const arms = isFrostGiant
+ ? `<g class="enemy-hand-strike"><path d="M28 36 L11 56 L18 64 L33 48 Z" fill="${c}" stroke="#1b1410" stroke-width="2"/><circle cx="13" cy="61" r="6.8" fill="${c}" stroke="#1b1410" stroke-width="2"/></g><path d="M72 36 L89 56 L82 64 L67 48 Z" fill="${c}" stroke="#1b1410" stroke-width="2"/><circle cx="87" cy="61" r="6.8" fill="${c}" stroke="#1b1410" stroke-width="2"/>`
+ : `<path d="M32 52 L17 65 L22 71 L35 60 Z" fill="${c}" stroke="#1b1410" stroke-width="1.9"/><path d="M68 52 L83 65 L78 71 L65 60 Z" fill="${c}" stroke="#1b1410" stroke-width="1.9"/>`;
  const prop = m.id === 'bandit'
- ? `<path d="M16 80 L11 45 L19 42 L24 78 Z" fill="#cbd5e0" stroke="#1b1410" stroke-width="1.8"/>`
- : (m.id === 'orc' || m.id === 'bog_troll' || m.id === 'golem'
- ? `<rect x="12" y="42" width="11" height="38" rx="3" fill="#6b4226" stroke="#1b1410" stroke-width="2"/><rect x="9" y="34" width="18" height="14" rx="2" fill="#8b97a8" stroke="#1b1410" stroke-width="2"/>`
- : (m.id === 'skeleton' || m.id === 'abyssal_knight'
- ? `<path d="M18 82 V24 M12 34 H24" stroke="#e5c675" stroke-width="3.6" stroke-linecap="round"/>`
- : (m.id === 'drake' || m.id === 'wyrm' || m.id === 'sovereign'
- ? `<path d="M34 48 L7 16 L24 46 L14 62 L38 62 Z M66 48 L93 16 L76 46 L86 62 L62 62 Z" fill="${c}" stroke="#e5c675" stroke-width="1.8"/>`
- : '')));
- const head = m.id === 'wolf'
- ? `<path d="M30 34 L58 24 L76 34 L68 48 L36 47 Z" fill="${c}" stroke="#1b1410" stroke-width="2.2"/><circle cx="62" cy="35" r="3.4" fill="#ff6b6b"/>`
- : `<circle cx="50" cy="31" r="14.5" fill="${c}" stroke="#1b1410" stroke-width="2.2"/><circle cx="44" cy="30" r="3.4" fill="#ff6b6b"/><circle cx="56" cy="30" r="3.4" fill="#ff6b6b"/>`;
- const crown = (m.id === 'sovereign' || m.id === 'abyssal_knight')
+ ? `<g class="enemy-weapon enemy-wpn-pierce"><path d="M18 62 L3 49 L21 55 Z" fill="#e2e8f0" stroke="#1b1410" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 59 L23.5 63" stroke="#141110" stroke-width="3.6" stroke-linecap="round"/><circle cx="24" cy="63.5" r="1.6" fill="#141110"/></g>`
+ : (m.id === 'orc'
+ ? `<g class="enemy-weapon enemy-wpn-club"><rect x="16" y="48" width="6" height="34" rx="2" fill="#6b4226" stroke="#1b1410" stroke-width="1.8"/><circle cx="19" cy="42" r="9" fill="#8b97a8" stroke="#1b1410" stroke-width="2"/><path d="M19 30 L21 34 M28 36 L31 38 M28 48 L31 50 M19 54 L17 50 M10 48 L7 50 M10 36 L7 38" stroke="#cbd5e0" stroke-width="2.2" stroke-linecap="round"/></g>`
+ : (m.id === 'abyssal_knight'
+ ? `<g class="enemy-weapon enemy-wpn-staff"><path d="M18 82 V24 M12 34 H24" stroke="#e5c675" stroke-width="3.6" stroke-linecap="round"/><circle cx="18" cy="22" r="4.5" fill="#c084fc" opacity="0.9"/></g>`
+ : ''));
+ const head = isFrostGiant
+ ? `<g class="enemy-head"><circle cx="50" cy="19" r="12.5" fill="${c}" stroke="#1b1410" stroke-width="2.2"/><path d="M37 16 H63 L66 23 H34 Z" fill="#dceeff" stroke="#1b1410" stroke-width="1.4"/><circle cx="45" cy="20" r="2.8" fill="#7cd4ff"/><circle cx="55" cy="20" r="2.8" fill="#7cd4ff"/></g>`
+ : `<g class="enemy-head"><circle cx="50" cy="31" r="14.5" fill="${c}" stroke="#1b1410" stroke-width="2.2"/><circle cx="44" cy="30" r="3.4" fill="#ff6b6b"/><circle cx="56" cy="30" r="3.4" fill="#ff6b6b"/></g>`;
+ const crown = m.id === 'abyssal_knight'
  ? `<path d="M37 19 L42 9 L50 16 L58 9 L63 19 Z" fill="#e5c675" stroke="#1b1410" stroke-width="1.6"/>`
  : '';
- return `<svg width="108" height="108" viewBox="0 0 100 100" aria-label="${escapeHtml(m.name)}">${shadow}${prop}${legs}${torso}${arms}${head}${crown}</svg>`;
+ const svgW = isFrostGiant ? 114 : 108;
+ const svgH = isFrostGiant ? 118 : 108;
+ return `<svg class="${cls}" width="${svgW}" height="${svgH}" viewBox="0 0 100 100" aria-label="${escapeHtml(m.name)}">${shadow}${legs}${torso}${arms}${prop}${head}${crown}</svg>`;
  }
  function renderMonsterMiniSvg(m) {
  const c = m.color || '#7a5230';
@@ -2456,6 +3174,7 @@
  <div class="row-between" style="margin-bottom:10px;"><h2 style="color:var(--gold-bright);">⚙ Guild Settings</h2><button type="button" data-action="close-modal">Close</button></div>
  <div class="settings-section"><h3>Audio</h3><div class="settings-row"><label>Master Volume: <strong id="volLbl">${s.volume}%</strong></label><input type="range" id="volRange" min="0" max="100" value="${s.volume}" /></div><div class="settings-row"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sfxChk" ${s.sfxEnabled ? 'checked' : ''} /> Sound Effects (SFX)</label><button type="button" class="btn-gold btn-sm" data-action="test-sfx">Test Sound</button></div></div>
  <div class="settings-section"><h3>Gameplay &amp; Display</h3><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;"><input type="checkbox" id="floatChk" ${s.floatingNumbers ? 'checked' : ''} /> Floating Combat Numbers</label><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;"><input type="checkbox" id="restockNotifyChk" ${s.restockNotify ? 'checked' : ''} /> Auto-Restock Notifications</label></div>
+ <div class="settings-section"><h3>Playtest Cheats</h3><div class="btn-row"><button type="button" class="btn-gold btn-sm" data-action="cheat-max-combat">Max Combat Member Lv.</button><button type="button" class="btn-gold btn-sm" data-action="cheat-10k-gold">+10,000 Gold</button></div></div>
  <div class="settings-section"><h3>Save Data</h3><div class="btn-row"><button type="button" class="btn-gold btn-sm" data-action="save-now">Save Now</button><button type="button" class="btn-sm" data-action="export-save">Export Save</button><button type="button" class="btn-sm" data-action="import-save">Import Save</button></div><textarea id="saveJsonBox" class="settings-textarea" placeholder="Exported JSON appears here. Paste JSON to import."></textarea></div>
  <div class="settings-section" style="border-color:var(--red);"><h3 style="color:var(--red);">Danger Zone</h3><div class="settings-row"><span class="muted">Clear progress under <code>${SAVE_KEY}</code></span><button type="button" class="btn-danger btn-sm" data-action="reset-save">Reset Save</button></div></div>`;
  document.getElementById('modalOverlay').classList.add('open');
@@ -2539,15 +3258,15 @@
  }
  return `<div class="card">
  ${aqBanner}
- <div class="card-header"><button type="button" data-action="toggle-gear">${state.gearOpen?'▲':'▼'} Gear Dropdown (${selected.name} • ${selected.spec})</button><button type="button" class="btn-gold" data-action="toggle-afk">${state.afkRunning?'Pause AFK':'Resume AFK'}</button></div>
+ <div class="card-header"><div class="btn-row"><button type="button" data-action="toggle-gear">${state.gearOpen?'▲':'▼'} Gear Dropdown (${selected.name} • ${selected.spec})</button><button type="button" data-action="toggle-supplies">${state.suppliesOpen?'▲':'▼'} Supplies (${totalFood()} Food • ${totalPotions()} Pots)</button></div><button type="button" class="btn-gold" data-action="toggle-afk">${state.afkRunning?'Pause AFK':'Resume AFK'}</button></div>
  ${state.gearOpen ? renderGearSlots(selected, state.combatSlotPicker, 'combat') : ''}
  ${state.outOfSupplies ? `<div class="oos-banner"><span><strong>Out of supplies!</strong> Battler stopped at 0 HP.</span><div class="btn-row"><button type="button" class="btn-gold btn-sm" data-buy-food="hearth_bread" data-qty="5">Buy 5 Bread</button><button type="button" class="btn-gold btn-sm" data-buy-pot="minor_pot" data-qty="2">Buy 2 Potions</button></div></div>` : ''}
- <div class="supplies-bar">
+ ${state.suppliesOpen ? `<div class="supplies-bar">
  <div class="supply-cell" data-open-supply="food"><span class="supply-meta"><span class="badge hp-pot">${getSupplyIcon('food', (getActiveSupplyItem('food') && getActiveSupplyItem('food').id) || 'hearth_bread')} Food</span><span>${totalFood()}</span></span><span class="supply-controls">&le; <select id="autoFoodSel">${[40,65,80].map(p=>`<option value="${p}" ${state.autoFoodPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.foodCd||0)>0||totalFood()===0?'disabled':''} data-use-supply="food">Eat</button>${state.foodCd>0?`<span class="badge injured">CD: ${state.foodCd}</span>`:''}</span></div>
  <div class="supply-cell" data-open-supply="hp"><span class="supply-meta"><span class="badge hp-pot">${renderHpPotionSvg(14)} HP Pot</span><span>${totalPotions('hp')}</span></span><span class="supply-controls">&le; <select id="autoPotSel">${[20,30,50].map(p=>`<option value="${p}" ${state.autoPotionPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.hpPotCd||0)>0||totalPotions('hp')===0?'disabled':''} data-use-supply="hp">Use</button>${state.hpPotCd>0?`<span class="badge injured">CD: ${state.hpPotCd}</span>`:''}</span></div>
  <div class="supply-cell" data-open-supply="en"><span class="supply-meta"><span class="badge hp-pot">⚡ EN Pot</span><span>${totalPotions('en')}</span></span><span class="supply-controls">&le; <select id="autoEnSel">${[15,25,40].map(p=>`<option value="${p}" ${state.autoEnPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.enPotCd||0)>0||totalPotions('en')===0?'disabled':''} data-use-supply="en">Use</button>${state.enPotCd>0?`<span class="badge injured">CD: ${state.enPotCd}</span>`:''}</span></div>
  <div class="supply-cell" data-open-supply="mp"><span class="supply-meta"><span class="badge hp-pot">💧 MP Pot</span><span>${totalPotions('mp')}</span></span><span class="supply-controls">&le; <select id="autoMpSel">${[15,25,40].map(p=>`<option value="${p}" ${state.autoMpPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.mpPotCd||0)>0||totalPotions('mp')===0?'disabled':''} data-use-supply="mp">Use</button>${state.mpPotCd>0?`<span class="badge injured">CD: ${state.mpPotCd}</span>`:''}</span></div>
- </div>
+ </div>` : ''}
  <div class="arena env-${escapeHtml(mon.id)}" id="combatArena">${renderArenaBackdropSvg(mon.id)}<div class="arena-top-floats" id="arenaTopFloats"><div class="arena-float-col hero-col" id="heroFloatCol"></div><div class="arena-float-col center-col" id="centerFloatCol">${animState.proj.icon && (Date.now()-animState.proj.at)<520 ? (animState.proj.kind === 'fire' ? `<div class="fx-fire">🏹 ${animState.proj.icon}</div>` : (animState.proj.kind === 'spell' ? `<div class="fx-spell">✦ ${animState.proj.icon}</div>` : '')) : ''}</div><div class="arena-float-col enemy-col" id="enemyFloatCol"></div></div>
  <div class="duel-stage" id="duelStage">${fighters.slice(0, 1).map((f) => {
  const isActing = state.turnPhase === 'player';
@@ -2602,16 +3321,15 @@
  const invSlot = state.invSlot || 'all', invStyle = state.invStyle || 'All', invMat = state.invMaterial || 'all';
  const gearItems = state.inventory.map((id,i)=>({g:GEAR_CATALOG.find(x=>x.id===id),i})).filter(x=>{
  if (!x.g) return false;
- if (invSlot !== 'all' && x.g.slot !== invSlot) return false;
  if (invStyle !== 'All' && x.g.spec !== 'All' && x.g.spec !== invStyle) return false;
- if (invMat !== 'all' && x.g.tier !== invMat) return false;
+ if (TIER_FILTERS.includes(invMat) && invMat !== 'all' && getGearTierKey(x.g) !== invMat) return false;
  return true;
  });
  const potKind = state.invPotKind || 'hp';
  const pots = POTION_CATALOG.filter(p => (p.kind||'hp') === potKind);
  const lootList = state.treasures || [];
  return `<div class="card"><div class="card-header"><span class="card-title">Inventory</span><div class="btn-row"><button type="button" class="btn-sm" data-action="sell-all">Sell All Unequipped</button><button type="button" class="btn-gold btn-sm" data-action="sell-all-loot">Sell All Loot</button></div></div></div>
- <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="gear"><span>${state.invOpen.gear?'▼':'▶'} Gear</span><span class="accordion-badge">${state.inventory.length}</span></button>${state.invOpen.gear?`<div class="accordion-body">${renderGearFilterBar('inv', invSlot, invStyle, invMat)}<div class="grid-2">${gearItems.map(x=>`<div class="item-card"><strong>${x.g.name}</strong><span class="muted">${SLOT_LABELS[x.g.slot]} • ${x.g.spec} • ${x.g.tier}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${!canEquip(x.g,sel)?'disabled':''} data-equip-idx="${x.i}" data-member-id="${sel.id}" data-slot-ctx="inv">Equip</button><button type="button" class="btn-xs" data-sell-gear="${x.i}">Sell (${Math.floor(x.g.price*0.55)}g)</button></div></div>`).join('')||'<span class="muted">No gear matches filter.</span>'}</div></div>`:''}</div>
+ <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="gear"><span>${state.invOpen.gear?'▼':'▶'} Gear</span><span class="accordion-badge">${state.inventory.length}</span></button>${state.invOpen.gear?`<div class="accordion-body">${renderGearFilterBar('inv', invSlot, invStyle, invMat)}<div class="grid-2">${gearItems.map(x=>`<div class="item-card"><strong>${x.g.name}</strong><span class="muted">${SLOT_LABELS[x.g.slot]} • ${x.g.spec} • ${TIER_FILTER_LABELS[getGearTierKey(x.g)]}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${!canEquip(x.g,sel)?'disabled':''} data-equip-idx="${x.i}" data-member-id="${sel.id}" data-slot-ctx="inv">Equip</button><button type="button" class="btn-xs" data-sell-gear="${x.i}">Sell (${Math.floor(x.g.price*0.55)}g)</button></div></div>`).join('')||'<span class="muted">No gear matches filter.</span>'}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="potions"><span>${state.invOpen.potions?'▼':'▶'} Potions</span><span class="accordion-badge">${totalPotions()}</span></button>${state.invOpen.potions?`<div class="accordion-body"><div class="sub-tabs">${[['hp','Health'],['en','Energy'],['mp','Magic']].map(([k,l])=>`<button type="button" class="sub-tab-btn ${potKind===k?'active':''}" data-inv-pot="${k}">${l}</button>`).join('')}</div><div class="grid-2">${pots.map(p=>`<div class="item-card"><div class="row-between"><strong>${p.name}</strong><span>x${state.potionInv[p.id]||0}</span></div><span class="muted">Restores +${p.heal}</span></div>`).join('')}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="food"><span>${state.invOpen.food?'▼':'▶'} Food</span><span class="accordion-badge">${totalFood()}</span></button>${state.invOpen.food?`<div class="accordion-body grid-2">${FOOD_CATALOG.map(f=>`<div class="item-card"><div class="row-between"><strong>${f.name}</strong><span>x${state.foodInv[f.id]||0}</span></div><span class="muted">Heals +${f.heal} HP</span></div>`).join('')}</div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="loot"><span>${state.invOpen.loot?'▼':'▶'} Loot</span><span class="accordion-badge">${lootList.length}</span></button>${state.invOpen.loot?`<div class="accordion-body grid-2">${lootList.map((t,i)=>`<div class="item-card"><strong>${t.name}</strong><button type="button" class="btn-gold btn-sm" data-sell-treasure="${i}">Sell (${t.value}g)</button></div>`).join('')||'<span class="muted">Empty</span>'}</div>`:''}</div>`;
@@ -2622,13 +3340,12 @@
  const sPotKind = state.shopPotKind || 'hp';
  const gearList = GEAR_CATALOG.filter(g=>{
  if (g.questOnly) return false;
- if (sSlot !== 'all' && g.slot !== sSlot) return false;
  if (sStyle !== 'All' && g.spec !== 'All' && g.spec !== sStyle) return false;
- if (sMat !== 'all' && g.tier !== sMat) return false;
+ if (TIER_FILTERS.includes(sMat) && sMat !== 'all' && getGearTierKey(g) !== sMat) return false;
  return true;
  });
  return `
- <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="gear"><span>${state.shopOpen.gear?'▼':'▶'} Gear Armory</span><span class="accordion-badge">${gearList.length}</span></button>${state.shopOpen.gear?`<div class="accordion-body">${renderGearFilterBar('shop', sSlot, sStyle, sMat)}<div class="grid-2">${gearList.map(g=>`<div class="item-card"><div class="row-between"><strong>${g.name}</strong><span>${g.price}g</span></div><span class="muted">${SLOT_LABELS[g.slot]} • ${g.spec} • ${g.tier} • ATK+${g.atk} DEF+${g.def}</span><button type="button" class="btn-gold btn-sm" ${state.gold<g.price?'disabled':''} data-buy-gear="${g.id}">Buy</button></div>`).join('')}</div></div>`:''}</div>
+ <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="gear"><span>${state.shopOpen.gear?'▼':'▶'} Gear Armory</span><span class="accordion-badge">${gearList.length}</span></button>${state.shopOpen.gear?`<div class="accordion-body">${renderGearFilterBar('shop', sSlot, sStyle, sMat)}<div class="grid-2">${gearList.map(g=>`<div class="item-card"><div class="row-between"><strong>${g.name}</strong><span>${g.price}g</span></div><span class="muted">${SLOT_LABELS[g.slot]} • ${g.spec} • ${TIER_FILTER_LABELS[getGearTierKey(g)]} • ATK+${g.atk} DEF+${g.def}</span><button type="button" class="btn-gold btn-sm" ${state.gold<g.price?'disabled':''} data-buy-gear="${g.id}">Buy</button></div>`).join('')}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="potions"><span>${state.shopOpen.potions?'▼':'▶'} Potions &amp; Elixirs</span><span class="accordion-badge">${POTION_CATALOG.length}</span></button>${state.shopOpen.potions?`<div class="accordion-body"><div class="sub-tabs">${[['hp','Health'],['en','Energy'],['mp','Magic']].map(([k,l])=>`<button type="button" class="sub-tab-btn ${sPotKind===k?'active':''}" data-shop-pot="${k}">${l}</button>`).join('')}</div><div class="grid-2">${POTION_CATALOG.filter(p=>(p.kind||'hp')===sPotKind).map(p=>`<div class="item-card"><div class="row-between"><strong>${p.name}</strong><span>${p.price}g</span></div><span class="muted">+${p.heal} • Own: ${state.potionInv[p.id]||0}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${state.gold<p.price?'disabled':''} data-buy-pot="${p.id}" data-qty="1">Buy 1</button><button type="button" class="btn-gold btn-xs" ${state.gold<p.price*5?'disabled':''} data-buy-pot="${p.id}" data-qty="5">Buy 5</button></div></div>`).join('')}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="food"><span>${state.shopOpen.food?'▼':'▶'} Food Rations</span><span class="accordion-badge">${FOOD_CATALOG.length}</span></button>${state.shopOpen.food?`<div class="accordion-body grid-2">${FOOD_CATALOG.map(f=>`<div class="item-card"><div class="row-between"><strong>${f.name}</strong><span>${f.price}g</span></div><span class="muted">Heals ${f.heal} HP • Own: ${state.foodInv[f.id]||0}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${state.gold<f.price?'disabled':''} data-buy-food="${f.id}" data-qty="1">Buy 1</button><button class="btn-gold btn-xs" ${state.gold<f.price*5?'disabled':''} data-buy-food="${f.id}" data-qty="5">Buy 5</button><button class="btn-gold btn-xs" ${state.gold<f.price*10?'disabled':''} data-buy-food="${f.id}" data-qty="10">Buy 10</button></div></div>`).join('')}</div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="spells"><span>${state.shopOpen.spells?'▼':'▶'} Spells &amp; Tomes</span><span class="accordion-badge">${SPELLS_SHOP.length}</span></button>${state.shopOpen.spells?`<div class="accordion-body grid-2">${SPELLS_SHOP.map(sp=>`<div class="item-card"><div class="row-between"><strong>${sp.name}</strong><span>${sp.price}g</span></div><span class="muted">${sp.desc}</span><button type="button" class="btn-gold btn-sm" ${state.gold<sp.price?'disabled':''} data-buy-spell="${sp.id}">Buy</button></div>`).join('')}</div>`:''}</div>
@@ -2656,7 +3373,7 @@
  const existingCard = host.firstElementChild && host.firstElementChild.classList && host.firstElementChild.classList.contains('card') && host.querySelector('#duelStage') ? host.firstElementChild : null;
  const fightersNow = getActiveFighters();
  const leadId = fightersNow && fightersNow[0] ? fightersNow[0].id : '';
- const sig = `${state.monsterId}|${leadId}|${state.gearOpen?1:0}|${state.monsterDropdownOpen?1:0}|${state.outOfSupplies?1:0}|${state.activeDailyQuestId||''}|${offlineHtml?1:0}`;
+ const sig = `${state.monsterId}|${leadId}|${state.gearOpen?1:0}|${state.suppliesOpen?1:0}|${state.monsterDropdownOpen?1:0}|${state.outOfSupplies?1:0}|${state.activeDailyQuestId||''}|${offlineHtml?1:0}`;
  if (existingCard && existingCard.dataset.combatSig === sig) {
  const tmp = document.createElement('div');
  tmp.innerHTML = renderCombat();
@@ -2721,6 +3438,8 @@
  if (el.id === 'modalOverlay' && e.target === el) { closeModal(); return; }
  if (el.dataset.action === 'close-modal') { closeModal(); return; }
  if (el.dataset.action === 'test-sfx') { playSfx('test'); showToast('Test sound played!'); return; }
+ if (el.dataset.action === 'cheat-max-combat') { const f = getSelectedCombatMember() || getActiveFighters()[0] || state.members[0]; if (f) { f.xp = XP_TABLE[MAX_LEVEL]; f.currentHp = getMemberMaxHp(f); f.currentEnergy = getMemberMaxEn(f); f.currentMagic = getMemberMaxMp(f); f.injured = false; pushLog(`Playtest cheat: ${f.name} boosted to Lv. ${MAX_LEVEL}.`); showToast(`${f.name} is now Lv. ${MAX_LEVEL}!`); saveState(); render(); } return; }
+ if (el.dataset.action === 'cheat-10k-gold') { state.gold += 10000; state.outOfSupplies = false; pushLog('Playtest cheat: +10,000g added.'); showToast('+10,000g added!'); saveState(); render(); return; }
  if (el.dataset.action === 'save-now') { saveState(); showToast('Game saved!'); return; }
  if (el.dataset.action === 'export-save') { const box = document.getElementById('saveJsonBox'); if (box) { box.value = JSON.stringify(state); box.select(); } showToast('Save exported!'); return; }
  if (el.dataset.action === 'import-save') { try { const box = document.getElementById('saveJsonBox'); if (!box || !box.value.trim()) return; localStorage.setItem(SAVE_KEY, JSON.stringify(JSON.parse(box.value.trim()))); state = loadState(); closeModal(); render(); showToast('Imported!'); } catch { showToast('Invalid JSON.'); } return; }
@@ -2734,6 +3453,7 @@
  if (el.dataset.crestTrim) { state.crest.trim = el.dataset.crestTrim; saveState(); renderHeader(); openCrestModal(); return; }
  if (el.dataset.crestIcon) { state.crest.icon = el.dataset.crestIcon; saveState(); renderHeader(); openCrestModal(); return; }
  if (el.dataset.action === 'toggle-gear') { state.gearOpen = !state.gearOpen; render(); return; }
+ if (el.dataset.action === 'toggle-supplies') { state.suppliesOpen = !state.suppliesOpen; render(); return; }
  if (el.dataset.action === 'toggle-afk') { state.afkRunning = !state.afkRunning; if (!state.afkRunning) { state.interTurnPause = false; animState.hero = {}; animState.monster = { type: null, at: 0 }; cancelCombatAnimations(); render(); } else { render(); scheduleNextRound(300); } return; }
  if (el.dataset.useSupply) { const type = el.dataset.useSupply, target = getSelectedCombatMember(); if (!target) return; if (type==='food'&&!state.foodCd&&totalFood()>0){const fd=consumeSupplyWithFallback('food');if(fd){target.currentHp=Math.min(getMemberMaxHp(target),(target.currentHp??getMemberMaxHp(target))+fd.heal);state.foodCd=3;state.bonusActionUsed=true;render();}} else if(type==='hp'&&!state.hpPotCd&&totalPotions('hp')>0){const pt=consumeSupplyWithFallback('hp');if(pt){target.currentHp=Math.min(getMemberMaxHp(target),(target.currentHp??getMemberMaxHp(target))+pt.heal);state.hpPotCd=4;state.bonusActionUsed=true;render();}} else if(type==='en'&&!state.enPotCd&&totalPotions('en')>0){const pt=consumeSupplyWithFallback('en');if(pt){target.currentEnergy=Math.min(getMemberMaxEn(target),(target.currentEnergy??getMemberMaxEn(target))+pt.heal);state.enPotCd=4;state.bonusActionUsed=true;render();}} else if(type==='mp'&&!state.mpPotCd&&totalPotions('mp')>0){const pt=consumeSupplyWithFallback('mp');if(pt){target.currentMagic=Math.min(getMemberMaxMp(target),(target.currentMagic??getMemberMaxMp(target))+pt.heal);state.mpPotCd=4;state.bonusActionUsed=true;render();}} return; }
  if (el.dataset.action === 'toggle-monster-dd') { state.monsterDropdownOpen = !state.monsterDropdownOpen; render(); return; }
