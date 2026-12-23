@@ -238,6 +238,13 @@
  border-color: var(--gold-bright);
  color: #fff6dc;
  }
+ @keyframes startCombatGlow {
+ 0%, 100% { box-shadow: 0 0 8px rgba(229, 198, 117, 0.65), 0 0 18px rgba(201, 164, 76, 0.45); border-color: #fff2b2; }
+ 50% { box-shadow: 0 0 16px rgba(255, 224, 130, 0.95), 0 0 32px rgba(201, 164, 76, 0.8); border-color: #ffffff; }
+ }
+ .btn-start-glow {
+ animation: startCombatGlow 1.5s ease-in-out infinite;
+ }
  .btn-purple {
  background: linear-gradient(180deg, #6d3aa8, var(--purple));
  border-color: var(--gold);
@@ -1889,7 +1896,7 @@
  selectedSupplyId: { food: 'auto', hp: 'auto', en: 'auto', mp: 'auto' },
  foodCd: 0, hpPotCd: 0, enPotCd: 0, mpPotCd: 0,
  autoRestock: false, autoBuyMinGold: 500, autoBuyEnabled: { food: true, hp: false, en: false, mp: false },
- afkRunning: true, outOfSupplies: false, combatSpeed: 1, turnNumber: 1, turnPhase: 'player', interTurnPause: false, bonusActionUsed: false, activeFighterIdx: 0, lastCastSkillId: {}, selectedCombatMemberId: 'm1',
+ afkRunning: false, combatStartedOnce: false, outOfSupplies: false, combatSpeed: 1, turnNumber: 1, turnPhase: 'player', interTurnPause: false, bonusActionUsed: false, activeFighterIdx: 0, lastCastSkillId: {}, selectedCombatMemberId: 'm1',
  gearOpen: false, suppliesOpen: false, combatSlotPicker: null, rosterSlotPicker: null, monsterDropdownOpen: false, monsterId: 'goblin', monsterHp: 75,
  inventory: ['iron_blade', 'cloth_robes', 'march_boots'],
  treasures: [{ id: 't_goblin_idol', name: 'Gilded Goblin Idol', value: 36 }],
@@ -3258,7 +3265,7 @@
  }
  return `<div class="card">
  ${aqBanner}
- <div class="card-header"><div class="btn-row"><button type="button" data-action="toggle-gear">${state.gearOpen?'▲':'▼'} Gear Dropdown (${selected.name} • ${selected.spec})</button><button type="button" data-action="toggle-supplies">${state.suppliesOpen?'▲':'▼'} Supplies (${totalFood()} Food • ${totalPotions()} Pots)</button></div><button type="button" class="btn-gold" data-action="toggle-afk">${state.afkRunning?'Pause AFK':'Resume AFK'}</button></div>
+ <div class="card-header"><div class="btn-row"><button type="button" data-action="toggle-gear">${state.gearOpen?'▲':'▼'} Gear Dropdown (${selected.name} • ${selected.spec})</button><button type="button" data-action="toggle-supplies">${state.suppliesOpen?'▲':'▼'} Supplies (${totalFood()} Food • ${totalPotions()} Pots)</button></div><button type="button" class="btn-gold ${(!state.afkRunning && !state.combatStartedOnce)?'btn-start-glow':''}" data-action="toggle-afk">${state.afkRunning?'Pause Combat':'Start Combat'}</button></div>
  ${state.gearOpen ? renderGearSlots(selected, state.combatSlotPicker, 'combat') : ''}
  ${state.outOfSupplies ? `<div class="oos-banner"><span><strong>Out of supplies!</strong> Battler stopped at 0 HP.</span><div class="btn-row"><button type="button" class="btn-gold btn-sm" data-buy-food="hearth_bread" data-qty="5">Buy 5 Bread</button><button type="button" class="btn-gold btn-sm" data-buy-pot="minor_pot" data-qty="2">Buy 2 Potions</button></div></div>` : ''}
  ${state.suppliesOpen ? `<div class="supplies-bar">
@@ -3390,7 +3397,7 @@
  if (freshSup && oldSup) oldSup.innerHTML = freshSup.innerHTML;
  const hdrBtn = existingCard.querySelector('.card-header [data-action="toggle-afk"]');
  const freshHdrBtn = fresh.querySelector('.card-header [data-action="toggle-afk"]');
- if (hdrBtn && freshHdrBtn) hdrBtn.textContent = freshHdrBtn.textContent;
+ if (hdrBtn && freshHdrBtn) { hdrBtn.textContent = freshHdrBtn.textContent; hdrBtn.className = freshHdrBtn.className; }
  const pSide = existingCard.querySelector('.duel-stage .duel-side:not(.enemy-side)');
  const eSide = existingCard.querySelector('.duel-stage .duel-side.enemy-side');
  if (pSide) pSide.classList.toggle('acting', state.turnPhase === 'player');
@@ -3454,7 +3461,7 @@
  if (el.dataset.crestIcon) { state.crest.icon = el.dataset.crestIcon; saveState(); renderHeader(); openCrestModal(); return; }
  if (el.dataset.action === 'toggle-gear') { state.gearOpen = !state.gearOpen; render(); return; }
  if (el.dataset.action === 'toggle-supplies') { state.suppliesOpen = !state.suppliesOpen; render(); return; }
- if (el.dataset.action === 'toggle-afk') { state.afkRunning = !state.afkRunning; if (!state.afkRunning) { state.interTurnPause = false; animState.hero = {}; animState.monster = { type: null, at: 0 }; cancelCombatAnimations(); render(); } else { render(); scheduleNextRound(300); } return; }
+ if (el.dataset.action === 'toggle-afk') { state.afkRunning = !state.afkRunning; if (!state.afkRunning) { state.interTurnPause = false; animState.hero = {}; animState.monster = { type: null, at: 0 }; cancelCombatAnimations(); render(); } else { state.combatStartedOnce = true; render(); scheduleNextRound(300); } return; }
  if (el.dataset.useSupply) { const type = el.dataset.useSupply, target = getSelectedCombatMember(); if (!target) return; if (type==='food'&&!state.foodCd&&totalFood()>0){const fd=consumeSupplyWithFallback('food');if(fd){target.currentHp=Math.min(getMemberMaxHp(target),(target.currentHp??getMemberMaxHp(target))+fd.heal);state.foodCd=3;state.bonusActionUsed=true;render();}} else if(type==='hp'&&!state.hpPotCd&&totalPotions('hp')>0){const pt=consumeSupplyWithFallback('hp');if(pt){target.currentHp=Math.min(getMemberMaxHp(target),(target.currentHp??getMemberMaxHp(target))+pt.heal);state.hpPotCd=4;state.bonusActionUsed=true;render();}} else if(type==='en'&&!state.enPotCd&&totalPotions('en')>0){const pt=consumeSupplyWithFallback('en');if(pt){target.currentEnergy=Math.min(getMemberMaxEn(target),(target.currentEnergy??getMemberMaxEn(target))+pt.heal);state.enPotCd=4;state.bonusActionUsed=true;render();}} else if(type==='mp'&&!state.mpPotCd&&totalPotions('mp')>0){const pt=consumeSupplyWithFallback('mp');if(pt){target.currentMagic=Math.min(getMemberMaxMp(target),(target.currentMagic??getMemberMaxMp(target))+pt.heal);state.mpPotCd=4;state.bonusActionUsed=true;render();}} return; }
  if (el.dataset.action === 'toggle-monster-dd') { state.monsterDropdownOpen = !state.monsterDropdownOpen; render(); return; }
  if (el.dataset.action === 'dismiss-offline') { state.offlineReport = null; closeModal(); render(); return; }
