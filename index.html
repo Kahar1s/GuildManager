@@ -526,49 +526,74 @@
  flex-shrink: 0;
  }
 
- /* Combat Arena */
+ /* Active Combat Scene Box */
  .arena {
  position: relative;
- display: grid;
- grid-template-columns: 1.5fr 1fr;
- gap: 10px;
- align-items: center;
- background: radial-gradient(circle at center, #3b2819, #1b1410);
- border: 1px solid var(--gold);
+ display: flex;
+ flex-direction: column;
+ justify-content: flex-end;
+ background: #18231a;
+ border: 1.5px solid var(--gold);
  border-radius: 12px;
- padding: 12px;
+ padding: 0 24px 28px;
  margin: 8px 0;
  overflow: hidden;
+ height: 264px;
+ min-height: 264px;
+ max-height: 264px;
+ flex-shrink: 0;
  }
- @media (max-width: 720px) { .arena { grid-template-columns: 1fr; } }
-
- .combat-party-grid {
- display: grid;
- grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
- gap: 8px;
- }
- .fighter-card {
- background: rgba(27, 20, 16, 0.85);
+ .combat-info-card {
+ background: var(--panel-alt);
  border: 1px solid var(--border);
- border-radius: 10px;
- padding: 8px;
- text-align: center;
+ border-radius: 12px;
+ padding: 10px 12px;
+ margin: 8px 0;
+ }
+ .arena > :not(.arena-bg-svg) { position: relative; z-index: 2; }
+ .arena .arena-bg-svg {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+ pointer-events: none;
+ z-index: 0;
+ }
+ .duel-stage {
+ position: relative;
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ align-items: end;
+ height: 156px;
+ gap: 24px;
+ padding: 0;
+ --lunge-dist: 112px;
+ }
+ .duel-side {
+ position: relative;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: flex-end;
+ height: 156px;
+ min-width: 0;
  cursor: pointer;
- transition: border-color 0.12s ease;
  }
- .fighter-card:hover { border-color: var(--gold-bright); }
- .fighter-card.selected { border-color: var(--gold-bright); box-shadow: 0 0 0 1px var(--gold-bright); }
- .fighter-card.acting { border-color: var(--gold-bright); border-width: 2px; }
-
- .monster-card-arena {
- background: rgba(27, 20, 16, 0.6);
+ .duel-side.enemy-side { cursor: default; }
+ .duel-side.acting { filter: none; }
+ .duel-hud-row {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 10px;
+ }
+ .duel-hud-box {
+ background: rgba(27, 20, 16, 0.82);
  border: 1px solid var(--border-subtle);
- border-radius: 10px;
- padding: 10px;
- text-align: center;
+ border-radius: 9px;
+ padding: 7px 9px;
  }
- .monster-card-arena.acting { border-color: var(--red); border-width: 2px; }
-
+ .duel-hud-box.acting { border-color: var(--gold-bright); }
  .skill-strip {
  display: flex;
  flex-wrap: wrap;
@@ -592,13 +617,31 @@
  }
  .skill-chip.locked { opacity: 0.4; }
 
+ /* Standing-axis sprite container: strictly pinned to baseline */
  .sprite-box {
  position: relative;
- display: inline-flex;
- align-items: center;
- justify-content: center;
- min-height: 92px;
+ width: 156px;
+ height: 156px;
+ min-height: 156px;
+ max-height: 156px;
  margin: 0 auto;
+ overflow: visible;
+ }
+ .sprite-axis {
+ position: relative;
+ width: 100%;
+ height: 100%;
+ top: 0;
+ transform-origin: 50% 100%;
+ }
+ .sprite-axis svg {
+ position: absolute;
+ left: 50%;
+ bottom: 0;
+ width: 156px;
+ height: 156px;
+ transform: translate3d(-50%, 0, 0);
+ display: block;
  }
 
  /* Monster Dropdown */
@@ -617,7 +660,7 @@
  }
  .monster-dd-current { display: flex; align-items: center; gap: 10px; min-width: 0; }
  .monster-dd-icon {
- width: 34px;
+ width: 38px;
  height: 34px;
  border-radius: 8px;
  background: var(--bg-deep);
@@ -626,6 +669,7 @@
  align-items: center;
  justify-content: center;
  flex-shrink: 0;
+ overflow: visible;
  }
  .monster-dd-panel {
  margin-top: 6px;
@@ -664,70 +708,115 @@
  .monster-option-card.active { border-color: var(--gold-bright); background: #463225; }
  .monster-option-card.locked { opacity: 0.52; filter: grayscale(0.4); }
 
- @keyframes lungeRight {
+ /* Standing-axis keyframes (X-axis only; zero Y hops) */
+ @keyframes axisLungeRight {
+ 0% { transform: translateX(0); }
+ 45% { transform: translateX(var(--lunge-dist, 124px)); }
+ 100% { transform: translateX(0); }
+ }
+ @keyframes axisEnemySwing {
  0% { transform: translateX(0) rotate(0deg); }
- 45% { transform: translateX(34px) rotate(5deg) scale(1.05); }
+ 42% { transform: translateX(calc(var(--lunge-dist, 124px) * -1)) rotate(-14deg); }
+ 70% { transform: translateX(calc(var(--lunge-dist, 124px) * -0.78)) rotate(10deg); }
  100% { transform: translateX(0) rotate(0deg); }
  }
- @keyframes lungeLeft {
- 0% { transform: translateX(0) scale(1); filter: brightness(1); }
- 45% { transform: translateX(-34px) scale(1.05); filter: brightness(1.16) drop-shadow(-4px 0 12px rgba(229,198,117,0.65)); }
- 100% { transform: translateX(0) scale(1); filter: brightness(1); }
+ @keyframes axisHitShake {
+ 0%, 100% { transform: translateX(0); }
+ 20% { transform: translateX(-11px); }
+ 45% { transform: translateX(11px); }
+ 70% { transform: translateX(-7px); }
+ 90% { transform: translateX(4px); }
  }
- @keyframes hitShake {
- 0%, 100% { transform: translateX(0); filter: none; }
- 25% { transform: translateX(-7px); filter: brightness(1.6) sepia(1) hue-rotate(-50deg) saturate(4); }
- 75% { transform: translateX(7px); filter: brightness(1.4) sepia(1) hue-rotate(-50deg) saturate(3); }
+ @keyframes axisBlock {
+ 0%, 100% { transform: translateX(0); }
+ 45% { transform: translateX(-8px); }
  }
- @keyframes guardFlash {
- 0%, 100% { transform: scale(1); filter: brightness(1); }
- 50% { transform: scale(1.06); filter: brightness(1.45) drop-shadow(0 0 12px rgba(229, 198, 117, 0.9)); }
+ @keyframes axisDodge {
+ 0%, 100% { transform: translateX(0); opacity: 1; }
+ 50% { transform: translateX(14px); opacity: 0.55; }
  }
- @keyframes evadeHop {
- 0%, 100% { transform: translate(0, 0); opacity: 1; }
- 50% { transform: translate(0, -14px) skewX(-8deg); opacity: 0.55; }
+ @keyframes axisDeath {
+ 0% { transform: translateX(0) rotate(0deg); opacity: 1; }
+ 100% { transform: translateX(12px) rotate(36deg); opacity: 0.15; }
  }
- @keyframes animDeathMonster {
- 0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
- 40% { transform: translateY(6px) rotate(16deg) scale(0.95); opacity: 0.85; filter: grayscale(0.6) brightness(0.8); }
- 100% { transform: translateY(24px) rotate(48deg) scale(0.75); opacity: 0.12; filter: grayscale(1) blur(1px); }
+ @keyframes swordCleave {
+ 0% { transform: rotate(0deg); }
+ 28% { transform: rotate(-118deg); }
+ 66% { transform: rotate(98deg); }
+ 86% { transform: rotate(48deg); }
+ 100% { transform: rotate(0deg); }
  }
- @keyframes animInjuredHero {
- 0% { transform: rotate(-14deg) translateY(8px); filter: grayscale(0.85) contrast(0.9); opacity: 0.85; }
- 50% { transform: rotate(-16deg) translateY(10px); filter: grayscale(0.95) drop-shadow(0 0 8px rgba(217,67,54,0.65)); opacity: 0.9; }
- 100% { transform: rotate(-14deg) translateY(8px); filter: grayscale(0.85) contrast(0.9); opacity: 0.85; }
+ @keyframes hurtPulse {
+ 0%, 100% { opacity: 0; }
+ 30%, 65% { opacity: 0.55; }
  }
- @keyframes projectileFly {
- 0% { transform: translate(-45px, 0) scale(0.8); opacity: 1; }
- 100% { transform: translate(55px, -6px) scale(1.25); opacity: 0; }
+ @keyframes dmgPopUp {
+ 0% { opacity: 1; transform: translateY(0) scale(1.06); }
+ 65% { opacity: 1; transform: translateY(-18px) scale(1); }
+ 100% { opacity: 0; transform: translateY(-28px) scale(0.96); }
  }
- @keyframes floatUp {
- 0% { opacity: 1; transform: translateY(0) scale(1.05); }
- 100% { opacity: 0; transform: translateY(-32px) scale(0.95); }
+ @keyframes arrowFly {
+ 0% { opacity: 1; left: 26%; }
+ 100% { opacity: 0; left: 72%; }
+ }
+ @keyframes spellOrbFly {
+ 0% { opacity: 1; left: 28%; transform: scale(0.85); }
+ 100% { opacity: 0; left: 73%; transform: scale(1.3); }
  }
 
- .anim-attack-player { animation: lungeRight 320ms ease-out; }
- .anim-attack-enemy { animation: lungeLeft 320ms ease-out; }
- .anim-hurt { animation: hitShake 320ms ease-in-out; }
- .anim-block { animation: guardFlash 320ms ease-out; }
- .anim-dodge { animation: evadeHop 320ms ease-out; }
- .anim-death { animation: animDeathMonster 650ms ease-out forwards; }
- .anim-injured { animation: animInjuredHero 1.8s ease-in-out infinite; }
-
- .proj-fx {
+ .anim-swing, .anim-attack-player { animation: axisLungeRight 380ms ease-out; }
+ .anim-swing .hero-weapon, .anim-attack-player .hero-weapon {
+ transform-box: fill-box;
+ transform-origin: 78% 82%;
+ animation: swordCleave 380ms cubic-bezier(0.22, 0.9, 0.32, 1);
+ }
+ .anim-fire { animation: axisLungeRight 320ms ease-out; }
+ .anim-spell { animation: axisLungeRight 340ms ease-out; }
+ .anim-attack-enemy { animation: axisEnemySwing 380ms ease-out; }
+ .anim-hurt { animation: axisHitShake 340ms ease-in-out; }
+ .anim-hurt::after {
+ content: '';
  position: absolute;
- top: 40%;
- left: 48%;
- font-size: 20px;
+ left: 50%;
+ bottom: 8px;
+ width: 104px;
+ height: 104px;
+ transform: translateX(-50%);
+ border-radius: 50%;
+ background: radial-gradient(circle, rgba(217, 67, 54, 0.55) 0%, rgba(217, 67, 54, 0) 72%);
  pointer-events: none;
- text-shadow: 0 0 10px var(--gold-bright);
- animation: projectileFly 0.38s ease-out forwards;
- z-index: 6;
+ animation: hurtPulse 340ms ease-out forwards;
+ }
+ .anim-block { animation: axisBlock 320ms ease-out; }
+ .anim-dodge { animation: axisDodge 320ms ease-out; }
+ .anim-death { animation: axisDeath 620ms ease-out forwards; }
+ .anim-injured .sprite-axis { transform: rotate(-14deg); filter: grayscale(0.85); opacity: 0.85; }
+
+ .fx-swing { display: none; }
+ .fx-fire {
+ position: absolute;
+ bottom: 66px;
+ font-size: 22px;
+ color: #ff9c5a;
+ text-shadow: 0 0 10px rgba(255, 110, 40, 0.95);
+ pointer-events: none;
+ animation: arrowFly 340ms linear forwards;
+ z-index: 12;
+ }
+ .fx-spell {
+ position: absolute;
+ bottom: 66px;
+ font-size: 24px;
+ color: #7cd4ff;
+ text-shadow: 0 0 14px rgba(78, 168, 222, 0.95);
+ pointer-events: none;
+ animation: spellOrbFly 360ms ease-out forwards;
+ z-index: 12;
  }
  .injured-cross-badge {
  position: absolute;
- top: 2px;
- right: 6px;
+ top: 6px;
+ right: 12px;
  width: 22px;
  height: 22px;
  border-radius: 50%;
@@ -739,26 +828,55 @@
  align-items: center;
  justify-content: center;
  border: 1.5px solid #fff;
- box-shadow: 0 0 8px rgba(217,67,54,0.8);
+ z-index: 14;
+ }
+
+ /* Top-layer combat floats, icons & restore notices (positioned beside each sprite) */
+ .arena-top-floats {
+ position: absolute;
+ top: 8px;
+ left: 24px;
+ right: 24px;
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 24px;
+ pointer-events: none;
+ z-index: 40;
+ }
+ .arena-float-col {
+ position: relative;
+ display: flex;
+ flex-direction: column;
+ gap: 2px;
+ min-height: 28px;
+ }
+ .arena-float-col.hero-col { align-items: center; transform: translateX(62px); }
+ .arena-float-col.enemy-col { align-items: center; transform: translateX(-62px); }
+ .arena-float-col.center-col {
+ position: absolute;
+ left: 50%;
+ top: 0;
+ transform: translateX(-50%);
+ align-items: center;
  }
  .float-dmg {
- position: absolute;
- top: 18%;
- right: 12%;
- font-size: 15px;
- font-weight: 800;
- color: var(--gold-bright);
- text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+ position: relative;
+ font-size: 22px;
+ font-weight: 900;
+ color: #ff4d4d;
+ background: none;
+ border: none;
+ padding: 0;
+ text-shadow: 0 2px 6px rgba(0, 0, 0, 0.98);
  pointer-events: none;
- animation: floatUp 0.78s ease-out forwards;
- z-index: 8;
+ animation: dmgPopUp 980ms ease-out forwards;
+ z-index: 42;
  white-space: nowrap;
  }
- .float-dmg.hero-side { right: auto; left: 16%; top: 20%; }
  .float-dmg.is-block { color: #ffe082; }
  .float-dmg.is-dodge { color: #7cd4ff; }
- .float-dmg.is-injured { color: #ff6b6b; }
- .float-dmg.is-restore { color: #9ae6b4; top: 50%; left: 32%; right: auto; }
+ .float-dmg.is-injured { color: #ff4d4d; }
+ .float-dmg.is-restore { color: #9ae6b4; font-size: 15px; }
 
  .log-box {
  background: var(--bg-deep);
@@ -1102,7 +1220,9 @@
  { id: 'tailory', name: 'Velvet Loom Tailory', spec: 'Craft', baseCost: 5800, baseRate: 280, capAdd: 4800 },
  { id: 'mint', name: 'Gilded Vault Mint', spec: 'Finance', baseCost: 9200, baseRate: 440, capAdd: 7500 },
  { id: 'dockyard', name: 'Frostwatch Dockyard', spec: 'Logistics', baseCost: 14500, baseRate: 690, capAdd: 11500 },
- { id: 'auction', name: 'Grand Auction House', spec: 'Finance', baseCost: 22500, baseRate: 1080, capAdd: 18000 }
+ { id: 'auction', name: 'Grand Auction House', spec: 'Finance', baseCost: 22500, baseRate: 1080, capAdd: 18000 },
+ { id: 'citadel_foundry', name: 'Citadel Siege Foundry', spec: 'Craft', baseCost: 34000, baseRate: 1620, capAdd: 26000 },
+ { id: 'sovereign_exchange', name: 'Sovereign Clearinghouse', spec: 'Finance', baseCost: 52000, baseRate: 2450, capAdd: 38000 }
  ];
  const WORKER_POOL = [
  { id: 'w1', name: 'Tavern Apprentice', boost: 0.08, cost: 90 },
@@ -1137,7 +1257,9 @@
  { ticker: 'FANG', name: 'Frost-Fang Arms', sector: 'Contracts', risk: 'Medium', price: 64, div: 0.012, high: 70, low: 54, mcap: '510,000g', mcapNum: 510000, catalystTag: 'Bounty Surge', catalystHeadline: 'Two frontier wyrm lairs opened high-tier royal bounties.', catalystDetail: 'Contract payouts spike during escalated border raids.', desc: 'Contracted monster-slaying companies and arms suppliers.', history: [55, 58, 62, 59, 66, 63, 61, 65, 64] },
  { ticker: 'SILK', name: 'Laurel Silk Guild', sector: 'Trade', risk: 'High', price: 88, div: 0.008, high: 98, low: 72, mcap: '680,000g', mcapNum: 680000, catalystTag: 'Trade Winds', catalystHeadline: 'Southern gale cut saffron and silk voyage times by 4 days.', catalystDetail: 'Faster cargo turnaround boosts margins despite raid risk.', desc: 'High-margin maritime imports across the southern straits.', history: [74, 80, 77, 92, 85, 95, 83, 90, 88] },
  { ticker: 'EMBR', name: 'Emberpeak Mining', sector: 'Mining', risk: 'Medium', price: 48, div: 0.014, high: 53, low: 41, mcap: '460,000g', mcapNum: 460000, catalystTag: 'Deep Vein', catalystHeadline: 'Surveyors struck a rich silver and ember-coal seam.', catalystDetail: 'Higher ore yields offset rising tunnel reinforcement costs.', desc: 'Deep-mountain coal, iron, and precious metal extraction.', history: [43, 44, 46, 45, 47, 49, 46, 47.5, 48] },
- { ticker: 'CRWN', name: 'Crown Treasury Bonds', sector: 'Sovereign', risk: 'Low', price: 105, div: 0.028, high: 107, low: 102, mcap: '2,400,000g', mcapNum: 2400000, catalystTag: 'Royal Guarantee', catalystHeadline: 'Crown reaffirmed fixed bullion coupon payments for 5 years.', catalystDetail: 'Lowest volatility asset on the exchange with highest yield.', desc: 'Sovereign debt instruments backed directly by the Royal Treasury.', history: [103, 103.5, 104, 104.2, 104.6, 105, 104.8, 105.2, 105] }
+ { ticker: 'CRWN', name: 'Crown Treasury Bonds', sector: 'Sovereign', risk: 'Low', price: 105, div: 0.028, high: 107, low: 102, mcap: '2,400,000g', mcapNum: 2400000, catalystTag: 'Royal Guarantee', catalystHeadline: 'Crown reaffirmed fixed bullion coupon payments for 5 years.', catalystDetail: 'Lowest volatility asset on the exchange with highest yield.', desc: 'Sovereign debt instruments backed directly by the Royal Treasury.', history: [103, 103.5, 104, 104.2, 104.6, 105, 104.8, 105.2, 105] },
+ { ticker: 'DRGN', name: 'Dragonscale Foundries', sector: 'Heavy Craft', risk: 'High', price: 142, div: 0.011, high: 158, low: 118, mcap: '1,620,000g', mcapNum: 1620000, catalystTag: 'Siege Contract', catalystHeadline: 'Highland keep commissioned tempered scale-plate batches.', catalystDetail: 'High-margin armor runs with sharp swings around delivery windows.', desc: 'Forges heat-treated plate and siege armaments for frontier citadels.', history: [124, 129, 133, 131, 138, 145, 139, 143, 142] },
+ { ticker: 'LAUR', name: 'Laurel Charter Trust', sector: 'Clearing', risk: 'Medium', price: 78, div: 0.022, high: 84, low: 70, mcap: '1,340,000g', mcapNum: 1340000, catalystTag: 'Guild Accord', catalystHeadline: 'Inter-city clearing volume rose across Turtle Island routes.', catalystDetail: 'Balanced settlement fees and steady dividend coverage.', desc: 'Settles multi-guild trade ledgers and maritime escrows.', history: [72, 73, 74.5, 75, 76.2, 77.4, 76.8, 77.9, 78] }
  ];
  const XP_TABLE = (() => {
  const table = [0, 0]; let points = 0;
@@ -1176,13 +1298,13 @@
  { id: 'm2', name: 'Sera Frostveil', role: 'idle', assignedBusiness: null, spec: 'Magic', specialty: 'Finance', synergy: 'Magic / Finance', xp: 0, skills: { melee: 1, ranged: 2, magic: 1, defense: 1 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, hp: 95, energy: 90, magic: 120, currentHp: 95, currentEnergy: 90, currentMagic: 120, melee: 1, ranged: 2, atk: 8, def: 1, mag: 1, hospitality: 6, craft: 5, logistics: 8, finance: 13, bizBoost: 0.12, equipped: { mainHand: 'apprentice_staff' }, injured: false }
  ],
  recruitPool: [], recruitReadyAt: 0, rosterOpen: { members: true, recruits: true }, stockFilter: 'all', stockFavorites: ['IRON', 'GLDV'], questSubTab: 'active', dailyDate: '', dailyQuests: [], activeDailyQuestId: null, dailyBonusClaimed: false, passiveQuestOpen: { supply: true, scouting: false, trade: false }, passivePoolResetAt: 0, passivePool: null, passiveRuns: [],
- businesses: { tavern: 0, smithy: 0, mill: 0, caravan: 0, apothecary: 0, stables: 0, tailory: 0, mint: 0, dockyard: 0, auction: 0 },
+ businesses: { tavern: 0, smithy: 0, mill: 0, caravan: 0, apothecary: 0, stables: 0, tailory: 0, mint: 0, dockyard: 0, auction: 0, citadel_foundry: 0, sovereign_exchange: 0 },
  bizTimers: {},
- bizManagers: { tavern: null, smithy: null, mill: null, caravan: null, apothecary: null, stables: null, tailory: null, mint: null, dockyard: null, auction: null },
- bizWorkers: { tavern: [], smithy: [], mill: [], caravan: [], apothecary: [], stables: [], tailory: [], mint: [], dockyard: [], auction: [] },
+ bizManagers: { tavern: null, smithy: null, mill: null, caravan: null, apothecary: null, stables: null, tailory: null, mint: null, dockyard: null, auction: null, citadel_foundry: null, sovereign_exchange: null },
+ bizWorkers: { tavern: [], smithy: [], mill: [], caravan: [], apothecary: [], stables: [], tailory: [], mint: [], dockyard: [], auction: [], citadel_foundry: [], sovereign_exchange: [] },
  offlineReport: null, stocks: JSON.parse(JSON.stringify(DEFAULT_STOCKS)),
- portfolio: { IRON: { shares: 0, avg: 0 }, OAKN: { shares: 0, avg: 0 }, GLDV: { shares: 0, avg: 0 }, MIST: { shares: 0, avg: 0 }, ARCN: { shares: 0, avg: 0 }, HEAR: { shares: 0, avg: 0 }, FANG: { shares: 0, avg: 0 }, SILK: { shares: 0, avg: 0 }, EMBR: { shares: 0, avg: 0 }, CRWN: { shares: 0, avg: 0 } },
- tradeQty: { IRON: 5, OAKN: 5, GLDV: 5, MIST: 5, ARCN: 5, HEAR: 5, FANG: 5, SILK: 5, EMBR: 5, CRWN: 5 },
+ portfolio: { IRON: { shares: 0, avg: 0 }, OAKN: { shares: 0, avg: 0 }, GLDV: { shares: 0, avg: 0 }, MIST: { shares: 0, avg: 0 }, ARCN: { shares: 0, avg: 0 }, HEAR: { shares: 0, avg: 0 }, FANG: { shares: 0, avg: 0 }, SILK: { shares: 0, avg: 0 }, EMBR: { shares: 0, avg: 0 }, CRWN: { shares: 0, avg: 0 }, DRGN: { shares: 0, avg: 0 }, LAUR: { shares: 0, avg: 0 } },
+ tradeQty: { IRON: 5, OAKN: 5, GLDV: 5, MIST: 5, ARCN: 5, HEAR: 5, FANG: 5, SILK: 5, EMBR: 5, CRWN: 5, DRGN: 5, LAUR: 5 },
  dividendCountdown: 20, newsIdx: 0,
  shopOpen: { upgrades: true, food: true, potions: false, spells: false, gear: false },
  invOpen: { weapons: true, armours: true, treasures: true, food: false, hpPots: false, resPots: false },
@@ -1210,6 +1332,8 @@
  merged.rosterOpen = Object.assign({}, DEFAULT_STATE.rosterOpen, parsed.rosterOpen || {});
  merged.stockFavorites = Array.isArray(parsed.stockFavorites) ? parsed.stockFavorites : ['IRON', 'GLDV'];
  merged.businesses = Object.assign({}, DEFAULT_STATE.businesses, parsed.businesses || {});
+ merged.bizManagers = Object.assign({}, DEFAULT_STATE.bizManagers, parsed.bizManagers || {});
+ merged.bizWorkers = Object.assign({}, DEFAULT_STATE.bizWorkers, parsed.bizWorkers || {});
  merged.bizManagers = Object.assign({}, DEFAULT_STATE.bizManagers, parsed.bizManagers || {});
  merged.bizWorkers = Object.assign({}, DEFAULT_STATE.bizWorkers, parsed.bizWorkers || {});
  merged.portfolio = Object.assign({}, DEFAULT_STATE.portfolio, parsed.portfolio || {});
@@ -1399,11 +1523,66 @@
 
  function saveState() { try { state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, combatEpoch = 0, turnBusy = false, roundTimerId = null;
- const animState = { hero: {}, monster: { type: null, at: 0 }, proj: { icon: null, at: 0 }, monsterFloat: { text: '', cls: '', at: 0 }, heroFloat: { text: '', cls: '', at: 0 }, restoreFloat: { text: '', at: 0 } };
- function cancelCombatAnimations() { combatEpoch++; turnBusy = false; if (roundTimerId !== null) { clearTimeout(roundTimerId); roundTimerId = null; } }
+ const animState = { hero: {}, monster: { type: null, at: 0 }, proj: { icon: null, kind: 'swing', at: 0 }, monsterFloat: { text: '', cls: '', at: 0 }, heroFloat: { text: '', cls: '', at: 0 }, restoreFloat: { text: '', at: 0 } };
+ function cancelCombatAnimations() {
+ combatEpoch++;
+ turnBusy = false;
+ if (roundTimerId !== null) { clearTimeout(roundTimerId); roundTimerId = null; }
+ animState.proj = { icon: null, kind: 'swing', at: 0 };
+ animState.monsterFloat = { text: '', cls: '', at: 0 };
+ animState.heroFloat = { text: '', cls: '', at: 0 };
+ animState.restoreFloat = { text: '', at: 0 };
+ const sprites = document.querySelectorAll('[data-hero-sprite], #monsterSpriteBox');
+ sprites.forEach((el) => {
+ el.style.animation = 'none';
+ clearSpriteAnims(el);
+ void el.offsetWidth;
+ el.style.animation = '';
+ });
+ }
  function waitMs(ms, epoch) { return new Promise((resolve) => { roundTimerId = setTimeout(() => { roundTimerId = null; resolve(epoch === combatEpoch); }, ms); }); }
- function clearSpriteAnims(...els) { for (const el of els) { if (!el) continue; el.classList.remove('anim-attack-player', 'anim-attack-enemy', 'anim-hurt', 'anim-block', 'anim-dodge'); } }
- function playOnce(el, cls, epoch) { if (!el || epoch !== combatEpoch) return; clearSpriteAnims(el); void el.offsetWidth; if (epoch === combatEpoch) el.classList.add(cls); }
+ function clearSpriteAnims(...els) { for (const el of els) { if (!el) continue; const t = el.querySelector('.sprite-axis') || el; el.classList.remove('anim-attack-player', 'anim-swing', 'anim-fire', 'anim-spell', 'anim-attack-enemy', 'anim-hurt', 'anim-block', 'anim-dodge'); t.classList.remove('anim-attack-player', 'anim-swing', 'anim-fire', 'anim-spell', 'anim-attack-enemy', 'anim-hurt', 'anim-block', 'anim-dodge', 'anim-death'); el.style.transform = ''; t.style.transform = ''; } }
+ function spawnArenaFloat(side, text, cls, tries) {
+ if (!state.settings || !state.settings.floatingNumbers || !text) return;
+ const arena = document.getElementById('combatArena') || document.querySelector('#tabContent .arena');
+ if (!arena) {
+ if ((tries || 0) < 4) requestAnimationFrame(() => spawnArenaFloat(side, text, cls, (tries || 0) + 1));
+ return;
+ }
+ const now = Date.now();
+ const el = document.createElement('div');
+ el.className = 'float-dmg' + (side === 'hero' ? ' hero-side' : '') + (cls ? ' ' + cls : '');
+ el.dataset.floatAt = String(now);
+ el.dataset.spawned = '1';
+ el.textContent = text;
+ arena.appendChild(el);
+ setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 980);
+ }
+  function syncDuelLungeDistance() {
+ const stage = document.getElementById('duelStage');
+ const heroBox = document.querySelector('[data-hero-sprite]');
+ const monBox = document.getElementById('monsterSpriteBox');
+ if (!stage || !heroBox || !monBox) return;
+ const hRect = heroBox.getBoundingClientRect();
+ const mRect = monBox.getBoundingClientRect();
+ const gap = (mRect.left + mRect.width * 0.5) - (hRect.left + hRect.width * 0.5);
+ if (gap > 40) {
+ const dist = Math.max(44, Math.min(185, Math.round(gap * 0.44)));
+ stage.style.setProperty('--lunge-dist', dist + 'px');
+ }
+ }
+ function playOnce(el, cls, epoch) {
+ if (!el || epoch !== combatEpoch) return;
+ const target = el.querySelector('.sprite-axis') || el;
+ target.classList.remove('anim-attack-player', 'anim-swing', 'anim-fire', 'anim-spell', 'anim-attack-enemy', 'anim-hurt', 'anim-block', 'anim-dodge', 'anim-death');
+ void target.offsetWidth;
+ if (epoch !== combatEpoch) return;
+ target.classList.add(cls);
+ const durMs = cls === 'anim-death' ? 680 : 400;
+ const onEnd = () => { target.classList.remove(cls); target.removeEventListener('animationend', onEnd); };
+ target.addEventListener('animationend', onEnd, { once: true });
+ setTimeout(() => { target.classList.remove(cls); }, durMs);
+ }
  function triggerHeroAnim(memberId, type) { animState.hero[memberId] = { type, at: Date.now() }; }
  function triggerMonsterAnim(type) { animState.monster = { type, at: Date.now() }; }
  function ensureMemberSkills(m) {
@@ -1712,7 +1891,7 @@
  }
 
  function ensureDailyQuests() { const today = getTodayStr(); if (state.dailyDate !== today || !Array.isArray(state.dailyQuests) || !state.dailyQuests.length) { state.dailyDate = today; state.dailyQuests = generateDailyQuests(xpProgress(state.clanXp).lvl); state.activeDailyQuestId = null; state.dailyBonusClaimed = false; } }
- const BUSINESS_UNLOCK_LEVELS = [1, 4, 9, 15, 21, 27, 33, 39, 45, 50];
+ const BUSINESS_UNLOCK_LEVELS = [1, 4, 9, 15, 21, 27, 33, 39, 45, 50, 58, 66];
  function getBusinessUnlockLevel(bizId) { const idx = BUSINESSES.findIndex(b => b.id === bizId); return idx < 0 ? 1 : (BUSINESS_UNLOCK_LEVELS[idx] ?? 50); }
  function getBusinessRate() {
  let total = 0; const gScale = 1 + (xpProgress(state.clanXp).lvl - 1) * 0.015;
@@ -1736,42 +1915,94 @@
  else { osc.type = 'triangle'; osc.frequency.setValueAtTime(type === 'loot' ? 740 : 520, now); osc.frequency.setValueAtTime(type === 'loot' ? 980 : 660, now + 0.05); gain.gain.setValueAtTime(0.09 * vol, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14); osc.start(now); osc.stop(now + 0.15); }
  } catch (e) {}
  }
- function scheduleNextRound(delayMs) { if (roundTimerId !== null) clearTimeout(roundTimerId); if (!state.afkRunning || state.outOfSupplies) return; roundTimerId = setTimeout(() => { roundTimerId = null; runCombatRound(combatEpoch); }, Math.max(180, delayMs)); }
+ function scheduleNextRound(delayMs) {
+ if (roundTimerId !== null) clearTimeout(roundTimerId);
+ if (!state.afkRunning || state.outOfSupplies) return;
+ roundTimerId = setTimeout(() => { roundTimerId = null; runCombatRound(combatEpoch); }, Math.max(180, delayMs));
+ }
+ function emitCombatFloat(side, text, cls, tries) {
+ if (!state.settings || !state.settings.floatingNumbers || !text) return;
+ const isRestore = !!(cls && cls.includes('is-restore'));
+ const hostCol = isRestore
+ ? (document.getElementById('centerFloatCol') || document.querySelector('#arenaTopFloats .center-col'))
+ : (side === 'monster'
+ ? (document.getElementById('enemyFloatCol') || document.querySelector('#arenaTopFloats .enemy-col'))
+ : (document.getElementById('heroFloatCol') || document.querySelector('#arenaTopFloats .hero-col')));
+ const arena = document.getElementById('combatArena') || document.querySelector('#tabContent .arena');
+ const container = hostCol || arena;
+ if (!container) {
+ if ((tries || 0) < 5) requestAnimationFrame(() => emitCombatFloat(side, text, cls, (tries || 0) + 1));
+ return;
+ }
+ const el = document.createElement('div');
+ el.className = 'float-dmg' + (cls ? ' ' + cls : '');
+ el.dataset.floatAt = String(Date.now());
+ el.dataset.spawned = '1';
+ el.textContent = text;
+ const arenaRect = arena ? arena.getBoundingClientRect() : null;
+ const targetSprite = side === 'monster'
+ ? document.getElementById('monsterSpriteBox')
+ : document.querySelector('[data-hero-sprite]');
+ if (!isRestore && arenaRect && arenaRect.width > 0 && targetSprite && hostCol) {
+ const tRect = targetSprite.getBoundingClientRect();
+ const colRect = hostCol.getBoundingClientRect();
+ const spriteEdgeX = side === 'monster'
+ ? (tRect.left - 18)
+ : (tRect.right + 18);
+ const clampedX = Math.max(arenaRect.left + 20, Math.min(arenaRect.right - 90, spriteEdgeX));
+ el.style.marginLeft = Math.round(clampedX - (colRect.left + colRect.width * 0.5)) + 'px';
+ }
+ container.appendChild(el);
+ setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 980);
+ }
  function resolvePlayerAttack(f, mon) {
  const fLvl = levelFromXp(f.xp), g = getMemberGearTotals(f), mEn = getMemberMaxEn(f), mMp = getMemberMaxMp(f);
  const unlocked = (SPEC_SKILLS[f.spec] || SPEC_SKILLS.Melee).filter(s => fLvl >= s.level);
  let chosen = unlocked[0];
- for (let i = unlocked.length - 1; i >= 0; i--) { const s = unlocked[i]; if ((f.currentEnergy ?? mEn) >= s.enCost && (f.currentMagic ?? mMp) >= s.mpCost) { chosen = s; break; } }
- f.currentEnergy = Math.max(0, (f.currentEnergy ?? mEn) - chosen.enCost); f.currentMagic = Math.max(0, (f.currentMagic ?? mMp) - chosen.mpCost);
+ for (let i = unlocked.length - 1; i >= 0; i--) {
+ const s = unlocked[i];
+ if ((f.currentEnergy ?? mEn) >= s.enCost && (f.currentMagic ?? mMp) >= s.mpCost) { chosen = s; break; }
+ }
+ f.currentEnergy = Math.max(0, (f.currentEnergy ?? mEn) - chosen.enCost);
+ f.currentMagic = Math.max(0, (f.currentMagic ?? mMp) - chosen.mpCost);
  state.lastCastSkillId[f.id] = chosen.id;
  grantSkillXp(f, f.spec === 'Magic' ? 'magic' : f.spec === 'Ranged' ? 'ranged' : f.spec === 'Defense' ? 'defense' : 'melee', 12);
  const dmg = Math.max(3, Math.floor((f.atk * 0.65 + fLvl * 2.2 + g.atk) * chosen.mult * (0.85 + Math.random() * 0.25)));
  state.monsterHp -= dmg;
- animState.proj = { icon: chosen.icon, at: Date.now() };
- animState.monsterFloat = { text: `${chosen.icon} -${dmg}`, cls: '', at: Date.now() };
- playSfx('hit'); pushLog(`${f.name} used ${chosen.name} on ${mon.name} for ${dmg} dmg.`);
+ const atkKind = f.spec === 'Magic' ? 'spell' : (f.spec === 'Ranged' ? 'fire' : 'swing');
+ animState.proj = { icon: chosen.icon, kind: atkKind, at: Date.now() };
+ animState.monsterFloat = { text: `-${dmg}`, cls: '', at: Date.now() };
+ playSfx('hit');
+ pushLog(`${f.name} used ${chosen.name} on ${mon.name} for ${dmg} dmg.`);
+ return dmg;
  }
  function tryPlayerBonusAction(f) {
  if (state.bonusActionUsed) return;
  const mHp = getMemberMaxHp(f), mEn = getMemberMaxEn(f), mMp = getMemberMaxMp(f);
  const hpPct = ((f.currentHp ?? mHp) / mHp) * 100, enPct = ((f.currentEnergy ?? mEn) / mEn) * 100, mpPct = ((f.currentMagic ?? mMp) / mMp) * 100;
- if ((state.hpPotCd || 0) === 0 && hpPct <= state.autoPotionPct && totalPotions('hp') > 0) { const hp = consumeSupplyWithFallback('hp'); if (hp) { f.currentHp = Math.min(mHp, (f.currentHp ?? mHp) + hp.heal); state.hpPotCd = 4; state.bonusActionUsed = true; animState.restoreFloat = { text: `+${hp.heal} HP`, at: Date.now() }; pushLog(`${f.name} (Bonus Action) drank ${hp.name} (+${hp.heal} HP).`); return; } }
- if ((state.foodCd || 0) === 0 && hpPct <= state.autoFoodPct && totalFood() > 0) { const fd = consumeSupplyWithFallback('food'); if (fd) { f.currentHp = Math.min(mHp, (f.currentHp ?? mHp) + fd.heal); state.foodCd = 3; state.bonusActionUsed = true; animState.restoreFloat = { text: `+${fd.heal} HP`, at: Date.now() }; pushLog(`${f.name} (Bonus Action) ate ${fd.name} (+${fd.heal} HP).`); return; } }
- if ((state.enPotCd || 0) === 0 && enPct <= state.autoEnPct && totalPotions('en') > 0) { const ep = consumeSupplyWithFallback('en'); if (ep) { f.currentEnergy = Math.min(mEn, (f.currentEnergy ?? mEn) + ep.heal); state.enPotCd = 4; state.bonusActionUsed = true; animState.restoreFloat = { text: `+${ep.heal} EN`, at: Date.now() }; pushLog(`${f.name} (Bonus Action) drank ${ep.name} (+${ep.heal} EN).`); return; } }
- if ((state.mpPotCd || 0) === 0 && mpPct <= state.autoMpPct && totalPotions('mp') > 0) { const mp = consumeSupplyWithFallback('mp'); if (mp) { f.currentMagic = Math.min(mMp, (f.currentMagic ?? mMp) + mp.heal); state.mpPotCd = 4; state.bonusActionUsed = true; animState.restoreFloat = { text: `+${mp.heal} MP`, at: Date.now() }; pushLog(`${f.name} (Bonus Action) drank ${mp.name} (+${mp.heal} MP).`); } }
+ if ((state.hpPotCd || 0) === 0 && hpPct <= state.autoPotionPct && totalPotions('hp') > 0) { const hp = consumeSupplyWithFallback('hp'); if (hp) { f.currentHp = Math.min(mHp, (f.currentHp ?? mHp) + hp.heal); state.hpPotCd = 4; state.bonusActionUsed = true; emitCombatFloat('hero', `+${hp.heal} HP`, 'is-restore'); pushLog(`${f.name} (Bonus Action) drank ${hp.name} (+${hp.heal} HP).`); return; } }
+ if ((state.foodCd || 0) === 0 && hpPct <= state.autoFoodPct && totalFood() > 0) { const fd = consumeSupplyWithFallback('food'); if (fd) { f.currentHp = Math.min(mHp, (f.currentHp ?? mHp) + fd.heal); state.foodCd = 3; state.bonusActionUsed = true; emitCombatFloat('hero', `+${fd.heal} HP`, 'is-restore'); pushLog(`${f.name} (Bonus Action) ate ${fd.name} (+${fd.heal} HP).`); return; } }
+ if ((state.enPotCd || 0) === 0 && enPct <= state.autoEnPct && totalPotions('en') > 0) { const ep = consumeSupplyWithFallback('en'); if (ep) { f.currentEnergy = Math.min(mEn, (f.currentEnergy ?? mEn) + ep.heal); state.enPotCd = 4; state.bonusActionUsed = true; emitCombatFloat('hero', `+${ep.heal} EN`, 'is-restore'); pushLog(`${f.name} (Bonus Action) drank ${ep.name} (+${ep.heal} EN).`); return; } }
+ if ((state.mpPotCd || 0) === 0 && mpPct <= state.autoMpPct && totalPotions('mp') > 0) { const mp = consumeSupplyWithFallback('mp'); if (mp) { f.currentMagic = Math.min(mMp, (f.currentMagic ?? mMp) + mp.heal); state.mpPotCd = 4; state.bonusActionUsed = true; emitCombatFloat('hero', `+${mp.heal} MP`, 'is-restore'); pushLog(`${f.name} (Bonus Action) drank ${mp.name} (+${mp.heal} MP).`); } }
  }
  function resolveEnemyAttack(target, mon) {
  const mHp = getMemberMaxHp(target), g = getMemberGearTotals(target), sk = ensureMemberSkills(target);
  const blockChance = Math.min(0.22, 0.02 + sk.defense * 0.004 + (target.spec === 'Defense' ? 0.07 : 0));
  const dodgeChance = Math.min(0.16, 0.02 + (target.spec === 'Ranged' ? 0.05 : 0.01));
  const roll = Math.random();
- if (roll < blockChance) { animState.heroFloat = { text: 'BLOCKED!', cls: 'is-block', at: Date.now() }; grantSkillXp(target, 'defense', 14); pushLog(`${target.name} blocked ${mon.name}'s attack!`); return 'block'; }
- if (roll < blockChance + dodgeChance) { animState.heroFloat = { text: 'DODGE!', cls: 'is-dodge', at: Date.now() }; pushLog(`${target.name} dodged ${mon.name}'s attack!`); return 'dodge'; }
+ if (roll < blockChance) { grantSkillXp(target, 'defense', 14); pushLog(`${target.name} blocked ${mon.name}'s attack!`); return { kind: 'block', dmg: 0 }; }
+ if (roll < blockChance + dodgeChance) { pushLog(`${target.name} dodged ${mon.name}'s attack!`); return { kind: 'dodge', dmg: 0 }; }
  const rawDmg = Math.max(Math.max(6, Math.floor(mon.atk * 0.65)), Math.floor(mon.atk * (1.05 + Math.random() * 0.35) - (sk.defense + g.def) * 0.18));
  target.currentHp = Math.max(0, (target.currentHp ?? mHp) - rawDmg);
- animState.heroFloat = { text: `-${rawDmg}`, cls: '', at: Date.now() }; grantSkillXp(target, 'defense', 10); pushLog(`${mon.name} hit ${target.name} for ${rawDmg} dmg.`);
- if (target.currentHp <= 0) { target.injured = true; target.role = 'idle'; for (const bid of Object.keys(state.bizManagers)) if (state.bizManagers[bid] === target.id) state.bizManagers[bid] = null; animState.heroFloat = { text: 'INJURED!', cls: 'is-injured', at: Date.now() }; pushLog(`${target.name} fell to 0 HP and is Injured! Forced to Idle.`); return 'injured'; }
- return 'hit';
+ grantSkillXp(target, 'defense', 10);
+ pushLog(`${mon.name} hit ${target.name} for ${rawDmg} dmg.`);
+ if (target.currentHp <= 0) {
+ target.injured = true; target.role = 'idle';
+ for (const bid of Object.keys(state.bizManagers)) if (state.bizManagers[bid] === target.id) state.bizManagers[bid] = null;
+ pushLog(`${target.name} fell to 0 HP and is Injured! Forced to Idle.`);
+ return { kind: 'injured', dmg: rawDmg };
+ }
+ return { kind: 'hit', dmg: rawDmg };
  }
  async function runCombatRound(epoch) {
  if (turnBusy || epoch !== combatEpoch || !state.afkRunning || state.outOfSupplies || state.activeTab !== 'combat') return;
@@ -1782,19 +2013,26 @@
  state.foodCd = Math.max(0, (state.foodCd || 0) - 1); state.hpPotCd = Math.max(0, (state.hpPotCd || 0) - 1); state.enPotCd = Math.max(0, (state.enPotCd || 0) - 1); state.mpPotCd = Math.max(0, (state.mpPotCd || 0) - 1);
  const f = fighters[state.activeFighterIdx % fighters.length];
  state.turnPhase = 'player'; state.bonusActionUsed = false;
- resolvePlayerAttack(f, mon); triggerHeroAnim(f.id, 'attack'); render();
+ const dmg = resolvePlayerAttack(f, mon);
+ triggerHeroAnim(f.id, 'attack');
+ render();
  const pEl = document.querySelector(`[data-hero-sprite="${f.id}"]`), eEl = document.getElementById('monsterSpriteBox');
- playOnce(pEl, 'anim-attack-player', epoch);
- if (!(await waitMs(170, epoch))) return;
- triggerMonsterAnim(state.monsterHp <= 0 ? 'death' : 'hurt'); playOnce(eEl, state.monsterHp <= 0 ? 'anim-death' : 'anim-hurt', epoch);
- if (!(await waitMs(340, epoch))) return;
+ const atkKind = f.spec === 'Magic' ? 'spell' : (f.spec === 'Ranged' ? 'fire' : 'swing');
+ if (atkKind === 'swing') { syncDuelLungeDistance(); playOnce(pEl, 'anim-swing', epoch); }
+ else { playOnce(pEl, atkKind === 'fire' ? 'anim-fire' : 'anim-spell', epoch); }
+ emitCombatFloat('monster', `-${dmg}`, '');
+ if (!(await waitMs(160, epoch))) return;
+ const monDied = state.monsterHp <= 0;
+ triggerMonsterAnim(monDied ? 'death' : 'hurt');
+ playOnce(eEl, monDied ? 'anim-death' : 'anim-hurt', epoch);
+ if (!(await waitMs(380, epoch))) return;
  clearSpriteAnims(pEl, eEl);
- if (state.monsterHp <= 0) {
+ if (monDied) {
  const xpMult = state.upgrades.bannerOwned ? 1.2 : 1.0, gScale = 1 + (xpProgress(state.clanXp).lvl - 1) * 0.02;
  const goldGain = Math.floor(mon.gold * gScale * PROGRESSION_GOLD_MULT), xpGain = Math.floor(mon.xp * xpMult * PROGRESSION_XP_MULT);
  state.gold += goldGain; state.clanXp += Math.floor(xpGain * 0.55);
  fighters.forEach(ff => { ff.xp += Math.floor(xpGain / fighters.length); ff.currentEnergy = Math.min(getMemberMaxEn(ff), (ff.currentEnergy ?? getMemberMaxEn(ff)) + getMemberMaxEn(ff) * 0.35); ff.currentMagic = Math.min(getMemberMaxMp(ff), (ff.currentMagic ?? getMemberMaxMp(ff)) + getMemberMaxMp(ff) * 0.35); grantSkillXp(ff, ff.spec === 'Magic' ? 'magic' : ff.spec === 'Ranged' ? 'ranged' : 'melee', 28); grantSkillXp(ff, 'defense', 16); });
- animState.restoreFloat = { text: 'Resources restored!', at: Date.now() };
+ emitCombatFloat('hero', 'Resources restored!', 'is-restore');
  if (state.activeDailyQuestId) { const aq = state.dailyQuests.find(q => q.id === state.activeDailyQuestId); if (aq && !aq.claimed && aq.monsterId === mon.id && aq.progress < aq.target) aq.progress = Math.min(aq.target, aq.progress + 1); }
  if (Math.random() < 0.28) { const tr = TREASURE_LOOT[Math.floor(Math.random() * TREASURE_LOOT.length)]; state.treasures.push(Object.assign({}, tr)); pushLog(`Looted ${tr.name}!`); }
  pushLog(`Defeated ${mon.name}! +${goldGain}g, +${xpGain} XP. EN/MP restored.`); advanceStoryQuest('sq_2', 1); advanceStoryQuest('sq_10', 1); playSfx('loot');
@@ -1807,11 +2045,18 @@
  state.interTurnPause = false;
  const target = fighters[Math.floor(Math.random() * fighters.length)];
  state.turnPhase = 'enemy'; triggerMonsterAnim('attack'); render();
- const eEl2 = document.getElementById('monsterSpriteBox'); playOnce(eEl2, 'anim-attack-enemy', epoch);
- if (!(await waitMs(170, epoch))) return;
- const eOutcome = resolveEnemyAttack(target, mon); triggerHeroAnim(target.id, eOutcome === 'injured' ? 'injured' : eOutcome); render();
- const tEl = document.querySelector(`[data-hero-sprite="${target.id}"]`); playOnce(tEl, eOutcome === 'dodge' ? 'anim-dodge' : eOutcome === 'block' ? 'anim-block' : eOutcome === 'injured' ? 'anim-injured' : 'anim-hurt', epoch);
- if (!(await waitMs(340, epoch))) return;
+ const eEl2 = document.getElementById('monsterSpriteBox'); syncDuelLungeDistance(); playOnce(eEl2, 'anim-attack-enemy', epoch);
+ if (!(await waitMs(180, epoch))) return;
+ const eRes = resolveEnemyAttack(target, mon);
+ triggerHeroAnim(target.id, eRes.kind === 'injured' ? 'injured' : eRes.kind);
+ render();
+ const tEl = document.querySelector(`[data-hero-sprite="${target.id}"]`);
+ playOnce(tEl, eRes.kind === 'dodge' ? 'anim-dodge' : eRes.kind === 'block' ? 'anim-block' : eRes.kind === 'injured' ? 'anim-injured' : 'anim-hurt', epoch);
+ if (eRes.kind === 'block') emitCombatFloat('hero', '🛡 BLOCKED!', 'is-block');
+ else if (eRes.kind === 'dodge') emitCombatFloat('hero', '💨 DODGE!', 'is-dodge');
+ else if (eRes.kind === 'injured') { emitCombatFloat('hero', `-${eRes.dmg}`, ''); setTimeout(() => emitCombatFloat('hero', 'INJURED!', 'is-injured'), 140); }
+ else emitCombatFloat('hero', `-${eRes.dmg}`, '');
+ if (!(await waitMs(380, epoch))) return;
  clearSpriteAnims(eEl2, tEl);
  if (!state.members.filter(m => m.role === 'combat' && !m.injured).length || totalFood() <= 0) { state.afkRunning = false; state.outOfSupplies = true; state.interTurnPause = false; cancelCombatAnimations(); render(); return; }
  state.activeFighterIdx = (state.activeFighterIdx + 1) % Math.max(1, fighters.length); state.turnPhase = 'player'; state.bonusActionUsed = false; state.turnNumber = (state.turnNumber || 1) + 1; render(); turnBusy = false; scheduleNextRound(680);
@@ -1866,16 +2111,78 @@
  const shieldSvg = eq.offhand ? `<path d="M10 38 H33 V62 C33 74 21.5 82 21.5 82 C21.5 82 10 74 10 62 Z" fill="${(shieldGear && shieldGear.color) || '#8b5a2b'}" stroke="#e5c675" stroke-width="2.6"/><path d="M21.5 43 V74 M13 58 H30" stroke="#e5c675" stroke-width="2"/>` : '';
  const helmSvg = eq.helm ? `<path d="M35 26 Q50 7 65 26 Z" fill="#9aa5b4" stroke="#e5c675" stroke-width="2.2"/><path d="M39 26 H61 V31 H39 Z" fill="#c9a44c"/>` : `<path d="M38 25 Q50 15 62 25" fill="none" stroke="#4a311e" stroke-width="3.5" stroke-linecap="round"/>`;
  const accSvg = (eq.necklace || eq.ring) ? `<circle cx="50" cy="43" r="4" fill="#e5c675" stroke="#1b1410" stroke-width="1.2"/>` : '';
- return `<svg width="92" height="92" viewBox="0 0 100 100" aria-label="${escapeHtml(m.name)} sprite"><ellipse cx="50" cy="89" rx="28" ry="6" fill="rgba(0,0,0,0.45)"/><rect x="37" y="68" width="10" height="14" rx="2" fill="${legFill}" stroke="#1b1410" stroke-width="1.6"/><rect x="53" y="68" width="10" height="14" rx="2" fill="${legFill}" stroke="#1b1410" stroke-width="1.6"/><rect x="36" y="78" width="12" height="6" rx="2" fill="${bootFill}"/><rect x="52" y="78" width="12" height="6" rx="2" fill="${bootFill}"/><path d="M34 41 H66 L63 70 H37 Z" fill="${tunicFill}" stroke="${tunicStroke}" stroke-width="2.2"/>${accSvg}<circle cx="31" cy="54" r="5" fill="${gloveFill}" stroke="#1b1410" stroke-width="1.4"/><circle cx="69" cy="54" r="5" fill="${gloveFill}" stroke="#1b1410" stroke-width="1.4"/><circle cx="50" cy="29" r="10.5" fill="#e6c49a" stroke="#1b1410" stroke-width="2"/>${helmSvg}${shieldSvg}${weaponSvg}<text x="50" y="97" text-anchor="middle" fill="#e5c675" font-size="9.5" font-weight="bold">Lv.${lvl}</text></svg>`;
+ return `<svg width="92" height="92" viewBox="0 0 100 100" aria-label="${escapeHtml(m.name)} sprite"><ellipse cx="50" cy="89" rx="28" ry="6" fill="rgba(0,0,0,0.45)"/><rect x="37" y="68" width="10" height="14" rx="2" fill="${legFill}" stroke="#1b1410" stroke-width="1.6"/><rect x="53" y="68" width="10" height="14" rx="2" fill="${legFill}" stroke="#1b1410" stroke-width="1.6"/><rect x="36" y="78" width="12" height="6" rx="2" fill="${bootFill}"/><rect x="52" y="78" width="12" height="6" rx="2" fill="${bootFill}"/><path d="M34 41 H66 L63 70 H37 Z" fill="${tunicFill}" stroke="${tunicStroke}" stroke-width="2.2"/>${accSvg}<circle cx="31" cy="54" r="5" fill="${gloveFill}" stroke="#1b1410" stroke-width="1.4"/><circle cx="69" cy="54" r="5" fill="${gloveFill}" stroke="#1b1410" stroke-width="1.4"/><circle cx="50" cy="29" r="10.5" fill="#e6c49a" stroke="#1b1410" stroke-width="2"/>${helmSvg}${shieldSvg}<g class="hero-weapon">${weaponSvg}</g></svg>`;
  }
+  function renderArenaBackdropSvg(monsterId) {
+ const scenes = {
+ goblin: `<svg class="arena-bg-svg" viewBox="0 0 640 220" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f1c14"/><stop offset="58%" stop-color="#213825"/><stop offset="100%" stop-color="#2a3d24"/></linearGradient><linearGradient id="groundG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#334724"/><stop offset="100%" stop-color="#192114"/></linearGradient></defs><rect width="640" height="220" fill="url(#skyG)"/><circle cx="520" cy="42" r="26" fill="#dce8b8" opacity="0.14"/><g opacity="0.55"><rect x="235" y="92" width="12" height="64" fill="#291d14"/><ellipse cx="241" cy="84" rx="34" ry="22" fill="#233a27"/><rect x="386" y="98" width="11" height="58" fill="#291d14"/><ellipse cx="391" cy="92" rx="30" ry="19" fill="#233a27"/></g><g><rect x="52" y="96" width="16" height="62" rx="3" fill="#3b2618"/><ellipse cx="60" cy="86" rx="44" ry="24" fill="#1e3824"/><ellipse cx="42" cy="96" rx="28" ry="16" fill="#28482d"/><ellipse cx="80" cy="94" rx="30" ry="17" fill="#28482d"/><rect x="142" y="84" width="18" height="74" rx="3" fill="#332013"/><ellipse cx="151" cy="74" rx="50" ry="28" fill="#172d1d"/><ellipse cx="128" cy="86" rx="32" ry="18" fill="#223e28"/><ellipse cx="174" cy="86" rx="34" ry="18" fill="#223e28"/><rect x="478" y="84" width="18" height="74" rx="3" fill="#332013"/><ellipse cx="487" cy="74" rx="50" ry="28" fill="#172d1d"/><ellipse cx="464" cy="86" rx="34" ry="18" fill="#223e28"/><ellipse cx="512" cy="86" rx="32" ry="18" fill="#223e28"/><rect x="568" y="98" width="16" height="60" rx="3" fill="#3b2618"/><ellipse cx="576" cy="88" rx="42" ry="23" fill="#1e3824"/><ellipse cx="556" cy="96" rx="28" ry="16" fill="#28482d"/><ellipse cx="596" cy="96" rx="26" ry="15" fill="#28482d"/></g><rect y="156" width="640" height="64" fill="url(#groundG)"/><line x1="0" y1="156" x2="640" y2="156" stroke="#7aa352" stroke-width="3" opacity="0.85"/><path d="M24 188 Q120 176 220 190 M390 185 Q500 172 616 188" fill="none" stroke="#4d6934" stroke-width="3" stroke-linecap="round" opacity="0.55"/></svg>`,
+ wolf: `<svg class="arena-bg-svg" viewBox="0 0 640 220" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="skyW" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#111b22"/><stop offset="62%" stop-color="#223642"/><stop offset="100%" stop-color="#2e424a"/></linearGradient><linearGradient id="groundW" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#35464d"/><stop offset="100%" stop-color="#182226"/></linearGradient></defs><rect width="640" height="220" fill="url(#skyW)"/><circle cx="520" cy="42" r="24" fill="#dceaf0" opacity="0.22"/><g opacity="0.5"><path d="M220 156 L295 88 L370 156 Z" fill="#2b404c"/><path d="M350 156 L445 78 L545 156 Z" fill="#253844"/></g><g><path d="M0 156 L92 66 L185 156 Z" fill="#1b2c36"/><path d="M110 156 L210 54 L315 156 Z" fill="#16242c"/><path d="M415 156 L515 58 L640 156 Z" fill="#182832"/><ellipse cx="64" cy="144" rx="46" ry="18" fill="#253b45"/><ellipse cx="576" cy="146" rx="50" ry="18" fill="#253b45"/></g><rect y="156" width="640" height="64" fill="url(#groundW)"/><line x1="0" y1="156" x2="640" y2="156" stroke="#8fb3c2" stroke-width="2.5" opacity="0.8"/><path d="M32 186 Q150 174 260 188 M380 184 Q510 174 612 186" fill="none" stroke="#5b7a85" stroke-width="2.5" opacity="0.45"/></svg>`,
+ bandit: `<svg class="arena-bg-svg" viewBox="0 0 640 220" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="skyB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#26160d"/><stop offset="62%" stop-color="#452b18"/><stop offset="100%" stop-color="#5c3d22"/></linearGradient><linearGradient id="groundB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#593f25"/><stop offset="100%" stop-color="#26190e"/></linearGradient></defs><rect width="640" height="220" fill="url(#skyB)"/><g opacity="0.5"><rect x="255" y="106" width="12" height="50" fill="#3a2314"/><ellipse cx="261" cy="98" rx="34" ry="18" fill="#4f391d"/></g><g><rect x="78" y="96" width="16" height="60" rx="3" fill="#3d2414"/><ellipse cx="86" cy="88" rx="44" ry="22" fill="#3d2d17"/><ellipse cx="112" cy="96" rx="28" ry="15" fill="#4d391d"/><rect x="526" y="100" width="16" height="56" rx="3" fill="#3d2414"/><ellipse cx="534" cy="92" rx="42" ry="21" fill="#3d2d17"/><ellipse cx="506" cy="100" rx="26" ry="14" fill="#4d391d"/></g><rect y="156" width="640" height="64" fill="url(#groundB)"/><line x1="0" y1="156" x2="640" y2="156" stroke="#b58952" stroke-width="2.5" opacity="0.8"/><path d="M0 184 Q320 164 640 186" fill="none" stroke="#8c6843" stroke-width="8" opacity="0.45"/></svg>`,
+ skeleton: `<svg class="arena-bg-svg" viewBox="0 0 640 220" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="skyS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#11101a"/><stop offset="65%" stop-color="#252236"/><stop offset="100%" stop-color="#2f2b40"/></linearGradient><linearGradient id="groundS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#363242"/><stop offset="100%" stop-color="#181620"/></linearGradient></defs><rect width="640" height="220" fill="url(#skyS)"/><circle cx="530" cy="42" r="21" fill="#e8dcc8" opacity="0.22"/><g opacity="0.55"><path d="M270 156 V114 Q270 102 282 102 H294 Q306 102 306 114 V156 Z" fill="#343042"/></g><g><path d="M68 156 V106 Q68 92 82 92 H98 Q112 92 112 106 V156 Z" fill="#464157"/><path d="M462 156 V100 Q462 86 476 86 H494 Q508 86 508 100 V156 Z" fill="#464157"/><path d="M534 156 V118 H576 V156 Z" fill="#383447"/></g><rect y="156" width="640" height="64" fill="url(#groundS)"/><line x1="0" y1="156" x2="640" y2="156" stroke="#968ca8" stroke-width="2.5" opacity="0.75"/><path d="M40 186 Q180 176 310 188 M350 185 Q490 176 600 187" fill="none" stroke="#5b546b" stroke-width="2.5" opacity="0.45"/></svg>`,
+ orc: `<svg class="arena-bg-svg" viewBox="0 0 640 220" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="skyO" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#21110b"/><stop offset="62%" stop-color="#3d2116"/><stop offset="100%" stop-color="#4d2b1c"/></linearGradient><linearGradient id="groundO" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#472a1c"/><stop offset="100%" stop-color="#21130c"/></linearGradient></defs><rect width="640" height="220" fill="url(#skyO)"/><g opacity="0.5"><path d="M235 156 L310 92 L385 156 Z" fill="#4f2d1e"/></g><g><path d="M18 156 L92 70 L170 156 Z" fill="#381f15"/><path d="M465 156 L545 62 L628 156 Z" fill="#381f15"/><rect x="296" y="102" width="48" height="54" rx="4" fill="#47281a"/></g><rect y="156" width="640" height="64" fill="url(#groundO)"/><line x1="0" y1="156" x2="640" y2="156" stroke="#b85b40" stroke-width="2.5" opacity="0.8"/><path d="M28 186 Q160 174 285 188 M365 185 Q495 174 612 186" fill="none" stroke="#75432d" stroke-width="3" opacity="0.5"/></svg>`,
+ bog_troll: `<svg class="arena-bg-svg" viewBox="0 0 640 220" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="skyT" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f1f1a"/><stop offset="62%" stop-color="#1e382f"/><stop offset="100%" stop-color="#28473b"/></linearGradient><linearGradient id="groundT" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#27473a"/><stop offset="100%" stop-color="#12211b"/></linearGradient></defs><rect width="640" height="220" fill="url(#skyT)"/><g opacity="0.55"><rect x="242" y="104" width="11" height="52" fill="#233029"/><ellipse cx="247" cy="96" rx="30" ry="18" fill="#264a3c"/></g><g><rect x="56" y="96" width="14" height="60" rx="3" fill="#2c3a32"/><ellipse cx="63" cy="88" rx="42" ry="22" fill="#224536"/><rect x="562" y="92" width="15" height="64" rx="3" fill="#2c3a32"/><ellipse cx="569" cy="84" rx="44" ry="23" fill="#224536"/></g><rect y="156" width="640" height="64" fill="url(#groundT)"/><line x1="0" y1="156" x2="640" y2="156" stroke="#5ea181" stroke-width="2.5" opacity="0.8"/><ellipse cx="320" cy="188" rx="260" ry="18" fill="#183329" opacity="0.6"/></svg>`,
+ drake: `<svg class="arena-bg-svg" viewBox="0 0 640 220" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="skyD" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#120b1d"/><stop offset="62%" stop-color="#29193d"/><stop offset="100%" stop-color="#382352"/></linearGradient><linearGradient id="groundD" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#332245"/><stop offset="100%" stop-color="#170e21"/></linearGradient></defs><rect width="640" height="220" fill="url(#skyD)"/><g opacity="0.6"><polygon points="0,0 44,82 88,0" fill="#3a2554"/><polygon points="552,0 596,88 640,0" fill="#3a2554"/></g><path d="M0 156 L110 92 L220 156 Z" fill="#221533"/><path d="M420 156 L530 88 L640 156 Z" fill="#221533"/><rect y="156" width="640" height="64" fill="url(#groundD)"/><line x1="0" y1="156" x2="640" y2="156" stroke="#a78bfa" stroke-width="2.5" opacity="0.75"/></svg>`,
+ golem: `<svg class="arena-bg-svg" viewBox="0 0 640 220" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="skyGo" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1715"/><stop offset="65%" stop-color="#332d28"/><stop offset="100%" stop-color="#423a33"/></linearGradient><linearGradient id="groundGo" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3d352e"/><stop offset="100%" stop-color="#1c1815"/></linearGradient></defs><rect width="640" height="220" fill="url(#skyGo)"/><g opacity="0.55"><polygon points="24,0 58,68 92,0" fill="#473f38"/><polygon points="295,0 320,52 345,0" fill="#473f38"/><polygon points="545,0 580,72 616,0" fill="#473f38"/></g><rect x="64" y="102" width="32" height="54" rx="4" fill="#302a25"/><rect x="544" y="98" width="34" height="58" rx="4" fill="#302a25"/><rect y="156" width="640" height="64" fill="url(#groundGo)"/><line x1="0" y1="156" x2="640" y2="156" stroke="#c9a44c" stroke-width="2.5" opacity="0.8"/></svg>`,
+ frost_giant: `<svg class="arena-bg-svg" viewBox="0 0 640 220" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="skyF" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0b1926"/><stop offset="62%" stop-color="#1a354d"/><stop offset="100%" stop-color="#2b4e6b"/></linearGradient><linearGradient id="groundF" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#395c75"/><stop offset="100%" stop-color="#172836"/></linearGradient></defs><rect width="640" height="220" fill="url(#skyF)"/><path d="M24 156 L138 56 L252 156 Z" fill="#23445e"/><path d="M390 156 L512 48 L628 156 Z" fill="#1e3c54"/><rect y="156" width="640" height="64" fill="url(#groundF)"/><line x1="0" y1="156" x2="640" y2="156" stroke="#8ad8ff" stroke-width="2.5" opacity="0.85"/><path d="M36 186 Q190 176 320 188 M330 186 Q480 176 604 186" fill="none" stroke="#b8e8ff" stroke-width="2" opacity="0.35"/></svg>`,
+ abyssal_knight: `<svg class="arena-bg-svg" viewBox="0 0 640 220" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="skyA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f0717"/><stop offset="65%" stop-color="#27133b"/><stop offset="100%" stop-color="#381c54"/></linearGradient><linearGradient id="groundA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2e1845"/><stop offset="100%" stop-color="#12091c"/></linearGradient></defs><rect width="640" height="220" fill="url(#skyA)"/><rect x="68" y="42" width="26" height="114" rx="3" fill="#321a4a"/><rect x="546" y="42" width="26" height="114" rx="3" fill="#321a4a"/><rect x="296" y="76" width="48" height="80" rx="4" fill="#241236" opacity="0.65"/><rect y="156" width="640" height="64" fill="url(#groundA)"/><line x1="0" y1="156" x2="640" y2="156" stroke="#c084fc" stroke-width="2.5" opacity="0.8"/></svg>`,
+ wyrm: `<svg class="arena-bg-svg" viewBox="0 0 640 220" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="skyWy" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f0806"/><stop offset="62%" stop-color="#451510"/><stop offset="100%" stop-color="#5c1e16"/></linearGradient><linearGradient id="groundWy" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4a1a14"/><stop offset="100%" stop-color="#1f0b08"/></linearGradient></defs><rect width="640" height="220" fill="url(#skyWy)"/><path d="M0 156 L115 68 L235 156 Z" fill="#33110d"/><path d="M405 156 L525 58 L640 156 Z" fill="#33110d"/><rect y="156" width="640" height="64" fill="url(#groundWy)"/><line x1="0" y1="156" x2="640" y2="156" stroke="#ff7847" stroke-width="2.5" opacity="0.85"/></svg>`,
+ sovereign: `<svg class="arena-bg-svg" viewBox="0 0 640 220" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="skySo" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#140608"/><stop offset="62%" stop-color="#361016"/><stop offset="100%" stop-color="#4a1a1d"/></linearGradient><linearGradient id="groundSo" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3d2719"/><stop offset="100%" stop-color="#1c120b"/></linearGradient></defs><rect width="640" height="220" fill="url(#skySo)"/><circle cx="320" cy="86" r="54" fill="#e5c675" opacity="0.14"/><path d="M56 156 L146 54 L236 156 Z" fill="#290d12"/><path d="M404 156 L494 54 L584 156 Z" fill="#290d12"/><rect y="156" width="640" height="64" fill="url(#groundSo)"/><line x1="0" y1="156" x2="640" y2="156" stroke="#e5c675" stroke-width="3" opacity="0.85"/></svg>`
+ };
+ return scenes[monsterId] || scenes.goblin;
+ }
+
  function renderMonsterSvg(m) {
- if (m.id === 'goblin' || m.id === 'orc') { const big = m.id === 'orc'; return `<svg width="104" height="104" viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="${big?34:27}" ry="6.5" fill="rgba(0,0,0,0.5)"/><rect x="37" y="68" width="9" height="16" rx="2.5" fill="${m.color}" stroke="#1b1410" stroke-width="1.8"/><rect x="54" y="68" width="9" height="16" rx="2.5" fill="${m.color}" stroke="#1b1410" stroke-width="1.8"/><path d="M35 80 H48 V85 H35 Z M52 80 H65 V85 H52 Z" fill="#3a2515"/><path d="M${big?25:31} 45 L${big?75:69} 45 L${big?71:65} 72 L${big?29:35} 72 Z" fill="#4a311e" stroke="#1b1410" stroke-width="2.2"/><path d="M32 54 L18 62 L22 68 L36 60 Z" fill="${m.color}" stroke="#1b1410" stroke-width="1.8"/><path d="M68 54 L82 62 L78 68 L64 60 Z" fill="${m.color}" stroke="#1b1410" stroke-width="1.8"/><ellipse cx="50" cy="34" rx="${big?21:17}" ry="${big?17:14.5}" fill="${m.color}" stroke="#1b1410" stroke-width="2.4"/><path d="M33 31 L11 21 L31 40 Z M67 31 L89 21 L69 40 Z" fill="${m.color}" stroke="#1b1410" stroke-width="2"/><circle cx="43" cy="33" r="4" fill="#e5c675"/><circle cx="57" cy="33" r="4" fill="#e5c675"/><circle cx="43" cy="33" r="1.6" fill="#1b1410"/><circle cx="57" cy="33" r="1.6" fill="#1b1410"/><path d="M39 43 L44 39 L50 43 L56 39 L61 43" fill="none" stroke="#f7f3e8" stroke-width="2.2"/><path d="M16 78 L9 42 L19 38 L25 76 Z" fill="#6b4226" stroke="#1b1410" stroke-width="2"/><circle cx="14" cy="38" r="7" fill="#52301a" stroke="#1b1410" stroke-width="1.8"/></svg>`; }
- if (m.id === 'skeleton') return `<svg width="104" height="104" viewBox="0 0 100 100"><ellipse cx="50" cy="89" rx="26" ry="6" fill="rgba(0,0,0,0.45)"/><path d="M40 46 H60 V78 H40 Z" fill="none" stroke="#e8dcc8" stroke-width="4"/><line x1="36" y1="54" x2="64" y2="54" stroke="#e8dcc8" stroke-width="3.5"/><circle cx="50" cy="28" r="16" fill="#e8dcc8" stroke="#1b1410" stroke-width="2.5"/><circle cx="43" cy="27" r="4.5" fill="#1b1410"/><circle cx="57" cy="27" r="4.5" fill="#1b1410"/></svg>`;
- if (m.id === 'wolf') return `<svg width="104" height="104" viewBox="0 0 100 100"><ellipse cx="50" cy="88" rx="34" ry="7" fill="rgba(0,0,0,0.45)"/><path d="M18 60 Q28 32 62 34 L84 44 L76 58 L64 60 L62 82 H52 L50 66 H38 L36 82 H26 L26 64 Z" fill="${m.color}" stroke="#1b1410" stroke-width="2.5"/><circle cx="70" cy="44" r="3.5" fill="#d94336"/></svg>`;
- if (m.id === 'drake' || m.id === 'wyrm' || m.id === 'sovereign') return `<svg width="110" height="110" viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="36" ry="7" fill="rgba(0,0,0,0.5)"/><path d="M36 46 L8 14 L22 46 L14 60 L40 60 Z" fill="${m.color}" stroke="#e5c675" stroke-width="1.8"/><path d="M64 46 L92 14 L78 46 L86 60 L60 60 Z" fill="${m.color}" stroke="#e5c675" stroke-width="1.8"/><path d="M32 82 Q34 40 50 32 Q66 40 68 82 Z" fill="${m.color}" stroke="#1b1410" stroke-width="2.5"/><polygon points="50,12 66,32 58,48 42,48 34,32" fill="${m.color}" stroke="#c9a44c" stroke-width="2"/></svg>`;
- return `<svg width="104" height="104" viewBox="0 0 100 100"><ellipse cx="50" cy="89" rx="32" ry="7" fill="rgba(0,0,0,0.48)"/><path d="M22 66 Q26 24 50 20 Q74 24 78 66 Q68 84 50 84 Q32 84 22 66 Z" fill="${m.color}" stroke="#c9a44c" stroke-width="2.5"/><circle cx="38" cy="46" r="6" fill="#d94336"/><circle cx="62" cy="46" r="6" fill="#d94336"/></svg>`;
+ const c = m.color || '#7a5230';
+ const shadow = `<ellipse cx="50" cy="91" rx="31" ry="6.5" fill="rgba(0,0,0,0.5)"/>`;
+ if (m.id === 'goblin') {
+ return `<svg width="108" height="108" viewBox="0 0 100 100" aria-label="${escapeHtml(m.name)}">${shadow}<rect x="37" y="68" width="9" height="17" rx="2.5" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><rect x="54" y="68" width="9" height="17" rx="2.5" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><path d="M35 81 H48 V86 H35 Z M52 81 H65 V86 H52 Z" fill="#3a2515"/><path d="M31 45 L69 45 L65 72 L35 72 Z" fill="#4a311e" stroke="#1b1410" stroke-width="2.2"/><path d="M32 54 L18 62 L22 68 L36 60 Z" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><path d="M68 54 L82 62 L78 68 L64 60 Z" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><ellipse cx="50" cy="34" rx="17" ry="14.5" fill="${c}" stroke="#1b1410" stroke-width="2.4"/><path d="M33 31 L11 21 L31 40 Z M67 31 L89 21 L69 40 Z" fill="${c}" stroke="#1b1410" stroke-width="2"/><circle cx="43" cy="33" r="4" fill="#e5c675"/><circle cx="57" cy="33" r="4" fill="#e5c675"/><circle cx="43" cy="33" r="1.6" fill="#1b1410"/><circle cx="57" cy="33" r="1.6" fill="#1b1410"/><path d="M39 43 L44 39 L50 43 L56 39 L61 43" fill="none" stroke="#f7f3e8" stroke-width="2.2"/><path d="M16 78 L9 42 L19 38 L25 76 Z" fill="#cbd5e0" stroke="#1b1410" stroke-width="2"/></svg>`;
  }
- function renderMonsterMiniSvg(m) { return `<svg width="26" height="26" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 62 Q28 24 50 22 Q72 24 78 62 Q68 80 50 80 Q32 80 22 62 Z" fill="${m.color}" stroke="#1b1410" stroke-width="4"/><path d="M26 30 L16 14 L36 24 Z M74 30 L84 14 L64 24 Z" fill="#e8dcc8"/><circle cx="38" cy="48" r="7" fill="#d94336"/><circle cx="62" cy="48" r="7" fill="#d94336"/></svg>`; }
+ const legs = `<rect x="37" y="69" width="9" height="17" rx="3" fill="${c}" stroke="#1b1410" stroke-width="2"/><rect x="54" y="69" width="9" height="17" rx="3" fill="${c}" stroke="#1b1410" stroke-width="2"/><path d="M35 82 H48 V87 H35 Z M52 82 H65 V87 H52 Z" fill="#2b1e15"/>`;
+ const torso = `<path d="M31 46 H69 L65 73 H35 Z" fill="#463225" stroke="#1b1410" stroke-width="2.2"/>`;
+ const arms = `<path d="M32 52 L17 65 L22 71 L35 60 Z" fill="${c}" stroke="#1b1410" stroke-width="1.9"/><path d="M68 52 L83 65 L78 71 L65 60 Z" fill="${c}" stroke="#1b1410" stroke-width="1.9"/>`;
+ const prop = m.id === 'bandit'
+ ? `<path d="M16 80 L11 45 L19 42 L24 78 Z" fill="#cbd5e0" stroke="#1b1410" stroke-width="1.8"/>`
+ : (m.id === 'orc' || m.id === 'bog_troll' || m.id === 'golem'
+ ? `<rect x="12" y="42" width="11" height="38" rx="3" fill="#6b4226" stroke="#1b1410" stroke-width="2"/><rect x="9" y="34" width="18" height="14" rx="2" fill="#8b97a8" stroke="#1b1410" stroke-width="2"/>`
+ : (m.id === 'skeleton' || m.id === 'abyssal_knight'
+ ? `<path d="M18 82 V24 M12 34 H24" stroke="#e5c675" stroke-width="3.6" stroke-linecap="round"/>`
+ : (m.id === 'drake' || m.id === 'wyrm' || m.id === 'sovereign'
+ ? `<path d="M34 48 L7 16 L24 46 L14 62 L38 62 Z M66 48 L93 16 L76 46 L86 62 L62 62 Z" fill="${c}" stroke="#e5c675" stroke-width="1.8"/>`
+ : '')));
+ const head = m.id === 'wolf'
+ ? `<path d="M30 34 L58 24 L76 34 L68 48 L36 47 Z" fill="${c}" stroke="#1b1410" stroke-width="2.2"/><circle cx="62" cy="35" r="3.4" fill="#ff6b6b"/>`
+ : `<circle cx="50" cy="31" r="14.5" fill="${c}" stroke="#1b1410" stroke-width="2.2"/><circle cx="44" cy="30" r="3.4" fill="#ff6b6b"/><circle cx="56" cy="30" r="3.4" fill="#ff6b6b"/>`;
+ const crown = (m.id === 'sovereign' || m.id === 'abyssal_knight')
+ ? `<path d="M37 19 L42 9 L50 16 L58 9 L63 19 Z" fill="#e5c675" stroke="#1b1410" stroke-width="1.6"/>`
+ : '';
+ return `<svg width="108" height="108" viewBox="0 0 100 100" aria-label="${escapeHtml(m.name)}">${shadow}${prop}${legs}${torso}${arms}${head}${crown}</svg>`;
+ }
+ function renderMonsterMiniSvg(m) {
+ const c = m.color || '#7a5230';
+ let face = `<circle cx="50" cy="54" r="24" fill="${c}" stroke="#1b1410" stroke-width="5"/><circle cx="40" cy="50" r="4.5" fill="#ff6b6b"/><circle cx="60" cy="50" r="4.5" fill="#ff6b6b"/>`;
+ if (m.id === 'goblin') {
+ face = `<polygon points="28,46 0,24 22,60" fill="${c}" stroke="#1b1410" stroke-width="3.5"/><polygon points="72,46 100,24 78,60" fill="${c}" stroke="#1b1410" stroke-width="3.5"/><ellipse cx="50" cy="54" rx="24" ry="20" fill="${c}" stroke="#1b1410" stroke-width="4.5"/><circle cx="40" cy="52" r="5.5" fill="#e5c675"/><circle cx="60" cy="52" r="5.5" fill="#e5c675"/><circle cx="40" cy="52" r="2.2" fill="#1b1410"/><circle cx="60" cy="52" r="2.2" fill="#1b1410"/><path d="M36 66 L43 60 L50 66 L57 60 L64 66" fill="none" stroke="#f7f3e8" stroke-width="3.5"/>`;
+ } else if (m.id === 'wolf') {
+ face = `<path d="M26 30 L34 62 L62 72 L84 54 L66 36 Z" fill="${c}" stroke="#1b1410" stroke-width="4.5"/><path d="M28 42 L16 20 L40 34 Z" fill="${c}" stroke="#1b1410" stroke-width="3.5"/><circle cx="64" cy="50" r="4.5" fill="#ff6b6b"/>`;
+ } else if (m.id === 'bandit') {
+ face = `<circle cx="50" cy="52" r="24" fill="${c}" stroke="#1b1410" stroke-width="4.5"/><rect x="24" y="46" width="52" height="14" rx="4" fill="#231912" stroke="#1b1410" stroke-width="3"/><circle cx="40" cy="53" r="3.5" fill="#e5c675"/><circle cx="60" cy="53" r="3.5" fill="#e5c675"/>`;
+ } else if (m.id === 'skeleton') {
+ face = `<rect x="28" y="28" width="44" height="42" rx="14" fill="${c}" stroke="#1b1410" stroke-width="4.5"/><circle cx="40" cy="49" r="6" fill="#1b1410"/><circle cx="60" cy="49" r="6" fill="#1b1410"/><path d="M40 66 V76 M50 66 V76 M60 66 V76" stroke="#1b1410" stroke-width="3.5"/>`;
+ } else if (m.id === 'orc') {
+ face = `<rect x="26" y="30" width="48" height="42" rx="12" fill="${c}" stroke="#1b1410" stroke-width="4.5"/><path d="M32 68 L28 52 L39 68 Z M68 68 L72 52 L61 68 Z" fill="#f7f3e8" stroke="#1b1410" stroke-width="2.5"/><circle cx="40" cy="47" r="4.5" fill="#ff6b6b"/><circle cx="60" cy="47" r="4.5" fill="#ff6b6b"/>`;
+ } else if (m.id === 'bog_troll') {
+ face = `<ellipse cx="50" cy="55" rx="30" ry="23" fill="${c}" stroke="#1b1410" stroke-width="4.5"/><circle cx="38" cy="48" r="4" fill="#9ae6b4"/><circle cx="62" cy="48" r="4" fill="#9ae6b4"/><ellipse cx="50" cy="61" rx="9" ry="6" fill="#2b1e15"/>`;
+ } else if (m.id === 'drake' || m.id === 'wyrm' || m.id === 'sovereign') {
+ face = `<path d="M24 34 L36 74 L64 74 L76 34 L50 22 Z" fill="${c}" stroke="#1b1410" stroke-width="4.5"/><path d="M30 28 L18 10 L40 24 Z M70 28 L82 10 L60 24 Z" fill="#e5c675" stroke="#1b1410" stroke-width="2.5"/><circle cx="40" cy="50" r="4.5" fill="#ffe082"/><circle cx="60" cy="50" r="4.5" fill="#ffe082"/>`;
+ } else if (m.id === 'golem') {
+ face = `<rect x="24" y="26" width="52" height="50" rx="8" fill="${c}" stroke="#1b1410" stroke-width="4.5"/><rect x="33" y="45" width="34" height="9" rx="3" fill="#e6a23c"/>`;
+ } else if (m.id === 'frost_giant') {
+ face = `<path d="M26 28 H74 L66 76 H34 Z" fill="${c}" stroke="#1b1410" stroke-width="4.5"/><path d="M28 32 H72 L78 44 H22 Z" fill="#edf2f7"/><circle cx="40" cy="52" r="4" fill="#7cd4ff"/><circle cx="60" cy="52" r="4" fill="#7cd4ff"/>`;
+ } else if (m.id === 'abyssal_knight') {
+ face = `<path d="M28 28 H72 L64 78 L50 86 L36 78 Z" fill="${c}" stroke="#1b1410" stroke-width="4.5"/><path d="M34 48 H66 L50 56 Z" fill="#c084fc"/>`;
+ }
+ return `<svg width="34" height="26" viewBox="-10 0 120 100" aria-hidden="true">${face}</svg>`;
+}
  function ensureRecruitPool() {
  if (state.recruitPool.length) return;
  const pool = [
@@ -2085,13 +2392,19 @@
  <div class="supply-cell" data-open-supply="en"><span class="supply-meta"><span class="badge hp-pot">⚡ EN Pot</span><span>${totalPotions('en')}</span></span><span class="supply-controls">&le; <select id="autoEnSel">${[15,25,40].map(p=>`<option value="${p}" ${state.autoEnPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.enPotCd||0)>0||totalPotions('en')===0?'disabled':''} data-use-supply="en">Use</button>${state.enPotCd>0?`<span class="badge injured">CD: ${state.enPotCd}</span>`:''}</span></div>
  <div class="supply-cell" data-open-supply="mp"><span class="supply-meta"><span class="badge hp-pot">💧 MP Pot</span><span>${totalPotions('mp')}</span></span><span class="supply-controls">&le; <select id="autoMpSel">${[15,25,40].map(p=>`<option value="${p}" ${state.autoMpPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.mpPotCd||0)>0||totalPotions('mp')===0?'disabled':''} data-use-supply="mp">Use</button>${state.mpPotCd>0?`<span class="badge injured">CD: ${state.mpPotCd}</span>`:''}</span></div>
  </div>
- <div class="arena">
- <div class="combat-party-grid">${fighters.map((f, fIdx) => { const mHp = getMemberMaxHp(f), mEn = getMemberMaxEn(f), mMp = getMemberMaxMp(f), fLvl = levelFromXp(f.xp), allSks = SPEC_SKILLS[f.spec] || SPEC_SKILLS.Melee, isActing = state.turnPhase === 'player' && (state.activeFighterIdx % fighters.length) === fIdx, lastCast = state.lastCastSkillId[f.id]; return `<div class="fighter-card ${f.id===selected.id?'selected':''} ${isActing?'acting':''}" data-swap-member="${f.id}"><div class="sprite-box ${f.injured?'anim-injured':''}" data-hero-sprite="${f.id}">${renderHeroSvg(f)}${f.injured?'<div class="injured-cross-badge">+</div>':''}</div><div><strong>${f.name}</strong> <span class="badge synergy">${f.spec}</span></div><div class="res-label"><span>HP</span><span>${Math.floor(f.currentHp??mHp)}/${mHp}</span></div><div class="bar-wrap"><div class="fill-hp" style="width:${((f.currentHp??mHp)/mHp)*100}%"></div></div><div class="res-label"><span>EN</span><span>${Math.floor(f.currentEnergy??mEn)}/${mEn}</span></div><div class="bar-wrap slim"><div class="fill-en" style="width:${((f.currentEnergy??mEn)/mEn)*100}%"></div></div><div class="res-label"><span>MP</span><span>${Math.floor(f.currentMagic??mMp)}/${mMp}</span></div><div class="bar-wrap slim"><div class="fill-mp" style="width:${((f.currentMagic??mMp)/mMp)*100}%"></div></div><div class="skill-strip">${allSks.map(s => `<span class="skill-chip ${fLvl<s.level?'locked':''} ${lastCast===s.id?'casting':''}">${s.icon} ${s.enCost>0?s.enCost+'EN':s.mpCost+'MP'}</span>`).join('')}</div></div>`; }).join('')}</div>
- <div class="monster-card-arena ${state.turnPhase==='enemy'?'acting':''}"><div class="sprite-box" id="monsterSpriteBox">${renderMonsterSvg(mon)}</div><div><strong>${mon.name} <span class="badge">Lv.${mon.level}</span></strong></div><div class="bar-wrap"><div class="fill-hp" style="width:${Math.max(0,(state.monsterHp/mon.hp)*100)}%"></div></div><div class="muted">HP ${Math.max(0,Math.floor(state.monsterHp))}/${mon.hp} • +${mon.gold}g / +${mon.xp.toLocaleString()} XP</div></div>
- ${animState.proj.icon && (Date.now()-animState.proj.at)<400 ? `<div class="proj-fx">${animState.proj.icon}</div>` : ''}
- ${state.settings.floatingNumbers && animState.monsterFloat.text && (Date.now()-animState.monsterFloat.at)<420 ? (function(){ const _t=`<div class="float-dmg ${animState.monsterFloat.cls}">${animState.monsterFloat.text}</div>`; animState.monsterFloat.text=''; return _t; })() : ''}
- ${state.settings.floatingNumbers && animState.heroFloat.text && (Date.now()-animState.heroFloat.at)<420 ? (function(){ const _t=`<div class="float-dmg hero-side ${animState.heroFloat.cls}">${animState.heroFloat.text}</div>`; animState.heroFloat.text=''; return _t; })() : ''}
- ${state.settings.floatingNumbers && animState.restoreFloat.text && (Date.now()-animState.restoreFloat.at)<420 ? (function(){ const _t=`<div class="float-dmg is-restore">${animState.restoreFloat.text}</div>`; animState.restoreFloat.text=''; return _t; })() : ''}
+ <div class="arena env-${escapeHtml(mon.id)}" id="combatArena">${renderArenaBackdropSvg(mon.id)}<div class="arena-top-floats" id="arenaTopFloats"><div class="arena-float-col hero-col" id="heroFloatCol"></div><div class="arena-float-col center-col" id="centerFloatCol"></div><div class="arena-float-col enemy-col" id="enemyFloatCol"></div></div>
+ <div class="duel-stage" id="duelStage">${fighters.slice(0, 1).map((f) => {
+ const isActing = state.turnPhase === 'player';
+ return `<div class="duel-side ${isActing?'acting':''}" data-swap-member="${f.id}" title="Click to switch combat member"><div class="sprite-box ${f.injured?'anim-injured':''}" data-hero-sprite="${f.id}"><div class="sprite-axis">${renderHeroSvg(f)}</div>${f.injured?'<div class="injured-cross-badge">+</div>':''}</div></div>`;
+ }).join('')}<div class="duel-side enemy-side ${state.turnPhase==='enemy'?'acting':''}"><div class="sprite-box" id="monsterSpriteBox"><div class="sprite-axis">${renderMonsterSvg(mon)}</div></div></div></div>
+ ${animState.proj.icon && (Date.now()-animState.proj.at)<520 ? (animState.proj.kind === 'fire' ? `<div class="fx-fire">🏹 ${animState.proj.icon}</div>` : (animState.proj.kind === 'spell' ? `<div class="fx-spell">✦ ${animState.proj.icon}</div>` : '')) : ''}
+
+ </div>
+ <div class="combat-info-card">
+ <div class="duel-hud-row">${fighters.slice(0, 1).map((f) => {
+ const mHp = getMemberMaxHp(f), mEn = getMemberMaxEn(f), mMp = getMemberMaxMp(f), fLvl = levelFromXp(f.xp), allSks = SPEC_SKILLS[f.spec] || SPEC_SKILLS.Melee, lastCast = state.lastCastSkillId[f.id], isActing = state.turnPhase === 'player';
+ return `<div class="duel-hud-box ${isActing?'acting':''}"><div class="row-between" style="margin-bottom:4px;"><strong style="color:var(--gold-bright);font-size:12px;">${escapeHtml(f.name)}</strong><span class="badge synergy">Lv.${fLvl} • ${f.spec}</span></div><div class="res-label"><span>HP</span><span>${Math.floor(f.currentHp??mHp)}/${mHp}</span></div><div class="bar-wrap"><div class="fill-hp" style="width:${((f.currentHp??mHp)/mHp)*100}%"></div></div><div class="res-label"><span>EN</span><span>${Math.floor(f.currentEnergy??mEn)}/${mEn}</span></div><div class="bar-wrap slim"><div class="fill-en" style="width:${((f.currentEnergy??mEn)/mEn)*100}%"></div></div><div class="res-label"><span>MP</span><span>${Math.floor(f.currentMagic??mMp)}/${mMp}</span></div><div class="bar-wrap slim"><div class="fill-mp" style="width:${((f.currentMagic??mMp)/mMp)*100}%"></div></div><div class="skill-strip">${allSks.map(s => `<span class="skill-chip ${fLvl<s.level?'locked':''} ${lastCast===s.id?'casting':''}">${s.icon} ${s.enCost>0?s.enCost+'EN':s.mpCost+'MP'}</span>`).join('')}</div></div>`;
+ }).join('')}<div class="duel-hud-box ${state.turnPhase==='enemy'?'acting':''}"><div class="row-between" style="margin-bottom:4px;"><strong style="color:var(--text);font-size:12px;">${escapeHtml(mon.name)}</strong><span class="badge">Lv.${mon.level}</span></div><div class="res-label"><span>Enemy HP</span><span>${Math.max(0,Math.floor(state.monsterHp))}/${mon.hp}</span></div><div class="bar-wrap"><div class="fill-hp" style="width:${Math.max(0,(state.monsterHp/mon.hp)*100)}%"></div></div><div class="muted" style="margin-top:6px;">Reward: +${mon.gold}g • +${mon.xp.toLocaleString()} XP</div></div></div>
  </div>
  <div class="monster-dropdown"><button type="button" class="monster-dd-header" data-action="toggle-monster-dd"><div class="monster-dd-current"><span class="monster-dd-icon">${renderMonsterMiniSvg(mon)}</span><div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong style="color:var(--gold-bright);">${mon.name}</strong><span class="badge">Lv.${mon.level}</span><span class="badge idle">${currentTierLabel}</span></div><div class="muted" style="font-size:11px;">HP ${mon.hp.toLocaleString()} • +${mon.gold}g • +${mon.xp.toLocaleString()} XP</div></div></div><span style="color:var(--gold-bright);font-size:14px;">${state.monsterDropdownOpen?'▲':'▼'}</span></button>${state.monsterDropdownOpen?`<div class="monster-dd-panel">${MONSTER_TIERS.map(t=>`<div><div class="monster-tier-title">${t.label}</div><div class="monster-card-grid">${t.monsters.map(m=>{ const unlocked = m.level===1 || getHighestActiveFighterLevel()>=m.level; return `<button type="button" class="monster-option-card ${m.id===mon.id?'active':''} ${unlocked?'':'locked'}" ${unlocked?'':'disabled'} data-select-monster="${m.id}"><span class="monster-dd-icon">${renderMonsterMiniSvg(m)}</span><div style="min-width:0;"><div style="font-weight:700;font-size:12px;color:var(--gold-bright);">${unlocked?'':'🔒 '}${m.name}</div><div class="muted" style="font-size:10px;">${unlocked?`Lv.${m.level} • HP ${m.hp.toLocaleString()}`:`Req. Lv. ${m.level}`}</div></div></button>`; }).join('')}</div></div>`).join('')}</div>`:''}</div>
  <div class="log-box">${state.log.map(l=>`<div>• ${l}</div>`).join('')}</div>
@@ -2185,7 +2498,56 @@
  const host = document.getElementById('tabContent');
  let offlineHtml = '';
  if (state.offlineReport) { const r = state.offlineReport; offlineHtml = `<div class="offline-banner"><div><strong style="color:var(--gold-bright);">Welcome Back! Offline Report (${formatDuration(r.elapsedSec)})</strong><div class="muted">Vault: +${r.earnedGold.toLocaleString()}g</div></div><button class="btn-gold btn-sm" data-action="dismiss-offline">Dismiss</button></div>`; }
- if (state.activeTab === 'combat') host.innerHTML = offlineHtml + renderCombat();
+ if (state.activeTab === 'combat') {
+ const existingCard = host.firstElementChild && host.firstElementChild.classList && host.firstElementChild.classList.contains('card') && host.querySelector('#duelStage') ? host.firstElementChild : null;
+ const fightersNow = getActiveFighters();
+ const leadId = fightersNow && fightersNow[0] ? fightersNow[0].id : '';
+ const sig = `${state.monsterId}|${leadId}|${state.gearOpen?1:0}|${state.monsterDropdownOpen?1:0}|${state.outOfSupplies?1:0}|${state.activeDailyQuestId||''}|${offlineHtml?1:0}`;
+ if (existingCard && existingCard.dataset.combatSig === sig) {
+ const tmp = document.createElement('div');
+ tmp.innerHTML = renderCombat();
+ const fresh = tmp.firstElementChild;
+ if (fresh) {
+ const freshInfo = fresh.querySelector('.combat-info-card');
+ const oldInfo = existingCard.querySelector('.combat-info-card');
+ if (freshInfo && oldInfo) oldInfo.innerHTML = freshInfo.innerHTML;
+ const freshLog = fresh.querySelector('.log-box');
+ const oldLog = existingCard.querySelector('.log-box');
+ if (freshLog && oldLog) oldLog.innerHTML = freshLog.innerHTML;
+ const freshSup = fresh.querySelector('.supplies-bar');
+ const oldSup = existingCard.querySelector('.supplies-bar');
+ if (freshSup && oldSup) oldSup.innerHTML = freshSup.innerHTML;
+ const hdrBtn = existingCard.querySelector('.card-header [data-action="toggle-afk"]');
+ const freshHdrBtn = fresh.querySelector('.card-header [data-action="toggle-afk"]');
+ if (hdrBtn && freshHdrBtn) hdrBtn.textContent = freshHdrBtn.textContent;
+ const pSide = existingCard.querySelector('.duel-stage .duel-side:not(.enemy-side)');
+ const eSide = existingCard.querySelector('.duel-stage .duel-side.enemy-side');
+ if (pSide) pSide.classList.toggle('acting', state.turnPhase === 'player');
+ if (eSide) eSide.classList.toggle('acting', state.turnPhase === 'enemy');
+ const arena = existingCard.querySelector('.arena');
+ if (arena) {
+ if (!arena.querySelector('#arenaTopFloats')) {
+ const topBar = document.createElement('div');
+ topBar.className = 'arena-top-floats';
+ topBar.id = 'arenaTopFloats';
+ topBar.innerHTML = '<div class="arena-float-col hero-col" id="heroFloatCol"></div><div class="arena-float-col center-col" id="centerFloatCol"></div><div class="arena-float-col enemy-col" id="enemyFloatCol"></div>';
+ arena.appendChild(topBar);
+ }
+ arena.querySelectorAll('.fx-swing, .fx-fire, .fx-spell').forEach(n => n.remove());
+ arena.querySelectorAll('.float-dmg').forEach(n => {
+ const at = Number(n.dataset.floatAt || 0);
+ if (!at || Date.now() - at >= 1080) n.remove();
+ });
+ const freshFx = fresh.querySelectorAll('.arena > .fx-swing, .arena > .fx-fire, .arena > .fx-spell');
+ freshFx.forEach(n => arena.appendChild(n));
+ }
+ }
+ } else {
+ host.innerHTML = offlineHtml + renderCombat();
+ const card = host.querySelector('.card');
+ if (card) card.dataset.combatSig = sig;
+ }
+ }
  else if (state.activeTab === 'roster') host.innerHTML = offlineHtml + renderRoster();
  else if (state.activeTab === 'quests') host.innerHTML = offlineHtml + renderQuests();
  else if (state.activeTab === 'inventory') host.innerHTML = offlineHtml + renderInventory();
@@ -2207,7 +2569,7 @@
  if (el.dataset.action === 'save-now') { saveState(); showToast('Game saved!'); return; }
  if (el.dataset.action === 'export-save') { const box = document.getElementById('saveJsonBox'); if (box) { box.value = JSON.stringify(state); box.select(); } showToast('Save exported!'); return; }
  if (el.dataset.action === 'import-save') { try { const box = document.getElementById('saveJsonBox'); if (!box || !box.value.trim()) return; localStorage.setItem(SAVE_KEY, JSON.stringify(JSON.parse(box.value.trim()))); state = loadState(); closeModal(); render(); showToast('Imported!'); } catch { showToast('Invalid JSON.'); } return; }
- if (el.dataset.action === 'reset-save') { if (!resetConfirmArmed) { resetConfirmArmed = true; el.textContent = 'Click again to confirm'; return; } localStorage.removeItem(SAVE_KEY); state = JSON.parse(JSON.stringify(DEFAULT_STATE)); closeModal(); render(); showToast('Reset.'); return; }
+ if (el.dataset.action === 'reset-save') { if (!resetConfirmArmed) { resetConfirmArmed = true; el.textContent = 'Click again to confirm'; return; } localStorage.removeItem(SAVE_KEY); state = JSON.parse(JSON.stringify(DEFAULT_STATE)); state.members.forEach(m => { m.currentHp = getMemberMaxHp(m); m.currentEnergy = getMemberMaxEn(m); m.currentMagic = getMemberMaxMp(m); m.injured = false; }); state.monsterHp = (MONSTERS.find(x => x.id === state.monsterId) || MONSTERS[0]).hp; closeModal(); render(); showToast('Reset.'); return; }
  if (el.dataset.acc && el.dataset.key) { state[el.dataset.acc][el.dataset.key] = !state[el.dataset.acc][el.dataset.key]; render(); return; }
  if (el.dataset.questSubtab) { state.questSubTab = el.dataset.questSubtab; render(); return; }
  if (el.dataset.jumpTab) { state.activeTab = el.dataset.jumpTab; render(); return; }
@@ -2217,7 +2579,7 @@
  if (el.dataset.crestTrim) { state.crest.trim = el.dataset.crestTrim; saveState(); renderHeader(); openCrestModal(); return; }
  if (el.dataset.crestIcon) { state.crest.icon = el.dataset.crestIcon; saveState(); renderHeader(); openCrestModal(); return; }
  if (el.dataset.action === 'toggle-gear') { state.gearOpen = !state.gearOpen; render(); return; }
- if (el.dataset.action === 'toggle-afk') { state.afkRunning = !state.afkRunning; if (!state.afkRunning) { state.interTurnPause = false; cancelCombatAnimations(); } else scheduleNextRound(300); render(); return; }
+ if (el.dataset.action === 'toggle-afk') { state.afkRunning = !state.afkRunning; if (!state.afkRunning) { state.interTurnPause = false; animState.hero = {}; animState.monster = { type: null, at: 0 }; cancelCombatAnimations(); render(); } else { render(); scheduleNextRound(300); } return; }
  if (el.dataset.useSupply) { const type = el.dataset.useSupply, target = getSelectedCombatMember(); if (!target) return; if (type==='food'&&!state.foodCd&&totalFood()>0){const fd=consumeSupplyWithFallback('food');if(fd){target.currentHp=Math.min(getMemberMaxHp(target),(target.currentHp??getMemberMaxHp(target))+fd.heal);state.foodCd=3;state.bonusActionUsed=true;render();}} else if(type==='hp'&&!state.hpPotCd&&totalPotions('hp')>0){const pt=consumeSupplyWithFallback('hp');if(pt){target.currentHp=Math.min(getMemberMaxHp(target),(target.currentHp??getMemberMaxHp(target))+pt.heal);state.hpPotCd=4;state.bonusActionUsed=true;render();}} else if(type==='en'&&!state.enPotCd&&totalPotions('en')>0){const pt=consumeSupplyWithFallback('en');if(pt){target.currentEnergy=Math.min(getMemberMaxEn(target),(target.currentEnergy??getMemberMaxEn(target))+pt.heal);state.enPotCd=4;state.bonusActionUsed=true;render();}} else if(type==='mp'&&!state.mpPotCd&&totalPotions('mp')>0){const pt=consumeSupplyWithFallback('mp');if(pt){target.currentMagic=Math.min(getMemberMaxMp(target),(target.currentMagic??getMemberMaxMp(target))+pt.heal);state.mpPotCd=4;state.bonusActionUsed=true;render();}} return; }
  if (el.dataset.action === 'toggle-monster-dd') { state.monsterDropdownOpen = !state.monsterDropdownOpen; render(); return; }
  if (el.dataset.action === 'dismiss-offline') { state.offlineReport = null; closeModal(); render(); return; }
@@ -2285,14 +2647,14 @@
  document.getElementById('crestBtn').addEventListener('click', openCrestModal);
  document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
  document.getElementById('tabsBar').addEventListener('click', (e) => { const btn = e.target.closest('.tab-btn'); if (!btn) return; state.activeTab = btn.dataset.tab; if (state.activeTab!=='combat') { state.interTurnPause=false; } else if (state.afkRunning && !state.outOfSupplies) scheduleNextRound(400); render(); });
- ensureDailyQuests(); applyOfflineProgress(); render();
+ state.members.forEach(m => { const maxHp = getMemberMaxHp(m); if (typeof m.currentHp !== 'number' || m.currentHp <= 0 || (!state.lastSavedAt && m.currentHp < maxHp)) m.currentHp = maxHp; if (typeof m.currentEnergy !== 'number') m.currentEnergy = getMemberMaxEn(m); if (typeof m.currentMagic !== 'number') m.currentMagic = getMemberMaxMp(m); }); ensureDailyQuests(); applyOfflineProgress(); render();
  if (state.offlineReport) {
  const r = state.offlineReport;
  document.getElementById('modalBody').innerHTML = `<div class="row-between" style="margin-bottom:10px;"><h2 style="color:var(--gold-bright);">Welcome Back! Offline Report</h2><button type="button" data-action="dismiss-offline">Continue</button></div><div class="metrics-grid"><div class="muted">Time Away: <strong>${formatDuration(r.elapsedSec)}</strong> (8h cap)</div><div class="muted">Vault Accrued: <strong>+${(r.earnedGold||0).toLocaleString()}g</strong></div><div class="muted">Builds Finished: <strong>${r.completedBuilds||0}</strong></div><div class="muted">Quests Ready: <strong>${r.completedQuests||0}</strong></div></div>`;
  document.getElementById('modalOverlay').classList.add('open');
  }
  if (state.activeTab === 'combat' && state.afkRunning && !state.outOfSupplies) scheduleNextRound(600);
- setInterval(() => { try { const now = Date.now(), dt = Math.min(2, (now - state.lastTick) / 1000); state.lastTick = now; stepSimulation(dt); if (!turnBusy && !document.getElementById('modalOverlay').classList.contains('open') && !state.editingGuildName && !document.querySelector('.dropdown-menu.open')) render(); } catch (e) {} }, 400);
+ setInterval(() => { try { const now = Date.now(), dt = Math.min(2, (now - state.lastTick) / 1000); state.lastTick = now; stepSimulation(dt); const combatPaused = (state.activeTab === 'combat' && !state.afkRunning); if (!combatPaused && !turnBusy && !document.getElementById('modalOverlay').classList.contains('open') && !state.editingGuildName && !document.querySelector('.dropdown-menu.open')) render(); } catch (e) {} }, 400);
  } catch (err) {
  document.body.innerHTML = `<div style="padding:24px;color:#f0e4cc;background:#1b1410;font-family:system-ui,sans-serif;"><h2>Ironhearth Guild encountered an error</h2><pre style="color:#d94336;margin-top:8px;">${err && err.message ? err.message : String(err)}</pre></div>`;
  }
