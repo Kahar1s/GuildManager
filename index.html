@@ -538,9 +538,9 @@
  padding: 0 24px 28px;
  margin: 8px 0;
  overflow: hidden;
- height: 264px;
- min-height: 264px;
- max-height: 264px;
+ height: 298px;
+ min-height: 298px;
+ max-height: 298px;
  flex-shrink: 0;
  }
  .combat-info-card {
@@ -565,7 +565,7 @@
  display: grid;
  grid-template-columns: 1fr 1fr;
  align-items: end;
- height: 156px;
+ height: 218px;
  gap: 24px;
  padding: 0;
  --lunge-dist: 112px;
@@ -576,9 +576,10 @@
  flex-direction: column;
  align-items: center;
  justify-content: flex-end;
- height: 156px;
+ height: 218px;
  min-width: 0;
  cursor: pointer;
+ overflow: visible;
  }
  .duel-side.enemy-side { cursor: default; }
  .duel-side.acting { filter: none; }
@@ -620,10 +621,10 @@
  /* Standing-axis sprite container: strictly pinned to baseline */
  .sprite-box {
  position: relative;
- width: 156px;
- height: 156px;
- min-height: 156px;
- max-height: 156px;
+ width: 168px;
+ height: 218px;
+ min-height: 218px;
+ max-height: 218px;
  margin: 0 auto;
  overflow: visible;
  }
@@ -756,13 +757,25 @@
  100% { opacity: 0; transform: translateY(-28px) scale(0.96); }
  }
  @keyframes arrowFly {
- 0% { opacity: 1; transform: translateX(-110px) scale(0.95); }
- 100% { opacity: 0; transform: translateX(130px) scale(1.08); }
+ 0% { opacity: 1; transform: translate(calc(var(--lunge-dist, 112px) * -0.55), 24px) scale(0.92); }
+ 100% { opacity: 0; transform: translate(calc(var(--lunge-dist, 112px) * 1.15), 28px) scale(1.06); }
  }
  @keyframes spellOrbFly {
- 0% { opacity: 1; transform: translateX(-110px) scale(0.85); }
- 65% { opacity: 1; transform: translateX(40px) scale(1.22); }
- 100% { opacity: 0; transform: translateX(135px) scale(1.05); }
+ 0% { opacity: 1; transform: translate(calc(var(--lunge-dist, 112px) * -0.55), 26px) scale(0.82); }
+ 65% { opacity: 1; transform: translate(calc(var(--lunge-dist, 112px) * 0.42), 20px) scale(1.22); }
+ 100% { opacity: 0; transform: translate(calc(var(--lunge-dist, 112px) * 1.18), 26px) scale(1.05); }
+ }
+ @keyframes staffCast {
+ 0% { transform: translate(0, 0) rotate(0deg); }
+ 28% { transform: translate(2px, 0) rotate(-6deg); }
+ 62% { transform: translate(5px, 0) rotate(9deg); }
+ 100% { transform: translate(0, 0) rotate(0deg); }
+ }
+ @keyframes bowDraw {
+ 0% { transform: scaleX(1) translateX(0); }
+ 42% { transform: scaleX(0.82) translateX(-8px); }
+ 72% { transform: scaleX(1.12) translateX(6px); }
+ 100% { transform: scaleX(1) translateX(0); }
  }
 
  .anim-swing, .anim-attack-player { animation: axisLungeRight 380ms ease-out; }
@@ -772,7 +785,17 @@
  animation: swordCleave 380ms cubic-bezier(0.22, 0.9, 0.32, 1);
  }
  .anim-fire { animation: axisBlock 320ms ease-out; }
+ .anim-fire .hero-weapon {
+ transform-box: fill-box;
+ transform-origin: 65% 50%;
+ animation: bowDraw 340ms cubic-bezier(0.22, 0.9, 0.32, 1);
+ }
  .anim-spell { animation: axisBlock 340ms ease-out; }
+ .anim-spell .hero-weapon {
+ transform-box: fill-box;
+ transform-origin: 77% 68%;
+ animation: staffCast 320ms cubic-bezier(0.22, 0.9, 0.32, 1);
+ }
  .anim-attack-enemy { animation: axisEnemySwing 380ms ease-out; }
  .anim-hurt { animation: axisHitShake 340ms ease-in-out; }
  .anim-hurt::after {
@@ -837,7 +860,7 @@
  /* Top-layer combat floats, icons & restore notices (positioned beside each sprite) */
  .arena-top-floats {
  position: absolute;
- top: 8px;
+ top: 76px;
  left: 24px;
  right: 24px;
  display: grid;
@@ -1297,8 +1320,8 @@
  inventory: ['iron_blade', 'cloth_robes', 'march_boots'],
  treasures: [{ id: 't_goblin_idol', name: 'Gilded Goblin Idol', value: 36 }],
  members: [
- { id: 'm1', name: 'Bram Ironfoot', role: 'combat', assignedBusiness: null, spec: 'Melee', specialty: 'Craft', synergy: 'Melee / Craft', xp: 0, skills: { melee: 5, ranged: 2, magic: 1, defense: 4 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, hp: 135, energy: 100, magic: 65, currentHp: 135, currentEnergy: 100, currentMagic: 65, melee: 5, ranged: 2, atk: 12, def: 4, mag: 1, hospitality: 4, craft: 11, logistics: 5, finance: 4, bizBoost: 0.08, equipped: { mainHand: 'rusty_sword' }, injured: false },
- { id: 'm2', name: 'Sera Frostveil', role: 'idle', assignedBusiness: null, spec: 'Magic', specialty: 'Finance', synergy: 'Magic / Finance', xp: 0, skills: { melee: 1, ranged: 2, magic: 1, defense: 1 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, hp: 95, energy: 90, magic: 120, currentHp: 95, currentEnergy: 90, currentMagic: 120, melee: 1, ranged: 2, atk: 8, def: 1, mag: 1, hospitality: 6, craft: 5, logistics: 8, finance: 13, bizBoost: 0.12, equipped: { mainHand: 'apprentice_staff' }, injured: false }
+ { id: 'm1', name: 'Bram Ironfoot', gender: 'male', skinTone: 'warm', hairColor: 'chestnut', role: 'combat', assignedBusiness: null, spec: 'Melee', specialty: 'Craft', synergy: 'Melee / Craft', xp: 0, skills: { melee: 5, ranged: 2, magic: 1, defense: 4 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, hp: 135, energy: 100, magic: 65, currentHp: 135, currentEnergy: 100, currentMagic: 65, melee: 5, ranged: 2, atk: 12, def: 4, mag: 1, hospitality: 4, craft: 11, logistics: 5, finance: 4, bizBoost: 0.08, equipped: { mainHand: 'rusty_sword' }, injured: false },
+ { id: 'm2', name: 'Sera Frostveil', gender: 'female', skinTone: 'ivory', hairColor: 'silver', role: 'idle', assignedBusiness: null, spec: 'Magic', specialty: 'Finance', synergy: 'Magic / Finance', xp: 0, skills: { melee: 1, ranged: 2, magic: 1, defense: 1 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, hp: 95, energy: 90, magic: 120, currentHp: 95, currentEnergy: 90, currentMagic: 120, melee: 1, ranged: 2, atk: 8, def: 1, mag: 1, hospitality: 6, craft: 5, logistics: 8, finance: 13, bizBoost: 0.12, equipped: { mainHand: 'apprentice_staff' }, injured: false }
  ],
  recruitPool: [], recruitReadyAt: 0, rosterOpen: { members: true, recruits: true }, stockFilter: 'all', stockFavorites: ['IRON', 'GLDV'], questSubTab: 'active', dailyDate: '', dailyQuests: [], activeDailyQuestId: null, dailyBonusClaimed: false, passiveQuestOpen: { supply: true, scouting: false, trade: false }, passivePoolResetAt: 0, passivePool: null, passiveRuns: [],
  businesses: { tavern: 0, smithy: 0, mill: 0, caravan: 0, apothecary: 0, stables: 0, tailory: 0, mint: 0, dockyard: 0, auction: 0, citadel_foundry: 0, sovereign_exchange: 0 },
@@ -1475,7 +1498,7 @@
  const skillXp = {}; ALL_SKILLS.forEach(k=>skillXp[k]=0);
  return {
  id: 'rec_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
- name, spec, specialty, synergy: `${spec} / ${specialty}`,
+ name, gender: inferGenderFromName(name), skinTone: SKIN_TONES[Math.floor(Math.random()*SKIN_TONES.length)].id, hairColor: HAIR_COLORS[Math.floor(Math.random()*HAIR_COLORS.length)].id, spec, specialty, synergy: `${spec} / ${specialty}`,
  qualityTier: tier.id, bizBoost: tier.bizBonus,
  skills, skillXp,
  melee: skills.melee, ranged: skills.ranged, atk: Math.round(10*tier.statMult), def: Math.round(3*tier.statMult), mag: skills.magic,
@@ -2099,22 +2122,81 @@
  else if (c.icon === 'tree') icon = `<rect x="46" y="54" width="8" height="19" fill="${c.trim}"/><circle cx="50" cy="40" r="15" fill="${c.trim}"/><circle cx="38" cy="46" r="9" fill="${c.trim}"/><circle cx="62" cy="46" r="9" fill="${c.trim}"/>`;
  return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-label="Guild Crest">${shape}${icon}</svg>`;
  }
+ function inferGenderFromName(name) {
+ const first = String(name || '').trim().split(/\s+/)[0].toLowerCase();
+ const femaleNames = new Set([
+ 'sera','mirelle','lyra','tamsin','freya','mira','nadia','elowen','zara',
+ 'aria','elena','clara','fiona','vera','iris','astrid','sigrid','maeve','nyx'
+ ]);
+ if (femaleNames.has(first)) return 'female';
+ if (/(a|e|i)$/.test(first) && !['kael','alden','corvus','oswin'].includes(first)) return 'female';
+ return 'male';
+ }
+ const SKIN_TONES = [
+ { id: 'ivory', label: 'Ivory', hex: '#f3d5b5', glove: '#e0b892' },
+ { id: 'warm', label: 'Warm', hex: '#e6c49a', glove: '#d6b088' },
+ { id: 'olive', label: 'Olive', hex: '#c7a276', glove: '#b08b60' },
+ { id: 'bronze', label: 'Bronze', hex: '#a67449', glove: '#8e6039' },
+ { id: 'umber', label: 'Umber', hex: '#734b30', glove: '#5e3c25' },
+ { id: 'obsidian', label: 'Obsidian', hex: '#4a3123', glove: '#382419' }
+ ];
+ const HAIR_COLORS = [
+ { id: 'chestnut', label: 'Chestnut', base: '#5a2e1f', hi: '#7a432e' },
+ { id: 'auburn', label: 'Auburn', base: '#8c3b23', hi: '#b35436' },
+ { id: 'blonde', label: 'Golden Blonde', base: '#d4a84f', hi: '#ebd088' },
+ { id: 'raven', label: 'Raven Black', base: '#252126', hi: '#463f4a' },
+ { id: 'silver', label: 'Silver Ash', base: '#b6bec9', hi: '#dce2ea' },
+ { id: 'copper', label: 'Copper', base: '#b85d2e', hi: '#d97d4b' },
+ { id: 'midnight', label: 'Midnight Blue', base: '#2c4266', hi: '#4a6899' }
+ ];
+ function hashName(str) {
+ const s = String(str || '');
+ let h = 2166136261;
+ for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+ return h >>> 0;
+ }
+ function getMemberAppearance(m) {
+ const h = hashName((m && (m.id || m.name)) || 'hero');
+ const skinObj = SKIN_TONES.find(x => x.id === (m && m.skinTone)) || SKIN_TONES[h % SKIN_TONES.length];
+ const hairObj = HAIR_COLORS.find(x => x.id === (m && m.hairColor)) || HAIR_COLORS[(h >>> 5) % HAIR_COLORS.length];
+ return { skin: skinObj, hair: hairObj };
+ }
  function renderHeroSvg(m) {
  const lvl = levelFromXp(m.xp), spec = m.spec || 'Melee', eq = (m && m.equipped) || {};
+ const isFemale = (m && m.gender === 'female') || inferGenderFromName(m && m.name) === 'female';
  const chestGear = eq.chest ? GEAR_CATALOG.find(x => x.id === eq.chest) : null;
  const weaponGear = eq.mainHand ? GEAR_CATALOG.find(x => x.id === eq.mainHand) : null;
  const shieldGear = eq.offhand ? GEAR_CATALOG.find(x => x.id === eq.offhand) : null;
  const tunicFill = chestGear ? (chestGear.color || '#8b97a8') : '#5a4332', tunicStroke = eq.chest ? '#e5c675' : '#3a291f';
- const legFill = eq.legs ? '#5b6675' : '#3d2c1f', bootFill = eq.boots ? '#c9a44c' : '#2b1e15', gloveFill = eq.gloves ? '#c9a44c' : '#d6b088', wpnColor = (weaponGear && weaponGear.color) || '#cbd5e0';
+ const app = getMemberAppearance(m);
+ const skinHex = app.skin.hex;
+ const legFill = eq.legs ? '#5b6675' : '#3d2c1f', bootFill = eq.boots ? '#c9a44c' : '#2b1e15', gloveFill = eq.gloves ? '#c9a44c' : app.skin.glove, wpnColor = (weaponGear && weaponGear.color) || '#cbd5e0';
  let weaponSvg = spec === 'Magic'
- ? (eq.mainHand ? `<line x1="76" y1="84" x2="80" y2="18" stroke="#c9a44c" stroke-width="4.2" stroke-linecap="round"/><circle cx="80" cy="16" r="7.5" fill="${wpnColor}" stroke="#e5c675" stroke-width="2"/><circle cx="80" cy="16" r="3" fill="#e6f7ff"/>` : `<line x1="76" y1="84" x2="78" y2="32" stroke="#6b4a2b" stroke-width="3" stroke-linecap="round"/><circle cx="78" cy="30" r="4" fill="#7aa8c7"/>`)
+ ? (eq.mainHand ? `<line x1="76" y1="86" x2="79" y2="26" stroke="#c9a44c" stroke-width="4.2" stroke-linecap="round"/><circle cx="79" cy="24" r="6.8" fill="${wpnColor}" stroke="#e5c675" stroke-width="2"/><circle cx="79" cy="24" r="2.6" fill="#e6f7ff"/>` : `<line x1="76" y1="86" x2="78" y2="36" stroke="#6b4a2b" stroke-width="3" stroke-linecap="round"/><circle cx="78" cy="34" r="3.8" fill="#7aa8c7"/>`)
  : (spec === 'Ranged'
  ? (eq.mainHand ? `<path d="M68 20 Q92 50 68 80" fill="none" stroke="${wpnColor}" stroke-width="4.2" stroke-linecap="round"/><line x1="68" y1="21" x2="68" y2="79" stroke="#f0e4cc" stroke-width="1.4"/><line x1="56" y1="50" x2="88" y2="50" stroke="#f0e4cc" stroke-width="2"/><polygon points="88,46 95,50 88,54" fill="#cbd5e0"/>` : `<path d="M70 26 Q86 50 70 74" fill="none" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"/><line x1="70" y1="27" x2="70" y2="73" stroke="#d8cbb8" stroke-width="1.2"/>`)
  : (eq.mainHand ? `<rect x="76" y="14" width="6" height="44" rx="2" fill="${wpnColor}" stroke="#1b1410" stroke-width="1.5"/><polygon points="76,14 79,5 82,14" fill="#f7fafc"/><rect x="69" y="56" width="20" height="5" rx="2" fill="#c9a44c"/><rect x="77" y="61" width="4" height="12" fill="#6b4226"/>` : `<rect x="77" y="34" width="4" height="28" rx="1.5" fill="#7a5230"/><rect x="73" y="60" width="12" height="3.5" rx="1" fill="#c9a44c"/>`));
  const shieldSvg = eq.offhand ? `<path d="M10 38 H33 V62 C33 74 21.5 82 21.5 82 C21.5 82 10 74 10 62 Z" fill="${(shieldGear && shieldGear.color) || '#8b5a2b'}" stroke="#e5c675" stroke-width="2.6"/><path d="M21.5 43 V74 M13 58 H30" stroke="#e5c675" stroke-width="2"/>` : '';
  const helmSvg = eq.helm ? `<path d="M35 26 Q50 7 65 26 Z" fill="#9aa5b4" stroke="#e5c675" stroke-width="2.2"/><path d="M39 26 H61 V31 H39 Z" fill="#c9a44c"/>` : `<path d="M38 25 Q50 15 62 25" fill="none" stroke="#4a311e" stroke-width="3.5" stroke-linecap="round"/>`;
  const accSvg = (eq.necklace || eq.ring) ? `<circle cx="50" cy="43" r="4" fill="#e5c675" stroke="#1b1410" stroke-width="1.2"/>` : '';
- return `<svg width="92" height="92" viewBox="0 0 100 100" aria-label="${escapeHtml(m.name)} sprite"><ellipse cx="50" cy="89" rx="28" ry="6" fill="rgba(0,0,0,0.45)"/><rect x="37" y="68" width="10" height="14" rx="2" fill="${legFill}" stroke="#1b1410" stroke-width="1.6"/><rect x="53" y="68" width="10" height="14" rx="2" fill="${legFill}" stroke="#1b1410" stroke-width="1.6"/><rect x="36" y="78" width="12" height="6" rx="2" fill="${bootFill}"/><rect x="52" y="78" width="12" height="6" rx="2" fill="${bootFill}"/><path d="M34 41 H66 L63 70 H37 Z" fill="${tunicFill}" stroke="${tunicStroke}" stroke-width="2.2"/>${accSvg}<circle cx="31" cy="54" r="5" fill="${gloveFill}" stroke="#1b1410" stroke-width="1.4"/><circle cx="69" cy="54" r="5" fill="${gloveFill}" stroke="#1b1410" stroke-width="1.4"/><circle cx="50" cy="29" r="10.5" fill="#e6c49a" stroke="#1b1410" stroke-width="2"/>${helmSvg}${shieldSvg}<g class="hero-weapon">${weaponSvg}</g></svg>`;
+ const hairColor = app.hair.base;
+ const hairHighlight = app.hair.hi;
+ // Unified flowing back-hair silhouette attached directly to the crown/head (no detached cape slab)
+ const backHairSvg = isFemale
+ ? `<path d="M38 24 C38 14 62 14 62 24 C68 33 70 50 66 68 C63 75 57 76 54 71 L52 54 L48 54 L46 71 C43 76 37 75 34 68 C30 50 32 33 38 24 Z" fill="${hairColor}" stroke="#1b1410" stroke-width="1.8" stroke-linejoin="round"/>`
+ : '';
+ const torsoSvg = isFemale
+ ? `<path d="M37 42 H63 L66 70 H34 Z" fill="${tunicFill}" stroke="${tunicStroke}" stroke-width="2.2"/>`
+ : `<path d="M34 41 H66 L63 70 H37 Z" fill="${tunicFill}" stroke="${tunicStroke}" stroke-width="2.2"/>`;
+ const headRadius = isFemale ? '10.0' : '10.5';
+ // Crown cap + face-framing side locks joined cleanly to the head circle
+ const bangsSvg = isFemale
+ ? `<path d="M40 25 C40 16 60 16 60 25 C56 21 44 21 40 25 Z" fill="${hairHighlight}" stroke="#1b1410" stroke-width="1.3"/><path d="M39 27 C37 36 37 46 40 54 L43 52 C41 44 41 36 42 29 Z M61 27 C63 36 63 46 60 54 L57 52 C59 44 59 36 58 29 Z" fill="${hairColor}" stroke="#1b1410" stroke-width="1.3" stroke-linejoin="round"/>`
+ : `<path d="M38 25 Q50 15 62 25" fill="none" stroke="${hairColor}" stroke-width="3.5" stroke-linecap="round"/>`;
+ const femaleHelmHair = (isFemale && eq.helm)
+ ? `<path d="M36 30 C34 44 34 57 38 67 L42 65 C39 56 39 44 40 33 Z M64 30 C66 44 66 57 62 67 L58 65 C61 56 61 44 60 33 Z" fill="${hairColor}" stroke="#1b1410" stroke-width="1.4" stroke-linejoin="round"/>`
+ : '';
+ return `<svg width="92" height="92" viewBox="0 0 100 100" aria-label="${escapeHtml(m.name)} sprite"><ellipse cx="50" cy="89" rx="28" ry="6" fill="rgba(0,0,0,0.45)"/>${backHairSvg}<rect x="37" y="68" width="10" height="14" rx="2" fill="${legFill}" stroke="#1b1410" stroke-width="1.6"/><rect x="53" y="68" width="10" height="14" rx="2" fill="${legFill}" stroke="#1b1410" stroke-width="1.6"/><rect x="36" y="78" width="12" height="6" rx="2" fill="${bootFill}"/><rect x="52" y="78" width="12" height="6" rx="2" fill="${bootFill}"/>${torsoSvg}${accSvg}<circle cx="31" cy="54" r="5" fill="${gloveFill}" stroke="#1b1410" stroke-width="1.4"/><circle cx="69" cy="54" r="5" fill="${gloveFill}" stroke="#1b1410" stroke-width="1.4"/>${femaleHelmHair}<circle cx="50" cy="29" r="${headRadius}" fill="${skinHex}" stroke="#1b1410" stroke-width="2"/>${eq.helm ? helmSvg : bangsSvg}${shieldSvg}<g class="hero-weapon">${weaponSvg}</g></svg>`;
  }
   function renderArenaBackdropSvg(monsterId) {
  const scenes = {
@@ -2138,7 +2220,7 @@
  const c = m.color || '#7a5230';
  const shadow = `<ellipse cx="50" cy="91" rx="31" ry="6.5" fill="rgba(0,0,0,0.5)"/>`;
  if (m.id === 'goblin') {
- return `<svg width="108" height="108" viewBox="0 0 100 100" aria-label="${escapeHtml(m.name)}">${shadow}<rect x="37" y="68" width="9" height="17" rx="2.5" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><rect x="54" y="68" width="9" height="17" rx="2.5" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><path d="M35 81 H48 V86 H35 Z M52 81 H65 V86 H52 Z" fill="#3a2515"/><path d="M31 45 L69 45 L65 72 L35 72 Z" fill="#4a311e" stroke="#1b1410" stroke-width="2.2"/><path d="M32 54 L18 62 L22 68 L36 60 Z" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><path d="M68 54 L82 62 L78 68 L64 60 Z" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><ellipse cx="50" cy="34" rx="17" ry="14.5" fill="${c}" stroke="#1b1410" stroke-width="2.4"/><path d="M33 31 L11 21 L31 40 Z M67 31 L89 21 L69 40 Z" fill="${c}" stroke="#1b1410" stroke-width="2"/><circle cx="43" cy="33" r="4" fill="#e5c675"/><circle cx="57" cy="33" r="4" fill="#e5c675"/><circle cx="43" cy="33" r="1.6" fill="#1b1410"/><circle cx="57" cy="33" r="1.6" fill="#1b1410"/><path d="M39 43 L44 39 L50 43 L56 39 L61 43" fill="none" stroke="#f7f3e8" stroke-width="2.2"/><path d="M16 78 L9 42 L19 38 L25 76 Z" fill="#cbd5e0" stroke="#1b1410" stroke-width="2"/></svg>`;
+ return `<svg width="108" height="108" viewBox="0 0 100 100" aria-label="${escapeHtml(m.name)}">${shadow}<rect x="37" y="68" width="9" height="17" rx="2.5" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><rect x="54" y="68" width="9" height="17" rx="2.5" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><path d="M35 81 H48 V86 H35 Z M52 81 H65 V86 H52 Z" fill="#3a2515"/><path d="M31 45 L69 45 L65 72 L35 72 Z" fill="#4a311e" stroke="#1b1410" stroke-width="2.2"/><path d="M32 54 L18 62 L22 68 L36 60 Z" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><path d="M68 54 L82 62 L78 68 L64 60 Z" fill="${c}" stroke="#1b1410" stroke-width="1.8"/><ellipse cx="50" cy="34" rx="17" ry="14.5" fill="${c}" stroke="#1b1410" stroke-width="2.4"/><path d="M33 31 L11 21 L31 40 Z M67 31 L89 21 L69 40 Z" fill="${c}" stroke="#1b1410" stroke-width="2"/><circle cx="43" cy="33" r="4" fill="#e5c675"/><circle cx="57" cy="33" r="4" fill="#e5c675"/><circle cx="43" cy="33" r="1.6" fill="#1b1410"/><circle cx="57" cy="33" r="1.6" fill="#1b1410"/><path d="M39 43 L44 39 L50 43 L56 39 L61 43" fill="none" stroke="#f7f3e8" stroke-width="2.2"/><path d="M21 82 L15 56 C13 48 16 42 22 42 C27 42 29 49 26 58 L25 82 Z" fill="#6b4226" stroke="#1b1410" stroke-width="2" stroke-linejoin="round"/></svg>`;
  }
  const legs = `<rect x="37" y="69" width="9" height="17" rx="3" fill="${c}" stroke="#1b1410" stroke-width="2"/><rect x="54" y="69" width="9" height="17" rx="3" fill="${c}" stroke="#1b1410" stroke-width="2"/><path d="M35 82 H48 V87 H35 Z M52 82 H65 V87 H52 Z" fill="#2b1e15"/>`;
  const torso = `<path d="M31 46 H69 L65 73 H35 Z" fill="#463225" stroke="#1b1410" stroke-width="2.2"/>`;
@@ -2340,6 +2422,7 @@
  document.getElementById('modalBody').innerHTML = `
  <div class="row-between" style="margin-bottom:8px;"><div><h2 style="color:var(--gold-bright);">${m.name}</h2><div class="btn-row"><span class="badge">${m.spec}</span><span class="badge synergy">${m.synergy}</span><span class="muted">Lv.${p.lvl}/${MAX_LEVEL}</span></div></div><button type="button" data-action="close-modal">Close</button></div>
  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">${renderHeroSvg(m)}<div style="flex:1;min-width:200px;"><div class="muted">XP: ${Math.floor(m.xp).toLocaleString()} (${p.pct.toFixed(1)}%)</div><div class="bar-wrap slim"><div class="fill-xp" style="width:${p.pct}%"></div></div><div class="res-label"><span>Health</span><span>${Math.floor(m.currentHp??mHp)}/${mHp}</span></div><div class="bar-wrap slim"><div class="fill-hp" style="width:${((m.currentHp??mHp)/mHp)*100}%"></div></div><div class="res-label"><span>Energy</span><span>${Math.floor(m.currentEnergy??mEn)}/${mEn}</span></div><div class="bar-wrap slim"><div class="fill-en" style="width:${((m.currentEnergy??mEn)/mEn)*100}%"></div></div><div class="res-label"><span>Magic</span><span>${Math.floor(m.currentMagic??mMp)}/${mMp}</span></div><div class="bar-wrap slim"><div class="fill-mp" style="width:${((m.currentMagic??mMp)/mMp)*100}%"></div></div></div></div>
+ <div class="settings-section"><h3>Appearance</h3><div class="settings-row"><span class="muted">Skin</span><div class="swatch-row">${SKIN_TONES.map(sk=>`<button type="button" class="swatch ${app.skin.id===sk.id?'active':''}" style="background:${sk.hex}" title="${sk.label}" data-set-skin="${m.id}" data-skin-id="${sk.id}"></button>`).join('')}</div></div><div class="settings-row"><span class="muted">Hair</span><div class="swatch-row">${HAIR_COLORS.map(hc=>`<button type="button" class="swatch ${app.hair.id===hc.id?'active':''}" style="background:${hc.base}" title="${hc.label}" data-set-hair="${m.id}" data-hair-id="${hc.id}"></button>`).join('')}</div></div></div>
  <div class="settings-section"><h3>Assign Duty</h3><div class="btn-row">${['idle','combat','training','quest'].map(r => `<button type="button" class="btn-sm ${m.role===r?'btn-gold':''}" ${m.injured && r!=='idle'?'disabled':''} data-set-role="${r}" data-member-id="${m.id}" data-reopen="1">${r[0].toUpperCase()+r.slice(1)}</button>`).join('')}<select id="memberBizSel">${BUSINESSES.map(b => `<option value="${b.id}" ${m.assignedBusiness===b.id?'selected':''}>${b.name}</option>`).join('')}</select><button type="button" class="btn-sm" ${m.injured?'disabled':''} data-assign-biz="${m.id}">Assign Biz</button></div></div>
  <div class="metrics-grid" style="margin-bottom:8px;"><div>ATK: <strong>${m.atk + p.lvl*3 + g.atk}</strong></div><div>Hospitality: <strong>${m.hospitality}</strong></div><div>DEF (Skill Lv.${sk.defense}): <strong>${sk.defense + g.def}</strong></div><div>Craft: <strong>${m.craft}</strong></div><div>Melee / Ranged / Mag: <strong>${sk.melee}/${sk.ranged}/${sk.magic}</strong></div><div>Logistics / Finance: <strong>${m.logistics}/${m.finance}</strong></div></div>
  <div class="settings-section"><h3>Reputation &amp; Enhance Points</h3><div class="row-between"><span class="muted">Rep Lv. <strong>${getRepLv(m)}/99</strong> • Tier: <strong>${m.qualityTier||'commoner'}</strong> • EP: <strong>${m.enhancePoints||0}</strong></span><span class="muted">QP: <strong>${m.questPoints||0}/15</strong> • Tokens: <strong>${m.questTokens||0}</strong> • Done: <strong>${m.questsCompleted||0}</strong></span></div><div class="skill-grid-9">${ALL_SKILLS.map(k=>`<div class="item-card" style="padding:6px;"><div class="row-between"><strong>${k.toUpperCase()}</strong><span>Lv.${m.skills[k]||1}</span></div><span class="muted" style="font-size:10px;">${(m.affinities||[]).includes(k)?'Affinity Active':'No Affinity'}</span></div>`).join('')}</div><div class="btn-row">${getTierIdx(m.qualityTier)<QUALITY_TIERS.length-1?`<button type="button" class="btn-gold btn-xs" ${(m.enhancePoints||0)<1?'disabled':''} data-promote-tier="${m.id}">Promote Tier (1 EP)</button>`:`<button type="button" class="btn-gold btn-xs" ${(m.enhancePoints||0)<1?'disabled':''} data-add-aff="${m.id}" data-aff-sk="questing">Add Questing Affinity (1 EP)</button>`}</div></div>
@@ -2641,6 +2724,8 @@
  if (el.dataset.autoCompletePassive) { const idx=state.passiveRuns.findIndex(r=>r.runId===el.dataset.autoCompletePassive); if(idx>=0){const tokOwner=state.members.find(m=>(m.questTokens||0)>0);if(tokOwner){tokOwner.questTokens--;state.passiveRuns[idx].endsAt=Date.now();showToast('Auto-completed passive quest!');render();}} return; }
 
  if (el.dataset.openRecruit !== undefined) { e.stopPropagation(); openRecruitModal(+el.dataset.openRecruit); return; }
+ if (el.dataset.setSkin) { const m=getMember(el.dataset.setSkin); if(m){m.skinTone=el.dataset.skinId; saveState(); openMemberModal(m.id); render();} return; }
+ if (el.dataset.setHair) { const m=getMember(el.dataset.setHair); if(m){m.hairColor=el.dataset.hairId; saveState(); openMemberModal(m.id); render();} return; }
  if (el.dataset.openMember) { openMemberModal(el.dataset.openMember); return; }
  if (el.dataset.openBiz) { openBusinessModal(el.dataset.openBiz); return; }
  if (el.dataset.openStock) { openStockModal(el.dataset.openStock); return; }
