@@ -756,12 +756,13 @@
  100% { opacity: 0; transform: translateY(-28px) scale(0.96); }
  }
  @keyframes arrowFly {
- 0% { opacity: 1; left: 26%; }
- 100% { opacity: 0; left: 72%; }
+ 0% { opacity: 1; transform: translateX(-110px) scale(0.95); }
+ 100% { opacity: 0; transform: translateX(130px) scale(1.08); }
  }
  @keyframes spellOrbFly {
- 0% { opacity: 1; left: 28%; transform: scale(0.85); }
- 100% { opacity: 0; left: 73%; transform: scale(1.3); }
+ 0% { opacity: 1; transform: translateX(-110px) scale(0.85); }
+ 65% { opacity: 1; transform: translateX(40px) scale(1.22); }
+ 100% { opacity: 0; transform: translateX(135px) scale(1.05); }
  }
 
  .anim-swing, .anim-attack-player { animation: axisLungeRight 380ms ease-out; }
@@ -770,8 +771,8 @@
  transform-origin: 78% 82%;
  animation: swordCleave 380ms cubic-bezier(0.22, 0.9, 0.32, 1);
  }
- .anim-fire { animation: axisLungeRight 320ms ease-out; }
- .anim-spell { animation: axisLungeRight 340ms ease-out; }
+ .anim-fire { animation: axisBlock 320ms ease-out; }
+ .anim-spell { animation: axisBlock 340ms ease-out; }
  .anim-attack-enemy { animation: axisEnemySwing 380ms ease-out; }
  .anim-hurt { animation: axisHitShake 340ms ease-in-out; }
  .anim-hurt::after {
@@ -794,24 +795,26 @@
 
  .fx-swing { display: none; }
  .fx-fire {
- position: absolute;
- bottom: 66px;
- font-size: 22px;
+ position: relative;
+ font-size: 20px;
+ font-weight: 800;
  color: #ff9c5a;
- text-shadow: 0 0 10px rgba(255, 110, 40, 0.95);
+ text-shadow: 0 2px 10px rgba(255, 110, 40, 0.95);
  pointer-events: none;
- animation: arrowFly 340ms linear forwards;
- z-index: 12;
+ animation: arrowFly 360ms ease-out forwards;
+ z-index: 44;
+ white-space: nowrap;
  }
  .fx-spell {
- position: absolute;
- bottom: 66px;
- font-size: 24px;
+ position: relative;
+ font-size: 22px;
+ font-weight: 800;
  color: #7cd4ff;
- text-shadow: 0 0 14px rgba(78, 168, 222, 0.95);
+ text-shadow: 0 2px 14px rgba(78, 168, 222, 0.95);
  pointer-events: none;
- animation: spellOrbFly 360ms ease-out forwards;
- z-index: 12;
+ animation: spellOrbFly 380ms ease-out forwards;
+ z-index: 44;
+ white-space: nowrap;
  }
  .injured-cross-badge {
  position: absolute;
@@ -2369,7 +2372,7 @@
  }
  function openSwapMemberModal(memberId) {
  const cur = getMember(memberId); if (!cur) return;
- const accessible = state.members.filter(m => m.id !== cur.id && !m.injured && (m.role === 'idle' || m.role === 'training'));
+ const accessible = state.members.filter(m => m.id !== cur.id && !m.injured);
  document.getElementById('modalBody').innerHTML = `<div class="row-between" style="margin-bottom:8px;"><h2 style="color:var(--gold-bright);">Switch Combat Member</h2><button type="button" data-action="close-modal">Close</button></div><p class="muted" style="margin-bottom:8px;">Replace <strong>${cur.name}</strong> with an eligible member:</p><div class="grid-2">${accessible.length ? accessible.map(m => `<div class="item-card"><div class="row-between"><strong>${m.name}</strong><span class="badge">${m.spec}</span></div><span class="muted">Lv.${levelFromXp(m.xp)} • ${m.role}</span><button type="button" class="btn-gold btn-sm" data-swap-out="${cur.id}" data-swap-in="${m.id}">Switch In</button></div>`).join('') : '<span class="muted">No idle/training members available.</span>'}</div>`;
  document.getElementById('modalOverlay').classList.add('open');
  }
@@ -2392,18 +2395,16 @@
  <div class="supply-cell" data-open-supply="en"><span class="supply-meta"><span class="badge hp-pot">⚡ EN Pot</span><span>${totalPotions('en')}</span></span><span class="supply-controls">&le; <select id="autoEnSel">${[15,25,40].map(p=>`<option value="${p}" ${state.autoEnPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.enPotCd||0)>0||totalPotions('en')===0?'disabled':''} data-use-supply="en">Use</button>${state.enPotCd>0?`<span class="badge injured">CD: ${state.enPotCd}</span>`:''}</span></div>
  <div class="supply-cell" data-open-supply="mp"><span class="supply-meta"><span class="badge hp-pot">💧 MP Pot</span><span>${totalPotions('mp')}</span></span><span class="supply-controls">&le; <select id="autoMpSel">${[15,25,40].map(p=>`<option value="${p}" ${state.autoMpPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.mpPotCd||0)>0||totalPotions('mp')===0?'disabled':''} data-use-supply="mp">Use</button>${state.mpPotCd>0?`<span class="badge injured">CD: ${state.mpPotCd}</span>`:''}</span></div>
  </div>
- <div class="arena env-${escapeHtml(mon.id)}" id="combatArena">${renderArenaBackdropSvg(mon.id)}<div class="arena-top-floats" id="arenaTopFloats"><div class="arena-float-col hero-col" id="heroFloatCol"></div><div class="arena-float-col center-col" id="centerFloatCol"></div><div class="arena-float-col enemy-col" id="enemyFloatCol"></div></div>
+ <div class="arena env-${escapeHtml(mon.id)}" id="combatArena">${renderArenaBackdropSvg(mon.id)}<div class="arena-top-floats" id="arenaTopFloats"><div class="arena-float-col hero-col" id="heroFloatCol"></div><div class="arena-float-col center-col" id="centerFloatCol">${animState.proj.icon && (Date.now()-animState.proj.at)<520 ? (animState.proj.kind === 'fire' ? `<div class="fx-fire">🏹 ${animState.proj.icon}</div>` : (animState.proj.kind === 'spell' ? `<div class="fx-spell">✦ ${animState.proj.icon}</div>` : '')) : ''}</div><div class="arena-float-col enemy-col" id="enemyFloatCol"></div></div>
  <div class="duel-stage" id="duelStage">${fighters.slice(0, 1).map((f) => {
  const isActing = state.turnPhase === 'player';
  return `<div class="duel-side ${isActing?'acting':''}" data-swap-member="${f.id}" title="Click to switch combat member"><div class="sprite-box ${f.injured?'anim-injured':''}" data-hero-sprite="${f.id}"><div class="sprite-axis">${renderHeroSvg(f)}</div>${f.injured?'<div class="injured-cross-badge">+</div>':''}</div></div>`;
  }).join('')}<div class="duel-side enemy-side ${state.turnPhase==='enemy'?'acting':''}"><div class="sprite-box" id="monsterSpriteBox"><div class="sprite-axis">${renderMonsterSvg(mon)}</div></div></div></div>
- ${animState.proj.icon && (Date.now()-animState.proj.at)<520 ? (animState.proj.kind === 'fire' ? `<div class="fx-fire">🏹 ${animState.proj.icon}</div>` : (animState.proj.kind === 'spell' ? `<div class="fx-spell">✦ ${animState.proj.icon}</div>` : '')) : ''}
-
  </div>
  <div class="combat-info-card">
  <div class="duel-hud-row">${fighters.slice(0, 1).map((f) => {
  const mHp = getMemberMaxHp(f), mEn = getMemberMaxEn(f), mMp = getMemberMaxMp(f), fLvl = levelFromXp(f.xp), allSks = SPEC_SKILLS[f.spec] || SPEC_SKILLS.Melee, lastCast = state.lastCastSkillId[f.id], isActing = state.turnPhase === 'player';
- return `<div class="duel-hud-box ${isActing?'acting':''}"><div class="row-between" style="margin-bottom:4px;"><strong style="color:var(--gold-bright);font-size:12px;">${escapeHtml(f.name)}</strong><span class="badge synergy">Lv.${fLvl} • ${f.spec}</span></div><div class="res-label"><span>HP</span><span>${Math.floor(f.currentHp??mHp)}/${mHp}</span></div><div class="bar-wrap"><div class="fill-hp" style="width:${((f.currentHp??mHp)/mHp)*100}%"></div></div><div class="res-label"><span>EN</span><span>${Math.floor(f.currentEnergy??mEn)}/${mEn}</span></div><div class="bar-wrap slim"><div class="fill-en" style="width:${((f.currentEnergy??mEn)/mEn)*100}%"></div></div><div class="res-label"><span>MP</span><span>${Math.floor(f.currentMagic??mMp)}/${mMp}</span></div><div class="bar-wrap slim"><div class="fill-mp" style="width:${((f.currentMagic??mMp)/mMp)*100}%"></div></div><div class="skill-strip">${allSks.map(s => `<span class="skill-chip ${fLvl<s.level?'locked':''} ${lastCast===s.id?'casting':''}">${s.icon} ${s.enCost>0?s.enCost+'EN':s.mpCost+'MP'}</span>`).join('')}</div></div>`;
+ return `<div class="duel-hud-box ${isActing?'acting':''}"><div class="row-between" style="margin-bottom:4px;"><span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong style="color:var(--gold-bright);font-size:12px;">${escapeHtml(f.name)}</strong><button type="button" class="btn-xs" data-swap-member="${f.id}">Switch Out</button></span><span class="badge synergy">Lv.${fLvl} • ${f.spec}</span></div><div class="res-label"><span>HP</span><span>${Math.floor(f.currentHp??mHp)}/${mHp}</span></div><div class="bar-wrap"><div class="fill-hp" style="width:${((f.currentHp??mHp)/mHp)*100}%"></div></div><div class="res-label"><span>EN</span><span>${Math.floor(f.currentEnergy??mEn)}/${mEn}</span></div><div class="bar-wrap slim"><div class="fill-en" style="width:${((f.currentEnergy??mEn)/mEn)*100}%"></div></div><div class="res-label"><span>MP</span><span>${Math.floor(f.currentMagic??mMp)}/${mMp}</span></div><div class="bar-wrap slim"><div class="fill-mp" style="width:${((f.currentMagic??mMp)/mMp)*100}%"></div></div><div class="skill-strip">${allSks.map(s => `<span class="skill-chip ${fLvl<s.level?'locked':''} ${lastCast===s.id?'casting':''}">${s.icon} ${s.enCost>0?s.enCost+'EN':s.mpCost+'MP'}</span>`).join('')}</div></div>`;
  }).join('')}<div class="duel-hud-box ${state.turnPhase==='enemy'?'acting':''}"><div class="row-between" style="margin-bottom:4px;"><strong style="color:var(--text);font-size:12px;">${escapeHtml(mon.name)}</strong><span class="badge">Lv.${mon.level}</span></div><div class="res-label"><span>Enemy HP</span><span>${Math.max(0,Math.floor(state.monsterHp))}/${mon.hp}</span></div><div class="bar-wrap"><div class="fill-hp" style="width:${Math.max(0,(state.monsterHp/mon.hp)*100)}%"></div></div><div class="muted" style="margin-top:6px;">Reward: +${mon.gold}g • +${mon.xp.toLocaleString()} XP</div></div></div>
  </div>
  <div class="monster-dropdown"><button type="button" class="monster-dd-header" data-action="toggle-monster-dd"><div class="monster-dd-current"><span class="monster-dd-icon">${renderMonsterMiniSvg(mon)}</span><div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong style="color:var(--gold-bright);">${mon.name}</strong><span class="badge">Lv.${mon.level}</span><span class="badge idle">${currentTierLabel}</span></div><div class="muted" style="font-size:11px;">HP ${mon.hp.toLocaleString()} • +${mon.gold}g • +${mon.xp.toLocaleString()} XP</div></div></div><span style="color:var(--gold-bright);font-size:14px;">${state.monsterDropdownOpen?'▲':'▼'}</span></button>${state.monsterDropdownOpen?`<div class="monster-dd-panel">${MONSTER_TIERS.map(t=>`<div><div class="monster-tier-title">${t.label}</div><div class="monster-card-grid">${t.monsters.map(m=>{ const unlocked = m.level===1 || getHighestActiveFighterLevel()>=m.level; return `<button type="button" class="monster-option-card ${m.id===mon.id?'active':''} ${unlocked?'':'locked'}" ${unlocked?'':'disabled'} data-select-monster="${m.id}"><span class="monster-dd-icon">${renderMonsterMiniSvg(m)}</span><div style="min-width:0;"><div style="font-weight:700;font-size:12px;color:var(--gold-bright);">${unlocked?'':'🔒 '}${m.name}</div><div class="muted" style="font-size:10px;">${unlocked?`Lv.${m.level} • HP ${m.hp.toLocaleString()}`:`Req. Lv. ${m.level}`}</div></div></button>`; }).join('')}</div></div>`).join('')}</div>`:''}</div>
@@ -2538,8 +2539,9 @@
  const at = Number(n.dataset.floatAt || 0);
  if (!at || Date.now() - at >= 1080) n.remove();
  });
- const freshFx = fresh.querySelectorAll('.arena > .fx-swing, .arena > .fx-fire, .arena > .fx-spell');
- freshFx.forEach(n => arena.appendChild(n));
+ const centerCol = arena.querySelector('#centerFloatCol') || arena;
+ const freshFx = fresh.querySelectorAll('.fx-swing, .fx-fire, .fx-spell');
+ freshFx.forEach(n => centerCol.appendChild(n));
  }
  }
  } else {
@@ -2586,7 +2588,7 @@
  if (el.dataset.selectMonster) { const mm = MONSTERS.find(x => x.id === el.dataset.selectMonster); if (mm) { cancelCombatAnimations(); state.monsterId = mm.id; state.monsterHp = mm.hp; if (state.afkRunning) scheduleNextRound(400); } state.monsterDropdownOpen = false; render(); return; }
  if (el.dataset.targetMonster) { const mm = MONSTERS.find(x => x.id === el.dataset.targetMonster); if (mm) { cancelCombatAnimations(); state.monsterId = mm.id; state.monsterHp = mm.hp; state.activeTab = 'combat'; state.afkRunning = true; render(); scheduleNextRound(400); } return; }
  if (el.dataset.swapMember) { openSwapMemberModal(el.dataset.swapMember); return; }
- if (el.dataset.swapOut && el.dataset.swapIn) { const outM = getMember(el.dataset.swapOut), inM = getMember(el.dataset.swapIn); if (outM && inM && !inM.injured) { cancelCombatAnimations(); outM.role = 'idle'; inM.role = 'combat'; state.selectedCombatMemberId = inM.id; closeModal(); render(); if (state.afkRunning && !state.outOfSupplies) scheduleNextRound(400); } return; }
+ if (el.dataset.swapOut && el.dataset.swapIn) { const outM = getMember(el.dataset.swapOut), inM = getMember(el.dataset.swapIn); if (outM && inM && !inM.injured) { cancelCombatAnimations(); outM.role = 'idle'; for (const bid of Object.keys(state.bizManagers)) if (state.bizManagers[bid] === inM.id) state.bizManagers[bid] = null; inM.role = 'combat'; inM.assignedBusiness = null; state.selectedCombatMemberId = inM.id; state.outOfSupplies = false; closeModal(); render(); if (state.afkRunning && !state.outOfSupplies) scheduleNextRound(400); } return; }
  if (el.dataset.action === 'refresh-daily') { state.dailyQuests = generateDailyQuests(xpProgress(state.clanXp).lvl); state.activeDailyQuestId = null; state.dailyBonusClaimed = false; render(); return; }
  if (el.dataset.acceptDaily) { if (state.activeDailyQuestId) return; state.activeDailyQuestId = el.dataset.acceptDaily; render(); return; }
  if (el.dataset.action === 'abandon-daily') { state.activeDailyQuestId = null; render(); return; }
@@ -2598,7 +2600,7 @@
  if (el.dataset.pickSlot) { const ctx=el.dataset.slotCtx, slot=el.dataset.pickSlot; if (ctx==='combat') state.combatSlotPicker = state.combatSlotPicker===slot?null:slot; else state.rosterSlotPicker = state.rosterSlotPicker===slot?null:slot; if (ctx==='roster') openMemberModal(el.dataset.memberId); else render(); return; }
  if (el.dataset.equipIdx !== undefined) { const m = getMember(el.dataset.memberId), i = +el.dataset.equipIdx, g = GEAR_CATALOG.find(x => x.id === state.inventory[i]); if (m && g && canEquip(g,m)) { if (!m.equipped) m.equipped={}; const prev=m.equipped[g.slot]; if(prev)state.inventory.push(prev); m.equipped[g.slot]=g.id; advanceStoryQuest('sq_3', 1); state.inventory.splice(i,1); if(el.dataset.slotCtx==='roster')openMemberModal(m.id);else render(); } return; }
  if (el.dataset.unequipSlot) { const m = getMember(el.dataset.memberId), slot = el.dataset.unequipSlot; if (m && m.equipped && m.equipped[slot]) { state.inventory.push(m.equipped[slot]); delete m.equipped[slot]; if (el.dataset.slotCtx==='roster') openMemberModal(m.id); else render(); } return; }
- if (el.dataset.setRole) { e.stopPropagation(); const m = getMember(el.dataset.memberId); if (m) { m.role = el.dataset.setRole; if (m.role!=='business') m.assignedBusiness=null; if (el.dataset.reopen) openMemberModal(m.id); else render(); } return; }
+ if (el.dataset.setRole) { e.stopPropagation(); const m = getMember(el.dataset.memberId); if (m) { const nextRole = el.dataset.setRole; if (nextRole === 'combat' && !m.injured) { cancelCombatAnimations(); state.members.forEach(other => { if (other.id !== m.id && other.role === 'combat') other.role = 'idle'; }); for (const bid of Object.keys(state.bizManagers)) if (state.bizManagers[bid] === m.id) state.bizManagers[bid] = null; m.role = 'combat'; m.assignedBusiness = null; state.selectedCombatMemberId = m.id; state.outOfSupplies = false; } else { m.role = nextRole; if (m.role!=='business') m.assignedBusiness=null; } if (el.dataset.reopen) openMemberModal(m.id); else render(); } return; }
  if (el.dataset.assignBiz) { const m = getMember(el.dataset.assignBiz), sel = document.getElementById('memberBizSel'); if (m && sel && !m.injured) { m.role='business'; m.assignedBusiness=sel.value; openMemberModal(m.id); } return; }
  if (el.dataset.action === 'auto-equip-all') { state.members.forEach(m => autoEquipMember(m)); render(); return; }
  if (el.dataset.stockFilter) { state.stockFilter = el.dataset.stockFilter; render(); return; }
