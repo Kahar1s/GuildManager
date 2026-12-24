@@ -2603,6 +2603,28 @@
  if (!m.skillXp) m.skillXp = { melee: 0, ranged: 0, magic: 0, defense: 0 };
  return m.skills;
  }
+
+ function hasIncompleteDailyQuest() {
+  if (!state.activeDailyQuestId || !Array.isArray(state.dailyQuests)) return false;
+  const aq = state.dailyQuests.find(q => q.id === state.activeDailyQuestId);
+  return !!(aq && !aq.claimed && aq.progress < aq.target);
+ }
+ function getHighestAvailableMonsterForMember(m) {
+  const lv = m ? getCombatLv(m) : getHighestActiveFighterLevel();
+  const eligible = MONSTERS.filter(x => x.level === 1 || lv >= x.level);
+  return eligible.length ? eligible[eligible.length - 1] : MONSTERS[0];
+ }
+ function syncMonsterToActiveFighter(reason) {
+  if (hasIncompleteDailyQuest()) return false;
+  const best = getHighestAvailableMonsterForMember(getSelectedCombatMember());
+  if (!best || state.monsterId === best.id) return false;
+  cancelCombatAnimations();
+  state.monsterId = best.id;
+  state.monsterHp = best.hp;
+  if (reason) pushLog(`${reason} Target switched to ${best.name} (Lv.${best.level}).`);
+  return true;
+ }
+
  function grantSkillXp(m, skillKey, amount) {
  ensureMemberSkills(m);
  m.skillXp[skillKey] = (m.skillXp[skillKey] || 0) + amount;
@@ -2615,6 +2637,13 @@
  if (skillKey === 'magic') m.mag = m.skills.magic;
  if (skillKey === 'defense') m.def = m.skills.defense;
  pushLog(`${m.name}'s ${skillKey.toUpperCase()} skill reached Lv. ${m.skills[skillKey]}!`);
+ if (m.role === 'combat' && ['melee','ranged','magic','defense'].includes(skillKey)) {
+  const prevId = state.monsterId;
+  if (syncMonsterToActiveFighter(`${m.name} unlocked a new hunt`)) {
+   showToast(`New hunt unlocked: ${MONSTERS.find(x=>x.id===state.monsterId)?.name || state.monsterId}!`);
+   if (state.afkRunning && !state.outOfSupplies && prevId !== state.monsterId) scheduleNextRound(400);
+  }
+ }
  }
  }
  function getMaxClanMembers() { const lvl = xpProgress(state.clanXp, MAX_GUILD_LEVEL).lvl; return Math.min(40, 5 + Math.floor((lvl - 1) * 0.45)); }
@@ -3986,7 +4015,7 @@
  if (el.dataset.selectMonster) { const mm = MONSTERS.find(x => x.id === el.dataset.selectMonster); if (mm) { cancelCombatAnimations(); state.monsterId = mm.id; state.monsterHp = mm.hp; if (state.afkRunning) scheduleNextRound(400); } state.monsterDropdownOpen = false; render(); return; }
  if (el.dataset.targetMonster) { const mm = MONSTERS.find(x => x.id === el.dataset.targetMonster); if (mm) { cancelCombatAnimations(); state.monsterId = mm.id; state.monsterHp = mm.hp; state.activeTab = 'combat'; state.afkRunning = true; render(); scheduleNextRound(400); } return; }
  if (el.dataset.swapMember) { openSwapMemberModal(el.dataset.swapMember); return; }
- if (el.dataset.swapOut && el.dataset.swapIn) { const outM = getMember(el.dataset.swapOut), inM = getMember(el.dataset.swapIn); if (outM && inM && !inM.injured) { cancelCombatAnimations(); outM.role = 'idle'; for (const bid of Object.keys(state.bizManagers)) if (state.bizManagers[bid] === inM.id) state.bizManagers[bid] = null; inM.role = 'combat'; inM.assignedBusiness = null; state.selectedCombatMemberId = inM.id; state.outOfSupplies = false; closeModal(); render(); if (state.afkRunning && !state.outOfSupplies) scheduleNextRound(400); } return; }
+ if (el.dataset.swapOut && el.dataset.swapIn) { const outM = getMember(el.dataset.swapOut), inM = getMember(el.dataset.swapIn); if (outM && inM && !inM.injured) { cancelCombatAnimations(); outM.role = 'idle'; for (const bid of Object.keys(state.bizManagers)) if (state.bizManagers[bid] === inM.id) state.bizManagers[bid] = null; inM.role = 'combat'; inM.assignedBusiness = null; state.selectedCombatMemberId = inM.id; state.outOfSupplies = false; syncMonsterToActiveFighter(`${inM.name} entered combat`); closeModal(); render(); if (state.afkRunning && !state.outOfSupplies) scheduleNextRound(400); } return; }
  if (el.dataset.action === 'refresh-daily') { state.dailyQuests = generateDailyQuests(xpProgress(state.clanXp, MAX_GUILD_LEVEL).lvl); state.activeDailyQuestId = null; state.dailyBonusClaimed = false; render(); return; }
  if (el.dataset.acceptDaily) { if (state.activeDailyQuestId) return; state.activeDailyQuestId = el.dataset.acceptDaily; render(); return; }
  if (el.dataset.action === 'abandon-daily') { state.activeDailyQuestId = null; render(); return; }
@@ -3998,7 +4027,7 @@
  if (el.dataset.pickSlot) { e.stopPropagation(); const ctx=el.dataset.slotCtx, slot=el.dataset.pickSlot; if (ctx==='combat') state.combatSlotPicker = state.combatSlotPicker===slot?null:slot; else state.rosterSlotPicker = state.rosterSlotPicker===slot?null:slot; if (ctx==='roster') openMemberModal(el.dataset.memberId); else render(); return; }
  if (el.dataset.equipIdx !== undefined) { e.stopPropagation(); const m = getMember(el.dataset.memberId), i = +el.dataset.equipIdx, g = GEAR_CATALOG.find(x => x.id === state.inventory[i]); if (m && g && canEquip(g,m)) { if (!m.equipped) m.equipped={}; const prev=m.equipped[g.slot]; if(prev)state.inventory.push(prev); m.equipped[g.slot]=g.id; advanceStoryQuest('sq_3', 1); state.inventory.splice(i,1); showToast(`Equipped ${g.name} on ${m.name}.`); if(el.dataset.slotCtx==='roster')openMemberModal(m.id);else render(); } return; }
  if (el.dataset.unequipSlot) { e.stopPropagation(); const m = getMember(el.dataset.memberId), slot = el.dataset.unequipSlot; if (m && m.equipped && m.equipped[slot]) { state.inventory.push(m.equipped[slot]); delete m.equipped[slot]; showToast(`Unequipped ${SLOT_LABELS[slot] || slot}.`); if (el.dataset.slotCtx==='roster') openMemberModal(m.id); else render(); } return; }
- if (el.dataset.setRole) { e.stopPropagation(); const m = getMember(el.dataset.memberId); if (m) { const nextRole = el.dataset.setRole; if (nextRole === 'combat' && !m.injured) { cancelCombatAnimations(); state.members.forEach(other => { if (other.id !== m.id && other.role === 'combat') other.role = 'idle'; }); for (const bid of Object.keys(state.bizManagers)) if (state.bizManagers[bid] === m.id) state.bizManagers[bid] = null; m.role = 'combat'; m.assignedBusiness = null; state.selectedCombatMemberId = m.id; state.outOfSupplies = false; } else { m.role = nextRole; if (m.role!=='business') m.assignedBusiness=null; } if (el.dataset.reopen) openMemberModal(m.id); else render(); } return; }
+ if (el.dataset.setRole) { e.stopPropagation(); const m = getMember(el.dataset.memberId); if (m) { const nextRole = el.dataset.setRole; if (nextRole === 'combat' && !m.injured) { cancelCombatAnimations(); state.members.forEach(other => { if (other.id !== m.id && other.role === 'combat') other.role = 'idle'; }); for (const bid of Object.keys(state.bizManagers)) if (state.bizManagers[bid] === m.id) state.bizManagers[bid] = null; m.role = 'combat'; m.assignedBusiness = null; state.selectedCombatMemberId = m.id; state.outOfSupplies = false; syncMonsterToActiveFighter(`${m.name} entered combat`); } else { m.role = nextRole; if (m.role!=='business') m.assignedBusiness=null; } if (el.dataset.reopen) openMemberModal(m.id); else render(); } return; }
  if (el.dataset.assignBiz) { const m = getMember(el.dataset.assignBiz), sel = document.getElementById('memberBizSel'); if (m && sel && !m.injured) { m.role='business'; m.assignedBusiness=sel.value; openMemberModal(m.id); } return; }
  if (el.dataset.action === 'auto-equip-all') { state.members.forEach(m => autoEquipMember(m)); render(); return; }
  if (el.dataset.stockFilter) { state.stockFilter = el.dataset.stockFilter; render(); return; }
