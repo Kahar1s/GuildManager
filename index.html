@@ -2010,7 +2010,7 @@
  const DEFAULT_STATE = {
  guildName: 'Ironhearth', editingGuildName: false,
  crest: { shape: 'heater', bg: '#5b2d8e', trim: '#c9a44c', icon: 'sword' },
- settings: { volume: 60, sfxEnabled: true, floatingNumbers: true, restockNotify: true },
+ settings: { volume: 60, sfxEnabled: true, musicEnabled: true, musicVolume: 25, floatingNumbers: true, restockNotify: true },
  upgrades: { autoRestockOwned: false, treasuryRank: 0, bannerOwned: false, trainingOwned: false, autoVaultOwned: false },
  activeTab: 'combat', gold: 0, clanXp: 0, vault: 0,
  foodInv: { dried_fish: 6, hearth_bread: 4, salted_steak: 2, honeyed_roast: 0, venison_stew: 0 },
@@ -2535,7 +2535,7 @@
  }
 
  function saveState() { try { state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
- let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, combatEpoch = 0, turnBusy = false, roundTimerId = null;
+ let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const animState = { hero: {}, monster: { type: null, at: 0 }, proj: { icon: null, kind: 'swing', at: 0 }, monsterFloat: { text: '', cls: '', at: 0 }, heroFloat: { text: '', cls: '', at: 0 }, restoreFloat: { text: '', at: 0 } };
  function cancelCombatAnimations() {
  combatEpoch++;
@@ -2941,6 +2941,78 @@
  function getPortfolioStats() { let value = 0, cost = 0, divTick = 0; for (const s of state.stocks) { const pos = state.portfolio[s.ticker] || { shares: 0, avg: 0 }; value += pos.shares * s.price; cost += pos.shares * pos.avg; divTick += pos.shares * s.price * s.div; } return { value, cost, pl: value - cost, divTick }; }
  function showToast(msg) { const el = document.getElementById('toastBanner'); if (!el) return; el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200); }
  function pushLog(msg) { state.log.unshift(msg); if (state.log.length > 35) state.log.pop(); }
+
+ function ensureAudioCtx() {
+  if (!audioCtx) {
+   const AC = window.AudioContext || window.webkitAudioContext;
+   if (!AC) return null;
+   audioCtx = new AC();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+ }
+ function updateMusicVolume() {
+  if (!musicGain || !audioCtx) return;
+  const enabled = !(state.settings && state.settings.musicEnabled === false);
+  const master = Math.max(0, Math.min(1, (state.settings.volume ?? 60) / 100));
+  const mVol = Math.max(0, Math.min(1, (state.settings.musicVolume ?? 25) / 100));
+  const target = enabled ? (master * mVol * 0.22) : 0;
+  try { musicGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.08); } catch (e) { musicGain.gain.value = target; }
+ }
+ // Chill medieval/RuneScape-inspired procedural lute + flute + warm pad loop (D Dorian)
+ const MUSIC_CHORDS = [
+  [146.83, 220.00, 261.63, 329.63], // Dm7
+  [174.61, 220.00, 261.63, 329.63], // Fmaj7
+  [130.81, 196.00, 246.94, 293.66], // Cmaj7
+  [196.00, 246.94, 293.66, 349.23]  // G7
+ ];
+ const MUSIC_MELODY = [
+  587.33, 0, 523.25, 440.00, 392.00, 0, 440.00, 523.25,
+  587.33, 659.25, 587.33, 0, 440.00, 0, 349.23, 392.00,
+  440.00, 0, 523.25, 587.33, 523.25, 440.00, 392.00, 0,
+  329.63, 392.00, 440.00, 0, 392.00, 0, 293.66, 0
+ ];
+ function playMusicNote(freq, dur, type, vol, time) {
+  if (!freq || !audioCtx || !musicGain) return;
+  const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, time);
+  g.gain.setValueAtTime(0.0001, time);
+  g.gain.linearRampToValueAtTime(vol, time + (type === 'sine' ? 0.08 : 0.02));
+  g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+  osc.connect(g); g.connect(musicGain);
+  osc.start(time); osc.stop(time + dur + 0.04);
+ }
+ function startMusicLoop() {
+  if (musicTimerId !== null) return;
+  const ctx = ensureAudioCtx();
+  if (!ctx) return;
+  if (!musicGain) {
+   musicGain = ctx.createGain();
+   musicGain.connect(ctx.destination);
+  }
+  updateMusicVolume();
+  musicTimerId = setInterval(() => {
+   if (!state.settings || state.settings.musicEnabled === false) return;
+   if (!audioCtx || audioCtx.state !== 'running') return;
+   const t = audioCtx.currentTime;
+   const step = musicStep % 32;
+   const chord = MUSIC_CHORDS[Math.floor(step / 8)];
+   // Soft lute arpeggio every beat
+   playMusicNote(chord[step % 4], 0.95, 'triangle', 0.28, t);
+   // Warm low pad on downbeat of each chord
+   if (step % 8 === 0) {
+    playMusicNote(chord[0] * 0.5, 4.2, 'sine', 0.35, t);
+    playMusicNote(chord[1] * 0.5, 4.2, 'sine', 0.20, t);
+   }
+   // Gentle flute-like melody
+   const mel = MUSIC_MELODY[step];
+   if (mel > 0) playMusicNote(mel, 0.85, 'sine', 0.22, t);
+   musicStep++;
+  }, 540);
+ }
+ document.addEventListener('pointerdown', () => { if (state.settings && state.settings.musicEnabled !== false) startMusicLoop(); }, { once: true });
+
  function playSfx(type) {
  try {
  if (!state.settings || !state.settings.sfxEnabled) return;
@@ -3603,13 +3675,15 @@
  const s = state.settings; resetConfirmArmed = false;
  document.getElementById('modalBody').innerHTML = `
  <div class="row-between" style="margin-bottom:10px;"><h2 style="color:var(--gold-bright);">⚙ Guild Settings</h2><button type="button" data-action="close-modal">Close</button></div>
- <div class="settings-section"><h3>Audio</h3><div class="settings-row"><label>Master Volume: <strong id="volLbl">${s.volume}%</strong></label><input type="range" id="volRange" min="0" max="100" value="${s.volume}" /></div><div class="settings-row"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sfxChk" ${s.sfxEnabled ? 'checked' : ''} /> Sound Effects (SFX)</label><button type="button" class="btn-gold btn-sm" data-action="test-sfx">Test Sound</button></div></div>
+ <div class="settings-section"><h3>Audio</h3><div class="settings-row"><label>Master Volume: <strong id="volLbl">${s.volume}%</strong></label><input type="range" id="volRange" min="0" max="100" value="${s.volume}" /></div><div class="settings-row"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="musicChk" ${s.musicEnabled !== false ? 'checked' : ''} /> Ambient Music (Fantasy Lute)</label><label>Music: <strong id="musicVolLbl">${s.musicVolume ?? 25}%</strong></label><input type="range" id="musicVolRange" min="0" max="100" value="${s.musicVolume ?? 25}" /></div><div class="settings-row"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sfxChk" ${s.sfxEnabled ? 'checked' : ''} /> Sound Effects (SFX)</label><button type="button" class="btn-gold btn-sm" data-action="test-sfx">Test Sound</button></div></div>
  <div class="settings-section"><h3>Gameplay &amp; Display</h3><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;"><input type="checkbox" id="floatChk" ${s.floatingNumbers ? 'checked' : ''} /> Floating Combat Numbers</label><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;"><input type="checkbox" id="restockNotifyChk" ${s.restockNotify ? 'checked' : ''} /> Auto-Restock Notifications</label></div>
  <div class="settings-section"><h3>Playtest Cheats</h3><div class="btn-row"><button type="button" class="btn-gold btn-sm" data-action="cheat-max-combat">Max Combat Member Lv.</button><button type="button" class="btn-gold btn-sm" data-action="cheat-10k-gold">+10,000 Gold</button></div></div>
  <div class="settings-section"><h3>Save Data</h3><div class="btn-row"><button type="button" class="btn-gold btn-sm" data-action="save-now">Save Now</button><button type="button" class="btn-sm" data-action="export-save">Export Save</button><button type="button" class="btn-sm" data-action="import-save">Import Save</button></div><textarea id="saveJsonBox" class="settings-textarea" placeholder="Exported JSON appears here. Paste JSON to import."></textarea></div>
  <div class="settings-section" style="border-color:var(--red);"><h3 style="color:var(--red);">Danger Zone</h3><div class="settings-row"><span class="muted">Clear progress under <code>${SAVE_KEY}</code></span><button type="button" class="btn-danger btn-sm" data-action="reset-save">Reset Save</button></div></div>`;
  document.getElementById('modalOverlay').classList.add('open');
- document.getElementById('volRange').addEventListener('input', (e) => { state.settings.volume = +e.target.value; document.getElementById('volLbl').textContent = e.target.value + '%'; saveState(); });
+ document.getElementById('volRange').addEventListener('input', (e) => { state.settings.volume = +e.target.value; document.getElementById('volLbl').textContent = e.target.value + '%'; updateMusicVolume(); saveState(); });
+ document.getElementById('musicChk').addEventListener('change', (e) => { state.settings.musicEnabled = e.target.checked; if (e.target.checked) startMusicLoop(); updateMusicVolume(); saveState(); });
+ document.getElementById('musicVolRange').addEventListener('input', (e) => { state.settings.musicVolume = +e.target.value; document.getElementById('musicVolLbl').textContent = e.target.value + '%'; updateMusicVolume(); saveState(); });
  document.getElementById('sfxChk').addEventListener('change', (e) => { state.settings.sfxEnabled = e.target.checked; saveState(); });
  document.getElementById('floatChk').addEventListener('change', (e) => { state.settings.floatingNumbers = e.target.checked; saveState(); });
  document.getElementById('restockNotifyChk').addEventListener('change', (e) => { state.settings.restockNotify = e.target.checked; saveState(); });
