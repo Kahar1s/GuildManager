@@ -2000,7 +2000,7 @@
  guildName: 'Ironhearth', editingGuildName: false,
  crest: { shape: 'heater', bg: '#5b2d8e', trim: '#c9a44c', icon: 'sword' },
  settings: { volume: 60, sfxEnabled: true, floatingNumbers: true, restockNotify: true },
- upgrades: { autoRestockOwned: false, treasuryRank: 0, bannerOwned: false, trainingOwned: false },
+ upgrades: { autoRestockOwned: false, treasuryRank: 0, bannerOwned: false, trainingOwned: false, autoVaultOwned: false },
  activeTab: 'combat', gold: 0, clanXp: 0, vault: 0,
  foodInv: { dried_fish: 6, hearth_bread: 4, salted_steak: 2, honeyed_roast: 0, venison_stew: 0 },
  potionInv: { minor_pot: 3, greater_pot: 1, superior_elixir: 0, vitality_elixir: 0, draught_vigor: 2, stamina_tonic: 0, mana_vial: 2, arcane_elixir: 0 },
@@ -2831,29 +2831,29 @@
  }
  
  const STORY_QUESTS = [
- { id: 'sq_1', chapter: 'Ch. 1', title: 'Seal the Charter', tab: 'combat', target: 1, rewardGold: 80, rewardXp: 120,
+ { id: 'sq_1', chapter: 'Ch. 1', title: 'Seal the Charter', tab: 'combat', target: 1, rewardGold: 80, rewardXp: 66,
  desc: 'Rename or confirm your guild name in the header to stamp the guild charter.' },
- { id: 'sq_2', chapter: 'Ch. 2', title: 'First Blood', tab: 'combat', target: 1, rewardGold: 110, rewardXp: 160,
+ { id: 'sq_2', chapter: 'Ch. 2', title: 'First Blood', tab: 'combat', target: 1, rewardGold: 110, rewardXp: 88,
  desc: 'Defeat an enemy in Combat to earn gold, XP, and clan reputation.' },
- { id: 'sq_3', chapter: 'Ch. 3', title: 'Armored for Battle', tab: 'inventory', target: 1, rewardGold: 120, rewardXp: 180,
+ { id: 'sq_3', chapter: 'Ch. 3', title: 'Armored for Battle', tab: 'inventory', target: 1, rewardGold: 120, rewardXp: 99,
  desc: 'Equip a weapon, armour, or accessory onto a clan member.' },
- { id: 'sq_4', chapter: 'Ch. 4', title: 'Spoils of the Hunt', tab: 'inventory', target: 1, rewardGold: 100, rewardXp: 150,
+ { id: 'sq_4', chapter: 'Ch. 4', title: 'Spoils of the Hunt', tab: 'inventory', target: 1, rewardGold: 100, rewardXp: 82,
  desc: 'Sell loot or unequipped gear in Inventory to fund the guild.' },
- { id: 'sq_5', chapter: 'Ch. 5', title: 'Fresh Blades', tab: 'roster', target: 1, rewardGold: 180, rewardXp: 240,
+ { id: 'sq_5', chapter: 'Ch. 5', title: 'Fresh Blades', tab: 'roster', target: 1, rewardGold: 180, rewardXp: 132,
  desc: 'Hire a new recruit from the Recruitment Board on Guild Roster.' },
- { id: 'sq_6', chapter: 'Ch. 6', title: 'Beyond the Walls', tab: 'quests', target: 1, rewardGold: 160, rewardXp: 260,
+ { id: 'sq_6', chapter: 'Ch. 6', title: 'Beyond the Walls', tab: 'quests', target: 1, rewardGold: 160, rewardXp: 143,
  desc: 'Dispatch a character on a Passive Quest.' },
- { id: 'sq_7', chapter: 'Ch. 7', title: 'Bricks & Mortar', tab: 'ledger', target: 1, rewardGold: 260, rewardXp: 340,
+ { id: 'sq_7', chapter: 'Ch. 7', title: 'Bricks & Mortar', tab: 'ledger', target: 1, rewardGold: 260, rewardXp: 187,
  desc: 'Purchase or upgrade a business on the Guild Hall Ledger.' },
- { id: 'sq_8', chapter: 'Ch. 8', title: 'Coin in the Vault', tab: 'ledger', target: 1, rewardGold: 140, rewardXp: 200,
+ { id: 'sq_8', chapter: 'Ch. 8', title: 'Coin in the Vault', tab: 'ledger', target: 1, rewardGold: 140, rewardXp: 110,
  desc: 'Collect accrued gold from the Guild Vault.' },
- { id: 'sq_9', chapter: 'Ch. 9', title: 'Merchant of Ironhearth', tab: 'exchange', target: 1, rewardGold: 240, rewardXp: 320,
+ { id: 'sq_9', chapter: 'Ch. 9', title: 'Merchant of Ironhearth', tab: 'exchange', target: 1, rewardGold: 240, rewardXp: 176,
  desc: 'Execute a stock trade on the Guild Exchange.' },
- { id: 'sq_10', chapter: 'Ch. 10', title: 'Veteran Vanguard', tab: 'combat', target: 5, rewardGold: 500, rewardXp: 800,
+ { id: 'sq_10', chapter: 'Ch. 10', title: 'Veteran Vanguard', tab: 'combat', target: 5, rewardGold: 500, rewardXp: 440,
  desc: 'Defeat 5 monsters in Combat to complete the guild orientation.' },
- { id: 'sq_11', chapter: 'Ch. 11', title: 'Guild Quartermaster', tab: 'shop', target: 1, rewardGold: 300, rewardXp: 420,
+ { id: 'sq_11', chapter: 'Ch. 11', title: 'Guild Quartermaster', tab: 'shop', target: 1, rewardGold: 300, rewardXp: 231,
  desc: 'Purchase any Guild Upgrade from the Shop to strengthen your hall.' },
- { id: 'sq_12', chapter: 'Ch. 12', title: 'Dragon-Slayer Charter', tab: 'combat', target: 15, rewardGold: 950, rewardXp: 1400,
+ { id: 'sq_12', chapter: 'Ch. 12', title: 'Dragon-Slayer Charter', tab: 'combat', target: 15, rewardGold: 950, rewardXp: 770,
  desc: 'Defeat 15 monsters in Combat to prove Ironhearth\'s martial might.' }
  ];
 
@@ -3163,7 +3163,23 @@
  }
  }
  }
- if (earnedGold > 0 || completedBuilds > 0 || completedQuests > 0 || offlineCombatKills > 0) state.offlineReport = { elapsedSec: Math.floor(elapsedSec), earnedGold, completedBuilds, completedQuests, offlineCombatKills, offlineCombatXp, offlineGearDrops };
+ let offlineTrainingXp = 0;
+ const trainBoostOff = state.upgrades.trainingOwned ? 1.25 : 1.0;
+ for (const m of state.members) {
+  if (m.role === 'training' && !m.injured) {
+   const g = getMemberTrainingXpPerSec(m) * trainBoostOff * elapsedSec;
+   m.xp += g;
+   offlineTrainingXp += Math.floor(g);
+  }
+ }
+ if (state.upgrades.autoVaultOwned && state.vault >= 1) {
+  const col = Math.floor(state.vault);
+  state.vault -= col;
+  state.gold += col;
+  earnedGold += col;
+  if (state.stats) state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + col;
+ }
+ if (earnedGold > 0 || completedBuilds > 0 || completedQuests > 0 || offlineCombatKills > 0 || offlineTrainingXp > 0) state.offlineReport = { elapsedSec: Math.floor(elapsedSec), earnedGold, completedBuilds, completedQuests, offlineCombatKills, offlineCombatXp, offlineGearDrops, offlineTrainingXp };
  state.lastTick = now; state.lastSavedAt = now;
  }
  function renderCrestSvg(crest, size) {
@@ -3532,6 +3548,12 @@
  runAutoRestockIfNeeded();
  const rate = getBusinessRate(), cap = getVaultCap();
  if (rate > 0 && state.vault < cap) state.vault = Math.min(cap, state.vault + rate * dtSec);
+ if (state.upgrades && state.upgrades.autoVaultOwned && state.vault >= 25) {
+  const col = Math.floor(state.vault);
+  state.vault -= col;
+  state.gold += col;
+  if (state.stats) state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + col;
+ }
  for (const b of BUSINESSES) { if ((state.businesses[b.id]||0)>0) awardBizXp(b, dtSec); }
  const trainBoost = state.upgrades.trainingOwned ? 1.25 : 1.0;
  for (const m of state.members) {
@@ -3763,7 +3785,7 @@
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="food"><span>${state.shopOpen.food?'▼':'▶'} Food Rations</span><span class="accordion-badge">${FOOD_CATALOG.length}</span></button>${state.shopOpen.food?`<div class="accordion-body grid-2">${FOOD_CATALOG.map(f=>`<div class="item-card"><div class="row-between"><strong>${f.name}</strong><span>${f.price}g</span></div><span class="muted">Heals ${f.heal} HP • Own: ${state.foodInv[f.id]||0}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${state.gold<f.price?'disabled':''} data-buy-food="${f.id}" data-qty="1">Buy 1</button><button class="btn-gold btn-xs" ${state.gold<f.price*5?'disabled':''} data-buy-food="${f.id}" data-qty="5">Buy 5</button><button class="btn-gold btn-xs" ${state.gold<f.price*10?'disabled':''} data-buy-food="${f.id}" data-qty="10">Buy 10</button></div></div>`).join('')}</div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="spells"><span>${state.shopOpen.spells?'▼':'▶'} Spells &amp; Tomes</span><span class="accordion-badge">${SPELLS_SHOP.length}</span></button>${state.shopOpen.spells?`<div class="accordion-body grid-2">${SPELLS_SHOP.map(sp=>`<div class="item-card"><div class="row-between"><strong>${sp.name}</strong><span>${sp.price}g</span></div><span class="muted">${sp.desc}</span><button type="button" class="btn-gold btn-sm" ${state.gold<sp.price?'disabled':''} data-buy-spell="${sp.id}">Buy</button></div>`).join('')}</div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="lifestyle"><span>${state.shopOpen.lifestyle?'▼':'▶'} Lifestyle &amp; Collectables</span><span class="accordion-badge">${LIFESTYLE_CATALOG.filter(x=>x.source==='shop').length}</span></button>${state.shopOpen.lifestyle?`<div class="accordion-body"><div class="sub-tabs">${LIFESTYLE_CATS.map(c=>`<button type="button" class="sub-tab-btn ${(state.shopLifestyleSub||'guild_hall')===c.id?'active':''}" data-lifestyle-sub="${c.id}">${c.label}</button>`).join('')}</div><div class="grid-2">${LIFESTYLE_CATALOG.filter(x=>x.cat===(state.shopLifestyleSub||'guild_hall')).map(it=>{ const owned=(state.lifestyleOwned||[]).includes(it.id); const buyable=it.source==='shop'; return `<div class="item-card"><div class="row-between"><strong>${it.icon} ${it.name}</strong><span class="badge ${owned?'done':'idle'}">${owned?'Owned':buyable?it.price+'g':it.source}</span></div><span class="muted">${it.desc}</span><div class="muted" style="font-size:11px;">Showcase Bonus: +${it.xpPct.toFixed(1)}% Guild XP</div>${owned?'<button type="button" class="btn-sm" disabled>Owned</button>':buyable?`<button type="button" class="btn-gold btn-sm" ${state.gold<it.price?'disabled':''} data-buy-lifestyle="${it.id}">Buy (${it.price}g)</button>`:`<button type="button" class="btn-sm" disabled>Earn via ${it.source}</button>`}</div>`; }).join('')}</div></div>`:''}</div>
- <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="upgrades"><span>${state.shopOpen.upgrades?'▼':'▶'} Guild Upgrades</span><span class="accordion-badge">4</span></button>${state.shopOpen.upgrades?`<div class="accordion-body grid-2"><div class="item-card"><div class="row-between"><strong>Quartermaster's Auto-Restock</strong><span>${state.upgrades.autoRestockOwned?'Owned':'250g'}</span></div><span class="muted">Automatically buys chosen food &amp; potions when stock runs low (respects your gold reserve).</span>${state.upgrades.autoRestockOwned?`<label class="muted"><input type="checkbox" id="autoRestockChk" ${state.autoRestock?'checked':''}/> Active</label>`:`<button class="btn-gold btn-sm" ${state.gold<250?'disabled':''} data-buy-upg="autoRestock">Buy (250g)</button>`}</div><div class="item-card"><div class="row-between"><strong>Treasury Expansion</strong><span>Rank ${state.upgrades.treasuryRank}</span></div><span class="muted">Increases Guild Vault capacity by +500g per rank (current cap: ${getVaultCap()}g).</span><button class="btn-gold btn-sm" ${state.gold<tCost?'disabled':''} data-buy-upg="treasury">Expand (${tCost}g)</button></div><div class="item-card"><div class="row-between"><strong>Guild Banner</strong><span>${state.upgrades.bannerOwned?'Owned':'400g'}</span></div><span class="muted">Grants +15% business income and +20% combat XP permanently.</span><button class="btn-gold btn-sm" ${state.upgrades.bannerOwned||state.gold<400?'disabled':''} data-buy-upg="banner">${state.upgrades.bannerOwned?'Owned':'Buy (400g)'}</button></div><div class="item-card"><div class="row-between"><strong>Training Grounds</strong><span>${state.upgrades.trainingOwned?'Owned':'500g'}</span></div><span class="muted">Boosts passive XP/sec for members assigned to Training by +25%.</span><button class="btn-gold btn-sm" ${state.upgrades.trainingOwned||state.gold<500?'disabled':''} data-buy-upg="training">${state.upgrades.trainingOwned?'Owned':'Buy (500g)'}</button></div></div>`:''}</div>`;
+ <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="upgrades"><span>${state.shopOpen.upgrades?'▼':'▶'} Guild Upgrades</span><span class="accordion-badge">4</span></button>${state.shopOpen.upgrades?`<div class="accordion-body grid-2"><div class="item-card"><div class="row-between"><strong>Quartermaster's Auto-Restock</strong><span>${state.upgrades.autoRestockOwned?'Owned':'1,000g'}</span></div><span class="muted">Automatically buys chosen food &amp; potions when stock runs low (respects your gold reserve).</span>${state.upgrades.autoRestockOwned?`<label class="muted"><input type="checkbox" id="autoRestockChk" ${state.autoRestock?'checked':''}/> Active</label>`:`<button class="btn-gold btn-sm" ${state.gold<1000?'disabled':''} data-buy-upg="autoRestock">Buy (1,000g)</button>`}</div><div class="item-card"><div class="row-between"><strong>Treasury Expansion</strong><span>Rank ${state.upgrades.treasuryRank}</span></div><span class="muted">Increases Guild Vault capacity by +500g per rank (current cap: ${getVaultCap()}g).</span><button class="btn-gold btn-sm" ${state.gold<tCost?'disabled':''} data-buy-upg="treasury">Expand (${tCost}g)</button></div><div class="item-card"><div class="row-between"><strong>Guild Banner</strong><span>${state.upgrades.bannerOwned?'Owned':'12,500g'}</span></div><span class="muted">Grants +15% business income and +20% combat XP permanently.</span><button class="btn-gold btn-sm" ${state.upgrades.bannerOwned||state.gold<12500?'disabled':''} data-buy-upg="banner">${state.upgrades.bannerOwned?'Owned':'Buy (12,500g)'}</button></div><div class="item-card"><div class="row-between"><strong>Training Grounds</strong><span>${state.upgrades.trainingOwned?'Owned':'18,000g'}</span></div><span class="muted">Boosts passive XP/sec for members assigned to Training by +25%.</span><button class="btn-gold btn-sm" ${state.upgrades.trainingOwned||state.gold<18000?'disabled':''} data-buy-upg="training">${state.upgrades.trainingOwned?'Owned':'Buy (18,000g)'}</button></div><div class="item-card"><div class="row-between"><strong>Vault Auto-Collect</strong><span>${state.upgrades.autoVaultOwned?'Owned':'250,000g'}</span></div><span class="muted">Automatically collects Guild Vault gold into your purse online and offline.</span><button class="btn-gold btn-sm" ${state.upgrades.autoVaultOwned||state.gold<250000?'disabled':''} data-buy-upg="autoVault">${state.upgrades.autoVaultOwned?'Owned':'Buy (250k)'}</button></div></div>`:''}</div>`;
  }
  function renderLedger() {
  const rate = getBusinessRate(), cap = getVaultCap(), busyBizId = isAnyBusinessBuilding(), guildLvl = xpProgress(state.clanXp, MAX_GUILD_LEVEL).lvl;
@@ -3901,7 +3923,7 @@
  if (el.dataset.buyFood) { const f=FOOD_CATALOG.find(x=>x.id===el.dataset.buyFood),q=+el.dataset.qty; if(f&&state.gold>=f.price*q){state.gold-=f.price*q;state.foodInv[f.id]=(state.foodInv[f.id]||0)+q;state.outOfSupplies=false;render();} return; }
  if (el.dataset.buyPot) { const p=POTION_CATALOG.find(x=>x.id===el.dataset.buyPot),q=+el.dataset.qty; if(p&&state.gold>=p.price*q){state.gold-=p.price*q;state.potionInv[p.id]=(state.potionInv[p.id]||0)+q;state.outOfSupplies=false;render();} return; }
  if (el.dataset.buyGear) { const g=GEAR_CATALOG.find(x=>x.id===el.dataset.buyGear); if(g&&state.gold>=g.price){state.gold-=g.price;state.inventory.push(g.id);render();} return; }
- if (el.dataset.buyUpg) { advanceStoryQuest('sq_11', 1); const t=el.dataset.buyUpg; if(t==='autoRestock'&&!state.upgrades.autoRestockOwned&&state.gold>=250){state.gold-=250;state.upgrades.autoRestockOwned=true;state.autoRestock=true;}else if(t==='treasury'){const c=200+state.upgrades.treasuryRank*250;if(state.gold>=c){state.gold-=c;state.upgrades.treasuryRank++;}}else if(t==='banner'&&!state.upgrades.bannerOwned&&state.gold>=400){state.gold-=400;state.upgrades.bannerOwned=true;}else if(t==='training'&&!state.upgrades.trainingOwned&&state.gold>=500){state.gold-=500;state.upgrades.trainingOwned=true;} render(); return; }
+ if (el.dataset.buyUpg) { advanceStoryQuest('sq_11', 1); const t=el.dataset.buyUpg; if(t==='autoRestock'&&!state.upgrades.autoRestockOwned&&state.gold>=1000){state.gold-=1000;state.upgrades.autoRestockOwned=true;state.autoRestock=true;}else if(t==='treasury'){const c=200+state.upgrades.treasuryRank*250;if(state.gold>=c){state.gold-=c;state.upgrades.treasuryRank++;}}else if(t==='banner'&&!state.upgrades.bannerOwned&&state.gold>=12500){state.gold-=12500;state.upgrades.bannerOwned=true;}else if(t==='training'&&!state.upgrades.trainingOwned&&state.gold>=18000){state.gold-=18000;state.upgrades.trainingOwned=true;}else if(t==='autoVault'&&!state.upgrades.autoVaultOwned&&state.gold>=250000){state.gold-=250000;state.upgrades.autoVaultOwned=true;} render(); return; }
  if (el.dataset.sellGear !== undefined) { const i=+el.dataset.sellGear,g=GEAR_CATALOG.find(x=>x.id===state.inventory[i]); if(g){state.gold+=Math.floor(g.price*0.55);state.inventory.splice(i,1);render();} return; }
  if (el.dataset.sellTreasure !== undefined) { const i=+el.dataset.sellTreasure,t=state.treasures[i]; if(t){state.gold+=t.value;state.treasures.splice(i,1); advanceStoryQuest('sq_4', 1); render();} return; }
  if (el.dataset.action === 'sell-all') { let eAmt=0;state.inventory.forEach(id=>{const g=GEAR_CATALOG.find(x=>x.id===id);if(g)eAmt+=Math.floor(g.price*0.55);});state.inventory=[];state.treasures.forEach(t=>eAmt+=t.value);state.treasures=[];state.gold+=eAmt;render(); return; }
@@ -3955,7 +3977,7 @@
  state.members.forEach(m => { const maxHp = getMemberMaxHp(m); if (typeof m.currentHp !== 'number' || m.currentHp <= 0 || (!state.lastSavedAt && m.currentHp < maxHp)) m.currentHp = maxHp; if (typeof m.currentEnergy !== 'number') m.currentEnergy = getMemberMaxEn(m); if (typeof m.currentMagic !== 'number') m.currentMagic = getMemberMaxMp(m); }); ensureDailyQuests(); applyOfflineProgress(); render();
  if (state.offlineReport) {
  const r = state.offlineReport;
- document.getElementById('modalBody').innerHTML = `<div class="row-between" style="margin-bottom:10px;"><h2 style="color:var(--gold-bright);">Welcome Back! Offline Report</h2><button type="button" data-action="dismiss-offline">Continue</button></div><div class="metrics-grid"><div class="muted">Time Away: <strong>${formatDuration(r.elapsedSec)}</strong> (8h cap)</div><div class="muted">Vault Accrued: <strong>+${(r.earnedGold||0).toLocaleString()}g</strong></div><div class="muted">Builds Finished: <strong>${r.completedBuilds||0}</strong></div><div class="muted">Quests Ready: <strong>${r.completedQuests||0}</strong></div></div>`;
+ document.getElementById('modalBody').innerHTML = `<div class="row-between" style="margin-bottom:10px;"><h2 style="color:var(--gold-bright);">Welcome Back! Offline Report</h2><button type="button" data-action="dismiss-offline">Continue</button></div><div class="metrics-grid"><div class="muted">Time Away: <strong>${formatDuration(r.elapsedSec)}</strong> (8h cap)</div><div class="muted">Gold / Vault: <strong>+${(r.earnedGold||0).toLocaleString()}g</strong></div><div class="muted">Monsters Slain: <strong>${(r.offlineCombatKills||0).toLocaleString()}</strong></div><div class="muted">Combat XP: <strong>+${(r.offlineCombatXp||0).toLocaleString()}</strong></div><div class="muted">Training XP: <strong>+${(r.offlineTrainingXp||0).toLocaleString()}</strong></div><div class="muted">Gear Drops: <strong>${(r.offlineGearDrops||0).toLocaleString()}</strong></div><div class="muted">Builds Finished: <strong>${r.completedBuilds||0}</strong></div><div class="muted">Quests Ready: <strong>${r.completedQuests||0}</strong></div></div>`;
  document.getElementById('modalOverlay').classList.add('open');
  }
  if (state.activeTab === 'combat' && state.afkRunning && !state.outOfSupplies) scheduleNextRound(600);
