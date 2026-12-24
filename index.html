@@ -1201,9 +1201,20 @@
  .leader-btn.active { background: linear-gradient(180deg, #543b24, #332317); border-color: var(--gold-bright); box-shadow: 0 0 10px rgba(229,198,117,0.45); }
  .icon-tabs {
  display: grid;
- grid-template-columns: repeat(7, minmax(0, 1fr));
+ grid-template-columns: 1fr 1fr 1fr 1.25fr 1fr 1fr 1fr;
  gap: 6px;
  margin-bottom: 10px;
+ align-items: center;
+ }
+ .icon-tab-btn[data-tab="combat"] {
+ padding: 12px 6px;
+ border-color: var(--gold);
+ transform: scale(1.03);
+ z-index: 2;
+ }
+ .icon-tab-btn[data-tab="combat"] svg {
+ width: 26px;
+ height: 26px;
  }
  .icon-tab-btn {
  background: var(--bg-card);
