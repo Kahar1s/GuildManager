@@ -1187,6 +1187,87 @@
  .dropdown-item:hover { background:var(--panel); color:var(--gold-bright); }
  .skill-grid-9 { display:grid; grid-template-columns:repeat(auto-fill,minmax(175px,1fr)); gap:6px; }
 
+
+ .header-actions { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+ .leader-btn {
+ width: 40px; height: 40px; padding: 0; border-radius: 10px;
+ background: var(--bg-deep); border: 1.5px solid var(--gold);
+ color: var(--gold-bright); font-size: 20px;
+ display: inline-flex; align-items: center; justify-content: center;
+ cursor: pointer; flex-shrink: 0;
+ transition: transform 0.15s ease, background 0.15s ease;
+ }
+ .leader-btn:hover { background: var(--panel); transform: scale(1.06); }
+ .leader-btn.active { background: linear-gradient(180deg, #543b24, #332317); border-color: var(--gold-bright); box-shadow: 0 0 10px rgba(229,198,117,0.45); }
+ .icon-tabs {
+ display: grid;
+ grid-template-columns: repeat(7, minmax(0, 1fr));
+ gap: 6px;
+ margin-bottom: 10px;
+ }
+ .icon-tab-btn {
+ background: var(--bg-card);
+ color: var(--muted);
+ border: 1px solid var(--border-subtle);
+ border-bottom-width: 2.5px;
+ border-radius: 10px;
+ padding: 8px 4px;
+ cursor: pointer;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ position: relative;
+ transition: all 0.12s ease;
+ }
+ .icon-tab-btn svg { width: 22px; height: 22px; display: block; }
+ .icon-tab-btn:hover { color: var(--gold-bright); border-color: var(--border); filter: brightness(1.1); }
+ .icon-tab-btn.active {
+ background: linear-gradient(180deg, #543b24, #332317);
+ color: var(--gold-bright);
+ border-color: var(--gold-bright);
+ box-shadow: 0 0 10px rgba(229,198,117,0.35), inset 0 1px 0 rgba(255,244,210,0.18);
+ }
+ .leader-info-bar {
+ display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+ background: linear-gradient(135deg, rgba(91,45,142,0.22), rgba(35,25,18,0.95));
+ border: 1.5px solid var(--gold); border-radius: 12px; padding: 12px; margin-bottom: 10px;
+ }
+ .leader-portrait-btn {
+ width: 72px; height: 72px; border-radius: 12px; padding: 2px;
+ background: var(--bg-deep); border: 2px solid var(--gold);
+ display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+ }
+ .leader-name-display { font-size: 20px; font-weight: 700; color: var(--gold-bright); cursor: pointer; border-bottom: 1px dashed transparent; display: inline-block; }
+ .leader-name-display:hover { border-bottom-color: var(--gold-bright); }
+ .showcase-grid {
+ display: grid;
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+ gap: 8px;
+ margin-top: 8px;
+ }
+ .showcase-slot {
+ background: var(--panel-alt);
+ border: 1px dashed var(--border);
+ border-radius: 10px;
+ padding: 10px;
+ min-height: 82px;
+ display: flex;
+ flex-direction: column;
+ justify-content: space-between;
+ gap: 4px;
+ cursor: pointer;
+ text-align: left;
+ transition: border-color 0.12s ease, transform 0.1s ease;
+ }
+ .showcase-slot.filled { border-style: solid; border-color: var(--gold); background: linear-gradient(180deg, #34251a, #211710); }
+ .showcase-slot:hover { border-color: var(--gold-bright); }
+ .showcase-slot.span-2 { grid-column: span 2; }
+ .showcase-slot.span-3 { grid-column: 1 / -1; min-height: 104px; background: linear-gradient(180deg, #3d2a1b, #1f1610); }
+ .showcase-row-3 { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+ .portrait-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+ .portrait-opt { background: var(--panel); border: 1.5px solid var(--border-subtle); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+ .portrait-opt.active { border-color: var(--gold-bright); background: #463225; }
+
  </style>
 </head>
 <body>
@@ -1197,7 +1278,12 @@
  <button type="button" class="crest-btn" id="crestBtn" title="Customize Guild Crest" aria-label="Customize Guild Crest"></button>
  <div id="guildNameSlot" style="min-width:0;flex:1;"></div>
  </div>
+ <div class="header-actions">
+ <button type="button" class="leader-btn" id="leaderBtn" title="Clan Leader" aria-label="Open Clan Leader">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18L4 7l5 5 3-7 3 7 5-5 2 11z"/><path d="M4 21h16"/></svg>
+ </button>
  <button type="button" class="gear-btn" id="settingsBtn" title="Settings" aria-label="Open Settings">⚙</button>
+</div>
  </div>
  <div class="stat-bar-6">
  <div class="stat-tile"><div class="lbl">Gold</div><div class="val" id="hudGold">0g</div></div>
@@ -1212,14 +1298,28 @@
  </div>
  </header>
 
- <nav class="tabs" id="tabsBar">
- <button type="button" class="tab-btn active" data-tab="combat">Combat</button>
- <button type="button" class="tab-btn" data-tab="roster">Guild Roster</button>
- <button type="button" class="tab-btn" data-tab="quests">Quests</button>
- <button type="button" class="tab-btn" data-tab="inventory">Inventory</button>
- <button type="button" class="tab-btn" data-tab="shop">Shop</button>
- <button type="button" class="tab-btn" data-tab="ledger">Guild Hall Ledger</button>
- <button type="button" class="tab-btn" data-tab="exchange">Guild Exchange</button>
+ <nav class="icon-tabs" id="tabsBar" aria-label="Main Navigation">
+ <button type="button" class="icon-tab-btn" data-tab="exchange" title="Guild Exchange" aria-label="Guild Exchange">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>
+ </button>
+ <button type="button" class="icon-tab-btn" data-tab="ledger" title="Guild Hall Ledger" aria-label="Guild Hall Ledger">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h7M9 15h4"/></svg>
+ </button>
+ <button type="button" class="icon-tab-btn" data-tab="roster" title="Guild Roster" aria-label="Guild Roster">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+ </button>
+ <button type="button" class="icon-tab-btn active" data-tab="combat" title="Combat" aria-label="Combat">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M9.5 17.5L21 6V3h-3L6.5 14.5"/><path d="M11 19l-6-6"/><path d="M8 16l-4 4"/><path d="M5 21l-2-2"/></svg>
+ </button>
+ <button type="button" class="icon-tab-btn" data-tab="inventory" title="Inventory" aria-label="Inventory">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+ </button>
+ <button type="button" class="icon-tab-btn" data-tab="quests" title="Quests" aria-label="Quests">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+ </button>
+ <button type="button" class="icon-tab-btn" data-tab="shop" title="Shop" aria-label="Shop">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M9 20v-6h6v6"/></svg>
+ </button>
  </nav>
 
  <main id="tabContent"></main>
@@ -1925,7 +2025,14 @@
  portfolio: { IRON: { shares: 0, avg: 0 }, OAKN: { shares: 0, avg: 0 }, GLDV: { shares: 0, avg: 0 }, MIST: { shares: 0, avg: 0 }, ARCN: { shares: 0, avg: 0 }, HEAR: { shares: 0, avg: 0 }, FANG: { shares: 0, avg: 0 }, SILK: { shares: 0, avg: 0 }, EMBR: { shares: 0, avg: 0 }, CRWN: { shares: 0, avg: 0 }, DRGN: { shares: 0, avg: 0 }, LAUR: { shares: 0, avg: 0 } },
  tradeQty: { IRON: 5, OAKN: 5, GLDV: 5, MIST: 5, ARCN: 5, HEAR: 5, FANG: 5, SILK: 5, EMBR: 5, CRWN: 5, DRGN: 5, LAUR: 5 },
  dividendCountdown: 20, newsIdx: 0,
- shopOpen: { upgrades: true, food: true, potions: false, spells: false, gear: false },
+ shopOpen: { upgrades: true, food: true, potions: false, spells: false, gear: false, lifestyle: false },
+ shopLifestyleSub: 'guild_hall',
+ leader: { name: 'Commander', editingName: false, portrait: 'm1', focus: 'combat' },
+ leaderOpen: { achievements: true, collection: true },
+ showcase: { weapon: null, armour_set: null, small_1: null, small_2: null, small_3: null, small_4: null, transport: null, large_1: null, guild_hall: 'hall_basic' },
+ lifestyleOwned: ['hall_basic'],
+ achievementsClaimed: {},
+ stats: { totalGoldEarned: 0, totalMembersHired: 2, totalQuestsCompleted: 0, totalDamageDealt: 0, totalMonstersKilled: 0 },
  invOpen: { weapons: true, armours: true, treasures: true, food: false, hpPots: false, resPots: false },
  lastTick: Date.now(), lastSavedAt: Date.now(),
  log: ['Guild charter sealed. Ironhearth Guild is ready for command.']
@@ -1946,6 +2053,14 @@
  merged.selectedSupplyId = Object.assign({ food: 'auto', hp: 'auto', en: 'auto', mp: 'auto' }, parsed.selectedSupplyId || {});
  merged.potionInv = Object.assign({}, DEFAULT_STATE.potionInv, parsed.potionInv || {});
  merged.shopOpen = Object.assign({}, DEFAULT_STATE.shopOpen, parsed.shopOpen || {});
+ merged.leader = Object.assign({}, DEFAULT_STATE.leader, parsed.leader || {});
+ merged.leader.editingName = false;
+ merged.leaderOpen = Object.assign({}, DEFAULT_STATE.leaderOpen, parsed.leaderOpen || {});
+ merged.showcase = Object.assign({}, DEFAULT_STATE.showcase, parsed.showcase || {});
+ merged.lifestyleOwned = Array.isArray(parsed.lifestyleOwned) ? parsed.lifestyleOwned : ['hall_basic'];
+ if (!merged.lifestyleOwned.includes('hall_basic')) merged.lifestyleOwned.push('hall_basic');
+ merged.achievementsClaimed = parsed.achievementsClaimed && typeof parsed.achievementsClaimed === 'object' ? parsed.achievementsClaimed : {};
+ merged.stats = Object.assign({ totalGoldEarned: Math.floor((parsed.gold||0)+(parsed.vault||0)), totalMembersHired: Array.isArray(parsed.members)?parsed.members.length:2, totalQuestsCompleted: 0, totalDamageDealt: 0, totalMonstersKilled: 0 }, parsed.stats || {});
  merged.invOpen = Object.assign({}, DEFAULT_STATE.invOpen, parsed.invOpen || {});
  merged.passiveQuestOpen = Object.assign({}, DEFAULT_STATE.passiveQuestOpen, parsed.passiveQuestOpen || {});
  merged.rosterOpen = Object.assign({}, DEFAULT_STATE.rosterOpen, parsed.rosterOpen || {});
@@ -2231,6 +2346,181 @@
  ctx.strokeStyle='#e5c675'; ctx.lineWidth=2; ctx.beginPath();
  slice.forEach((v,i)=>{ const x=padL+(i/Math.max(1,slice.length-1))*plotW, y=padT+plotH-((v-min)/span)*plotH; if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y); });
  ctx.stroke();
+ }
+
+
+ const LEADER_PORTRAITS = [
+  { id: 'm1', label: 'Aldric (M)', gender: 'M', bg: '#3b2818', accent: '#c9a44c', skin: '#e6c49a', hair: '#4a2c1d' },
+  { id: 'm2', label: 'Torin (M)', gender: 'M', bg: '#1e3a5f', accent: '#cbd5e0', skin: '#c7a276', hair: '#252126' },
+  { id: 'm3', label: 'Vaelen (M)', gender: 'M', bg: '#5b2d8e', accent: '#e5c675', skin: '#a67449', hair: '#b6bec9' },
+  { id: 'f1', label: 'Sera (F)', gender: 'F', bg: '#22543d', accent: '#e5c675', skin: '#f3d5b5', hair: '#8c3b23' },
+  { id: 'f2', label: 'Lyra (F)', gender: 'F', bg: '#5e1a2c', accent: '#cbd5e0', skin: '#e6c49a', hair: '#d4a84f' },
+  { id: 'f3', label: 'Mira (F)', gender: 'F', bg: '#2d3748', accent: '#38bdf8', skin: '#a67449', hair: '#252126' }
+ ];
+ function renderLeaderPortraitSvg(pid, size) {
+  const p = LEADER_PORTRAITS.find(x => x.id === pid) || LEADER_PORTRAITS[0];
+  const s = size || 60;
+  const hairBack = p.gender === 'F' ? `<path d="M26 30 C22 48 24 66 32 76 L68 76 C76 66 78 48 74 30 Z" fill="${p.hair}"/>` : '';
+  const crown = `<path d="M30 28 L34 15 L44 23 L50 12 L56 23 L66 15 L70 28 Z" fill="${p.accent}" stroke="#1b1410" stroke-width="2"/>`;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-label="${p.label}"><rect width="100" height="100" rx="14" fill="${p.bg}" stroke="${p.accent}" stroke-width="4"/>${hairBack}<path d="M22 96 C24 72 76 72 78 96 Z" fill="#2b1e15" stroke="${p.accent}" stroke-width="2.5"/><circle cx="50" cy="48" r="20" fill="${p.skin}" stroke="#1b1410" stroke-width="2.2"/><path d="M30 44 C30 26 70 26 70 44 C64 34 36 34 30 44 Z" fill="${p.hair}"/>${crown}<circle cx="43" cy="49" r="2.6" fill="#1b1410"/><circle cx="57" cy="49" r="2.6" fill="#1b1410"/><path d="M44 58 Q50 63 56 58" fill="none" stroke="#1b1410" stroke-width="2" stroke-linecap="round"/></svg>`;
+ }
+ const LEADER_FOCUSES = [
+  { id: 'combat', label: 'Combat Focus', bonus: '+10% Combat XP' },
+  { id: 'Hospitality', label: 'Hospitality Focus', bonus: '+12% Hospitality Biz' },
+  { id: 'Craft', label: 'Craft Focus', bonus: '+12% Craft Biz' },
+  { id: 'Logistics', label: 'Logistics Focus', bonus: '+12% Logistics Biz' },
+  { id: 'Finance', label: 'Finance Focus', bonus: '+12% Finance Biz' }
+ ];
+ const LIFESTYLE_CATS = [
+  { id: 'armour_set', label: 'Armour Set' },
+  { id: 'weapon', label: 'Weapon' },
+  { id: 'transport', label: 'Transport' },
+  { id: 'guild_hall', label: 'Guild Hall' },
+  { id: 'small', label: 'Small Collectibles' },
+  { id: 'large', label: 'Large Collectibles' }
+ ];
+ const LIFESTYLE_CATALOG = [
+  // Guild Halls (strongest minor XP boost, purchasable scaling)
+  { id: 'hall_basic', name: 'Timber Charter Hall', cat: 'guild_hall', icon: '🏠', xpPct: 2.5, price: 0, source: 'starter', desc: 'A sturdy wooden hall for a fledgling guild.' },
+  { id: 'hall_stone', name: 'Stone Keep Hall', cat: 'guild_hall', icon: '🏰', xpPct: 3.5, price: 1800, source: 'shop', desc: 'Fortified masonry with banner-lined great room.' },
+  { id: 'hall_gilded', name: 'Gilded Citadel Hall', cat: 'guild_hall', icon: '🏛', xpPct: 4.2, price: 6500, source: 'shop', desc: 'Grand vaulted hall inlaid with brass & marble.' },
+  { id: 'hall_sovereign', name: 'Sovereign Spire', cat: 'guild_hall', icon: '👑', xpPct: 5.0, price: 22000, source: 'shop', desc: 'Towering royal seat visible across the realm.' },
+  // Transport (purchasable scaling)
+  { id: 'tr_mule', name: 'Pack Mule & Cart', cat: 'transport', icon: '🫏', xpPct: 1.5, price: 450, source: 'shop', desc: 'Reliable courier cart for guild errands.' },
+  { id: 'tr_horse', name: 'Armored Warhorse', cat: 'transport', icon: '🐎', xpPct: 2.0, price: 1900, source: 'shop', desc: 'Swift steed barded in guild colors.' },
+  { id: 'tr_carriage', name: 'Royal Gilded Carriage', cat: 'transport', icon: ' Carriage'.trim() === 'Carriage' ? 'carriage' : 'carriage', glyph: ' carriage', icon: 'carriage', price: 7200, xpPct: 2.5, source: 'shop', desc: 'Velvet-lined carriage fit for nobles.' },
+  { id: 'tr_griffin', name: 'Sky-Crest Griffin', cat: 'transport', icon: '🦅', xpPct: 3.0, price: 19500, source: 'shop', desc: 'Legendary winged mount for the guild leader.' },
+  // Weapons (basic in shop, best via combat/achievements)
+  { id: 'wpn_ceremonial', name: 'Iron Ceremonial Blade', cat: 'weapon', icon: '🗡', xpPct: 1.0, price: 500, source: 'shop', desc: 'Polished display sword hung above the hearth.' },
+  { id: 'wpn_dragonfang', name: 'Dragon-Fang Greatsword', cat: 'weapon', icon: '⚔', xpPct: 2.0, price: 0, source: 'achievement', desc: 'Earned from combat mastery achievements.' },
+  // Armour Sets
+  { id: 'arm_parade', name: 'Squire Parade Mail', cat: 'armour_set', icon: '🛡', xpPct: 1.0, price: 600, source: 'shop', desc: 'Clean display harness on a wooden stand.' },
+  { id: 'arm_sovereign', name: 'Aegis of Ironhearth', cat: 'armour_set', icon: '⚜', xpPct: 2.0, price: 0, source: 'achievement', desc: 'Earned from guild achievement milestones.' },
+  // Small Collectibles
+  { id: 'sm_coin', name: 'First Charter Coin', cat: 'small', icon: '🪙', xpPct: 0.5, price: 220, source: 'shop', desc: 'Framed copper coin from the guild founding.' },
+  { id: 'sm_chalice', name: 'Silver Hearth Chalice', cat: 'small', icon: '🏆', xpPct: 0.7, price: 480, source: 'shop', desc: 'Engraved goblet shared at feast nights.' },
+  { id: 'sm_lantern', name: 'Emberglass Lantern', cat: 'small', icon: '🏮', xpPct: 0.6, price: 0, source: 'quest', desc: 'Rare relic uncovered on quests.' },
+  { id: 'sm_ruby', name: 'Wyrmheart Signet', cat: 'small', icon: '💎', xpPct: 1.0, price: 0, source: 'combat', desc: 'Glowing trophy gem dropped by fierce foes.' },
+  { id: 'sm_compass', name: 'Starlight Astrolabe', cat: 'small', icon: '🧭', xpPct: 0.8, price: 0, source: 'achievement', desc: 'Awarded for completing guild quests.' },
+  // Large Collectibles
+  { id: 'lg_banner', name: 'Woven Tapestry', cat: 'large', icon: '🧵', xpPct: 1.5, price: 850, source: 'shop', desc: 'Hand-stitched chronicle of Ironhearth.' },
+  { id: 'lg_skull', name: 'Elder Drake Skull', cat: 'large', icon: '💀', xpPct: 2.5, price: 0, source: 'achievement', desc: 'Massive trophy won by slaying monsters.' }
+ ];
+ // Clean carriage emoji
+ LIFESTYLE_CATALOG.find(x => x.id === 'tr_carriage').icon = '🛞';
+ const ACHIEVEMENTS = [
+  { id: 'ach_gold_1k', title: 'Guild Treasury', stat: 'totalGoldEarned', target: 1000, desc: 'Earn 1,000 total gold.', rewardText: '+150g' , rewardGold: 150, rewardItem: null },
+  { id: 'ach_gold_10k', title: 'Merchant Baron', stat: 'totalGoldEarned', target: 10000, desc: 'Earn 10,000 total gold.', rewardText: '+750g', rewardGold: 750, rewardItem: null },
+  { id: 'ach_hire_5', title: 'Growing Company', stat: 'totalMembersHired', target: 5, desc: 'Have/hire 5 total guild members.', rewardText: '+200g & Aegis of Ironhearth', rewardGold: 200, rewardItem: 'arm_sovereign' },
+  { id: 'ach_quests_5', title: 'Chartered Errands', stat: 'totalQuestsCompleted', target: 5, desc: 'Complete 5 total quests.', rewardText: 'Starlight Astrolabe', rewardGold: 0, rewardItem: 'sm_compass' },
+  { id: 'ach_dmg_500', title: 'Heavy Hand', stat: 'totalDamageDealt', target: 500, desc: 'Deal 500 total combat damage.', rewardText: 'Dragon-Fang Greatsword', rewardGold: 0, rewardItem: 'wpn_dragonfang' },
+  { id: 'ach_kills_25', title: 'Bane of Beasts', stat: 'totalMonstersKilled', target: 25, desc: 'Defeat 25 total monsters.', rewardText: 'Elder Drake Skull', rewardGold: 0, rewardItem: 'lg_skull' }
+ ];
+ const SHOWCASE_SLOT_DEFS = [
+  { key: 'weapon', label: 'Weapon', cat: 'weapon' },
+  { key: 'armour_set', label: 'Armour Set', cat: 'armour_set' },
+  { key: 'small_1', label: 'Small Collectible', cat: 'small' },
+  { key: 'small_2', label: 'Small Collectible', cat: 'small' },
+  { key: 'small_3', label: 'Small Collectible', cat: 'small' },
+  { key: 'small_4', label: 'Small Collectible', cat: 'small' },
+  { key: 'transport', label: 'Transport', cat: 'transport' },
+  { key: 'large_1', label: 'Large Collectible', cat: 'large' },
+  { key: 'guild_hall', label: 'Guild Hall', cat: 'guild_hall' }
+ ];
+ function getShowcaseXpPct() {
+  const sc = state.showcase || {};
+  let total = 0;
+  for (const k of Object.keys(sc)) {
+   const it = LIFESTYLE_CATALOG.find(x => x.id === sc[k]);
+   if (it) total += (it.xpPct || 0);
+  }
+  return total;
+ }
+ function getShowcaseXpMult() { return 1 + getShowcaseXpPct() / 100; }
+ function renderLeader() {
+  const l = state.leader || { name: 'Commander', portrait: 'm1', focus: 'combat' };
+  const sc = state.showcase || {};
+  const st = state.stats || { totalGoldEarned: 0, totalMembersHired: state.members.length, totalQuestsCompleted: 0, totalDamageDealt: 0, totalMonstersKilled: 0 };
+  const xpPct = getShowcaseXpPct();
+  const slotCard = (def, extraCls) => {
+   const it = LIFESTYLE_CATALOG.find(x => x.id === sc[def.key]);
+   return `<button type="button" class="showcase-slot ${it?'filled':''} ${extraCls||''}" data-pick-showcase="${def.key}">
+    <div class="row-between"><span class="filter-lbl">${def.label}</span>${it?`<span class="badge done">+${it.xpPct.toFixed(1)}% XP</span>`:'<span class="badge idle">Empty</span>'}</div>
+    <div style="font-size:${def.key==='guild_hall'?'28px':'22px'};text-align:center;">${it?it.icon:'＋'}</div>
+    <div style="font-size:12px;font-weight:700;color:${it?'var(--gold-bright)':'var(--muted)'};text-align:center;">${it?it.name:`Click to set ${def.label}`}</div>
+   </button>`;
+  };
+  const achOpen = !(state.leaderOpen && state.leaderOpen.achievements === false);
+  const colOpen = !(state.leaderOpen && state.leaderOpen.collection === false);
+  const ownedItems = (state.lifestyleOwned || []).map(id => LIFESTYLE_CATALOG.find(x => x.id === id)).filter(Boolean);
+  return `
+  <div class="leader-info-bar">
+   <button type="button" class="leader-portrait-btn" data-action="open-portrait-modal" title="Change Portrait">${renderLeaderPortraitSvg(l.portrait, 64)}</button>
+   <div style="flex:1;min-width:180px;">
+    ${l.editingName ? `<div class="guild-name-edit-row"><input type="text" id="leaderNameInput" class="guild-name-input" maxlength="24" value="${escapeHtml(l.name)}" /><button type="button" class="btn-gold btn-sm" id="leaderNameApplyBtn">Apply</button><button type="button" class="btn-sm" id="leaderNameCancelBtn">Cancel</button></div>` : `<div class="leader-name-display" id="leaderNameDisplay" title="Click to rename">${escapeHtml(l.name)} ✎</div>`}
+    <div class="muted" style="font-size:11px;margin-top:2px;">Showcase Guild XP Bonus: <strong style="color:var(--gold-bright);">+${xpPct.toFixed(1)}%</strong></div>
+   </div>
+   <div style="min-width:200px;">
+    <div class="filter-lbl" style="margin-bottom:4px;">Leader Focus</div>
+    <select id="leaderFocusSel" style="width:100%;">
+     ${LEADER_FOCUSES.map(f => `<option value="${f.id}" ${l.focus===f.id?'selected':''}>${f.label} (${f.bonus})</option>`).join('')}
+    </select>
+   </div>
+  </div>
+  <div class="card">
+   <div class="card-header"><span class="card-title">Clan Showcase</span><span class="muted" style="font-size:11px;">Click any slot to display an owned item</span></div>
+   <div class="showcase-grid">
+    ${slotCard(SHOWCASE_SLOT_DEFS[0])}
+    ${slotCard(SHOWCASE_SLOT_DEFS[1])}
+    ${slotCard(SHOWCASE_SLOT_DEFS[2])}
+    ${slotCard(SHOWCASE_SLOT_DEFS[3])}
+    ${slotCard(SHOWCASE_SLOT_DEFS[4])}
+    ${slotCard(SHOWCASE_SLOT_DEFS[5])}
+    <div class="showcase-row-3">
+     ${slotCard(SHOWCASE_SLOT_DEFS[6])}
+     ${slotCard(SHOWCASE_SLOT_DEFS[7])}
+    </div>
+    ${slotCard(SHOWCASE_SLOT_DEFS[8], 'span-3')}
+   </div>
+  </div>
+  <div class="card">
+   <button type="button" class="accordion-header" data-acc="leaderOpen" data-key="achievements"><span>${achOpen?'▼':'▶'} Achievements</span><span class="accordion-badge">${Object.values(state.achievementsClaimed||{}).filter(Boolean).length}/${ACHIEVEMENTS.length}</span></button>
+   ${achOpen ? `<div class="accordion-body">
+    <div class="metrics-grid" style="margin-bottom:8px;">
+     <div>Total Gold Earned: <strong>${Math.floor(st.totalGoldEarned||0).toLocaleString()}g</strong></div>
+     <div>Total Members Hired: <strong>${st.totalMembersHired||0}</strong></div>
+     <div>Total Quests Done: <strong>${st.totalQuestsCompleted||0}</strong></div>
+     <div>Total Damage Dealt: <strong>${Math.floor(st.totalDamageDealt||0).toLocaleString()}</strong></div>
+     <div>Total Monsters Killed: <strong>${st.totalMonstersKilled||0}</strong></div>
+    </div>
+    <div class="grid-2">
+     ${ACHIEVEMENTS.map(a => {
+      const val = st[a.stat] || 0;
+      const done = !!(state.achievementsClaimed && state.achievementsClaimed[a.id]);
+      const ready = !done && val >= a.target;
+      return `<div class="item-card"><div class="row-between"><strong>${a.title}</strong><span class="badge ${done?'done':ready?'synergy':'idle'}">${done?'Claimed':ready?'Ready':`${Math.floor(val)}/${a.target}`}</span></div><span class="muted">${a.desc}</span><div class="muted" style="font-size:11px;">Reward: ${a.rewardText}</div>${ready?`<button type="button" class="btn-gold btn-xs" data-claim-ach="${a.id}">Claim Reward</button>`:''}</div>`;
+     }).join('')}
+    </div>
+   </div>` : ''}
+  </div>
+  <div class="card">
+   <button type="button" class="accordion-header" data-acc="leaderOpen" data-key="collection"><span>${colOpen?'▼':'▶'} Collection</span><span class="accordion-badge">${ownedItems.length}/${LIFESTYLE_CATALOG.length}</span></button>
+   ${colOpen ? `<div class="accordion-body grid-2">
+    ${ownedItems.length ? ownedItems.map(it => `<div class="item-card"><div class="row-between"><strong>${it.icon} ${it.name}</strong><span class="badge">+${it.xpPct.toFixed(1)}% XP</span></div><span class="muted">${it.desc}</span><span class="badge idle" style="align-self:flex-start;">${(LIFESTYLE_CATS.find(c=>c.id===it.cat)||{}).label||it.cat}</span></div>`).join('') : '<span class="muted">No items collected yet.</span>'}
+   </div>` : ''}
+  </div>`;
+ }
+ function openPortraitModal() {
+  const cur = (state.leader && state.leader.portrait) || 'm1';
+  document.getElementById('modalBody').innerHTML = `<div class="row-between" style="margin-bottom:8px;"><h2 style="color:var(--gold-bright);">Select Leader Portrait</h2><button type="button" data-action="close-modal">Close</button></div><div class="portrait-grid">${LEADER_PORTRAITS.map(p => `<button type="button" class="portrait-opt ${cur===p.id?'active':''}" data-pick-portrait="${p.id}">${renderLeaderPortraitSvg(p.id, 64)}<span style="font-size:11px;">${p.label}</span></button>`).join('')}</div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+ }
+ function openShowcasePickerModal(slotKey) {
+  const def = SHOWCASE_SLOT_DEFS.find(x => x.key === slotKey);
+  if (!def) return;
+  const owned = LIFESTYLE_CATALOG.filter(it => it.cat === def.cat && (state.lifestyleOwned||[]).includes(it.id));
+  document.getElementById('modalBody').innerHTML = `<div class="row-between" style="margin-bottom:8px;"><h2 style="color:var(--gold-bright);">Set ${def.label}</h2><button type="button" data-action="close-modal">Close</button></div><div class="grid-2">${owned.length ? owned.map(it => `<button type="button" class="item-card clickable" data-set-showcase-slot="${slotKey}" data-set-showcase-item="${it.id}"><div class="row-between"><strong>${it.icon} ${it.name}</strong><span class="badge done">+${it.xpPct.toFixed(1)}% XP</span></div><span class="muted">${it.desc}</span></button>`).join('') : `<span class="muted">No owned ${def.label} items yet. Visit Shop → Lifestyle &amp; Collectables or earn them via quests &amp; achievements.</span>`}</div>`;
+  document.getElementById('modalOverlay').classList.add('open');
  }
 
  function saveState() { try { state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
@@ -2634,7 +2924,7 @@
  function getBusinessRate() {
  let total = 0; const gScale = 1 + (xpProgress(state.clanXp, MAX_GUILD_LEVEL).lvl - 1) * 0.015;
  for (const b of BUSINESSES) { const lvl = state.businesses[b.id] || 0; if (lvl <= 0) continue; let mult = 1; const mgr = state.bizManagers[b.id] ? getMember(state.bizManagers[b.id]) : null; if (mgr) mult += (b.spec === mgr.specialty ? 0.35 : 0.15) + levelFromXp(mgr.xp) * 0.005; for (const wid of (state.bizWorkers[b.id] || [])) { const w = WORKER_POOL.find(x => x.id === wid); if (w) mult += w.boost; } total += lvl * b.baseRate * mult * PROGRESSION_GOLD_MULT; }
- return total * gScale * (state.upgrades.bannerOwned ? 1.15 : 1.0);
+ const focusBiz = (state.leader && state.leader.focus && state.leader.focus !== 'combat') ? 1.12 : 1.0; return total * gScale * (state.upgrades.bannerOwned ? 1.15 : 1.0) * focusBiz;
  }
  function getVaultCap() { let cap = 300 + (state.upgrades.treasuryRank || 0) * 500; for (const b of BUSINESSES) cap += (state.businesses[b.id] || 0) * b.capAdd; return cap; }
  function getPortfolioStats() { let value = 0, cost = 0, divTick = 0; for (const s of state.stocks) { const pos = state.portfolio[s.ticker] || { shares: 0, avg: 0 }; value += pos.shares * s.price; cost += pos.shares * pos.avg; divTick += pos.shares * s.price * s.div; } return { value, cost, pl: value - cost, divTick }; }
@@ -2706,7 +2996,7 @@
  state.lastCastSkillId[f.id] = chosen.id;
  grantSkillXp(f, getSpecSkillKey(f.spec), 12);
  const dmg = Math.max(3, Math.floor((f.atk * 0.45 + skLv * 1.55 + g.atk * 0.75) * (1 + (chosen.mult - 1) * 0.65) * (0.9 + Math.random() * 0.18)));
- state.monsterHp -= dmg;
+ state.monsterHp -= dmg; if (state.stats) state.stats.totalDamageDealt = (state.stats.totalDamageDealt||0) + dmg;
  const atkKind = f.spec === 'Magic' ? 'spell' : (f.spec === 'Ranged' ? 'fire' : 'swing');
  animState.proj = { icon: chosen.icon, kind: atkKind, at: Date.now() };
  animState.monsterFloat = { text: `-${dmg}`, cls: '', at: Date.now() };
@@ -2787,9 +3077,9 @@
  if (!(await waitMs(380, epoch))) return;
  clearSpriteAnims(pEl, eEl);
  if (monDied) {
- const xpMult = state.upgrades.bannerOwned ? 1.2 : 1.0, gScale = 1 + (xpProgress(state.clanXp, MAX_GUILD_LEVEL).lvl - 1) * 0.02;
+ const xpMult = (state.upgrades.bannerOwned ? 1.2 : 1.0) * ((state.leader && state.leader.focus==='combat') ? 1.10 : 1.0), gScale = 1 + (xpProgress(state.clanXp, MAX_GUILD_LEVEL).lvl - 1) * 0.02;
  const goldGain = Math.floor(mon.gold * gScale * PROGRESSION_GOLD_MULT), xpGain = Math.floor(mon.xp * xpMult * PROGRESSION_XP_MULT);
- state.gold += goldGain; state.clanXp += Math.floor(xpGain * 0.42);
+ state.gold += goldGain; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + goldGain; state.stats.totalMonstersKilled = (state.stats.totalMonstersKilled||0) + 1; } state.clanXp += Math.floor(xpGain * 0.42 * getShowcaseXpMult());
  fighters.forEach(ff => { ff.xp += Math.floor(xpGain / fighters.length); ff.currentEnergy = Math.min(getMemberMaxEn(ff), (ff.currentEnergy ?? getMemberMaxEn(ff)) + getMemberMaxEn(ff) * 0.35); ff.currentMagic = Math.min(getMemberMaxMp(ff), (ff.currentMagic ?? getMemberMaxMp(ff)) + getMemberMaxMp(ff) * 0.35); grantSkillXp(ff, ff.spec === 'Magic' ? 'magic' : ff.spec === 'Ranged' ? 'ranged' : 'melee', 28); grantSkillXp(ff, 'defense', 16); });
  emitCombatFloat('hero', 'Resources restored!', 'is-restore');
  if (state.activeDailyQuestId) { const aq = state.dailyQuests.find(q => q.id === state.activeDailyQuestId); if (aq && !aq.claimed && aq.monsterId === mon.id && aq.progress < aq.target) aq.progress = Math.min(aq.target, aq.progress + 1); }
@@ -2843,7 +3133,7 @@
  if (fighters.length && mon) {
  const estKills = Math.min(240, Math.floor(elapsedSec / 14));
  if (estKills > 0) {
- const xpMult = state.upgrades.bannerOwned ? 1.2 : 1.0, gScale = 1 + (xpProgress(state.clanXp, MAX_GUILD_LEVEL).lvl - 1) * 0.02;
+ const xpMult = (state.upgrades.bannerOwned ? 1.2 : 1.0) * ((state.leader && state.leader.focus==='combat') ? 1.10 : 1.0), gScale = 1 + (xpProgress(state.clanXp, MAX_GUILD_LEVEL).lvl - 1) * 0.02;
  const goldPerKill = Math.floor(mon.gold * gScale * PROGRESSION_GOLD_MULT);
  const xpPerKill = Math.floor(mon.xp * xpMult * PROGRESSION_XP_MULT);
  const foodNeeded = Math.min(totalFood(), Math.floor(estKills * 0.35));
@@ -2858,7 +3148,7 @@
  const totalGold = actualKills * goldPerKill;
  const totalXp = actualKills * xpPerKill;
  state.gold += totalGold;
- state.clanXp += Math.floor(totalXp * 0.42);
+ state.clanXp += Math.floor(totalXp * 0.42 * getShowcaseXpMult());
  fighters.forEach(ff => {
  ff.xp += Math.floor(totalXp / fighters.length);
  grantSkillXp(ff, ff.spec === 'Magic' ? 'magic' : ff.spec === 'Ranged' ? 'ranged' : 'melee', actualKills * 12);
@@ -3468,6 +3758,7 @@
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="potions"><span>${state.shopOpen.potions?'▼':'▶'} Potions &amp; Elixirs</span><span class="accordion-badge">${POTION_CATALOG.length}</span></button>${state.shopOpen.potions?`<div class="accordion-body"><div class="sub-tabs">${[['hp','Health'],['en','Energy'],['mp','Magic']].map(([k,l])=>`<button type="button" class="sub-tab-btn ${sPotKind===k?'active':''}" data-shop-pot="${k}">${l}</button>`).join('')}</div><div class="grid-2">${POTION_CATALOG.filter(p=>(p.kind||'hp')===sPotKind).map(p=>`<div class="item-card"><div class="row-between"><strong>${p.name}</strong><span>${p.price}g</span></div><span class="muted">+${p.heal} • Own: ${state.potionInv[p.id]||0}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${state.gold<p.price?'disabled':''} data-buy-pot="${p.id}" data-qty="1">Buy 1</button><button type="button" class="btn-gold btn-xs" ${state.gold<p.price*5?'disabled':''} data-buy-pot="${p.id}" data-qty="5">Buy 5</button></div></div>`).join('')}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="food"><span>${state.shopOpen.food?'▼':'▶'} Food Rations</span><span class="accordion-badge">${FOOD_CATALOG.length}</span></button>${state.shopOpen.food?`<div class="accordion-body grid-2">${FOOD_CATALOG.map(f=>`<div class="item-card"><div class="row-between"><strong>${f.name}</strong><span>${f.price}g</span></div><span class="muted">Heals ${f.heal} HP • Own: ${state.foodInv[f.id]||0}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${state.gold<f.price?'disabled':''} data-buy-food="${f.id}" data-qty="1">Buy 1</button><button class="btn-gold btn-xs" ${state.gold<f.price*5?'disabled':''} data-buy-food="${f.id}" data-qty="5">Buy 5</button><button class="btn-gold btn-xs" ${state.gold<f.price*10?'disabled':''} data-buy-food="${f.id}" data-qty="10">Buy 10</button></div></div>`).join('')}</div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="spells"><span>${state.shopOpen.spells?'▼':'▶'} Spells &amp; Tomes</span><span class="accordion-badge">${SPELLS_SHOP.length}</span></button>${state.shopOpen.spells?`<div class="accordion-body grid-2">${SPELLS_SHOP.map(sp=>`<div class="item-card"><div class="row-between"><strong>${sp.name}</strong><span>${sp.price}g</span></div><span class="muted">${sp.desc}</span><button type="button" class="btn-gold btn-sm" ${state.gold<sp.price?'disabled':''} data-buy-spell="${sp.id}">Buy</button></div>`).join('')}</div>`:''}</div>
+ <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="lifestyle"><span>${state.shopOpen.lifestyle?'▼':'▶'} Lifestyle &amp; Collectables</span><span class="accordion-badge">${LIFESTYLE_CATALOG.filter(x=>x.source==='shop').length}</span></button>${state.shopOpen.lifestyle?`<div class="accordion-body"><div class="sub-tabs">${LIFESTYLE_CATS.map(c=>`<button type="button" class="sub-tab-btn ${(state.shopLifestyleSub||'guild_hall')===c.id?'active':''}" data-lifestyle-sub="${c.id}">${c.label}</button>`).join('')}</div><div class="grid-2">${LIFESTYLE_CATALOG.filter(x=>x.cat===(state.shopLifestyleSub||'guild_hall')).map(it=>{ const owned=(state.lifestyleOwned||[]).includes(it.id); const buyable=it.source==='shop'; return `<div class="item-card"><div class="row-between"><strong>${it.icon} ${it.name}</strong><span class="badge ${owned?'done':'idle'}">${owned?'Owned':buyable?it.price+'g':it.source}</span></div><span class="muted">${it.desc}</span><div class="muted" style="font-size:11px;">Showcase Bonus: +${it.xpPct.toFixed(1)}% Guild XP</div>${owned?'<button type="button" class="btn-sm" disabled>Owned</button>':buyable?`<button type="button" class="btn-gold btn-sm" ${state.gold<it.price?'disabled':''} data-buy-lifestyle="${it.id}">Buy (${it.price}g)</button>`:`<button type="button" class="btn-sm" disabled>Earn via ${it.source}</button>`}</div>`; }).join('')}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="upgrades"><span>${state.shopOpen.upgrades?'▼':'▶'} Guild Upgrades</span><span class="accordion-badge">4</span></button>${state.shopOpen.upgrades?`<div class="accordion-body grid-2"><div class="item-card"><div class="row-between"><strong>Quartermaster's Auto-Restock</strong><span>${state.upgrades.autoRestockOwned?'Owned':'250g'}</span></div><span class="muted">Automatically buys chosen food &amp; potions when stock runs low (respects your gold reserve).</span>${state.upgrades.autoRestockOwned?`<label class="muted"><input type="checkbox" id="autoRestockChk" ${state.autoRestock?'checked':''}/> Active</label>`:`<button class="btn-gold btn-sm" ${state.gold<250?'disabled':''} data-buy-upg="autoRestock">Buy (250g)</button>`}</div><div class="item-card"><div class="row-between"><strong>Treasury Expansion</strong><span>Rank ${state.upgrades.treasuryRank}</span></div><span class="muted">Increases Guild Vault capacity by +500g per rank (current cap: ${getVaultCap()}g).</span><button class="btn-gold btn-sm" ${state.gold<tCost?'disabled':''} data-buy-upg="treasury">Expand (${tCost}g)</button></div><div class="item-card"><div class="row-between"><strong>Guild Banner</strong><span>${state.upgrades.bannerOwned?'Owned':'400g'}</span></div><span class="muted">Grants +15% business income and +20% combat XP permanently.</span><button class="btn-gold btn-sm" ${state.upgrades.bannerOwned||state.gold<400?'disabled':''} data-buy-upg="banner">${state.upgrades.bannerOwned?'Owned':'Buy (400g)'}</button></div><div class="item-card"><div class="row-between"><strong>Training Grounds</strong><span>${state.upgrades.trainingOwned?'Owned':'500g'}</span></div><span class="muted">Boosts passive XP/sec for members assigned to Training by +25%.</span><button class="btn-gold btn-sm" ${state.upgrades.trainingOwned||state.gold<500?'disabled':''} data-buy-upg="training">${state.upgrades.trainingOwned?'Owned':'Buy (500g)'}</button></div></div>`:''}</div>`;
  }
  function renderLedger() {
@@ -3484,7 +3775,7 @@
  }
  function render() {
  renderHeader();
- document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === state.activeTab));
+ document.querySelectorAll('.icon-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === state.activeTab)); const lb=document.getElementById('leaderBtn'); if(lb) lb.classList.toggle('active', state.activeTab==='leader');
  const host = document.getElementById('tabContent');
  let offlineHtml = '';
  if (state.offlineReport) { const r = state.offlineReport; offlineHtml = `<div class="offline-banner"><div><strong style="color:var(--gold-bright);">Welcome Back! Offline Report (${formatDuration(r.elapsedSec)})</strong><div class="muted">Vault: +${r.earnedGold.toLocaleString()}g</div></div><button class="btn-gold btn-sm" data-action="dismiss-offline">Dismiss</button></div>`; }
@@ -3546,6 +3837,7 @@
  else if (state.activeTab === 'shop') host.innerHTML = offlineHtml + renderShop();
  else if (state.activeTab === 'ledger') host.innerHTML = offlineHtml + renderLedger();
  else if (state.activeTab === 'exchange') { host.innerHTML = offlineHtml + renderExchange(); const win = state.chartWindow || 180; state.stocks.forEach(s => drawSparklineWindow(document.getElementById('spark_' + s.ticker), s.history, win)); }
+ else if (state.activeTab === 'leader') { host.innerHTML = offlineHtml + renderLeader(); const lnd=document.getElementById('leaderNameDisplay'); if(lnd) lnd.addEventListener('click',()=>{state.leader.editingName=true;render();}); const lni=document.getElementById('leaderNameInput'); if(lni){ lni.focus(); lni.select(); const la=document.getElementById('leaderNameApplyBtn'), lc=document.getElementById('leaderNameCancelBtn'); if(la) la.addEventListener('click',()=>{ const v=lni.value.trim(); if(v) state.leader.name=v; state.leader.editingName=false; saveState(); render(); }); if(lc) lc.addEventListener('click',()=>{ state.leader.editingName=false; render(); }); } const lfs=document.getElementById('leaderFocusSel'); if(lfs) lfs.addEventListener('change',e=>{ state.leader.focus=e.target.value; saveState(); showToast('Leader Focus updated!'); }); }
  const afSel = document.getElementById('autoFoodSel'); if (afSel) afSel.addEventListener('change', e => { state.autoFoodPct = +e.target.value; saveState(); });
  const apSel = document.getElementById('autoPotSel'); if (apSel) apSel.addEventListener('change', e => { state.autoPotionPct = +e.target.value; saveState(); });
  const aeSel = document.getElementById('autoEnSel'); if (aeSel) aeSel.addEventListener('change', e => { state.autoEnPct = +e.target.value; saveState(); });
@@ -3587,10 +3879,10 @@
  if (el.dataset.action === 'refresh-daily') { state.dailyQuests = generateDailyQuests(xpProgress(state.clanXp, MAX_GUILD_LEVEL).lvl); state.activeDailyQuestId = null; state.dailyBonusClaimed = false; render(); return; }
  if (el.dataset.acceptDaily) { if (state.activeDailyQuestId) return; state.activeDailyQuestId = el.dataset.acceptDaily; render(); return; }
  if (el.dataset.action === 'abandon-daily') { state.activeDailyQuestId = null; render(); return; }
- if (el.dataset.claimDaily) { const aq = state.dailyQuests.find(q => q.id === el.dataset.claimDaily); if (aq && !aq.claimed && aq.progress >= aq.target) { aq.claimed = true; state.activeDailyQuestId = null; state.gold += aq.rewardGold; state.clanXp += aq.rewardXp; render(); } return; }
+ if (el.dataset.claimDaily) { const aq = state.dailyQuests.find(q => q.id === el.dataset.claimDaily); if (aq && !aq.claimed && aq.progress >= aq.target) { aq.claimed = true; state.activeDailyQuestId = null; state.gold += aq.rewardGold; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + aq.rewardGold; state.stats.totalQuestsCompleted = (state.stats.totalQuestsCompleted||0) + 1; } state.clanXp += aq.rewardXp; render(); } return; }
  if (el.dataset.action === 'claim-daily-bonus') { if (!state.dailyBonusClaimed && state.dailyQuests.every(q => q.claimed)) { const gScale = guildLevelScale(xpProgress(state.clanXp, MAX_GUILD_LEVEL).lvl); state.dailyBonusClaimed = true; state.gold += Math.floor(350*gScale); state.clanXp += Math.floor(600*gScale); render(); } return; }
  if (el.dataset.startPassive) { const found = findPassiveQuestDef(el.dataset.startPassive); if (!found) return; const q = found.quest, busyIds = new Set(state.passiveRuns.flatMap(r => r.memberIds || [])), elig = state.members.filter(m => m.role==='quest' && !m.injured && !busyIds.has(m.id) && getRepLv(m)>=(q.reqLvl||1)).slice(0,q.reqMembers); if (elig.length<q.reqMembers || state.passiveRuns.length>=getMaxPassiveSlots()) return; const gScale = guildLevelScale(xpProgress(state.clanXp, MAX_GUILD_LEVEL).lvl), now = Date.now(); state.passiveRuns.push({ runId:'pr_'+now, questId:q.id, cat:found.cat, name:q.name, memberIds:elig.map(m=>m.id), startedAt:now, endsAt:now+q.durSec*1000, rewardGold:Math.floor(q.baseGold*gScale*0.85), rewardXp:Math.floor(q.baseXp*gScale*0.75) }); advanceStoryQuest('sq_6', 1); render(); return; }
- if (el.dataset.claimPassive) { const idx = state.passiveRuns.findIndex(r => r.runId === el.dataset.claimPassive); if (idx>=0 && Date.now()>=state.passiveRuns[idx].endsAt) { const run = state.passiveRuns[idx]; state.gold += run.rewardGold; state.clanXp += Math.floor(run.rewardXp * 0.38); state.passiveRuns.splice(idx,1); render(); } return; }
+ if (el.dataset.claimPassive) { const idx = state.passiveRuns.findIndex(r => r.runId === el.dataset.claimPassive); if (idx>=0 && Date.now()>=state.passiveRuns[idx].endsAt) { const run = state.passiveRuns[idx]; state.gold += run.rewardGold; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + run.rewardGold; state.stats.totalQuestsCompleted = (state.stats.totalQuestsCompleted||0) + 1; } state.clanXp += Math.floor(run.rewardXp * 0.38 * getShowcaseXpMult()); state.passiveRuns.splice(idx,1); render(); } return; }
  if (el.dataset.autoEquip) { e.stopPropagation(); const m = getMember(el.dataset.autoEquip); if (m) { const cnt = autoEquipMember(m); showToast(cnt ? `Equipped ${cnt} upgrade(s) on ${m.name}.` : `No better gear unlocked for ${m.name}.`); if (el.dataset.slotCtx==='roster') openMemberModal(m.id); else render(); } return; }
  if (el.dataset.pickSlot) { e.stopPropagation(); const ctx=el.dataset.slotCtx, slot=el.dataset.pickSlot; if (ctx==='combat') state.combatSlotPicker = state.combatSlotPicker===slot?null:slot; else state.rosterSlotPicker = state.rosterSlotPicker===slot?null:slot; if (ctx==='roster') openMemberModal(el.dataset.memberId); else render(); return; }
  if (el.dataset.equipIdx !== undefined) { e.stopPropagation(); const m = getMember(el.dataset.memberId), i = +el.dataset.equipIdx, g = GEAR_CATALOG.find(x => x.id === state.inventory[i]); if (m && g && canEquip(g,m)) { if (!m.equipped) m.equipped={}; const prev=m.equipped[g.slot]; if(prev)state.inventory.push(prev); m.equipped[g.slot]=g.id; advanceStoryQuest('sq_3', 1); state.inventory.splice(i,1); showToast(`Equipped ${g.name} on ${m.name}.`); if(el.dataset.slotCtx==='roster')openMemberModal(m.id);else render(); } return; }
@@ -3601,7 +3893,7 @@
  if (el.dataset.stockFilter) { state.stockFilter = el.dataset.stockFilter; render(); return; }
  if (el.dataset.toggleFav) { e.stopPropagation(); const tkr=el.dataset.toggleFav, idx=state.stockFavorites.indexOf(tkr); if(idx>=0)state.stockFavorites.splice(idx,1);else state.stockFavorites.push(tkr); render(); return; }
  if (el.dataset.action === 'refresh-recruits') { if (Date.now()>=state.recruitReadyAt) { state.recruitPool=[makeProceduralRecruit(),makeProceduralRecruit(),makeProceduralRecruit()]; state.recruitReadyAt=Date.now()+RECRUIT_INTERVAL_MS; render(); } return; }
- if (el.dataset.hireIdx !== undefined) { e.stopPropagation(); const r=state.recruitPool[+el.dataset.hireIdx]; if(r&&state.gold>=r.cost&&state.members.length<getMaxClanMembers()){state.gold-=r.cost;state.members.push(Object.assign({},r,{role:'idle',assignedBusiness:null,xp:0,currentHp:r.hp,currentEnergy:r.energy,currentMagic:r.magic,equipped:Object.assign({},r.equipped||getStarterGearForRecruit(r)),injured:false}));state.recruitPool.splice(+el.dataset.hireIdx,1); advanceStoryQuest('sq_5', 1);if(el.dataset.hireClose)closeModal();render();} return; }
+ if (el.dataset.hireIdx !== undefined) { e.stopPropagation(); const r=state.recruitPool[+el.dataset.hireIdx]; if(r&&state.gold>=r.cost&&state.members.length<getMaxClanMembers()){state.gold-=r.cost;state.members.push(Object.assign({},r,{role:'idle',assignedBusiness:null,xp:0,currentHp:r.hp,currentEnergy:r.energy,currentMagic:r.magic,equipped:Object.assign({},r.equipped||getStarterGearForRecruit(r)),injured:false}));state.recruitPool.splice(+el.dataset.hireIdx,1); advanceStoryQuest('sq_5', 1); if (state.stats) state.stats.totalMembersHired = (state.stats.totalMembersHired||0) + 1;if(el.dataset.hireClose)closeModal();render();} return; }
  if (el.dataset.buyFood) { const f=FOOD_CATALOG.find(x=>x.id===el.dataset.buyFood),q=+el.dataset.qty; if(f&&state.gold>=f.price*q){state.gold-=f.price*q;state.foodInv[f.id]=(state.foodInv[f.id]||0)+q;state.outOfSupplies=false;render();} return; }
  if (el.dataset.buyPot) { const p=POTION_CATALOG.find(x=>x.id===el.dataset.buyPot),q=+el.dataset.qty; if(p&&state.gold>=p.price*q){state.gold-=p.price*q;state.potionInv[p.id]=(state.potionInv[p.id]||0)+q;state.outOfSupplies=false;render();} return; }
  if (el.dataset.buyGear) { const g=GEAR_CATALOG.find(x=>x.id===el.dataset.buyGear); if(g&&state.gold>=g.price){state.gold-=g.price;state.inventory.push(g.id);render();} return; }
@@ -3642,12 +3934,20 @@
  if (el.dataset.action === 'toggle-skills-help') { e.stopPropagation(); state.skillsHelpOpen = !state.skillsHelpOpen; openMemberModal(el.dataset.memberId); return; }
  if (el.dataset.openMember) { openMemberModal(el.dataset.openMember); return; }
  if (el.dataset.openBiz) { openBusinessModal(el.dataset.openBiz); return; }
+ if (el.dataset.lifestyleSub) { state.shopLifestyleSub = el.dataset.lifestyleSub; render(); return; }
+ if (el.dataset.buyLifestyle) { const it=LIFESTYLE_CATALOG.find(x=>x.id===el.dataset.buyLifestyle); if(it&&it.source==='shop'&&state.gold>=it.price&&!(state.lifestyleOwned||[]).includes(it.id)){ state.gold-=it.price; state.lifestyleOwned.push(it.id); showToast(`Purchased ${it.name}!`); render(); } return; }
+ if (el.dataset.action === 'open-portrait-modal') { openPortraitModal(); return; }
+ if (el.dataset.pickPortrait) { state.leader.portrait = el.dataset.pickPortrait; saveState(); closeModal(); render(); return; }
+ if (el.dataset.pickShowcase) { openShowcasePickerModal(el.dataset.pickShowcase); return; }
+ if (el.dataset.setShowcaseSlot) { state.showcase[el.dataset.setShowcaseSlot] = el.dataset.setShowcaseItem; saveState(); closeModal(); render(); showToast('Showcase updated!'); return; }
+ if (el.dataset.claimAch) { const a=ACHIEVEMENTS.find(x=>x.id===el.dataset.claimAch); if(a&&!(state.achievementsClaimed||{})[a.id]&&(state.stats[a.stat]||0)>=a.target){ state.achievementsClaimed[a.id]=true; if(a.rewardGold) state.gold+=a.rewardGold; if(a.rewardItem&&!(state.lifestyleOwned||[]).includes(a.rewardItem)) state.lifestyleOwned.push(a.rewardItem); showToast(`Achievement claimed: ${a.title}!`); render(); } return; }
  if (el.dataset.openStock) { openStockModal(el.dataset.openStock); return; }
  });
  document.addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.qtyTicker) { state.tradeQty[e.target.dataset.qtyTicker] = Math.max(1, parseInt(e.target.value, 10) || 1); saveState(); } });
  document.getElementById('crestBtn').addEventListener('click', openCrestModal);
  document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
- document.getElementById('tabsBar').addEventListener('click', (e) => { const btn = e.target.closest('.tab-btn'); if (!btn) return; state.activeTab = btn.dataset.tab; if (state.activeTab!=='combat') { state.interTurnPause=false; } else if (state.afkRunning && !state.outOfSupplies) scheduleNextRound(400); render(); });
+ document.getElementById('leaderBtn').addEventListener('click', () => { state.activeTab = 'leader'; state.interTurnPause = false; render(); });
+ document.getElementById('tabsBar').addEventListener('click', (e) => { const btn = e.target.closest('.icon-tab-btn'); if (!btn) return; state.activeTab = btn.dataset.tab; if (state.activeTab!=='combat') { state.interTurnPause=false; } else if (state.afkRunning && !state.outOfSupplies) scheduleNextRound(400); render(); });
  state.members.forEach(m => { const maxHp = getMemberMaxHp(m); if (typeof m.currentHp !== 'number' || m.currentHp <= 0 || (!state.lastSavedAt && m.currentHp < maxHp)) m.currentHp = maxHp; if (typeof m.currentEnergy !== 'number') m.currentEnergy = getMemberMaxEn(m); if (typeof m.currentMagic !== 'number') m.currentMagic = getMemberMaxMp(m); }); ensureDailyQuests(); applyOfflineProgress(); render();
  if (state.offlineReport) {
  const r = state.offlineReport;
