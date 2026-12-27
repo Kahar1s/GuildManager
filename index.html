@@ -2516,11 +2516,27 @@
     ${l.editingName ? `<div class="guild-name-edit-row"><input type="text" id="leaderNameInput" class="guild-name-input" maxlength="24" value="${escapeHtml(l.name)}" /><button type="button" class="btn-gold btn-sm" id="leaderNameApplyBtn">Apply</button><button type="button" class="btn-sm" id="leaderNameCancelBtn">Cancel</button></div>` : `<div class="leader-name-display" id="leaderNameDisplay" title="Click to rename">${escapeHtml(l.name)} ✎</div>`}
     <div class="muted" style="font-size:11px;margin-top:2px;">Showcase Guild XP Bonus: <strong style="color:var(--gold-bright);">+${xpPct.toFixed(1)}%</strong></div>
    </div>
-   <div style="min-width:200px;">
+   <div style="min-width:220px;">
     <div class="filter-lbl" style="margin-bottom:4px;">Leader Focus</div>
-    <select id="leaderFocusSel" style="width:100%;">
-     ${LEADER_FOCUSES.map(f => `<option value="${f.id}" ${l.focus===f.id?'selected':''}>${f.label} (${f.bonus})</option>`).join('')}
-    </select>
+    <div class="dropdown-wrap" id="leaderFocusDdWrap" style="width:100%;">
+     ${(() => {
+      const curF = LEADER_FOCUSES.find(f => f.id === l.focus) || LEADER_FOCUSES[0];
+      const isOpen = !!state.leaderFocusOpen;
+      return `<button type="button" class="btn-sm" id="leaderFocusMenuBtn" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;">
+       <span style="text-align:left;"><strong>${escapeHtml(curF.label)}</strong> <span class="muted" style="font-size:11px;">(${escapeHtml(curF.bonus)})</span></span>
+       <span>${isOpen ? '▲' : '▼'}</span>
+      </button>
+      <div class="dropdown-menu ${isOpen ? 'open' : ''}" id="leaderFocusMenu" style="width:100%;min-width:240px;padding:6px;gap:6px;">
+       ${LEADER_FOCUSES.map(f => {
+        const active = l.focus === f.id;
+        return `<button type="button" class="item-card clickable ${active ? 'active' : ''}" data-pick-leader-focus="${f.id}" style="padding:8px;gap:3px;border-color:${active ? 'var(--gold-bright)' : 'var(--border-subtle)'};background:${active ? '#463225' : 'var(--panel)'};">
+         <div class="row-between"><strong style="color:${active ? 'var(--gold-bright)' : 'var(--text)'};">${escapeHtml(f.label)}</strong><span class="badge ${active ? 'done' : 'idle'}">${active ? 'Active' : 'Select'}</span></div>
+         <span class="muted" style="font-size:11px;">${escapeHtml(f.bonus)}</span>
+        </button>`;
+       }).join('')}
+      </div>`;
+     })()}
+    </div>
    </div>
   </div>
   <div class="card">
@@ -4679,7 +4695,9 @@ function openGearInspectModal(gearId, opts) {
  else if (state.activeTab === 'shop') host.innerHTML = offlineHtml + renderShop();
  else if (state.activeTab === 'ledger') host.innerHTML = offlineHtml + renderLedger();
  else if (state.activeTab === 'exchange') { host.innerHTML = offlineHtml + renderExchange(); const win = state.chartWindow || 180; state.stocks.forEach(s => drawSparklineWindow(document.getElementById('spark_' + s.ticker), s.history, win)); }
- else if (state.activeTab === 'leader') { host.innerHTML = offlineHtml + renderLeader(); const lnd=document.getElementById('leaderNameDisplay'); if(lnd) lnd.addEventListener('click',()=>{state.leader.editingName=true;render();}); const lni=document.getElementById('leaderNameInput'); if(lni){ lni.focus(); lni.select(); const la=document.getElementById('leaderNameApplyBtn'), lc=document.getElementById('leaderNameCancelBtn'); if(la) la.addEventListener('click',()=>{ const v=lni.value.trim(); if(v) state.leader.name=v; state.leader.editingName=false; saveState(); render(); }); if(lc) lc.addEventListener('click',()=>{ state.leader.editingName=false; render(); }); } const lfs=document.getElementById('leaderFocusSel'); if(lfs) lfs.addEventListener('change',e=>{ state.leader.focus=e.target.value; saveState(); showToast('Leader Focus updated!'); }); }
+ else if (state.activeTab === 'leader') { host.innerHTML = offlineHtml + renderLeader(); const lnd=document.getElementById('leaderNameDisplay'); if(lnd) lnd.addEventListener('click',()=>{state.leader.editingName=true;render();}); const lni=document.getElementById('leaderNameInput'); if(lni){ lni.focus(); lni.select(); const la=document.getElementById('leaderNameApplyBtn'), lc=document.getElementById('leaderNameCancelBtn'); if(la) la.addEventListener('click',()=>{ const v=lni.value.trim(); if(v) state.leader.name=v; state.leader.editingName=false; saveState(); render(); }); if(lc) lc.addEventListener('click',()=>{ state.leader.editingName=false; render(); }); } const lfb=document.getElementById('leaderFocusMenuBtn');
+ if(lfb) lfb.addEventListener('click',e=>{ e.stopPropagation(); state.leaderFocusOpen=!state.leaderFocusOpen; render(); });
+ document.querySelectorAll('[data-pick-leader-focus]').forEach(btn=>btn.addEventListener('click',e=>{ e.stopPropagation(); state.leader.focus=btn.dataset.pickLeaderFocus; state.leaderFocusOpen=false; saveState(); render(); showToast('Leader Focus updated!'); })); }
  const afSel = document.getElementById('autoFoodSel'); if (afSel) afSel.addEventListener('change', e => { state.autoFoodPct = +e.target.value; saveState(); });
  const apSel = document.getElementById('autoPotSel'); if (apSel) apSel.addEventListener('change', e => { state.autoPotionPct = +e.target.value; saveState(); });
  const aeSel = document.getElementById('autoEnSel'); if (aeSel) aeSel.addEventListener('change', e => { state.autoEnPct = +e.target.value; saveState(); });
