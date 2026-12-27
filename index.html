@@ -2039,7 +2039,7 @@
  showcase: { weapon: null, armour_set: null, small_1: null, small_2: null, small_3: null, small_4: null, transport: null, large_1: null, guild_hall: 'hall_basic' },
  lifestyleOwned: ['hall_basic'],
  achievementsClaimed: {},
- stats: { totalGoldEarned: 0, totalMembersHired: 2, totalQuestsCompleted: 0, totalDamageDealt: 0, totalMonstersKilled: 0 },
+ stats: { totalGoldEarned: 0, totalMembersHired: 2, totalQuestsCompleted: 0, totalDamageDealt: 0, totalDamageTaken: 0, totalMonstersKilled: 0 },
  invOpen: { gear: true, potions: false, food: false, loot: true },
  lastTick: Date.now(), lastSavedAt: Date.now(),
  log: ['Guild charter sealed. Ironhearth Guild is ready for command.']
@@ -2067,7 +2067,7 @@
  merged.lifestyleOwned = Array.isArray(parsed.lifestyleOwned) ? parsed.lifestyleOwned : ['hall_basic'];
  if (!merged.lifestyleOwned.includes('hall_basic')) merged.lifestyleOwned.push('hall_basic');
  merged.achievementsClaimed = parsed.achievementsClaimed && typeof parsed.achievementsClaimed === 'object' ? parsed.achievementsClaimed : {};
- merged.stats = Object.assign({ totalGoldEarned: Math.floor((parsed.gold||0)+(parsed.vault||0)), totalMembersHired: Array.isArray(parsed.members)?parsed.members.length:2, totalQuestsCompleted: 0, totalDamageDealt: 0, totalMonstersKilled: 0 }, parsed.stats || {});
+ merged.stats = Object.assign({ totalGoldEarned: Math.floor((parsed.gold||0)+(parsed.vault||0)), totalMembersHired: Array.isArray(parsed.members)?parsed.members.length:2, totalQuestsCompleted: 0, totalDamageDealt: 0, totalDamageTaken: 0, totalMonstersKilled: 0 }, parsed.stats || {});
  merged.invOpen = Object.assign({}, DEFAULT_STATE.invOpen, parsed.invOpen || {});
  merged.devView = !!parsed.devView;
  merged.cheatUnlocked = !!parsed.cheatUnlocked;
@@ -2457,12 +2457,20 @@
  // Clean carriage emoji
  LIFESTYLE_CATALOG.find(x => x.id === 'tr_carriage').icon = '🛞';
  const ACHIEVEMENTS = [
-  { id: 'ach_gold_1k', title: 'Guild Treasury', stat: 'totalGoldEarned', target: 1000, desc: 'Earn 1,000 total gold.', rewardText: '+150g' , rewardGold: 150, rewardItem: null },
+  { id: 'ach_gold_1k', title: 'Guild Treasury', stat: 'totalGoldEarned', target: 1000, desc: 'Earn 1,000 total gold.', rewardText: '+150g', rewardGold: 150, rewardItem: null },
   { id: 'ach_gold_10k', title: 'Merchant Baron', stat: 'totalGoldEarned', target: 10000, desc: 'Earn 10,000 total gold.', rewardText: '+750g', rewardGold: 750, rewardItem: null },
-  { id: 'ach_hire_5', title: 'Growing Company', stat: 'totalMembersHired', target: 5, desc: 'Have/hire 5 total guild members.', rewardText: '+200g & Aegis of Ironhearth', rewardGold: 200, rewardItem: 'arm_sovereign' },
-  { id: 'ach_quests_5', title: 'Chartered Errands', stat: 'totalQuestsCompleted', target: 5, desc: 'Complete 5 total quests.', rewardText: 'Starlight Astrolabe', rewardGold: 0, rewardItem: 'sm_compass' },
-  { id: 'ach_dmg_500', title: 'Heavy Hand', stat: 'totalDamageDealt', target: 500, desc: 'Deal 500 total combat damage.', rewardText: 'Dragon-Fang Greatsword', rewardGold: 0, rewardItem: 'wpn_dragonfang' },
-  { id: 'ach_kills_25', title: 'Bane of Beasts', stat: 'totalMonstersKilled', target: 25, desc: 'Defeat 25 total monsters.', rewardText: 'Elder Drake Skull', rewardGold: 0, rewardItem: 'lg_skull' }
+  { id: 'ach_gold_100k', title: 'Vault Magnate', stat: 'totalGoldEarned', target: 100000, desc: 'Earn 100,000 total gold.', rewardText: '+3,500g & Aegis of Ironhearth', rewardGold: 3500, rewardItem: 'arm_sovereign' },
+  { id: 'ach_gold_1m', title: 'Sovereign Financier', stat: 'totalGoldEarned', target: 1000000, desc: 'Earn 1,000,000 total gold.', rewardText: '+25,000g', rewardGold: 25000, rewardItem: null },
+  { id: 'ach_hire_5', title: 'Growing Company', stat: 'totalMembersHired', target: 5, desc: 'Have/hire 5 total guild members.', rewardText: '+200g', rewardGold: 200, rewardItem: null },
+  { id: 'ach_quests_10', title: 'Chartered Errands', stat: 'totalQuestsCompleted', target: 10, desc: 'Complete 10 total quests.', rewardText: '+250g', rewardGold: 250, rewardItem: null },
+  { id: 'ach_quests_50', title: 'Seasoned Couriers', stat: 'totalQuestsCompleted', target: 50, desc: 'Complete 50 total quests.', rewardText: 'Starlight Astrolabe', rewardGold: 0, rewardItem: 'sm_compass' },
+  { id: 'ach_quests_100', title: 'Guild Expeditioners', stat: 'totalQuestsCompleted', target: 100, desc: 'Complete 100 total quests.', rewardText: '+2,500g', rewardGold: 2500, rewardItem: null },
+  { id: 'ach_quests_1000', title: 'Grandmaster Dispatch', stat: 'totalQuestsCompleted', target: 1000, desc: 'Complete 1,000 total quests.', rewardText: '+15,000g', rewardGold: 15000, rewardItem: null },
+  { id: 'ach_dmg_50k', title: 'Heavy Hand', stat: 'totalDamageDealt', target: 50000, desc: 'Deal 50,000 total combat damage.', rewardText: '+1,200g', rewardGold: 1200, rewardItem: null },
+  { id: 'ach_dmg_500k', title: 'Siegebreaker', stat: 'totalDamageDealt', target: 500000, desc: 'Deal 500,000 total combat damage.', rewardText: 'Dragon-Fang Greatsword', rewardGold: 0, rewardItem: 'wpn_dragonfang' },
+  { id: 'ach_kills_250', title: 'Frontier Cull', stat: 'totalMonstersKilled', target: 250, desc: 'Defeat 250 total monsters.', rewardText: '+1,000g', rewardGold: 1000, rewardItem: null },
+  { id: 'ach_kills_1000', title: 'Bane of Beasts', stat: 'totalMonstersKilled', target: 1000, desc: 'Defeat 1,000 total monsters.', rewardText: 'Elder Drake Skull', rewardGold: 0, rewardItem: 'lg_skull' },
+  { id: 'ach_kills_5000', title: 'Apex Slayer', stat: 'totalMonstersKilled', target: 5000, desc: 'Defeat 5,000 total monsters.', rewardText: '+12,000g', rewardGold: 12000, rewardItem: null }
  ];
  const SHOWCASE_SLOT_DEFS = [
   { key: 'weapon', label: 'Weapon', cat: 'weapon' },
@@ -2488,7 +2496,7 @@
  function renderLeader() {
   const l = state.leader || { name: 'Commander', portrait: 'm1', focus: 'combat' };
   const sc = state.showcase || {};
-  const st = state.stats || { totalGoldEarned: 0, totalMembersHired: state.members.length, totalQuestsCompleted: 0, totalDamageDealt: 0, totalMonstersKilled: 0 };
+  const st = state.stats || { totalGoldEarned: 0, totalMembersHired: state.members.length, totalQuestsCompleted: 0, totalDamageDealt: 0, totalDamageTaken: 0, totalMonstersKilled: 0 };
   const xpPct = getShowcaseXpPct();
   const slotCard = (def, extraCls) => {
    const it = LIFESTYLE_CATALOG.find(x => x.id === sc[def.key]);
@@ -2536,10 +2544,11 @@
    ${achOpen ? `<div class="accordion-body">
     <div class="metrics-grid" style="margin-bottom:8px;">
      <div>Total Gold Earned: <strong>${Math.floor(st.totalGoldEarned||0).toLocaleString()}g</strong></div>
-     <div>Total Members Hired: <strong>${st.totalMembersHired||0}</strong></div>
+     <div>Total Monsters Killed: <strong>${st.totalMonstersKilled||0}</strong></div>
      <div>Total Quests Done: <strong>${st.totalQuestsCompleted||0}</strong></div>
      <div>Total Damage Dealt: <strong>${Math.floor(st.totalDamageDealt||0).toLocaleString()}</strong></div>
-     <div>Total Monsters Killed: <strong>${st.totalMonstersKilled||0}</strong></div>
+     <div>Total Members Hired: <strong>${st.totalMembersHired||0}</strong></div>
+     <div>Total Damage Taken: <strong>${Math.floor(st.totalDamageTaken||0).toLocaleString()}</strong></div>
     </div>
     <div class="grid-2">
      ${ACHIEVEMENTS.map(a => {
@@ -3250,7 +3259,7 @@
  if (roll < blockChance + dodgeChance) { grantSkillXp(target, 'defense', 14 * getDefenseXpBoost(target)); pushLog(`${target.name} dodged ${mon.name}'s attack!`); return { kind: 'dodge', dmg: 0 }; }
  const rawDmg = Math.max(Math.max(6, Math.floor(mon.atk * 0.65)), Math.floor(mon.atk * (1.05 + Math.random() * 0.35) - (sk.defense + g.def) * 0.18));
  target.currentHp = Math.max(0, (target.currentHp ?? mHp) - rawDmg);
- 
+ if (state.stats) state.stats.totalDamageTaken = (state.stats.totalDamageTaken||0) + rawDmg;
  pushLog(`${mon.name} hit ${target.name} for ${rawDmg} dmg.`);
  if (target.currentHp <= 0) {
  target.injured = true; target.role = 'idle';
