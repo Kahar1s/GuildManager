@@ -2131,8 +2131,18 @@
  function getGearTierNum(g) { const t = g && g.tier; return GEAR_TIER_TO_NUM[t] ?? 0; }
  function getGearTierKey(g) { return 'tier' + getGearTierNum(g); }
  const BIZ_SUB_SKILL = { Hospitality: 'Finance', Craft: 'Logistics', Logistics: 'Craft', Finance: 'Hospitality' };
- const RECRUIT_FIRST = ['Bram','Sera','Torin','Mirelle','Oswin','Rowan','Lyra','Garrick','Tamsin','Alden','Freya','Corvus','Mira','Dorian','Nadia','Halvar','Elowen','Kael','Zara','Fen'];
- const RECRUIT_LAST = ['Ironfoot','Frostveil','Ash','Dawn','Flint','Oakenshield','Thorn','Vane','Briar','Stone','Reed','Waverly','Crag','Ember','Hollow','Swift','Vale','Morrow','Kestrel','Dusk'];
+ const RECRUIT_FIRST = [
+ 'Bram','Sera','Torin','Mirelle','Oswin','Rowan','Lyra','Garrick','Tamsin','Alden','Freya','Corvus','Mira','Dorian','Nadia','Halvar','Elowen','Kael','Zara','Fen',
+ 'Astrid','Bjorn','Cedric','Dagmar','Eirik','Fiora','Gideon','Hilda','Ivar','Jora','Kendrick','Leif','Maeve','Nikolai','Orla','Perrin','Quint','Ragna','Soren','Thalia',
+ 'Ulric','Vera','Wulfric','Xenia','Yrsa','Zephyr','Alaric','Bridget','Caelum','Daphne','Edric','Faelen','Gwen','Harald','Isolde','Joren','Kira','Lucian','Maren','Norah',
+ 'Oberon','Petra','Quentin','Ronan','Sigrid','Tristan','Una','Vesper','Wren','Xander','Yvette','Zane','Alistair','Bryn','Cassian','Delia','Eamon','Farah','Gunnar','Helena'
+ ];
+ const RECRUIT_LAST = [
+ 'Ironfoot','Frostveil','Ash','Dawn','Flint','Oakenshield','Thorn','Vane','Briar','Stone','Reed','Waverly','Crag','Ember','Hollow','Swift','Vale','Morrow','Kestrel','Dusk',
+ 'Stormwind','Blackwood','Copper Kettle','Silverleaf','Ravencrest','Stonehelm','Brightwater','Cinderford','Goldmane','Mistwalker','Hearthsong','Wolfbane','Dunmore','Fairbairn','Grimshaw','Highcliff','Longstrider','Mossbrook','Nightingale','Pinecrest',
+ 'Quarry','Redfern','Saltmarsh','Shadowend','Sunweaver','Thornfield','Underhill','Vanguard','Whitemane','Wyrmslayer','Amberfall','Ashford','Bearclaw','Bramble','Cairn','Coldwater','Crowley','Dewdrop','Emberforge','Falconer',
+ 'Glenmore','Hammerfall','Hawthorne','Icebound','Ironclad','Kettleblack','Larkspur','Moonshadow','Northwind','Oakridge','Pebble','Rime','Riverbend','Rockhart','Shieldmaiden','Skylark','Tidecaller','Timberfell','Winterbourne','Woodward'
+ ];
 
  function ensureProg(m) {
  ensureMemberSkills(m);
@@ -2436,7 +2446,7 @@
   // Transport (purchasable scaling)
   { id: 'tr_mule', name: 'Pack Mule & Cart', cat: 'transport', icon: '🫏', xpPct: 1.5, price: 450, source: 'shop', desc: 'Reliable courier cart for guild errands.' },
   { id: 'tr_horse', name: 'Armored Warhorse', cat: 'transport', icon: '🐎', xpPct: 2.0, price: 1900, source: 'shop', desc: 'Swift steed barded in guild colors.' },
-  { id: 'tr_carriage', name: 'Royal Gilded Carriage', cat: 'transport', icon: ' Carriage'.trim() === 'Carriage' ? 'carriage' : 'carriage', glyph: ' carriage', icon: 'carriage', price: 7200, xpPct: 2.5, source: 'shop', desc: 'Velvet-lined carriage fit for nobles.' },
+  { id: 'tr_carriage', name: 'Royal Gilded Carriage', cat: 'transport', icon: '🛞', price: 7200, xpPct: 2.5, source: 'shop', desc: 'Velvet-lined carriage fit for nobles.' },
   { id: 'tr_griffin', name: 'Sky-Crest Griffin', cat: 'transport', icon: '🦅', xpPct: 3.0, price: 19500, source: 'shop', desc: 'Legendary winged mount for the guild leader.' },
   // Weapons (basic in shop, best via combat/achievements)
   { id: 'wpn_ceremonial', name: 'Iron Ceremonial Blade', cat: 'weapon', icon: '🗡', xpPct: 1.0, price: 500, source: 'shop', desc: 'Polished display sword hung above the hearth.' },
@@ -2455,7 +2465,6 @@
   { id: 'lg_skull', name: 'Elder Drake Skull', cat: 'large', icon: '💀', xpPct: 2.5, price: 0, source: 'achievement', desc: 'Massive trophy won by slaying monsters.' }
  ];
  // Clean carriage emoji
- LIFESTYLE_CATALOG.find(x => x.id === 'tr_carriage').icon = '🛞';
  const ACHIEVEMENTS = [
   { id: 'ach_gold_1k', title: 'Guild Treasury', stat: 'totalGoldEarned', target: 1000, desc: 'Earn 1,000 total gold.', rewardText: '+150g', rewardGold: 150, rewardItem: null },
   { id: 'ach_gold_10k', title: 'Merchant Baron', stat: 'totalGoldEarned', target: 10000, desc: 'Earn 10,000 total gold.', rewardText: '+750g', rewardGold: 750, rewardItem: null },
@@ -2787,7 +2796,8 @@
  function getMaxCombatSlots() { return 1; }
  function getMaxPassiveSlots() { const lvl = xpProgress(state.clanXp, MAX_GUILD_LEVEL).lvl; let count = 1; for (let i = 1; i < PASSIVE_SLOT_UNLOCKS.length; i++) if (lvl >= PASSIVE_SLOT_UNLOCKS[i]) count = i + 1; return count; }
  function getNextPassiveSlotLevel() { const lvl = xpProgress(state.clanXp, MAX_GUILD_LEVEL).lvl; for (const req of PASSIVE_SLOT_UNLOCKS) if (lvl < req) return req; return null; }
- function getActiveFighters() { const list = state.members.filter(m => m.role === 'combat'); return list.length ? list.slice(0, getMaxCombatSlots()) : [state.members[0]]; }
+ function getActiveFighters() { const list = state.members.filter(m => m.role === 'combat' && !m.injured); return list.length ? list.slice(0, getMaxCombatSlots()) : []; }
+ function hasCombatFighter() { return getActiveFighters().length > 0; }
  function getHighestActiveFighterLevel() { const active = getSelectedCombatMember() || getActiveFighters()[0]; return active ? getCombatLv(active) : 1; }
  function getSelectedCombatMember() { return getActiveFighters().find(f => f.id === state.selectedCombatMemberId) || getActiveFighters()[0]; }
  function getMemberGearTotals(m) { let atk = 0, def = 0, hp = 0; const eq = (m && m.equipped) || {}; for (const slot of GEAR_SLOTS) { const g = GEAR_CATALOG.find(x => x.id === eq[slot]); if (g) { atk += g.atk; def += g.def; hp += g.hp; } } return { atk, def, hp }; }
@@ -3313,7 +3323,7 @@
  async function runCombatRound(epoch) {
  if (turnBusy || epoch !== combatEpoch || !state.afkRunning || state.outOfSupplies || state.activeTab !== 'combat') return;
  const fighters = getActiveFighters(), mon = MONSTERS.find(x => x.id === state.monsterId) || MONSTERS[0];
- if (!fighters.length || !mon) return;
+ if (!fighters.length || !mon) { state.afkRunning = false; state.interTurnPause = false; return; }
  turnBusy = true;
  try {
  state.foodCd = Math.max(0, (state.foodCd || 0) - 1); state.hpPotCd = Math.max(0, (state.hpPotCd || 0) - 1); state.enPotCd = Math.max(0, (state.enPotCd || 0) - 1); state.mpPotCd = Math.max(0, (state.mpPotCd || 0) - 1);
@@ -3787,26 +3797,7 @@
  ];
  state.recruitPool = pool.slice(0, 3).map((p, i) => Object.assign({ id: 'rec_' + Date.now() + '_' + i, hp: 110 + i * 12, energy: 100, magic: 80, injured: false }, p));
  }
- function drawSparkline(canvas, history) {
- if (!canvas || !history || !history.length) return;
- const ctx = canvas.getContext('2d'), w = canvas.width = canvas.clientWidth || 300, h = canvas.height = canvas.clientHeight || 112;
- ctx.clearRect(0, 0, w, h);
- const padL = 44, padR = 10, padT = 10, padB = 22, plotW = Math.max(10, w - padL - padR), plotH = Math.max(10, h - padT - padB);
- const rawMin = Math.min(...history), rawMax = Math.max(...history), padVal = Math.max(1, (rawMax - rawMin) * 0.15);
- const min = Math.max(0, rawMin - padVal), max = rawMax + padVal, span = Math.max(0.01, max - min);
- ctx.font = '10px system-ui, -apple-system, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
- for (let i = 0; i <= 3; i++) {
- const frac = i / 3, y = padT + plotH * (1 - frac), priceVal = min + span * frac;
- ctx.strokeStyle = 'rgba(102, 73, 48, 0.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
- ctx.fillStyle = '#b8a488'; ctx.fillText(Math.round(priceVal) + 'g', padL - 6, y);
- }
- ctx.strokeStyle = '#664930'; ctx.lineWidth = 1.25; ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH); ctx.stroke();
- const xLabels = ['-2m', '-1m', 'Now']; ctx.fillStyle = '#b8a488'; ctx.textBaseline = 'top';
- xLabels.forEach((lbl, idx) => { const x = padL + (idx / (xLabels.length - 1)) * plotW; ctx.textAlign = idx === 0 ? 'left' : (idx === xLabels.length - 1 ? 'right' : 'center'); ctx.fillText(lbl, x, padT + plotH + 6); });
- ctx.strokeStyle = '#e5c675'; ctx.lineWidth = 2; ctx.beginPath();
- history.forEach((v, i) => { const x = padL + (i / Math.max(1, history.length - 1)) * plotW, y = padT + plotH - ((v - min) / span) * plotH; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
- ctx.stroke();
- }
+
  function escapeHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
  function renderHeader() {
  const crestBtn = document.getElementById('crestBtn'); if (crestBtn) crestBtn.innerHTML = renderCrestSvg(state.crest, 50);
@@ -4196,7 +4187,7 @@
  openAssignBizModalId = null;
  const m = getMember(id); if (!m) return; const p = xpProgress(m.xp), sk = ensureMemberSkills(m), mHp = getMemberMaxHp(m), mEn = getMemberMaxEn(m), mMp = getMemberMaxMp(m), g = getMemberGearTotals(m), app = getMemberAppearance(m);
  document.getElementById('modalBody').innerHTML = `
- <div class="row-between" style="margin-bottom:8px;"><div><h2 style="color:var(--gold-bright);">${m.name}</h2><div class="btn-row"><span class="badge">${m.spec}</span><span class="badge synergy">${m.synergy}</span><span class="muted">Cmb Lv.${getCombatLv(m)}/99</span></div></div><button type="button" data-action="close-modal">Close</button></div>
+ <div class="row-between" style="margin-bottom:8px;"><div style="flex:1;min-width:180px;">${m.editingName ? `<div class="guild-name-edit-row"><input type="text" id="memberNameInput" class="guild-name-input" maxlength="28" value="${escapeHtml(m.name)}" /><div class="guild-name-btn-group"><button type="button" class="btn-gold btn-sm" id="memberNameApplyBtn">Apply</button><button type="button" class="btn-sm" id="memberNameCancelBtn">Cancel</button></div></div>` : `<h2 id="memberNameDisplay" class="guild-name-display" style="font-size:20px;" title="Click to rename">${escapeHtml(m.name)} ✎</h2>`}<div class="btn-row" style="margin-top:4px;"><span class="badge">${m.spec}</span><span class="badge synergy">${m.synergy}</span><span class="muted">Cmb Lv.${getCombatLv(m)}/99</span></div></div><button type="button" data-action="close-modal">Close</button></div>
  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">${renderHeroSvg(m)}<div style="flex:1;min-width:200px;"><div class="res-label"><span>Combat Lv. ${getCombatLv(m)}/99</span><span>${getCombatXpPct(m).toFixed(1)}%</span></div><div class="bar-wrap slim"><div class="fill-xp" style="width:${getCombatXpPct(m)}%"></div></div><div class="res-label"><span>Rep Lv. ${getRepLv(m)}/99</span><span>${getRepXpPct(m).toFixed(1)}%</span></div><div class="bar-wrap slim"><div class="fill-rep" style="width:${getRepXpPct(m)}%"></div></div><div class="res-label"><span>Health</span><span>${Math.floor(m.currentHp??mHp)}/${mHp}</span></div><div class="bar-wrap slim"><div class="fill-hp" style="width:${((m.currentHp??mHp)/mHp)*100}%"></div></div><div class="res-label"><span>Energy</span><span>${Math.floor(m.currentEnergy??mEn)}/${mEn}</span></div><div class="bar-wrap slim"><div class="fill-en" style="width:${((m.currentEnergy??mEn)/mEn)*100}%"></div></div><div class="res-label"><span>Magic</span><span>${Math.floor(m.currentMagic??mMp)}/${mMp}</span></div><div class="bar-wrap slim"><div class="fill-mp" style="width:${((m.currentMagic??mMp)/mMp)*100}%"></div></div></div></div>
  <div class="settings-section"><h3>Appearance</h3><div class="settings-row"><span class="muted">Skin</span><div class="swatch-row">${SKIN_TONES.map(sk=>`<button type="button" class="swatch ${app.skin.id===sk.id?'active':''}" style="background:${sk.hex}" title="${sk.label}" data-set-skin="${m.id}" data-skin-id="${sk.id}"></button>`).join('')}</div></div><div class="settings-row"><span class="muted">Hair</span><div class="swatch-row">${HAIR_COLORS.map(hc=>`<button type="button" class="swatch ${app.hair.id===hc.id?'active':''}" style="background:${hc.base}" title="${hc.label}" data-set-hair="${m.id}" data-hair-id="${hc.id}"></button>`).join('')}</div></div></div>
  ${m.injured ? `<div class="settings-section" style="border-color:var(--gold);"><div class="row-between"><div><strong style="color:var(--gold-bright);">Injured — Recovering</strong><div class="muted" style="font-size:11px;">Rest at the Tavern to recover immediately.</div></div><button type="button" class="btn-gold btn-sm" data-tavern-heal="${m.id}">Rest in Tavern (${Math.max(15, 60 - ((state.businesses&&state.businesses.tavern)||0)*5)}g)</button></div></div>` : ''}
@@ -4238,6 +4229,16 @@
   ${state.memberGearOpen?`<div style="margin-top:6px;">${renderGearSlots(m, state.rosterSlotPicker, 'roster')}</div>`:''}
  </div>`;
  document.getElementById('modalOverlay').classList.add('open');
+ const mDisp = document.getElementById('memberNameDisplay');
+ if (mDisp) mDisp.addEventListener('click', (ev) => { ev.stopPropagation(); m.editingName = true; openMemberModal(m.id); });
+ const mInp = document.getElementById('memberNameInput');
+ const mApply = document.getElementById('memberNameApplyBtn');
+ const mCancel = document.getElementById('memberNameCancelBtn');
+ const doMApply = () => { const v = mInp ? mInp.value.trim() : ''; if (v) m.name = v; m.editingName = false; saveState(); render(); openMemberModal(m.id); showToast('Character renamed!'); };
+ const doMCancel = () => { m.editingName = false; openMemberModal(m.id); };
+ if (mApply) mApply.addEventListener('click', doMApply);
+ if (mCancel) mCancel.addEventListener('click', doMCancel);
+ if (mInp) { mInp.focus(); mInp.select(); mInp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); doMApply(); } else if (ev.key === 'Escape') { ev.preventDefault(); doMCancel(); } }); }
  }
  let openAssignBizModalId = null;
  let assignBizReturnToMember = false;
@@ -4535,8 +4536,26 @@ function openGearInspectModal(gearId, opts) {
  document.getElementById('modalBody').innerHTML = `<div class="row-between" style="margin-bottom:8px;"><h2 style="color:var(--gold-bright);">Switch Combat Member</h2><button type="button" data-action="close-modal">Close</button></div><p class="muted" style="margin-bottom:8px;">Replace <strong>${cur.name}</strong> with an eligible member:</p><div class="grid-2">${accessible.length ? accessible.map(m => `<div class="item-card"><div class="row-between"><strong>${m.name}</strong><span class="badge">${m.spec}</span></div><span class="muted">Cmb Lv.${getCombatLv(m)} • ${m.role}</span><button type="button" class="btn-gold btn-sm" data-swap-out="${cur.id}" data-swap-in="${m.id}">Switch In</button></div>`).join('') : '<span class="muted">No idle/training members available.</span>'}</div>`;
  document.getElementById('modalOverlay').classList.add('open');
  }
+ function describeMemberDuty(m) {
+ if (!m) return 'Idle';
+ if (m.injured) return 'Injured (Recovering)';
+ if (m.role === 'business') {
+ const b = BUSINESSES.find(x => x.id === m.assignedBusiness);
+ return b ? `Business (${getBusinessName(b)})` : 'Business';
+ }
+ if (m.role === 'quest') return 'Quest';
+ if (m.role === 'training') return 'Training';
+ if (m.role === 'resting') return 'Resting';
+ if (m.role === 'combat') return 'Combat';
+ return 'Idle';
+ }
+ function openAssignCombatModal() {
+ const eligible = state.members.filter(m => !m.injured);
+ document.getElementById('modalBody').innerHTML = `<div class="row-between" style="margin-bottom:8px;"><h2 style="color:var(--gold-bright);">Assign Combat Member</h2><button type="button" data-action="close-modal">Close</button></div><p class="muted" style="margin-bottom:8px;">No character is currently assigned to combat. Select someone to resume:</p><div class="grid-2">${eligible.length ? eligible.map(m => `<div class="item-card"><div class="row-between"><strong>${escapeHtml(m.name)}</strong><span class="badge">${m.spec}</span></div><span class="muted">Cmb Lv.${getCombatLv(m)} • Currently: <strong>${escapeHtml(describeMemberDuty(m))}</strong></span><button type="button" class="btn-gold btn-sm" data-assign-combat-start="${m.id}">Assign &amp; Start</button></div>`).join('') : '<span class="muted">No uninjured guild members available.</span>'}</div>`;
+ document.getElementById('modalOverlay').classList.add('open');
+ }
  function renderCombat() {
- const fighters = getActiveFighters(), selected = getSelectedCombatMember(), mon = MONSTERS.find(x => x.id === state.monsterId) || MONSTERS[0];
+ const fighters = getActiveFighters(), hasFighter = fighters.length > 0, selected = hasFighter ? getSelectedCombatMember() : null, mon = MONSTERS.find(x => x.id === state.monsterId) || MONSTERS[0];
  const currentTier = MONSTER_TIERS.find(t => t.monsters.some(x => x.id === mon.id)), currentTierLabel = currentTier ? currentTier.label : 'Tier';
  let aqBanner = '';
  if (state.activeDailyQuestId) {
@@ -4545,8 +4564,8 @@ function openGearInspectModal(gearId, opts) {
  }
  return `<div class="card">
  ${aqBanner}
- <div class="card-header"><div class="btn-row"><button type="button" data-action="toggle-gear">${state.gearOpen?'▲':'▼'} Gear Dropdown (${selected.name} • ${selected.spec})</button><button type="button" data-action="toggle-supplies">${state.suppliesOpen?'▲':'▼'} Supplies (${totalFood()} Food • ${totalPotions()} Pots)</button></div><button type="button" class="btn-gold ${(!state.afkRunning && !state.combatStartedOnce)?'btn-start-glow':''}" data-action="toggle-afk">${state.afkRunning?'Pause Combat':'Start Combat'}</button></div>
- ${state.gearOpen ? renderGearSlots(selected, state.combatSlotPicker, 'combat') : ''}
+ <div class="card-header"><div class="btn-row">${hasFighter ? `<button type="button" data-action="toggle-gear">${state.gearOpen?'▲':'▼'} Gear Dropdown (${selected.name} • ${selected.spec})</button>` : `<button type="button" class="btn-purple" data-action="open-assign-combat">Assign Combat Member</button>`}<button type="button" data-action="toggle-supplies">${state.suppliesOpen?'▲':'▼'} Supplies (${totalFood()} Food • ${totalPotions()} Pots)</button></div><button type="button" class="btn-gold ${(!state.afkRunning && !state.combatStartedOnce)?'btn-start-glow':''}" data-action="toggle-afk">${state.afkRunning?'Pause Combat':'Start Combat'}</button></div>
+ ${hasFighter && state.gearOpen ? renderGearSlots(selected, state.combatSlotPicker, 'combat') : ''}
  ${state.outOfSupplies ? `<div class="oos-banner"><span><strong>Out of supplies!</strong> Battler stopped at 0 HP.</span><div class="btn-row"><button type="button" class="btn-gold btn-sm" data-buy-food="hearth_bread" data-qty="5">Buy 5 Bread</button><button type="button" class="btn-gold btn-sm" data-buy-pot="minor_pot" data-qty="2">Buy 2 Potions</button></div></div>` : ''}
  ${state.suppliesOpen ? `<div class="supplies-bar">
  <div class="supply-cell" data-open-supply="food"><span class="supply-meta"><span class="badge hp-pot">${getSupplyIcon('food', (getActiveSupplyItem('food') && getActiveSupplyItem('food').id) || 'hearth_bread')} Food</span><span>${totalFood()}</span></span><span class="supply-controls">&le; <select id="autoFoodSel">${[40,65,80].map(p=>`<option value="${p}" ${state.autoFoodPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.foodCd||0)>0||totalFood()===0?'disabled':''} data-use-supply="food">Eat</button><span class="badge cd-pill ${(state.foodCd||0)>0?'injured':'done'}">CD ${state.foodCd||0}</span></span></div>
@@ -4555,16 +4574,16 @@ function openGearInspectModal(gearId, opts) {
  <div class="supply-cell" data-open-supply="mp"><span class="supply-meta"><span class="badge hp-pot">💧 MP Pot</span><span>${totalPotions('mp')}</span></span><span class="supply-controls">&le; <select id="autoMpSel">${[15,25,40].map(p=>`<option value="${p}" ${state.autoMpPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.mpPotCd||0)>0||totalPotions('mp')===0?'disabled':''} data-use-supply="mp">Use</button><span class="badge cd-pill ${(state.mpPotCd||0)>0?'injured':'done'}">CD ${state.mpPotCd||0}</span></span></div>
  </div>` : ''}
  <div class="arena env-${escapeHtml(mon.id)}" id="combatArena">${renderArenaBackdropSvg(mon.id)}<div class="arena-top-floats" id="arenaTopFloats"><div class="arena-float-col hero-col" id="heroFloatCol"></div><div class="arena-float-col center-col" id="centerFloatCol">${animState.proj.icon && (Date.now()-animState.proj.at)<520 ? (animState.proj.kind === 'fire' ? `<div class="fx-fire">🏹 ${animState.proj.icon}</div>` : (animState.proj.kind === 'spell' ? `<div class="fx-spell">✦ ${animState.proj.icon}</div>` : '')) : ''}</div><div class="arena-float-col enemy-col" id="enemyFloatCol"></div></div>
- <div class="duel-stage" id="duelStage">${fighters.slice(0, 1).map((f) => {
+ <div class="duel-stage" id="duelStage">${hasFighter ? fighters.slice(0, 1).map((f) => {
  const isActing = state.turnPhase === 'player';
  return `<div class="duel-side ${isActing?'acting':''}" data-swap-member="${f.id}" title="Click to switch combat member"><div class="sprite-box ${f.injured?'anim-injured':''}" data-hero-sprite="${f.id}"><div class="sprite-axis">${renderHeroSvg(f)}</div>${f.injured?'<div class="injured-cross-badge">+</div>':''}</div></div>`;
- }).join('')}<div class="duel-side enemy-side ${state.turnPhase==='enemy'?'acting':''}"><div class="sprite-box" id="monsterSpriteBox"><div class="sprite-axis">${renderMonsterSvg(mon)}</div></div></div></div>
+ }).join('') : `<div class="duel-side" style="cursor:default;"></div>`}<div class="duel-side enemy-side ${state.turnPhase==='enemy'?'acting':''}"><div class="sprite-box" id="monsterSpriteBox"><div class="sprite-axis">${renderMonsterSvg(mon)}</div></div></div></div>
  </div>
  <div class="combat-info-card">
- <div class="duel-hud-row">${fighters.slice(0, 1).map((f) => {
+ <div class="duel-hud-row">${hasFighter ? fighters.slice(0, 1).map((f) => {
  const mHp = getMemberMaxHp(f), mEn = getMemberMaxEn(f), mMp = getMemberMaxMp(f), fLvl = getSpecSkillLv(f), allSks = SPEC_SKILLS[f.spec] || SPEC_SKILLS.Melee, lastCast = state.lastCastSkillId[f.id], isActing = state.turnPhase === 'player';
  return `<div class="duel-hud-box ${isActing?'acting':''}"><div class="row-between" style="margin-bottom:4px;"><span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong style="color:var(--gold-bright);font-size:12px;">${escapeHtml(f.name)}</strong><button type="button" class="btn-xs" data-open-member="${f.id}">Info</button><button type="button" class="btn-xs" data-swap-member="${f.id}">Switch Out</button></span><span class="badge synergy">Cmb Lv.${getCombatLv(f)} • Rep Lv.${getRepLv(f)} • ${f.spec}</span></div><div class="res-label"><span>HP</span><span>${Math.floor(f.currentHp??mHp)}/${mHp}</span></div><div class="bar-wrap"><div class="fill-hp" style="width:${((f.currentHp??mHp)/mHp)*100}%"></div></div><div class="res-label"><span>EN</span><span>${Math.floor(f.currentEnergy??mEn)}/${mEn}</span></div><div class="bar-wrap slim"><div class="fill-en" style="width:${((f.currentEnergy??mEn)/mEn)*100}%"></div></div><div class="res-label"><span>MP</span><span>${Math.floor(f.currentMagic??mMp)}/${mMp}</span></div><div class="bar-wrap slim"><div class="fill-mp" style="width:${((f.currentMagic??mMp)/mMp)*100}%"></div></div><div class="skill-strip">${allSks.map(s => `<span class="skill-chip ${fLvl<s.level?'locked':''} ${lastCast===s.id?'casting':''}">${s.icon} ${s.enCost>0?s.enCost+'EN':s.mpCost+'MP'}</span>`).join('')}</div></div>`;
- }).join('')}<div class="duel-hud-box ${state.turnPhase==='enemy'?'acting':''}"><div class="row-between" style="margin-bottom:4px;"><strong style="color:var(--text);font-size:12px;">${escapeHtml(mon.name)}</strong><span class="badge">Lv.${mon.level}</span></div><div class="res-label"><span>Enemy HP</span><span>${Math.max(0,Math.floor(state.monsterHp))}/${mon.hp}</span></div><div class="bar-wrap"><div class="fill-hp" style="width:${Math.max(0,(state.monsterHp/mon.hp)*100)}%"></div></div><div class="muted" style="margin-top:6px;">Reward: +${mon.gold}g • +${mon.xp.toLocaleString()} XP</div></div></div>
+ }).join('') : `<div class="duel-hud-box"><div class="row-between" style="margin-bottom:4px;"><strong style="color:var(--muted);font-size:12px;">No Combat Character Assigned</strong><span class="badge idle">Paused</span></div><div class="muted" style="font-size:11px;margin-bottom:6px;">Press Start Combat to choose a character.</div><button type="button" class="btn-gold btn-xs" data-action="open-assign-combat">Assign Character</button></div>`}<div class="duel-hud-box ${state.turnPhase==='enemy'?'acting':''}"><div class="row-between" style="margin-bottom:4px;"><strong style="color:var(--text);font-size:12px;">${escapeHtml(mon.name)}</strong><span class="badge">Lv.${mon.level}</span></div><div class="res-label"><span>Enemy HP</span><span>${Math.max(0,Math.floor(state.monsterHp))}/${mon.hp}</span></div><div class="bar-wrap"><div class="fill-hp" style="width:${Math.max(0,(state.monsterHp/mon.hp)*100)}%"></div></div><div class="muted" style="margin-top:6px;">Reward: +${mon.gold}g • +${mon.xp.toLocaleString()} XP</div></div></div>
  </div>
  <div class="monster-dropdown"><button type="button" class="monster-dd-header" data-action="toggle-monster-dd"><div class="monster-dd-current"><span class="monster-dd-icon">${renderMonsterMiniSvg(mon)}</span><div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong style="color:var(--gold-bright);">${mon.name}</strong><span class="badge">Lv.${mon.level}</span><span class="badge idle">${currentTierLabel}</span></div><div class="muted" style="font-size:11px;">HP ${mon.hp.toLocaleString()} • +${mon.gold}g • +${mon.xp.toLocaleString()} XP ${hasIncompleteDailyQuest() ? '<span class="badge purple" style="margin-left:4px;">Locked: Daily Quest</span>' : ''}</div></div></div><span style="color:var(--gold-bright);font-size:14px;">${state.monsterDropdownOpen?'▲':'▼'}</span></button>${(!hasIncompleteDailyQuest() && getHighestAvailableMonsterForMember(getSelectedCombatMember()).id !== mon.id) ? `<div style="margin-top:4px;text-align:right;"><button type="button" class="btn-xs btn-gold" data-action="resume-auto-sync">Resume Auto-Sync → ${getHighestAvailableMonsterForMember(getSelectedCombatMember()).name}</button></div>` : ''}${state.monsterDropdownOpen?`<div class="monster-dd-panel">${MONSTER_TIERS.map(t=>`<div><div class="monster-tier-title">${t.label}</div><div class="monster-card-grid">${t.monsters.map(m=>{ const activeLv = getCombatLv(getSelectedCombatMember() || getActiveFighters()[0]); const unlocked = m.level===1 || activeLv>=m.level; return `<button type="button" class="monster-option-card ${m.id===mon.id?'active':''} ${unlocked?'':'locked'}" ${unlocked?'':'disabled'} data-select-monster="${m.id}"><span class="monster-dd-icon">${renderMonsterMiniSvg(m)}</span><div style="min-width:0;"><div style="font-weight:700;font-size:12px;color:var(--gold-bright);">${unlocked?'':'🔒 '}${m.name}</div><div class="muted" style="font-size:10px;">${unlocked?`Lv.${m.level} • HP ${m.hp.toLocaleString()}`:`Req. Cmb Lv. ${m.level}`}</div></div></button>`; }).join('')}</div></div>`).join('')}</div>`:''}</div>
  <div class="log-box">${state.log.map(l=>`<div>• ${l}</div>`).join('')}</div>
@@ -4910,13 +4929,32 @@ function openGearInspectModal(gearId, opts) {
  if (el.dataset.crestIcon) { state.crest.icon = el.dataset.crestIcon; saveState(); renderHeader(); openCrestModal(); return; }
  if (el.dataset.action === 'toggle-gear') { state.gearOpen = !state.gearOpen; render(); return; }
  if (el.dataset.action === 'toggle-supplies') { state.suppliesOpen = !state.suppliesOpen; render(); return; }
- if (el.dataset.action === 'toggle-afk') { state.afkRunning = !state.afkRunning; if (!state.afkRunning) { state.interTurnPause = false; animState.hero = {}; animState.monster = { type: null, at: 0 }; cancelCombatAnimations(); render(); } else { cancelCombatAnimations(); state.combatStartedOnce = true; state.outOfSupplies = false; render(); scheduleNextRound(250); } return; }
+ if (el.dataset.action === 'toggle-afk') { if (!state.afkRunning && !hasCombatFighter()) { state.afkRunning = false; state.interTurnPause = false; cancelCombatAnimations(); openAssignCombatModal(); return; } state.afkRunning = !state.afkRunning; if (!state.afkRunning) { state.interTurnPause = false; animState.hero = {}; animState.monster = { type: null, at: 0 }; cancelCombatAnimations(); render(); return; } state.combatStartedOnce = true; state.outOfSupplies = false; syncMonsterToActiveFighter('Combat resumed'); render(); scheduleNextRound(400); return; }
  if (el.dataset.useSupply) { const type = el.dataset.useSupply, target = getSelectedCombatMember(); if (!target) return; if (type==='food'&&!state.foodCd&&totalFood()>0){const fd=consumeSupplyWithFallback('food');if(fd){target.currentHp=Math.min(getMemberMaxHp(target),(target.currentHp??getMemberMaxHp(target))+fd.heal);state.foodCd=3;state.bonusActionUsed=true;render();}} else if(type==='hp'&&!state.hpPotCd&&totalPotions('hp')>0){const pt=consumeSupplyWithFallback('hp');if(pt){target.currentHp=Math.min(getMemberMaxHp(target),(target.currentHp??getMemberMaxHp(target))+pt.heal);state.hpPotCd=4;state.bonusActionUsed=true;render();}} else if(type==='en'&&!state.enPotCd&&totalPotions('en')>0){const pt=consumeSupplyWithFallback('en');if(pt){target.currentEnergy=Math.min(getMemberMaxEn(target),(target.currentEnergy??getMemberMaxEn(target))+pt.heal);state.enPotCd=4;state.bonusActionUsed=true;render();}} else if(type==='mp'&&!state.mpPotCd&&totalPotions('mp')>0){const pt=consumeSupplyWithFallback('mp');if(pt){target.currentMagic=Math.min(getMemberMaxMp(target),(target.currentMagic??getMemberMaxMp(target))+pt.heal);state.mpPotCd=4;state.bonusActionUsed=true;render();}} return; }
  if (el.dataset.action === 'toggle-monster-dd') { state.monsterDropdownOpen = !state.monsterDropdownOpen; render(); return; }
  if (el.dataset.action === 'dismiss-offline') { state.offlineReport = null; closeModal(); render(); return; }
  if (el.dataset.selectMonster) { const mm = MONSTERS.find(x => x.id === el.dataset.selectMonster); if (mm) { cancelCombatAnimations(); state.monsterId = mm.id; state.monsterHp = mm.hp; if (state.afkRunning) scheduleNextRound(400); } state.monsterDropdownOpen = false; render(); return; }
  if (el.dataset.targetMonster) { const mm = MONSTERS.find(x => x.id === el.dataset.targetMonster); if (mm) { cancelCombatAnimations(); state.monsterId = mm.id; state.monsterHp = mm.hp; state.activeTab = 'combat'; state.afkRunning = true; render(); scheduleNextRound(400); } return; }
  if (el.dataset.swapMember) { openSwapMemberModal(el.dataset.swapMember); return; }
+ if (el.dataset.action === 'open-assign-combat') { openAssignCombatModal(); return; }
+ if (el.dataset.assignCombatStart) {
+  const m = getMember(el.dataset.assignCombatStart);
+  if (m && !m.injured) {
+   for (const k of Object.keys(state.bizManagers)) if (state.bizManagers[k] === m.id) state.bizManagers[k] = null;
+   m.role = 'combat';
+   m.assignedBusiness = null;
+   state.selectedCombatMemberId = m.id;
+   state.outOfSupplies = false;
+   state.combatStartedOnce = true;
+   state.afkRunning = true;
+   syncMonsterToActiveFighter(`${m.name} entered combat`);
+   closeModal();
+   saveState();
+   render();
+   scheduleNextRound(400);
+  }
+  return;
+ }
  if (el.dataset.swapOut && el.dataset.swapIn) { const outM = getMember(el.dataset.swapOut), inM = getMember(el.dataset.swapIn); if (outM && inM && !inM.injured) { cancelCombatAnimations(); outM.role = 'idle'; for (const bid of Object.keys(state.bizManagers)) if (state.bizManagers[bid] === inM.id) state.bizManagers[bid] = null; inM.role = 'combat'; inM.assignedBusiness = null; state.selectedCombatMemberId = inM.id; state.outOfSupplies = false; syncMonsterToActiveFighter(`${inM.name} entered combat`); closeModal(); render(); if (state.afkRunning && !state.outOfSupplies) scheduleNextRound(400); } return; }
  if (el.dataset.action === 'refresh-daily') { state.dailyQuests = generateDailyQuests(xpProgress(state.clanXp, MAX_GUILD_LEVEL).lvl); state.activeDailyQuestId = null; state.dailyBonusClaimed = false; render(); return; }
  if (el.dataset.acceptDaily) { if (state.activeDailyQuestId) return; state.activeDailyQuestId = el.dataset.acceptDaily; render(); return; }
@@ -4934,7 +4972,8 @@ function openGearInspectModal(gearId, opts) {
   e.stopPropagation();
   const m = getMember(el.dataset.memberId);
   if (m) {
-   const nextRole = el.dataset.setRole;
+   const prevRole = m.role;
+  const nextRole = el.dataset.setRole;
    if (nextRole === 'training' && m.role !== 'training') {
     const trainCount = state.members.filter(x => x.role === 'training').length;
     const trainCap = getMaxTrainingSlots();
@@ -4966,6 +5005,11 @@ function openGearInspectModal(gearId, opts) {
     openAssignBizModal(m.id, el.dataset.reopen === '1');
     render();
     return;
+   }
+   if (prevRole === 'combat' && nextRole !== 'combat' && !hasCombatFighter()) {
+    state.afkRunning = false;
+    state.interTurnPause = false;
+    cancelCombatAnimations();
    }
    if (el.dataset.reopen === '1') openMemberModal(m.id);
    render();
@@ -5130,7 +5174,7 @@ document.getElementById('crestBtn').addEventListener('click', openCrestModal);
  if (!combatPaused && !turnBusy && !modalOpen && !state.editingGuildName && !document.querySelector('.dropdown-menu.open')) render();
  else if (modalOpen && openAssignBizModalId && !state.editingGuildName) { /* keep assign business modal open */ }
  else if (modalOpen && openMemberModalId && openSkillModalKey && !state.editingGuildName) refreshSkillProgressionModal(openMemberModalId, openSkillModalKey);
- else if (modalOpen && openMemberModalId && !openSkillModalKey && !state.editingGuildName) openMemberModal(openMemberModalId); } catch (e) {} }, 400);
+ else if (modalOpen && openMemberModalId && !openSkillModalKey && !state.editingGuildName && !(getMember(openMemberModalId) && getMember(openMemberModalId).editingName)) openMemberModal(openMemberModalId); } catch (e) {} }, 400);
  } catch (err) {
  document.body.innerHTML = `<div style="padding:24px;color:#f0e4cc;background:#1b1410;font-family:system-ui,sans-serif;"><h2>Ironhearth Guild encountered an error</h2><pre style="color:#d94336;margin-top:8px;">${err && err.message ? err.message : String(err)}</pre></div>`;
  }
