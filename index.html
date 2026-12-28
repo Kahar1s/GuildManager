@@ -3248,7 +3248,7 @@
  f.currentMagic = Math.max(0, (f.currentMagic ?? mMp) - chosen.mpCost);
  state.lastCastSkillId[f.id] = chosen.id;
  grantSkillXp(f, getSpecSkillKey(f.spec), 12 * getStyleXpBoost(f, getSpecSkillKey(f.spec)));
- const dmg = Math.max(3, Math.floor((f.atk * 0.45 + skLv * 1.55 + g.atk * 0.75) * (1 + (chosen.mult - 1) * 0.65) * (0.9 + Math.random() * 0.18)));
+ const dmg = Math.max(2, Math.floor((f.atk * 0.30 + skLv * 1.05 + g.atk * 0.52) * (1 + (chosen.mult - 1) * 0.48) * (0.85 + Math.random() * 0.16)));
  state.monsterHp -= dmg; if (state.stats) state.stats.totalDamageDealt = (state.stats.totalDamageDealt||0) + dmg;
  const atkKind = f.spec === 'Magic' ? 'spell' : (f.spec === 'Ranged' ? 'fire' : 'swing');
  animState.proj = { icon: chosen.icon, kind: atkKind, at: Date.now() };
@@ -3273,7 +3273,7 @@
  const roll = Math.random();
  if (roll < blockChance) { grantSkillXp(target, 'defense', 18 * getDefenseXpBoost(target)); pushLog(`${target.name} blocked ${mon.name}'s attack!`); return { kind: 'block', dmg: 0 }; }
  if (roll < blockChance + dodgeChance) { grantSkillXp(target, 'defense', 14 * getDefenseXpBoost(target)); pushLog(`${target.name} dodged ${mon.name}'s attack!`); return { kind: 'dodge', dmg: 0 }; }
- const rawDmg = Math.max(Math.max(6, Math.floor(mon.atk * 0.65)), Math.floor(mon.atk * (1.05 + Math.random() * 0.35) - (sk.defense + g.def) * 0.18));
+ const rawDmg = Math.max(Math.max(9, Math.floor(mon.atk * 0.92)), Math.floor(mon.atk * (1.28 + Math.random() * 0.42) - (sk.defense + g.def) * 0.14));
  target.currentHp = Math.max(0, (target.currentHp ?? mHp) - rawDmg);
  if (state.stats) state.stats.totalDamageTaken = (state.stats.totalDamageTaken||0) + rawDmg;
  pushLog(`${mon.name} hit ${target.name} for ${rawDmg} dmg.`);
@@ -3896,7 +3896,7 @@
  state.stocks.forEach(s => { const vol = s.risk === 'High' ? 0.09 : (s.risk === 'Medium' ? 0.05 : 0.025); s.price = Math.max(8, s.price * (1 + (Math.random() * 2 - 1) * vol)); s.high = Math.max(s.high, s.price); s.low = Math.min(s.low, s.price); s.history.push(Number(s.price.toFixed(2))); if (s.history.length > 180) s.history.shift(); });
  }
  }
- function closeModal() { resetConfirmArmed = false; openMemberModalId = null; openSkillModalKey = null; document.getElementById('modalOverlay').classList.remove('open'); }
+ function closeModal() { resetConfirmArmed = false; openMemberModalId = null; openSkillModalKey = null; openAssignBizModalId = null; assignBizReturnToMember = false; document.getElementById('modalOverlay').classList.remove('open'); }
  function openCrestModal() {
  const c = state.crest;
  const shapes = [{ id: 'heater', label: 'Heater Shield' }, { id: 'kite', label: 'Kite Shield' }, { id: 'round', label: 'Round Shield' }, { id: 'banner', label: 'Swallowtail Banner' }];
@@ -4193,13 +4193,14 @@
  function openMemberModal(id) {
  openMemberModalId = id;
  openSkillModalKey = null;
+ openAssignBizModalId = null;
  const m = getMember(id); if (!m) return; const p = xpProgress(m.xp), sk = ensureMemberSkills(m), mHp = getMemberMaxHp(m), mEn = getMemberMaxEn(m), mMp = getMemberMaxMp(m), g = getMemberGearTotals(m), app = getMemberAppearance(m);
  document.getElementById('modalBody').innerHTML = `
  <div class="row-between" style="margin-bottom:8px;"><div><h2 style="color:var(--gold-bright);">${m.name}</h2><div class="btn-row"><span class="badge">${m.spec}</span><span class="badge synergy">${m.synergy}</span><span class="muted">Cmb Lv.${getCombatLv(m)}/99</span></div></div><button type="button" data-action="close-modal">Close</button></div>
  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">${renderHeroSvg(m)}<div style="flex:1;min-width:200px;"><div class="res-label"><span>Combat Lv. ${getCombatLv(m)}/99</span><span>${getCombatXpPct(m).toFixed(1)}%</span></div><div class="bar-wrap slim"><div class="fill-xp" style="width:${getCombatXpPct(m)}%"></div></div><div class="res-label"><span>Rep Lv. ${getRepLv(m)}/99</span><span>${getRepXpPct(m).toFixed(1)}%</span></div><div class="bar-wrap slim"><div class="fill-rep" style="width:${getRepXpPct(m)}%"></div></div><div class="res-label"><span>Health</span><span>${Math.floor(m.currentHp??mHp)}/${mHp}</span></div><div class="bar-wrap slim"><div class="fill-hp" style="width:${((m.currentHp??mHp)/mHp)*100}%"></div></div><div class="res-label"><span>Energy</span><span>${Math.floor(m.currentEnergy??mEn)}/${mEn}</span></div><div class="bar-wrap slim"><div class="fill-en" style="width:${((m.currentEnergy??mEn)/mEn)*100}%"></div></div><div class="res-label"><span>Magic</span><span>${Math.floor(m.currentMagic??mMp)}/${mMp}</span></div><div class="bar-wrap slim"><div class="fill-mp" style="width:${((m.currentMagic??mMp)/mMp)*100}%"></div></div></div></div>
  <div class="settings-section"><h3>Appearance</h3><div class="settings-row"><span class="muted">Skin</span><div class="swatch-row">${SKIN_TONES.map(sk=>`<button type="button" class="swatch ${app.skin.id===sk.id?'active':''}" style="background:${sk.hex}" title="${sk.label}" data-set-skin="${m.id}" data-skin-id="${sk.id}"></button>`).join('')}</div></div><div class="settings-row"><span class="muted">Hair</span><div class="swatch-row">${HAIR_COLORS.map(hc=>`<button type="button" class="swatch ${app.hair.id===hc.id?'active':''}" style="background:${hc.base}" title="${hc.label}" data-set-hair="${m.id}" data-hair-id="${hc.id}"></button>`).join('')}</div></div></div>
  ${m.injured ? `<div class="settings-section" style="border-color:var(--gold);"><div class="row-between"><div><strong style="color:var(--gold-bright);">Injured — Recovering</strong><div class="muted" style="font-size:11px;">Rest at the Tavern to recover immediately.</div></div><button type="button" class="btn-gold btn-sm" data-tavern-heal="${m.id}">Rest in Tavern (${Math.max(15, 60 - ((state.businesses&&state.businesses.tavern)||0)*5)}g)</button></div></div>` : ''}
- <div class="settings-section"><h3>Assign Duty</h3><div class="btn-row">${['idle','resting','combat','training','quest'].map(r => `<button type="button" class="btn-sm ${m.role===r?'btn-gold':''}" ${m.injured && r!=='idle' && r!=='resting'?'disabled':''} data-set-role="${r}" data-member-id="${m.id}" data-reopen="1">${r[0].toUpperCase()+r.slice(1)}</button>`).join('')}<button type="button" class="btn-gold btn-sm" ${m.injured?'disabled':''} data-open-assign-biz="${m.id}">Assign Biz${m.assignedBusiness ? ` (${(BUSINESSES.find(b=>b.id===m.assignedBusiness)||{}).name||''})` : ''}</button></div></div>
+ <div class="settings-section"><h3>Assign Duty</h3><div class="btn-row">${['idle','resting','combat','training','quest'].map(r => `<button type="button" class="btn-sm ${m.role===r?'btn-gold':''}" ${m.injured && r!=='idle' && r!=='resting'?'disabled':''} data-set-role="${r}" data-member-id="${m.id}" data-reopen="1">${r[0].toUpperCase()+r.slice(1)}</button>`).join('')}<button type="button" class="btn-sm ${m.role==='business'?'btn-gold':''}" ${m.injured?'disabled':''} data-open-assign-biz="${m.id}">Business</button></div></div>
  <div class="metrics-grid" style="margin-bottom:8px;">
   <div>ATK (${m.spec} Lv.${getSpecSkillLv(m)}): <strong>${m.atk + getSpecSkillLv(m)*3 + g.atk}</strong></div>
   <div>DEF (Skill Lv.${sk.defense}): <strong>${sk.defense + g.def}</strong></div>
@@ -4238,28 +4239,55 @@
  </div>`;
  document.getElementById('modalOverlay').classList.add('open');
  }
- function openAssignBizModal(memberId) {
+ let openAssignBizModalId = null;
+ let assignBizReturnToMember = false;
+ function openAssignBizModal(memberId, fromMemberModal) { skillModalLockUntil = Date.now() + 250; openAssignBizModalId = memberId; openMemberModalId = null; openSkillModalKey = null; if (typeof fromMemberModal === 'boolean') assignBizReturnToMember = fromMemberModal;
  const m = getMember(memberId); if (!m) return;
  const owned = BUSINESSES.filter(b => (state.businesses[b.id] || 0) > 0);
  const workerCap = 3;
+ const pickedBizId = (state.assignBizPicked && state.assignBizPicked[memberId] && owned.some(x => x.id === state.assignBizPicked[memberId]))
+  ? state.assignBizPicked[memberId]
+  : (m.assignedBusiness && owned.some(x => x.id === m.assignedBusiness) ? m.assignedBusiness : (owned[0] ? owned[0].id : ''));
+ const pickedPos = (state.assignBizPos && state.assignBizPos[memberId]) || (pickedBizId && state.bizManagers[pickedBizId] === m.id ? 'manager' : 'worker');
+ const bSel = owned.find(x => x.id === pickedBizId) || owned[0];
+ const workersAssigned = bSel ? state.members.filter(x => x.role === 'business' && x.assignedBusiness === bSel.id && state.bizManagers[bSel.id] !== x.id) : [];
+ const isWorker = !!(bSel && workersAssigned.some(x => x.id === m.id));
+ const isMgr = !!(bSel && state.bizManagers[bSel.id] === m.id);
+ const mgrCount = bSel && state.bizManagers[bSel.id] ? 1 : 0;
  document.getElementById('modalBody').innerHTML = `
-  <div class="row-between" style="margin-bottom:10px;"><div><h2 style="color:var(--gold-bright);">Assign ${escapeHtml(m.name)} to Business</h2><div class="muted" style="font-size:11px;">Specialty: <strong>${m.specialty || 'General'}</strong> • Select an owned business below</div></div><button type="button" data-open-member="${m.id}">Back</button></div>
-  ${owned.length ? `<div class="grid-2">${owned.map(b => {
-   const lvl = state.businesses[b.id] || 0;
-   const isMgr = state.bizManagers[b.id] === m.id;
-   const mgrCount = state.bizManagers[b.id] ? 1 : 0;
-   const workersAssigned = state.members.filter(x => x.role === 'business' && x.assignedBusiness === b.id && state.bizManagers[b.id] !== x.id);
-   const isWorker = workersAssigned.some(x => x.id === m.id);
-   const syn = b.spec === m.specialty;
-   return `<div class="item-card">
-    <div class="row-between"><strong>${b.name} (Lv.${lvl})</strong><span class="badge ${syn?'synergy':'idle'}">${b.spec}</span></div>
-    <div class="muted" style="font-size:11px;">Effective: ${getBusinessBreakdown(b).totalRate.toFixed(1)}g/s</div>
-    <div class="btn-row">
-     <button type="button" class="btn-xs ${isWorker?'btn-danger':'btn-gold'}" ${(!isWorker && workersAssigned.length >= workerCap) ? 'disabled' : ''} data-biz-assign-worker="${b.id}" data-member-id="${m.id}">${isWorker ? `Fire Worker (${workersAssigned.length}/${workerCap})` : `Assign Worker (${workersAssigned.length}/${workerCap})`}</button>
-     <button type="button" class="btn-xs ${isMgr?'btn-danger':'btn-purple'}" data-biz-assign-mgr="${b.id}" data-member-id="${m.id}">${isMgr ? `Fire Manager (${mgrCount}/1)` : `Assign Manager (${mgrCount}/1)`}</button>
+  <div class="row-between" style="margin-bottom:10px;"><div><h2 style="color:var(--gold-bright);">Assign Business — ${escapeHtml(m.name)}</h2><div class="muted" style="font-size:11px;">Specialty: <strong>${m.specialty || 'General'}</strong> • Choose a business and position</div></div>${assignBizReturnToMember ? `<button type="button" data-open-member="${m.id}">Back</button>` : `<button type="button" data-action="close-modal">Close</button>`}</div>
+  ${owned.length ? `
+   <div class="settings-section">
+    <h3>1. Choose Business</h3>
+    <div class="grid-2">${owned.map(b => {
+     const lvl = state.businesses[b.id] || 0;
+     const syn = b.spec === m.specialty;
+     const active = bSel && b.id === bSel.id;
+     return `<button type="button" class="item-card clickable ${active?'active':''}" data-pick-assign-biz="${b.id}" data-member-id="${m.id}" style="border-color:${active?'var(--gold-bright)':'var(--border-subtle)'};background:${active?'#463225':'var(--panel)'};">
+      <div class="row-between"><strong>${escapeHtml(getBusinessName(b))} (Lv.${lvl})</strong><span class="badge ${syn?'synergy':'idle'}">${b.spec}</span></div>
+      <div class="muted" style="font-size:11px;">${getBusinessBreakdown(b).totalRate.toFixed(1)}g/s • ${syn?'Synergy':'General'}</div>
+     </button>`;
+    }).join('')}</div>
+   </div>
+   <div class="settings-section">
+    <h3>2. Choose Position</h3>
+    <div class="grid-2">
+     <button type="button" class="item-card clickable ${pickedPos==='worker'?'active':''}" data-pick-assign-pos="worker" data-member-id="${m.id}" style="border-color:${pickedPos==='worker'?'var(--gold-bright)':'var(--border-subtle)'};background:${pickedPos==='worker'?'#463225':'var(--panel)'};">
+      <div class="row-between"><strong>Worker</strong><span class="badge ${isWorker?'done':'idle'}">${workersAssigned.length}/${workerCap}</span></div>
+      <div class="muted" style="font-size:11px;">Steady business output &amp; skill XP.</div>
+     </button>
+     <button type="button" class="item-card clickable ${pickedPos==='manager'?'active':''}" data-pick-assign-pos="manager" data-member-id="${m.id}" style="border-color:${pickedPos==='manager'?'var(--gold-bright)':'var(--border-subtle)'};background:${pickedPos==='manager'?'#463225':'var(--panel)'};">
+      <div class="row-between"><strong>Manager</strong><span class="badge ${isMgr?'done':'idle'}">${mgrCount}/1</span></div>
+      <div class="muted" style="font-size:11px;">${bSel && bSel.spec===m.specialty?'+35% Synergy Boost':'+15% General Boost'} + Rep scaling.</div>
+     </button>
     </div>
-   </div>`;
-  }).join('')}</div>` : `<div class="settings-section"><span class="muted">No businesses owned yet. Visit the <strong>Guild Hall Ledger</strong> tab to purchase your first business.</span></div>`}
+   </div>
+   <div class="btn-row">
+    ${pickedPos === 'manager'
+     ? `<button type="button" class="btn-purple" data-biz-assign-mgr="${bSel.id}" data-member-id="${m.id}">${isMgr ? 'Remove Manager' : `Confirm Manager (${escapeHtml(getBusinessName(bSel))})`}</button>`
+     : `<button type="button" class="btn-gold" ${(!isWorker && workersAssigned.length >= workerCap) ? 'disabled' : ''} data-biz-assign-worker="${bSel.id}" data-member-id="${m.id}">${isWorker ? 'Remove Worker' : `Confirm Worker (${escapeHtml(getBusinessName(bSel))})`}</button>`}
+    <button type="button" data-action="close-modal">Close</button>
+   </div>` : `<div class="settings-section"><span class="muted">No businesses owned yet. Visit the <strong>Guild Hall Ledger</strong> tab to purchase your first business.</span></div>`}
  `;
  document.getElementById('modalOverlay').classList.add('open');
  }
@@ -4342,14 +4370,30 @@ function openBusinessModal(bizId) {
    <button type="button" class="leader-portrait-btn" ${mgrMember ? `data-open-member="${mgrMember.id}" title="View ${escapeHtml(mgrMember.name)} info"` : 'disabled title="No manager hired"'} style="width:58px;height:58px;">
     ${mgrMember ? renderHeroSvg(mgrMember).replace('width="92" height="92"','width="52" height="52"') : '<span class="muted" style="font-size:10px;">None</span>'}
    </button>
-   <div style="flex:1;min-width:180px;">
-    <select id="bizMgrSelect" style="width:100%;">
-     <option value="">— Unfilled —</option>
-     ${state.members.map(m => { const syn = b.spec === m.specialty, pctBoost = Math.round(((syn ? 0.35 : 0.15) + getRepLv(m) * 0.005) * 100); return `<option value="${m.id}" ${mgrId===m.id?'selected':''} ${m.injured && mgrId!==m.id?'disabled':''}>${escapeHtml(m.name)} (${syn?'Synergy':'General'} +${pctBoost}%)</option>`; }).join('')}
-    </select>
-    <div class="muted" style="font-size:11px;margin-top:4px;">${mgrMember ? `Click portrait to inspect <strong>${escapeHtml(mgrMember.name)}</strong>.` : 'Select a manager to hire from the drop-down.'}</div>
+   <div style="flex:1;min-width:190px;">
+    <div class="dropdown-wrap" style="width:100%;">
+     <button type="button" class="btn-sm" id="bizMgrMenuBtn" style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <span>${mgrMember ? `${escapeHtml(mgrMember.name)} (${b.spec===mgrMember.specialty?'Synergy':'General'})` : '— Unfilled —'}</span>
+      <span>▼</span>
+     </button>
+     <div class="dropdown-menu" id="bizMgrMenu" style="width:100%;max-height:240px;overflow-y:auto;padding:6px;gap:6px;">
+      <button type="button" class="item-card clickable ${!mgrId?'active':''}" data-pick-biz-mgr="" style="padding:7px;gap:2px;">
+       <div class="row-between"><strong>— Unfilled —</strong><span class="badge ${!mgrId?'done':'idle'}">${!mgrId?'Active':'Select'}</span></div>
+      </button>
+      ${state.members.map(m => {
+       const syn = b.spec === m.specialty;
+       const pctBoost = Math.round(((syn ? 0.35 : 0.15) + getRepLv(m) * 0.005) * 100);
+       const isCur = mgrId === m.id;
+       const dis = !!(m.injured && !isCur);
+       return `<button type="button" class="item-card clickable ${isCur?'active':''}" ${dis?'disabled':''} data-pick-biz-mgr="${m.id}" style="padding:7px;gap:2px;">
+        <div class="row-between"><strong>${escapeHtml(m.name)}</strong><span class="badge ${isCur?'done':syn?'synergy':'idle'}">${isCur?'Active':syn?'Synergy':'General'}</span></div>
+        <span class="muted" style="font-size:10.5px;">+${pctBoost}% boost • Rep Lv.${getRepLv(m)}${dis?' • Injured':''}</span>
+       </button>`;
+      }).join('')}
+     </div>
+    </div>
+    <div class="muted" style="font-size:11px;margin-top:4px;">${mgrMember ? `Click portrait to inspect <strong>${escapeHtml(mgrMember.name)}</strong>.` : 'Open the menu to assign a manager card.'}</div>
    </div>
-   <button type="button" class="btn-gold btn-sm" id="bizMgrApplyBtn" data-biz-id="${b.id}">Hire</button>
   </div>
  </div>
  <div class="settings-section">
@@ -4402,10 +4446,12 @@ function openBusinessModal(bizId) {
  if (applyBtn) applyBtn.addEventListener('click', applyName);
  const cancelBtn = document.getElementById('bizNameCancelBtn');
  if (cancelBtn) cancelBtn.addEventListener('click', cancelName);
- const mgrBtn = document.getElementById('bizMgrApplyBtn');
- if (mgrBtn) mgrBtn.addEventListener('click', () => {
-  const sel = document.getElementById('bizMgrSelect');
-  const chosenId = sel ? sel.value : '';
+ const mgrBtn = document.getElementById('bizMgrMenuBtn');
+ const mgrMenu = document.getElementById('bizMgrMenu');
+ if (mgrBtn && mgrMenu) mgrBtn.addEventListener('click', (ev) => { ev.stopPropagation(); mgrMenu.classList.toggle('open'); });
+ document.querySelectorAll('[data-pick-biz-mgr]').forEach(btn => btn.addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  const chosenId = btn.dataset.pickBizMgr || '';
   if (!chosenId) { state.bizManagers[b.id] = null; }
   else {
    const m = getMember(chosenId);
@@ -4416,7 +4462,7 @@ function openBusinessModal(bizId) {
    }
   }
   saveState(); openBusinessModal(b.id); render();
- });
+ }));
  const hireBtn = document.getElementById('bizOpenHireWorkerBtn');
  if (hireBtn) hireBtn.addEventListener('click', () => openAssignWorkerModal(b.id));
  const hiredBtn = document.getElementById('bizHiredMenuBtn');
@@ -4528,7 +4574,18 @@ function openGearInspectModal(gearId, opts) {
  function renderRoster() {
  ensureRecruitPool(); const maxSlots = getMaxClanMembers(), atCap = state.members.length >= maxSlots, rLeft = Math.max(0, Math.ceil((state.recruitReadyAt - Date.now()) / 1000));
  const membersOpen = state.rosterOpen && state.rosterOpen.members !== false, recruitsOpen = state.rosterOpen && state.rosterOpen.recruits !== false;
- return `<div class="card"><button type="button" class="accordion-header" data-acc="rosterOpen" data-key="members"><span>${membersOpen?'▼':'▶'} Guild Roster (${state.members.length} / ${maxSlots} Slots)</span><span class="accordion-badge">Training: ${state.members.filter(x=>x.role==='training').length}/${getMaxTrainingSlots()}</span></button>${membersOpen?`<div class="accordion-body"><div class="row-between" style="margin-bottom:8px;"><span class="muted">Click any card for stats &amp; gear</span><button type="button" class="btn-gold btn-sm" data-action="auto-equip-all">Auto-Equip Best Gear</button></div><div class="grid-2">${state.members.map(m => `<div class="item-card clickable" data-open-member="${m.id}"><div class="row-between"><div style="display:flex;align-items:center;gap:8px;"><div style="width:44px;height:44px;border-radius:8px;overflow:hidden;background:var(--bg-deep);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;">${renderHeroSvg(m).replace('width="92" height="92"','width="42" height="42"')}</div><div><strong>${m.name}</strong><div class="muted" style="font-size:10px;">Cmb Lv.${getCombatLv(m)} • Rep Lv.${getRepLv(m)} • ${m.qualityTier||'commoner'}</div></div></div><span class="badge">${m.spec}</span></div><div class="muted">Role: ${m.role}</div><div class="btn-row">${['combat','training','quest','business','resting','idle'].map(r=>`<button type="button" class="btn-xs ${m.role===r?'btn-gold':''}" ${m.injured&&r!=='idle'&&r!=='resting'?'disabled':''} data-set-role="${r}" data-member-id="${m.id}">${r[0].toUpperCase()+r.slice(1)}</button>`).join('')}</div></div>`).join('')}</div></div>`:''}</div>
+ return `<div class="card"><button type="button" class="accordion-header" data-acc="rosterOpen" data-key="members"><span>${membersOpen?'▼':'▶'} Guild Roster (${state.members.length} / ${maxSlots} Slots)</span><span class="accordion-badge">Training: ${state.members.filter(x=>x.role==='training').length}/${getMaxTrainingSlots()}</span></button>${membersOpen?`<div class="accordion-body"><div class="row-between" style="margin-bottom:8px;"><span class="muted">Click any card for stats &amp; gear</span><button type="button" class="btn-gold btn-sm" data-action="auto-equip-all">Auto-Equip Best Gear</button></div><div class="grid-2">${state.members.map(m => `<div class="item-card clickable" data-open-member="${m.id}"><div class="row-between"><div style="display:flex;align-items:center;gap:8px;"><div style="width:44px;height:44px;border-radius:8px;overflow:hidden;background:var(--bg-deep);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;">${renderHeroSvg(m).replace('width="92" height="92"','width="42" height="42"')}</div><div><strong>${m.name}</strong><div class="muted" style="font-size:10px;">Cmb Lv.${getCombatLv(m)} • Rep Lv.${getRepLv(m)} • ${m.qualityTier||'commoner'}</div></div></div><span class="badge">${m.spec}</span></div>${(() => {
+ const trainCount = state.members.filter(x => x.role === 'training').length;
+ const trainCap = getMaxTrainingSlots();
+ const busyIds = new Set(state.passiveRuns.flatMap(r => r.memberIds || []));
+ const questCount = state.members.filter(x => x.role === 'quest' && !busyIds.has(x.id)).length;
+ const questCap = getMaxPassiveSlots();
+ const trainRate = getMemberTrainingXpPerSec(m) * (state.upgrades.trainingOwned ? 1.25 : 1.0);
+ return `<div class="muted">Role: ${m.role}${m.role==='training'?` • <strong style="color:var(--gold-bright);">+${trainRate.toFixed(1)} XP/s</strong>`:''}</div><div class="btn-row">${['combat','training','quest','business','resting','idle'].map(r=>{
+  const dis = (m.injured && r!=='idle' && r!=='resting') || (r==='training' && m.role!=='training' && trainCount>=trainCap) || (r==='quest' && m.role!=='quest' && questCount>=questCap);
+  return `<button type="button" class="btn-xs ${m.role===r?'btn-gold':''}" ${dis?'disabled':''} data-set-role="${r}" data-member-id="${m.id}">${r[0].toUpperCase()+r.slice(1)}</button>`;
+ }).join('')}</div>`;
+})()}</div>`).join('')}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="rosterOpen" data-key="recruits"><span>${recruitsOpen?'▼':'▶'} Recruitment Board (3 Members / 15m)</span><span class="accordion-badge">${rLeft>0?'Next in '+formatDuration(rLeft):'Ready'}</span></button>${recruitsOpen?`<div class="accordion-body"><div class="row-between" style="margin-bottom:8px;"><span class="muted">${atCap?'Roster full.':'New pool every 15m.'}</span><button type="button" data-action="refresh-recruits" ${rLeft>0?'disabled':''}>${rLeft>0?`Refresh (${formatDuration(rLeft)})`:'Refresh Pool'}</button></div><div class="grid-2">${state.recruitPool.slice(0,3).map((r,i)=>`<div class="item-card clickable" data-open-recruit="${i}"><div class="row-between"><div style="display:flex;align-items:center;gap:8px;"><div style="width:44px;height:44px;border-radius:8px;overflow:hidden;background:var(--bg-deep);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${renderHeroSvg(Object.assign({xp:0},r)).replace('width="92" height="92"','width="42" height="42"')}</div><div><strong>${r.name}</strong><div class="muted" style="font-size:10px;">Cmb Lv.${getCombatLv(r)} • Rep Lv.${getRepLv(r)} • ${r.qualityTier||'commoner'}</div></div></div><span>${r.cost}g</span></div><span class="muted">${r.synergy} • Biz +${Math.round(r.bizBoost*100)}%</span><div class="btn-row"><button type="button" class="btn-sm" data-open-recruit="${i}">Inspect</button><button type="button" class="btn-gold btn-sm" ${state.gold<r.cost||atCap?'disabled':''} data-hire-idx="${i}">${atCap?'Roster Full':'Hire'}</button></div></div>`).join('')}</div></div>`:''}</div>`;
  }
  function renderQuests() {
@@ -4714,7 +4771,7 @@ function openGearInspectModal(gearId, opts) {
  if (el.dataset.action === 'toggle-auto-restock') { state.autoRestock = !state.autoRestock; saveState(); render(); return; }
  if (el.dataset.autobuyToggleBtn) { const k = el.dataset.autobuyToggleBtn; if (!state.autoBuyEnabled) state.autoBuyEnabled = { food: true, hp: false, en: false, mp: false }; state.autoBuyEnabled[k] = !state.autoBuyEnabled[k]; saveState(); openSupplyModal(kind = (document.querySelector('[data-toggle-supply-picker]') && document.querySelector('[data-toggle-supply-picker]').dataset.toggleSupplyPicker) || 'food', false, !!state.autoBuyPickerOpen); return; }
  if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal(el.dataset.openSkillProg, el.dataset.skillKey); return; }
- if (el.dataset.action === 'close-modal') { closeModal(); return; }
+ if (el.dataset.action === 'close-modal') { if (assignBizReturnToMember && openAssignBizModalId) { const mid = openAssignBizModalId; assignBizReturnToMember = false; openAssignBizModalId = null; openMemberModal(mid); return; } closeModal(); return; }
  if (el.dataset.action === 'open-settings') { openSettingsModal(); return; }
  if (el.dataset.action === 'test-sfx') { playSfx('test'); showToast('Test sound played!'); return; }
  if (el.dataset.action === 'cheat-max-combat') { const f = getSelectedCombatMember() || getActiveFighters()[0] || state.members[0]; if (f) { f.xp = XP_TABLE[MAX_CHAR_LEVEL]; f.currentHp = getMemberMaxHp(f); f.currentEnergy = getMemberMaxEn(f); f.currentMagic = getMemberMaxMp(f); f.injured = false; pushLog(`Playtest cheat: ${f.name} boosted to Lv. ${MAX_CHAR_LEVEL}.`); showToast(`${f.name} is now Lv. ${MAX_CHAR_LEVEL}!`); saveState(); render(); } return; }
@@ -4873,7 +4930,47 @@ function openGearInspectModal(gearId, opts) {
  if (el.dataset.inspectGear) { e.stopPropagation(); openGearInspectModal(el.dataset.inspectGear, { mode: el.dataset.inspectMode || 'shop', invIdx: el.dataset.inspectIdx !== undefined ? +el.dataset.inspectIdx : undefined, memberId: el.dataset.inspectMember, slotCtx: el.dataset.slotCtx }); return; }
   if (el.dataset.equipIdx !== undefined) { e.stopPropagation(); const m = getMember(el.dataset.memberId), i = +el.dataset.equipIdx, g = GEAR_CATALOG.find(x => x.id === state.inventory[i]); if (m && g && canEquip(g,m)) { if (!m.equipped) m.equipped={}; const prev=m.equipped[g.slot]; if(prev)state.inventory.push(prev); m.equipped[g.slot]=g.id; advanceStoryQuest('sq_3', 1); state.inventory.splice(i,1); showToast(`Equipped ${g.name} on ${m.name}.`); if(el.dataset.slotCtx==='roster')openMemberModal(m.id);else render(); } return; }
  if (el.dataset.unequipSlot) { e.stopPropagation(); const m = getMember(el.dataset.memberId), slot = el.dataset.unequipSlot; if (m && m.equipped && m.equipped[slot]) { state.inventory.push(m.equipped[slot]); delete m.equipped[slot]; showToast(`Unequipped ${SLOT_LABELS[slot] || slot}.`); if (el.dataset.slotCtx==='roster') openMemberModal(m.id); else render(); } return; }
- if (el.dataset.setRole) { e.stopPropagation(); const m = getMember(el.dataset.memberId); if (m) { const nextRole = el.dataset.setRole; if (nextRole === 'combat' && !m.injured) { cancelCombatAnimations(); state.members.forEach(other => { if (other.id !== m.id && other.role === 'combat') other.role = 'idle'; }); for (const bid of Object.keys(state.bizManagers)) if (state.bizManagers[bid] === m.id) state.bizManagers[bid] = null; m.role = 'combat'; m.assignedBusiness = null; state.selectedCombatMemberId = m.id; state.outOfSupplies = false; syncMonsterToActiveFighter(`${m.name} entered combat`); } else { m.role = nextRole; if (m.role!=='business') m.assignedBusiness=null; } if (el.dataset.reopen) openMemberModal(m.id); else render(); } return; }
+ if (el.dataset.setRole) {
+  e.stopPropagation();
+  const m = getMember(el.dataset.memberId);
+  if (m) {
+   const nextRole = el.dataset.setRole;
+   if (nextRole === 'training' && m.role !== 'training') {
+    const trainCount = state.members.filter(x => x.role === 'training').length;
+    const trainCap = getMaxTrainingSlots();
+    if (trainCount >= trainCap) { showToast(`Training slots full (${trainCount}/${trainCap}).`); return; }
+   }
+   if (nextRole === 'quest' && m.role !== 'quest') {
+    const busyIds = new Set(state.passiveRuns.flatMap(r => r.memberIds || []));
+    const questCount = state.members.filter(x => x.role === 'quest' && !busyIds.has(x.id)).length;
+    const questCap = getMaxPassiveSlots();
+    if (questCount >= questCap) { showToast(`Quest slots full (${questCount}/${questCap}).`); return; }
+   }
+   if (nextRole === 'combat' && !m.injured) {
+    cancelCombatAnimations();
+    state.members.forEach(other => { if (other.id !== m.id && other.role === 'combat') other.role = 'idle'; });
+    for (const bid of Object.keys(state.bizManagers)) if (state.bizManagers[bid] === m.id) state.bizManagers[bid] = null;
+   }
+   if (nextRole !== 'business') {
+    m.assignedBusiness = null;
+    for (const k of Object.keys(state.bizManagers)) if (state.bizManagers[k] === m.id) state.bizManagers[k] = null;
+   }
+   m.role = nextRole;
+   if (nextRole === 'combat' && !m.injured) {
+    state.selectedCombatMemberId = m.id;
+    state.activeFighterIdx = 0;
+    syncMonsterToActiveFighter('Switched combat member');
+   }
+   saveState();
+   if (nextRole === 'business' && !m.injured) {
+    openAssignBizModal(m.id, el.dataset.reopen === '1');
+    render();
+    return;
+   }
+   if (el.dataset.reopen === '1') openMemberModal(m.id);
+   render();
+  }
+  return; }
  if (el.dataset.assignBiz) { const m = getMember(el.dataset.assignBiz), sel = document.getElementById('memberBizSel'); if (m && sel && !m.injured) { m.role='business'; m.assignedBusiness=sel.value; openMemberModal(m.id); } return; }
  if (el.dataset.action === 'auto-equip-all') { state.members.forEach(m => autoEquipMember(m)); render(); return; }
  if (el.dataset.stockFilter) { state.stockFilter = el.dataset.stockFilter; render(); return; }
@@ -4971,7 +5068,19 @@ function openGearInspectModal(gearId, opts) {
   render();
   return;
  }
- if (el.dataset.openAssignBiz) { openAssignBizModal(el.dataset.openAssignBiz); return; }
+ if (el.dataset.openAssignBiz) { e.stopPropagation(); openAssignBizModal(el.dataset.openAssignBiz, true); return; }
+ if (el.dataset.pickAssignBiz) {
+  if (!state.assignBizPicked) state.assignBizPicked = {};
+  state.assignBizPicked[el.dataset.memberId] = el.dataset.pickAssignBiz;
+  openAssignBizModal(el.dataset.memberId);
+  return;
+ }
+ if (el.dataset.pickAssignPos) {
+  if (!state.assignBizPos) state.assignBizPos = {};
+  state.assignBizPos[el.dataset.memberId] = el.dataset.pickAssignPos;
+  openAssignBizModal(el.dataset.memberId);
+  return;
+ }
  if (el.dataset.bizAssignWorker) {
   const bid = el.dataset.bizAssignWorker, m = getMember(el.dataset.memberId);
   if (m && !m.injured) {
@@ -5008,8 +5117,8 @@ function openGearInspectModal(gearId, opts) {
  });
 document.getElementById('crestBtn').addEventListener('click', openCrestModal);
  document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
- document.getElementById('leaderBtn').addEventListener('click', () => { state.activeTab = 'leader'; state.interTurnPause = false; render(); });
- document.getElementById('tabsBar').addEventListener('click', (e) => { const btn = e.target.closest('.icon-tab-btn'); if (!btn) return; state.activeTab = btn.dataset.tab; if (state.activeTab!=='combat') { state.interTurnPause=false; } else if (state.afkRunning && !state.outOfSupplies) scheduleNextRound(400); render(); });
+ document.getElementById('leaderBtn').addEventListener('click', () => { state.activeTab = 'leader'; state.interTurnPause = false; cancelCombatAnimations(); render(); });
+ document.getElementById('tabsBar').addEventListener('click', (e) => { const btn = e.target.closest('.icon-tab-btn'); if (!btn) return; state.activeTab = btn.dataset.tab; state.interTurnPause = false; if (state.activeTab !== 'combat') { cancelCombatAnimations(); } else if (state.afkRunning && !state.outOfSupplies) { cancelCombatAnimations(); scheduleNextRound(350); } render(); });
  state.members.forEach(m => { const maxHp = getMemberMaxHp(m); if (typeof m.currentHp !== 'number' || m.currentHp <= 0 || (!state.lastSavedAt && m.currentHp < maxHp)) m.currentHp = maxHp; if (typeof m.currentEnergy !== 'number') m.currentEnergy = getMemberMaxEn(m); if (typeof m.currentMagic !== 'number') m.currentMagic = getMemberMaxMp(m); }); ensureDailyQuests(); applyOfflineProgress(); render();
  if (state.offlineReport) {
  const r = state.offlineReport;
@@ -5019,6 +5128,7 @@ document.getElementById('crestBtn').addEventListener('click', openCrestModal);
  if (state.activeTab === 'combat' && state.afkRunning && !state.outOfSupplies) scheduleNextRound(600);
  setInterval(() => { try { const now = Date.now(), dt = Math.min(2, (now - state.lastTick) / 1000); state.lastTick = now; stepSimulation(dt); const combatPaused = (state.activeTab === 'combat' && !state.afkRunning); const modalOpen = document.getElementById('modalOverlay').classList.contains('open');
  if (!combatPaused && !turnBusy && !modalOpen && !state.editingGuildName && !document.querySelector('.dropdown-menu.open')) render();
+ else if (modalOpen && openAssignBizModalId && !state.editingGuildName) { /* keep assign business modal open */ }
  else if (modalOpen && openMemberModalId && openSkillModalKey && !state.editingGuildName) refreshSkillProgressionModal(openMemberModalId, openSkillModalKey);
  else if (modalOpen && openMemberModalId && !openSkillModalKey && !state.editingGuildName) openMemberModal(openMemberModalId); } catch (e) {} }, 400);
  } catch (err) {
