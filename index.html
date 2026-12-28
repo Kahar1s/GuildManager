@@ -2961,11 +2961,39 @@
   const isTank = m && (m.spec === 'Defense' || m.specialty === 'Craft');
   return isTank ? 1.30 : 1.0;
  }
+ function getWeaponCombatSkillKey(m) {
+  const wStyle = getEquippedWeaponStyle(m);
+  if (wStyle === 'Magic') return 'magic';
+  if (wStyle === 'Ranged') return 'ranged';
+  if (wStyle === 'Melee') return 'melee';
+  return getSpecSkillKey(m && m.spec);
+ }
+ function isDefensiveOffhand(item) {
+  return !!(item && item.slot === 'offhand');
+ }
+ function isDefenseTrainingPrimary(m) {
+  if (!m || !m.trainDefensePrimary) return false;
+  const oh = m.equipped && m.equipped.offhand ? GEAR_CATALOG.find(x => x.id === m.equipped.offhand) : null;
+  return isDefensiveOffhand(oh);
+ }
+ function grantCombatAttackXp(m, baseXp, silent) {
+  if (!m) return;
+  const wKey = getWeaponCombatSkillKey(m);
+  const wBoost = getStyleXpBoost(m, wKey);
+  const dBoost = getDefenseXpBoost(m);
+  if (isDefenseTrainingPrimary(m)) {
+   grantSkillXp(m, 'defense', baseXp * dBoost, silent);
+   grantSkillXp(m, wKey, Math.max(1, baseXp * 0.25) * wBoost, true);
+  } else {
+   grantSkillXp(m, wKey, baseXp * wBoost, silent);
+  }
+ }
+
  function getGearSkillKey(item) {
  if (!item) return 'melee';
  if (item.spec === 'Magic') return 'magic';
  if (item.spec === 'Ranged') return 'ranged';
- if (item.slot === 'offhand' && item.spec === 'Defense') return 'defense';
+ if (item.slot === 'offhand') return 'defense';
  return 'melee';
  }
  function canEquip(item, member) {
@@ -2974,7 +3002,7 @@
  const skKey = getGearSkillKey(item);
  const skLv = sk[skKey] || 1;
  const mSpec = member.spec || 'Melee';
- const specOk = (item.spec === 'All' || item.spec === mSpec || (item.spec === 'Melee' && mSpec === 'Defense'));
+ const specOk = (item.slot === 'offhand' || item.spec === 'All' || item.spec === mSpec || (item.spec === 'Melee' && mSpec === 'Defense'));
  return specOk && skLv >= (item.reqLvl || 1);
  }
  const PASSIVE_INTERVAL_MS = 8 * 3600 * 1000;
@@ -3607,7 +3635,7 @@
  f.currentEnergy = Math.max(0, (f.currentEnergy ?? mEn) - chosen.enCost);
  f.currentMagic = Math.max(0, (f.currentMagic ?? mMp) - chosen.mpCost);
  state.lastCastSkillId[f.id] = chosen.id;
- grantSkillXp(f, getSpecSkillKey(f.spec), 12 * getStyleXpBoost(f, getSpecSkillKey(f.spec)));
+ grantCombatAttackXp(f, 12);
  const dmg = Math.max(2, Math.floor((f.atk * 0.30 + skLv * 1.05 + g.atk * 0.52) * (1 + (chosen.mult - 1) * 0.48) * (0.85 + Math.random() * 0.16)));
  state.monsterHp -= dmg; if (state.stats) state.stats.totalDamageDealt = (state.stats.totalDamageDealt||0) + dmg;
  const atkKind = f.spec === 'Magic' ? 'spell' : (f.spec === 'Ranged' ? 'fire' : 'swing');
@@ -3698,7 +3726,7 @@
  const xpMult = (state.upgrades.bannerOwned ? 1.2 : 1.0) * ((state.leader && state.leader.focus==='combat') ? 1.10 : 1.0), gScale = 1 + (guildXpProgress(state.clanXp).lvl - 1) * 0.02;
  const goldGain = Math.floor(mon.gold * gScale * PROGRESSION_GOLD_MULT), xpGain = Math.floor(mon.xp * xpMult * PROGRESSION_XP_MULT);
  state.gold += goldGain; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + goldGain; state.stats.totalMonstersKilled = (state.stats.totalMonstersKilled||0) + 1; } state.clanXp += Math.floor(xpGain * 0.18 * getShowcaseXpMult());
- fighters.forEach(ff => { ff.xp += Math.floor(xpGain / fighters.length); ff.currentEnergy = Math.min(getMemberMaxEn(ff), (ff.currentEnergy ?? getMemberMaxEn(ff)) + getMemberMaxEn(ff) * 0.35); ff.currentMagic = Math.min(getMemberMaxMp(ff), (ff.currentMagic ?? getMemberMaxMp(ff)) + getMemberMaxMp(ff) * 0.35); const kSk = ff.spec === 'Magic' ? 'magic' : ff.spec === 'Ranged' ? 'ranged' : 'melee'; grantSkillXp(ff, kSk, 28 * getStyleXpBoost(ff, kSk)); });
+ fighters.forEach(ff => { ff.xp += Math.floor(xpGain / fighters.length); ff.currentEnergy = Math.min(getMemberMaxEn(ff), (ff.currentEnergy ?? getMemberMaxEn(ff)) + getMemberMaxEn(ff) * 0.35); ff.currentMagic = Math.min(getMemberMaxMp(ff), (ff.currentMagic ?? getMemberMaxMp(ff)) + getMemberMaxMp(ff) * 0.35); grantCombatAttackXp(ff, 28); });
  emitCombatFloat('hero', 'Resources restored!', 'is-restore');
  if (!state.sessionTelemetry) state.sessionTelemetry = { kills: 0, gold: 0, xp: 0, loot: 0, startedAt: Date.now() };
  state.sessionTelemetry.kills += 1; state.sessionTelemetry.gold += goldGain; state.sessionTelemetry.xp += xpGain;
@@ -3816,7 +3844,7 @@
   state.clanXp += Math.floor(totalXp * 0.18 * getShowcaseXpMult());
   fighters.forEach(ff => {
    ff.xp += Math.floor(totalXp / fighters.length);
-   const oSk = ff.spec === 'Magic' ? 'magic' : ff.spec === 'Ranged' ? 'ranged' : 'melee'; grantSkillXp(ff, oSk, actualKills * 12 * getStyleXpBoost(ff, oSk), true);
+   grantCombatAttackXp(ff, actualKills * 12, true);
   });
   const trChance = mon.level <= 15 ? 0.42 : (mon.level <= 40 ? 0.36 : 0.30);
   for (let k = 0; k < actualKills; k++) {
@@ -4240,7 +4268,7 @@
     state.gold += goldGain;
     if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + goldGain; state.stats.totalMonstersKilled = (state.stats.totalMonstersKilled||0) + 1; }
     state.clanXp += Math.floor(xpGain * 0.18 * getShowcaseXpMult());
-    fighters.forEach(ff => { ff.xp += Math.floor(xpGain / fighters.length); const kSk = ff.spec === 'Magic' ? 'magic' : ff.spec === 'Ranged' ? 'ranged' : 'melee'; grantSkillXp(ff, kSk, 20 * getStyleXpBoost(ff, kSk), true); });
+    fighters.forEach(ff => { ff.xp += Math.floor(xpGain / fighters.length); grantCombatAttackXp(ff, 20, true); });
     if (!state.sessionTelemetry) state.sessionTelemetry = { kills: 0, gold: 0, xp: 0, loot: 0, startedAt: Date.now() };
     state.sessionTelemetry.kills += 1; state.sessionTelemetry.gold += goldGain; state.sessionTelemetry.xp += xpGain;
     if (Math.random() < 0.28) { const tr = rollMonsterTreasure(mon.id); state.treasures.push(tr); state.sessionTelemetry.loot += 1; }
@@ -5169,7 +5197,7 @@ function openBusinessModal(bizId) {
  <div class="combat-info-card">
  <div class="duel-hud-row">${hasFighter ? fighters.slice(0, 1).map((f) => {
  const mHp = getMemberMaxHp(f), mEn = getMemberMaxEn(f), mMp = getMemberMaxMp(f), fLvl = getSpecSkillLv(f), allSks = SPEC_SKILLS[f.spec] || SPEC_SKILLS.Melee, lastCast = state.lastCastSkillId[f.id], isActing = state.turnPhase === 'player';
- return `<div class="duel-hud-box ${isActing?'acting':''}"><div class="row-between" style="margin-bottom:4px;"><span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong style="color:var(--gold-bright);font-size:12px;">${escapeHtml(f.name)}</strong><button type="button" class="btn-xs" data-open-member="${f.id}">Info</button><button type="button" class="btn-xs" data-swap-member="${f.id}">Switch Out</button></span><span class="badge synergy">Cmb Lv.${getCombatLv(f)} • Rep Lv.${getRepLv(f)} • ${f.spec}</span></div><div class="res-label"><span>HP</span><span>${Math.floor(f.currentHp??mHp)}/${mHp}</span></div><div class="bar-wrap"><div class="fill-hp" style="width:${((f.currentHp??mHp)/mHp)*100}%"></div></div><div class="res-label"><span>EN</span><span>${Math.floor(f.currentEnergy??mEn)}/${mEn}</span></div><div class="bar-wrap slim"><div class="fill-en" style="width:${((f.currentEnergy??mEn)/mEn)*100}%"></div></div><div class="res-label"><span>MP</span><span>${Math.floor(f.currentMagic??mMp)}/${mMp}</span></div><div class="bar-wrap slim"><div class="fill-mp" style="width:${((f.currentMagic??mMp)/mMp)*100}%"></div></div><div class="skill-strip">${allSks.map(s => `<span class="skill-chip ${fLvl<s.level?'locked':''} ${lastCast===s.id?'casting':''}">${s.icon} ${s.enCost>0?s.enCost+'EN':s.mpCost+'MP'}</span>`).join('')}</div></div>`;
+ return `<div class="duel-hud-box ${isActing?'acting':''}"><div class="row-between" style="margin-bottom:4px;"><span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong style="color:var(--gold-bright);font-size:12px;">${escapeHtml(f.name)}</strong><button type="button" class="btn-xs" data-open-member="${f.id}">Info</button><button type="button" class="btn-xs" data-swap-member="${f.id}">Switch Out</button>${(() => { const oh = f.equipped && f.equipped.offhand ? GEAR_CATALOG.find(x => x.id === f.equipped.offhand) : null; if (!isDefensiveOffhand(oh)) return ''; const wLbl = getWeaponCombatSkillKey(f)==='magic'?'Mage':(getWeaponCombatSkillKey(f)==='ranged'?'Ranged':'Melee'); return `<button type="button" class="btn-xs" data-toggle-def-primary="${f.id}">${isDefenseTrainingPrimary(f)?'Defense':wLbl}</button>`; })()}</span><span class="badge synergy">Cmb Lv.${getCombatLv(f)} • Rep Lv.${getRepLv(f)} • ${f.spec}</span></div><div class="res-label"><span>HP</span><span>${Math.floor(f.currentHp??mHp)}/${mHp}</span></div><div class="bar-wrap"><div class="fill-hp" style="width:${((f.currentHp??mHp)/mHp)*100}%"></div></div><div class="res-label"><span>EN</span><span>${Math.floor(f.currentEnergy??mEn)}/${mEn}</span></div><div class="bar-wrap slim"><div class="fill-en" style="width:${((f.currentEnergy??mEn)/mEn)*100}%"></div></div><div class="res-label"><span>MP</span><span>${Math.floor(f.currentMagic??mMp)}/${mMp}</span></div><div class="bar-wrap slim"><div class="fill-mp" style="width:${((f.currentMagic??mMp)/mMp)*100}%"></div></div><div class="skill-strip">${allSks.map(s => `<span class="skill-chip ${fLvl<s.level?'locked':''} ${lastCast===s.id?'casting':''}">${s.icon} ${s.enCost>0?s.enCost+'EN':s.mpCost+'MP'}</span>`).join('')}</div></div>`;
  }).join('') : `<div class="duel-hud-box"><div class="row-between" style="margin-bottom:4px;"><strong style="color:var(--muted);font-size:12px;">No Combat Character Assigned</strong><span class="badge idle">Paused</span></div><div class="muted" style="font-size:11px;margin-bottom:6px;">Press Start Combat to choose a character.</div><button type="button" class="btn-gold btn-xs" data-action="open-assign-combat">Assign Character</button></div>`}<div class="duel-hud-box ${state.turnPhase==='enemy'?'acting':''}"><div class="row-between" style="margin-bottom:4px;"><strong style="color:var(--text);font-size:12px;">${escapeHtml(mon.name)}</strong><span class="badge">Lv.${mon.level}</span></div><div class="res-label"><span>Enemy HP</span><span>${Math.max(0,Math.floor(state.monsterHp))}/${mon.hp}</span></div><div class="bar-wrap"><div class="fill-hp" style="width:${Math.max(0,(state.monsterHp/mon.hp)*100)}%"></div></div><div class="muted" style="margin-top:6px;">Reward: +${mon.gold}g • +${mon.xp.toLocaleString()} XP</div></div></div>
  </div>
  <div class="monster-dropdown"><button type="button" class="monster-dd-header" data-action="toggle-monster-dd"><div class="monster-dd-current"><span class="monster-dd-icon">${renderMonsterMiniSvg(mon)}</span><div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong style="color:var(--gold-bright);">${mon.name}</strong><span class="badge">Lv.${mon.level}</span><span class="badge idle">${currentTierLabel}</span></div><div class="muted" style="font-size:11px;">HP ${mon.hp.toLocaleString()} • +${mon.gold}g • +${mon.xp.toLocaleString()} XP ${hasIncompleteDailyQuest() ? '<span class="badge purple" style="margin-left:4px;">Locked: Daily Quest</span>' : ''}</div></div></div><span style="color:var(--gold-bright);font-size:14px;">${state.monsterDropdownOpen?'▲':'▼'}</span></button>${(!hasIncompleteDailyQuest() && getHighestAvailableMonsterForMember(getSelectedCombatMember()).id !== mon.id) ? `<div style="margin-top:4px;text-align:right;"><button type="button" class="btn-xs btn-gold" data-action="resume-auto-sync">Resume Auto-Sync → ${getHighestAvailableMonsterForMember(getSelectedCombatMember()).name}</button></div>` : ''}${state.monsterDropdownOpen?`<div class="monster-dd-panel">${MONSTER_TIERS.map(t=>`<div><div class="monster-tier-title">${t.label}</div><div class="monster-card-grid">${t.monsters.map(m=>{ const activeLv = getCombatLv(getSelectedCombatMember() || getActiveFighters()[0]); const unlocked = m.level===1 || activeLv>=m.level; return `<button type="button" class="monster-option-card ${m.id===mon.id?'active':''} ${unlocked?'':'locked'}" ${unlocked?'':'disabled'} data-select-monster="${m.id}"><span class="monster-dd-icon">${renderMonsterMiniSvg(m)}</span><div style="min-width:0;"><div style="font-weight:700;font-size:12px;color:var(--gold-bright);">${unlocked?'':'🔒 '}${m.name}</div><div class="muted" style="font-size:10px;">${unlocked?`Lv.${m.level} • HP ${m.hp.toLocaleString()}`:`Req. Cmb Lv. ${m.level}`}</div></div></button>`; }).join('')}</div></div>`).join('')}</div>`:''}</div>
@@ -5341,7 +5369,7 @@ function openBusinessModal(bizId) {
  const selected = fightersNow.length ? getSelectedCombatMember() : null;
  const mon = MONSTERS.find(x => x.id === state.monsterId) || MONSTERS[0];
  const leadId = fightersNow && fightersNow[0] ? fightersNow[0].id : '';
- const eqSig = fightersNow && fightersNow[0] && fightersNow[0].equipped ? Object.entries(fightersNow[0].equipped).sort().map(x=>x.join(':')).join(',') : '';
+ const eqSig = fightersNow && fightersNow[0] && fightersNow[0].equipped ? Object.entries(fightersNow[0].equipped).sort().map(x=>x.join(':')).join(',') : '' + ':' + (selected.trainDefensePrimary ? 'def' : 'wpn');
  const sig = (() => { const aq = state.activeDailyQuestId ? state.dailyQuests.find(q => q.id === state.activeDailyQuestId) : null; const aqKey = aq ? `${aq.id}:${aq.progress}/${aq.target}:${aq.claimed?1:0}` : ''; return `${selected ? selected.id : 'none'}|${mon.id}|${leadId}|${eqSig}|${state.afkRunning?1:0}|${state.turnPhase}|${state.gearOpen?1:0}|${state.combatSlotPicker||''}|${state.suppliesOpen?1:0}|${state.monsterDropdownOpen?1:0}|${state.outOfSupplies?1:0}|${aqKey}|${offlineHtml?1:0}`; })();
  if (existingCard && existingCard.dataset.combatSig === sig) {
  const existingBanner = host.querySelector('.offline-banner');
@@ -5638,6 +5666,15 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
  if (el.dataset.unequipSlot) { e.stopPropagation(); const m = getMember(el.dataset.memberId), slot = el.dataset.unequipSlot; if (m && m.equipped && m.equipped[slot]) { state.inventory.push(m.equipped[slot]); delete m.equipped[slot]; showToast(`Unequipped ${SLOT_LABELS[slot] || slot}.`); if (el.dataset.slotCtx==='roster') openMemberModal(m.id); else render(); } return; }
  if (el.dataset.rosterFilter) { state.rosterFilter = el.dataset.rosterFilter; document.querySelectorAll('.dropdown-menu.open').forEach(x=>x.classList.remove('open')); saveState(); render(); return; }
  if (el.dataset.rosterQuality) { state.rosterQualityFilter = el.dataset.rosterQuality; document.querySelectorAll('.dropdown-menu.open').forEach(x=>x.classList.remove('open')); saveState(); render(); return; }
+ if (el.dataset.toggleDefPrimary) {
+  const m = getMember(el.dataset.toggleDefPrimary);
+  if (m) {
+   m.trainDefensePrimary = !m.trainDefensePrimary;
+   saveState(); render();
+   const wLbl = getWeaponCombatSkillKey(m)==='magic'?'Mage':(getWeaponCombatSkillKey(m)==='ranged'?'Ranged':'Melee'); showToast(m.trainDefensePrimary ? `${m.name}: Defense primary (+25% ${wLbl} XP)` : `${m.name}: ${wLbl} primary`);
+  }
+  return;
+ }
  if (el.dataset.setRole) {
   e.stopPropagation();
   const m = getMember(el.dataset.memberId);
