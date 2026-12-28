@@ -2382,7 +2382,7 @@
  if (m.skillXp[sk] >= need && m.skills[sk] < MAX_SKILL_LV) { m.skillXp[sk] -= need; m.skills[sk] += 1; checkMilestones(m); }
  }
  }
- const guildDrip = totalXpAwarded * 0.06 * getShowcaseXpMult();
+ const guildDrip = totalXpAwarded * 0.025 * getShowcaseXpMult();
  if (guildDrip > 0) state.clanXp += guildDrip;
  }
 
@@ -3796,7 +3796,7 @@
  if (monDied) {
  const xpMult = (state.upgrades.bannerOwned ? 1.2 : 1.0) * ((state.leader && state.leader.focus==='combat') ? 1.10 : 1.0), gScale = 1 + (guildXpProgress(state.clanXp).lvl - 1) * 0.02;
  const goldGain = Math.floor(mon.gold * gScale * PROGRESSION_GOLD_MULT), xpGain = Math.floor(mon.xp * xpMult * PROGRESSION_XP_MULT);
- state.gold += goldGain; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + goldGain; state.stats.totalMonstersKilled = (state.stats.totalMonstersKilled||0) + 1; } state.clanXp += Math.floor(xpGain * 0.18 * getShowcaseXpMult());
+ state.gold += goldGain; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + goldGain; state.stats.totalMonstersKilled = (state.stats.totalMonstersKilled||0) + 1; } state.clanXp += Math.floor(xpGain * 0.07 * getShowcaseXpMult());
  fighters.forEach(ff => { ff.xp += Math.floor(xpGain / fighters.length); ff.currentEnergy = Math.min(getMemberMaxEn(ff), (ff.currentEnergy ?? getMemberMaxEn(ff)) + getMemberMaxEn(ff) * 0.35); ff.currentMagic = Math.min(getMemberMaxMp(ff), (ff.currentMagic ?? getMemberMaxMp(ff)) + getMemberMaxMp(ff) * 0.35); grantCombatAttackXp(ff, 28); });
  emitCombatFloat('hero', 'Resources restored!', 'is-restore');
  if (!state.sessionTelemetry) state.sessionTelemetry = { kills: 0, gold: 0, xp: 0, loot: 0, startedAt: Date.now() };
@@ -3912,7 +3912,7 @@
   const totalXp = actualKills * xpPerKill;
   state.gold += totalGold;
   combatGoldEarned += totalGold;
-  state.clanXp += Math.floor(totalXp * 0.18 * getShowcaseXpMult());
+  state.clanXp += Math.floor(totalXp * 0.07 * getShowcaseXpMult());
   fighters.forEach(ff => {
    ff.xp += Math.floor(totalXp / fighters.length);
    grantCombatAttackXp(ff, actualKills * 12, true);
@@ -4347,7 +4347,7 @@
     const xpGain = Math.floor(mon.xp * xpMult * PROGRESSION_XP_MULT);
     state.gold += goldGain;
     if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + goldGain; state.stats.totalMonstersKilled = (state.stats.totalMonstersKilled||0) + 1; }
-    state.clanXp += Math.floor(xpGain * 0.18 * getShowcaseXpMult());
+    state.clanXp += Math.floor(xpGain * 0.07 * getShowcaseXpMult());
     fighters.forEach(ff => { ff.xp += Math.floor(xpGain / fighters.length); grantCombatAttackXp(ff, 20, true); });
     if (!state.sessionTelemetry) state.sessionTelemetry = { kills: 0, gold: 0, xp: 0, loot: 0, startedAt: Date.now() };
     state.sessionTelemetry.kills += 1; state.sessionTelemetry.gold += goldGain; state.sessionTelemetry.xp += xpGain;
@@ -5341,10 +5341,12 @@ function openBusinessModal(bizId) {
  const diffAccordions = diffs.map(d => {
  const open = !!state.passiveDiffOpen[d];
  const activeStyle = state.passiveDiffStyle[d] || 'supply';
- const buckets = EXPANDED_PASSIVE_QUESTS[d] || { supply:[], scouting:[], trade:[], combat:[] };
- const totalInDiff = (buckets.supply||[]).length + (buckets.scouting||[]).length + (buckets.trade||[]).length + (buckets.combat||[]).length;
+ const baseBuckets = EXPANDED_PASSIVE_QUESTS[d] || { supply:[], scouting:[], trade:[], combat:[] };
+ const bossBuckets = (SPECIAL_BOSS_QUESTS[d] && SPECIAL_BOSS_QUESTS[d].special) || [];
+ const buckets = Object.assign({}, baseBuckets, { special: bossBuckets });
+ const totalInDiff = (buckets.supply||[]).length + (buckets.scouting||[]).length + (buckets.trade||[]).length + (buckets.combat||[]).length + bossBuckets.length;
  const items = buckets[activeStyle] || [];
- return `<div class="card"><button type="button" class="accordion-header" data-acc="passiveDiffOpen" data-key="${d}"><span>${open?'▼':'▶'} ${d} Quests</span><span class="accordion-badge">${totalInDiff}</span></button>${open?`<div class="accordion-body"><div class="sub-tabs">${[['supply','Supply Runs'],['scouting','Scouting'],['trade','Trade'],['combat','Mercenary']].map(([k,l])=>`<button type="button" class="sub-tab-btn ${activeStyle===k?'active':''}" data-pdiff-style="${d}" data-pstyle="${k}">${l} (${(buckets[k]||[]).length})</button>`).join('')}</div><div class="grid-2">${items.map(q=>{ const elig = questReady.filter(m => getRepLv(m) >= (q.reqLvl||1)); const ok = state.passiveRuns.length < maxPassive && elig.length >= q.reqMembers; return `<div class="item-card clickable" data-open-quest-kind="passive" data-open-quest-id="${q.id}"><div class="row-between"><strong>${q.name}</strong><span class="badge">${q.diff}</span></div><span class="muted">${q.desc}</span><div class="muted" style="font-size:11px;">${activeStyle==='special'?'Req Rep':'Req Quest'} Lv.${q.reqLvl||1} • Party ${q.reqMembers} • ${formatDuration(q.durSec)}</div><div style="font-size:11px;color:var(--gold-bright);">Est. Reward: +${Math.floor(q.baseGold*gScale*0.85)}g • +${Math.floor(q.baseXp*gScale*0.75)} Quest XP • +${Math.floor(q.baseXp*gScale*0.75*0.10)} Guild XP (${(Math.floor(q.baseGold*gScale*0.85)/Math.max(1,q.durSec/60)).toFixed(1)}g/m)</div><button class="btn-gold btn-sm" ${ok?'':'disabled'} data-start-passive="${q.id}">${ok?'Dispatch':'Need Quest Member'}</button></div>`; }).join('')}</div></div>`:''}</div>`;
+ return `<div class="card"><button type="button" class="accordion-header" data-acc="passiveDiffOpen" data-key="${d}"><span>${open?'▼':'▶'} ${d} Quests</span><span class="accordion-badge">${totalInDiff}</span></button>${open?`<div class="accordion-body"><div class="sub-tabs">${[['supply','Supply Runs'],['scouting','Scouting'],['trade','Trade'],['combat','Mercenary'],['special','Special Boss']].map(([k,l])=>`<button type="button" class="sub-tab-btn ${activeStyle===k?'active':''}" data-pdiff-style="${d}" data-pstyle="${k}">${l} (${(buckets[k]||[]).length})</button>`).join('')}</div><div class="grid-2">${items.map(q=>{ const elig = questReady.filter(m => getQuestReqMetricLv(m, activeStyle) >= (q.reqLvl||1)); const ok = state.passiveRuns.length < maxPassive && elig.length >= q.reqMembers; return `<div class="item-card clickable" data-open-quest-kind="passive" data-open-quest-id="${q.id}"><div class="row-between"><strong>${q.name}</strong><span class="badge">${q.diff}</span></div><span class="muted">${q.desc}</span><div class="muted" style="font-size:11px;">${activeStyle==='special'?'Req Rep':'Req Quest'} Lv.${q.reqLvl||1} • Party ${q.reqMembers} • ${formatDuration(q.durSec)}</div><div style="font-size:11px;color:var(--gold-bright);">Est. Reward: +${Math.floor(q.baseGold*gScale*0.85)}g • +${Math.floor(q.baseXp*gScale*0.75)} Quest XP • +${Math.floor(q.baseXp*gScale*0.75*0.10)} Guild XP (${(Math.floor(q.baseGold*gScale*0.85)/Math.max(1,q.durSec/60)).toFixed(1)}g/m)</div><button class="btn-gold btn-sm" ${ok?'':'disabled'} data-start-passive="${q.id}">${ok?'Dispatch':'Need Quest Member'}</button></div>`; }).join('')}</div></div>`:''}</div>`;
  }).join('');
  const passiveHtml = `${ongoingHtml}${diffAccordions}`;
  ensureStoryState(); const storyReady = STORY_QUESTS.filter(q=>!state.storyClaimed[q.id]&&(state.storyProgress[q.id]||0)>=q.target).length; const dailyReady = Array.isArray(state.dailyQuests) && state.dailyQuests.some(q=>!q.claimed&&q.progress>=q.target); const passiveReady = Array.isArray(state.passiveRuns) && state.passiveRuns.some(r=>now>=r.endsAt); return `<div class="sub-tabs"><button type="button" class="sub-tab-btn ${state.questSubTab==='story'?'active':''}" data-quest-subtab="story">Story Quests${storyReady?'<span class="sub-tab-dot"></span>':''}</button><button type="button" class="sub-tab-btn ${state.questSubTab==='active'?'active':''}" data-quest-subtab="active">Daily Quests${dailyReady?'<span class="sub-tab-dot"></span>':''}</button><button type="button" class="sub-tab-btn ${state.questSubTab==='passive'?'active':''}" data-quest-subtab="passive">Guild Quests (${state.passiveRuns.length}/${maxPassive})${passiveReady?'<span class="sub-tab-dot"></span>':''}</button></div>${state.questSubTab==='story'?renderStoryQuests():(state.questSubTab==='active'?activeHtml:passiveHtml)}`;
@@ -5719,7 +5721,7 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
  if (el.dataset.questSubtab) { state.questSubTab = el.dataset.questSubtab; render(); return; }
  if (el.dataset.jumpTab) { state.activeTab = el.dataset.jumpTab; render(); return; }
  if (el.dataset.openQuestId && el.dataset.openQuestKind && !e.target.closest('button')) { openQuestDetailModal(el.dataset.openQuestKind, el.dataset.openQuestId); return; }
- if (el.dataset.claimStory) { ensureStoryState(); const q = STORY_QUESTS.find(x=>x.id===el.dataset.claimStory); if (q && !state.storyClaimed[q.id] && (state.storyProgress[q.id]||0)>=q.target) { state.storyClaimed[q.id]=true; state.gold+=q.rewardGold; state.clanXp+=q.rewardXp; showToast(`Claimed ${q.title}: +${q.rewardGold}g!`); render(); } return; }
+ if (el.dataset.claimStory) { ensureStoryState(); const q = STORY_QUESTS.find(x=>x.id===el.dataset.claimStory); if (q && !state.storyClaimed[q.id] && (state.storyProgress[q.id]||0)>=q.target) { state.storyClaimed[q.id]=true; state.gold+=q.rewardGold; state.clanXp+=Math.floor(q.rewardXp*0.45); showToast(`Claimed ${q.title}: +${q.rewardGold}g!`); render(); } return; }
  if (el.dataset.crestShape) { state.crest.shape = el.dataset.crestShape; saveState(); renderHeader(); openCrestModal(); return; }
  if (el.dataset.crestBg) { state.crest.bg = el.dataset.crestBg; saveState(); renderHeader(); openCrestModal(); return; }
  if (el.dataset.crestTrim) { state.crest.trim = el.dataset.crestTrim; saveState(); renderHeader(); openCrestModal(); return; }
@@ -5775,10 +5777,10 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
 }
  if (el.dataset.acceptDaily) { if (state.activeDailyQuestId) { showToast('Finish or abandon your active daily quest first.'); return; } state.activeDailyQuestId = el.dataset.acceptDaily; const qObj = state.dailyQuests.find(x => x.id === state.activeDailyQuestId); saveState(); render(); showToast(qObj ? `Active quest: ${qObj.title || qObj.monsterName}` : 'Daily quest accepted!'); return; }
  if (el.dataset.action === 'abandon-daily') { state.activeDailyQuestId = null; saveState(); render(); showToast('Active daily quest abandoned.'); return; }
- if (el.dataset.claimDaily) { const aq = state.dailyQuests.find(q => q.id === el.dataset.claimDaily); if (aq && !aq.claimed && aq.progress >= aq.target) { aq.claimed = true; state.activeDailyQuestId = null; state.gold += aq.rewardGold; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + aq.rewardGold; state.stats.totalQuestsCompleted = (state.stats.totalQuestsCompleted||0) + 1; } state.clanXp += aq.rewardXp; render(); } return; }
+ if (el.dataset.claimDaily) { const aq = state.dailyQuests.find(q => q.id === el.dataset.claimDaily); if (aq && !aq.claimed && aq.progress >= aq.target) { aq.claimed = true; state.activeDailyQuestId = null; state.gold += aq.rewardGold; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + aq.rewardGold; state.stats.totalQuestsCompleted = (state.stats.totalQuestsCompleted||0) + 1; } state.clanXp += Math.floor(aq.rewardXp * 0.45 * getShowcaseXpMult()); render(); } return; }
  if (el.dataset.action === 'claim-daily-bonus') { if (!state.dailyBonusClaimed && state.dailyQuests.every(q => q.claimed)) { const gScale = guildLevelScale(guildXpProgress(state.clanXp).lvl); state.dailyBonusClaimed = true; state.gold += Math.floor(350*gScale); state.clanXp += Math.floor(600*gScale); render(); } return; }
  if (el.dataset.startPassive) { const found = findPassiveQuestDef(el.dataset.startPassive); if (!found) return; const q = found.quest, busyIds = new Set(state.passiveRuns.flatMap(r => r.memberIds || [])), elig = state.members.filter(m => m.role==='quest' && !m.injured && !busyIds.has(m.id) && getRepLv(m)>=(q.reqLvl||1)).slice(0,q.reqMembers); if (elig.length<q.reqMembers || state.passiveRuns.length>=getMaxPassiveSlots()) return; const gScale = guildLevelScale(guildXpProgress(state.clanXp).lvl), now = Date.now(); state.passiveRuns.push({ runId:'pr_'+now, questId:q.id, cat:found.cat, name:q.name, memberIds:elig.map(m=>m.id), startedAt:now, endsAt:now+Math.max(15, Math.floor(q.durSec*(1-Math.min(0.45, elig.reduce((a,m)=>a+getAffinityReduction(m)+(m.skills.questing||1)*0.002,0)/Math.max(1,elig.length)))))*1000, rewardGold:Math.floor(q.baseGold*gScale*0.85), rewardXp:Math.floor(q.baseXp*gScale*0.75) }); advanceStoryQuest('sq_6', 1); render(); return; }
- if (el.dataset.claimPassive) { const idx = state.passiveRuns.findIndex(r => r.runId === el.dataset.claimPassive); if (idx>=0 && Date.now()>=state.passiveRuns[idx].endsAt) { const run = state.passiveRuns[idx]; const pDef = findPassiveQuestDef(run.questId); state.gold += run.rewardGold; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + run.rewardGold; state.stats.totalQuestsCompleted = (state.stats.totalQuestsCompleted||0) + 1; } const clanGain = Math.floor(run.rewardXp * 0.10 * getShowcaseXpMult()); state.clanXp += clanGain; awardQuestProg(run.memberIds, pDef ? pDef.quest.diff : 'Medium', run.rewardXp, run.cat || (pDef ? pDef.cat : 'supply')); advanceDailyQuestProgress(null, null, false, Object.assign({}, run, { cat: run.cat || (pDef ? pDef.cat : 'supply') }));
+ if (el.dataset.claimPassive) { const idx = state.passiveRuns.findIndex(r => r.runId === el.dataset.claimPassive); if (idx>=0 && Date.now()>=state.passiveRuns[idx].endsAt) { const run = state.passiveRuns[idx]; const pDef = findPassiveQuestDef(run.questId); state.gold += run.rewardGold; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + run.rewardGold; state.stats.totalQuestsCompleted = (state.stats.totalQuestsCompleted||0) + 1; } const clanGain = Math.floor(run.rewardXp * 0.06 * getShowcaseXpMult()); state.clanXp += clanGain; awardQuestProg(run.memberIds, pDef ? pDef.quest.diff : 'Medium', run.rewardXp, run.cat || (pDef ? pDef.cat : 'supply')); advanceDailyQuestProgress(null, null, false, Object.assign({}, run, { cat: run.cat || (pDef ? pDef.cat : 'supply') }));
  showToast(`Claimed ${run.name}: +${run.rewardGold}g, +${run.rewardXp} Quest XP, +${clanGain} Guild XP`); state.passiveRuns.splice(idx,1); render(); } return; }
  if (el.dataset.autoEquip) { e.stopPropagation(); const m = getMember(el.dataset.autoEquip); if (m) { const cnt = autoEquipMember(m); showToast(cnt ? `Equipped ${cnt} upgrade(s) on ${m.name}.` : `No better gear unlocked for ${m.name}.`); if (el.dataset.slotCtx==='roster') openMemberModal(m.id); else render(); } return; }
  if (el.dataset.pickSlot) { e.stopPropagation(); const ctx=el.dataset.slotCtx, slot=el.dataset.pickSlot; if (ctx==='combat') state.combatSlotPicker = state.combatSlotPicker===slot?null:slot; else state.rosterSlotPicker = state.rosterSlotPicker===slot?null:slot; if (ctx==='roster') openMemberModal(el.dataset.memberId); else render(); return; }
@@ -6042,7 +6044,7 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
   if (!state.dailyQuests.every(q => q.claimed)) return;
   const gScale = guildLevelScale(guildXpProgress(state.clanXp).lvl);
   const bGold = Math.floor(350 * gScale);
-  const bXp = Math.floor(600 * gScale * getShowcaseXpMult());
+  const bXp = Math.floor(260 * gScale * getShowcaseXpMult());
   state.dailyBonusClaimed = true;
   state.gold += bGold;
   state.clanXp += bXp;
@@ -6110,7 +6112,7 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
   if (Date.now() < run.endsAt) { showToast('Quest is still in progress.'); return; }
   state.passiveRuns.splice(idx, 1);
   state.gold += run.rewardGold;
-  const xpGain = Math.floor(run.rewardXp * getShowcaseXpMult());
+  const xpGain = Math.floor(run.rewardXp * 0.50 * getShowcaseXpMult());
   state.clanXp += xpGain;
   if (state.stats) {
    state.stats.totalGoldEarned = (state.stats.totalGoldEarned || 0) + run.rewardGold;
