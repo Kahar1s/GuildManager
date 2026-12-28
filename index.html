@@ -511,6 +511,10 @@
  .badge.injured { background: rgba(217, 67, 54, 0.22); border-color: var(--red); color: #ff9c94; }
  .badge.cd-pill { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
  .badge.done { background: rgba(56, 161, 105, 0.22); border-color: var(--green); color: #9ae6b4; }
+ .badge.tier-commoner { color: var(--muted); border-color: var(--border-subtle); background: var(--bg-deep); }
+ .badge.tier-apprentice { background: rgba(56, 161, 105, 0.22); border-color: #48bb78; color: #9ae6b4; }
+ .badge.tier-master { background: rgba(217, 67, 54, 0.22); border-color: #f87171; color: #fca5a5; }
+ .badge.tier-grandmaster { background: rgba(126, 58, 242, 0.28); border-color: #a78bfa; color: #e9d5ff; }
 
  /* Sub-tabs */
  .sub-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -2011,7 +2015,7 @@
  function formatDuration(sec) { const s = Math.max(0, Math.floor(sec)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60; return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`; }
  const DEFAULT_STATE = {
  guildName: 'Ironhearth', editingGuildName: false,
- crest: { shape: 'heater', bg: '#5b2d8e', trim: '#c9a44c', icon: 'sword' },
+ crest: { shape: 'heater', bg: '#5b2d8e', trim: '#c9a44c', icon: 'sword', iconColor: '#e5c675' },
  settings: { volume: 60, sfxEnabled: true, musicEnabled: true, musicVolume: 25, floatingNumbers: true, restockNotify: true },
  upgrades: { autoRestockOwned: false, treasuryRank: 0, bannerOwned: false, trainingOwned: false, autoVaultOwned: false },
  activeTab: 'combat', gold: 0, clanXp: 0, vault: 0,
@@ -2026,8 +2030,8 @@
  inventory: ['iron_blade', 'cloth_robes', 'march_boots'],
  treasures: [{ id: 't_goblin_idol', name: 'Gilded Goblin Idol', value: 36 }],
  members: [
- { id: 'm1', name: 'Bram Ironfoot', gender: 'male', skinTone: 'warm', hairColor: 'chestnut', role: 'combat', assignedBusiness: null, spec: 'Melee', specialty: 'Craft', synergy: 'Melee / Craft', xp: 0, skills: { melee: 5, ranged: 2, magic: 1, defense: 4 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, hp: 135, energy: 100, magic: 65, currentHp: 135, currentEnergy: 100, currentMagic: 65, melee: 5, ranged: 2, atk: 12, def: 4, mag: 1, hospitality: 4, craft: 11, logistics: 5, finance: 4, bizBoost: 0.08, equipped: { mainHand: 'melee_tier0_mainHand' }, injured: false },
- { id: 'm2', name: 'Sera Frostveil', gender: 'female', skinTone: 'ivory', hairColor: 'silver', role: 'idle', assignedBusiness: null, spec: 'Magic', specialty: 'Finance', synergy: 'Magic / Finance', xp: 0, skills: { melee: 1, ranged: 2, magic: 1, defense: 1 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, hp: 95, energy: 90, magic: 120, currentHp: 95, currentEnergy: 90, currentMagic: 120, melee: 1, ranged: 2, atk: 8, def: 1, mag: 1, hospitality: 6, craft: 5, logistics: 8, finance: 13, bizBoost: 0.12, equipped: { mainHand: 'magic_tier0_mainHand' }, injured: false }
+ { id: 'm1', name: 'Bram Ironfoot', gender: 'male', skinTone: 'warm', hairColor: 'chestnut', role: 'combat', assignedBusiness: null, spec: 'Melee', specialty: 'Craft', synergy: 'Melee / Craft', xp: 0, skills: { melee: 3, ranged: 3, magic: 3, defense: 3 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, hp: 135, energy: 100, magic: 65, currentHp: 135, currentEnergy: 100, currentMagic: 65, melee: 3, ranged: 3, atk: 12, def: 3, mag: 3, hospitality: 4, craft: 11, logistics: 5, finance: 4, bizBoost: 0.08, equipped: { mainHand: 'melee_tier0_mainHand' }, injured: false },
+ { id: 'm2', name: 'Sera Frostveil', gender: 'female', skinTone: 'ivory', hairColor: 'silver', role: 'idle', assignedBusiness: null, spec: 'Magic', specialty: 'Finance', synergy: 'Magic / Finance', xp: 0, skills: { melee: 3, ranged: 3, magic: 3, defense: 3 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, hp: 95, energy: 90, magic: 120, currentHp: 95, currentEnergy: 90, currentMagic: 120, melee: 3, ranged: 3, atk: 8, def: 3, mag: 3, hospitality: 6, craft: 5, logistics: 8, finance: 13, bizBoost: 0.12, equipped: { mainHand: 'magic_tier0_mainHand' }, injured: false }
  ],
  recruitPool: [], recruitReadyAt: 0, rosterOpen: { members: true, recruits: true }, stockFilter: 'all', stockFavorites: ['IRON', 'GLDV'], questSubTab: 'active', dailyDate: '', dailyQuests: [], activeDailyQuestId: null, dailyBonusClaimed: false, passiveQuestOpen: { supply: true, scouting: false, trade: false }, passivePoolResetAt: 0, passivePool: null, passiveRuns: [],
  businesses: { tavern: 0, smithy: 0, mill: 0, caravan: 0, apothecary: 0, stables: 0, tailory: 0, mint: 0, dockyard: 0, auction: 0, citadel_foundry: 0, sovereign_exchange: 0 },
@@ -2057,7 +2061,7 @@
  const parsed = JSON.parse(raw);
  const merged = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
  merged.editingGuildName = false;
- merged.crest = Object.assign({}, DEFAULT_STATE.crest, parsed.crest || {});
+ merged.crest = Object.assign({}, DEFAULT_STATE.crest, parsed.crest || {}); if (!merged.crest.iconColor) merged.crest.iconColor = merged.crest.trim || '#e5c675';
  merged.settings = Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {});
  merged.upgrades = Object.assign({}, DEFAULT_STATE.upgrades, parsed.upgrades || {});
  merged.autoBuyMinGold = Number.isFinite(Number(parsed.autoBuyMinGold)) ? Math.max(0, Number(parsed.autoBuyMinGold)) : 500;
@@ -2150,6 +2154,13 @@
  'Glenmore','Hammerfall','Hawthorne','Icebound','Ironclad','Kettleblack','Larkspur','Moonshadow','Northwind','Oakridge','Pebble','Rime','Riverbend','Rockhart','Shieldmaiden','Skylark','Tidecaller','Timberfell','Winterbourne','Woodward'
  ];
 
+ function getMemberAffinities(m) {
+ const base = Array.isArray(m && m.affinities) ? m.affinities.slice() : [];
+ const auto = [];
+ if (m && m.spec) auto.push(getSpecSkillKey(m.spec));
+ if (m && m.specialty) auto.push(String(m.specialty).toLowerCase());
+ return Array.from(new Set(auto.concat(base).filter(Boolean)));
+ }
  function ensureProg(m) {
  ensureMemberSkills(m);
  if (typeof m.questPoints !== 'number') m.questPoints = 0;
@@ -2158,6 +2169,8 @@
  if (typeof m.enhancePoints !== 'number') m.enhancePoints = 0;
  if (!m.qualityTier) m.qualityTier = 'commoner';
  if (!Array.isArray(m.affinities)) m.affinities = [];
+ const autoAff = getMemberAffinities(m);
+ for (const k of autoAff) if (!m.affinities.includes(k)) m.affinities.push(k);
  if (!Array.isArray(m.maxedSkillsAwarded)) m.maxedSkillsAwarded = [];
  if (!m.rep99Awarded) m.rep99Awarded = false;
  for (const k of ALL_SKILLS) {
@@ -2212,6 +2225,20 @@
  function getTierIdx(id) {
  const i = QUALITY_TIERS.findIndex(t=>t.id===id);
  return i >= 0 ? i : 0;
+ }
+ function getQualityTierBadgeClass(tier) {
+ const t = (tier || 'commoner').toLowerCase();
+ if (t === 'apprentice') return 'tier-apprentice';
+ if (t === 'master') return 'tier-master';
+ if (t === 'grandmaster') return 'tier-grandmaster';
+ return 'tier-commoner';
+ }
+ function getQualityTierColor(tier) {
+ const t = (tier || 'commoner').toLowerCase();
+ if (t === 'apprentice') return '#68d391';
+ if (t === 'master') return '#fc8181';
+ if (t === 'grandmaster') return '#d6bcfa';
+ return 'var(--muted)';
  }
  function getAffinityReduction(m) {
  ensureProg(m);
@@ -3506,17 +3533,27 @@
  }
  function renderCrestSvg(crest, size) {
  const c = crest || state.crest, s = size || 50;
+ const ic = c.iconColor || c.trim || '#e5c675';
  let shape = `<path d="M20 12 H80 V48 C80 71 66 86 50 93 C34 86 20 71 20 48 Z" fill="${c.bg}" stroke="${c.trim}" stroke-width="5.5" stroke-linejoin="round"/>`;
  if (c.shape === 'kite') shape = `<path d="M50 8 L82 22 L74 62 L50 94 L26 62 L18 22 Z" fill="${c.bg}" stroke="${c.trim}" stroke-width="5.5" stroke-linejoin="round"/>`;
  else if (c.shape === 'round') shape = `<circle cx="50" cy="50" r="41" fill="${c.bg}" stroke="${c.trim}" stroke-width="5.5"/>`;
  else if (c.shape === 'banner') shape = `<path d="M20 10 H80 V88 L50 72 L20 88 Z" fill="${c.bg}" stroke="${c.trim}" stroke-width="5.5" stroke-linejoin="round"/>`;
- let icon = `<g stroke="${c.trim}" stroke-width="4.5" fill="none" stroke-linecap="round"><path d="M50 24 V66"/><path d="M44 31 L50 22 L56 31"/><path d="M36 52 H64"/></g>`;
- if (c.icon === 'crown') icon = `<path d="M28 64 L30 38 L42 50 L50 30 L58 50 L70 38 L72 64 Z" fill="${c.trim}" stroke="#1b1410" stroke-width="2"/>`;
- else if (c.icon === 'anvil') icon = `<path d="M26 44 H74 L67 54 H57 L61 65 H69 V72 H31 V65 H39 L43 54 H33 Z" fill="${c.trim}" stroke="#1b1410" stroke-width="2"/>`;
- else if (c.icon === 'dragon') icon = `<path d="M32 69 C25 52 35 33 54 27 C52 37 62 39 71 33 C65 44 58 49 63 58 C55 58 48 54 44 62 C52 62 56 67 50 73 Z" fill="${c.trim}" stroke="#1b1410" stroke-width="2"/>`;
- else if (c.icon === 'shield') icon = `<path d="M50 27 L69 35 V51 C69 63 60 71 50 75 C40 71 31 63 31 51 V35 Z" fill="${c.trim}" stroke="#1b1410" stroke-width="2"/>`;
- else if (c.icon === 'star') icon = `<polygon points="50,24 56,42 75,42 60,53 66,71 50,60 34,71 40,53 25,42 44,42" fill="${c.trim}" stroke="#1b1410" stroke-width="2"/>`;
- else if (c.icon === 'tree') icon = `<rect x="46" y="54" width="8" height="19" fill="${c.trim}"/><circle cx="50" cy="40" r="15" fill="${c.trim}"/><circle cx="38" cy="46" r="9" fill="${c.trim}"/><circle cx="62" cy="46" r="9" fill="${c.trim}"/>`;
+ else if (c.shape === 'diamond') shape = `<polygon points="50,8 90,50 50,92 10,50" fill="${c.bg}" stroke="${c.trim}" stroke-width="5.5" stroke-linejoin="round"/>`;
+ else if (c.shape === 'hexagon') shape = `<polygon points="50,9 86,29 86,71 50,91 14,71 14,29" fill="${c.bg}" stroke="${c.trim}" stroke-width="5.5" stroke-linejoin="round"/>`;
+ else if (c.shape === 'oval') shape = `<ellipse cx="50" cy="50" rx="34" ry="42" fill="${c.bg}" stroke="${c.trim}" stroke-width="5.5"/>`;
+ let icon = `<g stroke="${ic}" stroke-width="4.5" fill="none" stroke-linecap="round"><path d="M50 24 V66"/><path d="M44 31 L50 22 L56 31"/><path d="M36 52 H64"/></g>`;
+ if (c.icon === 'crown') icon = `<path d="M28 64 L30 38 L42 50 L50 30 L58 50 L70 38 L72 64 Z" fill="${ic}" stroke="#1b1410" stroke-width="2"/>`;
+ else if (c.icon === 'anvil') icon = `<path d="M26 44 H74 L67 54 H57 L61 65 H69 V72 H31 V65 H39 L43 54 H33 Z" fill="${ic}" stroke="#1b1410" stroke-width="2"/>`;
+ else if (c.icon === 'dragon') icon = `<path d="M32 69 C25 52 35 33 54 27 C52 37 62 39 71 33 C65 44 58 49 63 58 C55 58 48 54 44 62 C52 62 56 67 50 73 Z" fill="${ic}" stroke="#1b1410" stroke-width="2"/>`;
+ else if (c.icon === 'shield') icon = `<path d="M50 27 L69 35 V51 C69 63 60 71 50 75 C40 71 31 63 31 51 V35 Z" fill="${ic}" stroke="#1b1410" stroke-width="2"/>`;
+ else if (c.icon === 'star') icon = `<polygon points="50,24 56,42 75,42 60,53 66,71 50,60 34,71 40,53 25,42 44,42" fill="${ic}" stroke="#1b1410" stroke-width="2"/>`;
+ else if (c.icon === 'tree') icon = `<rect x="46" y="54" width="8" height="19" fill="${ic}"/><circle cx="50" cy="40" r="15" fill="${ic}"/><circle cx="38" cy="46" r="9" fill="${ic}"/><circle cx="62" cy="46" r="9" fill="${ic}"/>`;
+ else if (c.icon === 'flame') icon = `<path d="M50 20 C62 34 71 46 68 61 C66 70 59 76 50 76 C40 76 32 69 32 58 C32 48 39 41 42 35 C45 41 44 46 47 47 C45 37 47 28 50 20 Z" fill="${ic}" stroke="#1b1410" stroke-width="2" stroke-linejoin="round"/>`;
+ else if (c.icon === 'bolt') icon = `<polygon points="58,20 32,54 49,54 41,80 69,46 52,46" fill="${ic}" stroke="#1b1410" stroke-width="2" stroke-linejoin="round"/>`;
+ else if (c.icon === 'skull') icon = `<path d="M50 23 C35 23 28 33 28 46 C28 54 33 59 38 62 L38 73 H62 L62 62 C67 59 72 54 72 46 C72 33 65 23 50 23 Z" fill="${ic}" stroke="#1b1410" stroke-width="2"/><circle cx="42" cy="47" r="4.5" fill="#1b1410"/><circle cx="58" cy="47" r="4.5" fill="#1b1410"/><path d="M45 66 V73 M50 66 V73 M55 66 V73" stroke="#1b1410" stroke-width="2.2"/>`;
+ else if (c.icon === 'chalice') icon = `<path d="M32 25 H68 L62 48 C60 55 55 58 53 59 V69 H64 V75 H36 V69 H47 V59 C45 58 40 55 38 48 Z" fill="${ic}" stroke="#1b1410" stroke-width="2" stroke-linejoin="round"/>`;
+ else if (c.icon === 'compass') icon = `<circle cx="50" cy="50" r="24" fill="none" stroke="${ic}" stroke-width="4"/><polygon points="50,28 56,50 50,72 44,50" fill="${ic}" stroke="#1b1410" stroke-width="1.5"/><circle cx="50" cy="50" r="3.5" fill="#1b1410"/>`;
+ else if (c.icon === 'axe') icon = `<path d="M47 22 H53 V77 H47 Z" fill="${ic}" stroke="#1b1410" stroke-width="1.8"/><path d="M52 28 C66 25 76 32 76 44 C76 56 66 63 52 60 Z" fill="${ic}" stroke="#1b1410" stroke-width="2" stroke-linejoin="round"/>`;
  return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-label="Guild Crest">${shape}${icon}</svg>`;
  }
  function inferGenderFromName(name) {
@@ -3896,18 +3933,75 @@
  function closeModal() { resetConfirmArmed = false; openMemberModalId = null; openSkillModalKey = null; openAssignBizModalId = null; assignBizReturnToMember = false; document.getElementById('modalOverlay').classList.remove('open'); }
  function openCrestModal() {
  const c = state.crest;
- const shapes = [{ id: 'heater', label: 'Heater Shield' }, { id: 'kite', label: 'Kite Shield' }, { id: 'round', label: 'Round Shield' }, { id: 'banner', label: 'Swallowtail Banner' }];
- const bgs = [{ hex: '#5b2d8e', label: 'Royal Purple' }, { hex: '#8b1e1e', label: 'Crimson' }, { hex: '#22543d', label: 'Forest Green' }, { hex: '#1e3a5f', label: 'Navy Blue' }, { hex: '#2d3748', label: 'Charcoal' }, { hex: '#6b4226', label: 'Saddle Brown' }, { hex: '#5e1a2c', label: 'Deep Burgundy' }];
- const trims = [{ hex: '#c9a44c', label: 'Antique Gold' }, { hex: '#e5c675', label: 'Bright Gold' }, { hex: '#cbd5e0', label: 'Silver' }, { hex: '#b87333', label: 'Bronze' }, { hex: '#f0e4cc', label: 'Ivory' }];
- const icons = [{ id: 'sword', label: 'Sword' }, { id: 'crown', label: 'Crown' }, { id: 'anvil', label: 'Anvil' }, { id: 'dragon', label: 'Dragon' }, { id: 'shield', label: 'Shield' }, { id: 'star', label: 'Star' }, { id: 'tree', label: 'Oak Tree' }];
+ const icColor = c.iconColor || c.trim || '#e5c675';
+ const shapes = [
+  { id: 'heater', label: 'Heater Shield' },
+  { id: 'kite', label: 'Kite Shield' },
+  { id: 'round', label: 'Round Shield' },
+  { id: 'banner', label: 'Swallowtail Banner' },
+  { id: 'diamond', label: 'Diamond' },
+  { id: 'hexagon', label: 'Hexagon' },
+  { id: 'oval', label: 'Oval Cartouche' }
+ ];
+ const bgs = [
+  { hex: '#5b2d8e', label: 'Royal Purple' },
+  { hex: '#8b1e1e', label: 'Crimson' },
+  { hex: '#22543d', label: 'Forest Green' },
+  { hex: '#1e3a5f', label: 'Navy Blue' },
+  { hex: '#2d3748', label: 'Charcoal' },
+  { hex: '#6b4226', label: 'Saddle Brown' },
+  { hex: '#5e1a2c', label: 'Deep Burgundy' },
+  { hex: '#164e63', label: 'Deep Teal' },
+  { hex: '#141318', label: 'Obsidian' },
+  { hex: '#3f3f46', label: 'Iron Slate' }
+ ];
+ const trims = [
+  { hex: '#c9a44c', label: 'Antique Gold' },
+  { hex: '#e5c675', label: 'Bright Gold' },
+  { hex: '#cbd5e0', label: 'Silver' },
+  { hex: '#b87333', label: 'Bronze' },
+  { hex: '#f0e4cc', label: 'Ivory' },
+  { hex: '#38bdf8', label: 'Frost Blue' },
+  { hex: '#f472b6', label: 'Rose Gold' }
+ ];
+ const iconColors = [
+  { hex: '#e5c675', label: 'Bright Gold' },
+  { hex: '#c9a44c', label: 'Antique Gold' },
+  { hex: '#f8fafc', label: 'White' },
+  { hex: '#cbd5e0', label: 'Silver' },
+  { hex: '#ef4444', label: 'Crimson' },
+  { hex: '#f97316', label: 'Ember Orange' },
+  { hex: '#34d399', label: 'Emerald' },
+  { hex: '#38bdf8', label: 'Sky Blue' },
+  { hex: '#c084fc', label: 'Amethyst' },
+  { hex: '#1b1410', label: 'Shadow Ink' }
+ ];
+ const icons = [
+  { id: 'sword', label: 'Sword' },
+  { id: 'crown', label: 'Crown' },
+  { id: 'anvil', label: 'Anvil' },
+  { id: 'dragon', label: 'Dragon' },
+  { id: 'shield', label: 'Shield' },
+  { id: 'star', label: 'Star' },
+  { id: 'tree', label: 'Oak Tree' },
+  { id: 'flame', label: 'Flame' },
+  { id: 'bolt', label: 'Lightning' },
+  { id: 'skull', label: 'Skull' },
+  { id: 'chalice', label: 'Chalice' },
+  { id: 'compass', label: 'Compass' },
+  { id: 'axe', label: 'Battleaxe' }
+ ];
  document.getElementById('modalBody').innerHTML = `
  <div class="row-between" style="margin-bottom:10px;"><h2 style="color:var(--gold-bright);">Guild Crest Editor</h2><button type="button" data-action="close-modal">Close</button></div>
- <div style="text-align:center;margin-bottom:10px;">${renderCrestSvg(c, 92)}</div>
+ <div style="text-align:center;margin-bottom:10px;">${renderCrestSvg(c, 96)}</div>
  <div class="settings-section"><h3>Shape</h3><div class="btn-row">${shapes.map(s => `<button type="button" class="btn-sm ${c.shape===s.id?'btn-gold':''}" data-crest-shape="${s.id}">${s.label}</button>`).join('')}</div></div>
  <div class="settings-section"><h3>Background Color</h3><div class="swatch-row">${bgs.map(b => `<button type="button" class="swatch ${c.bg===b.hex?'active':''}" style="background:${b.hex}" title="${b.label}" data-crest-bg="${b.hex}"></button>`).join('')}</div></div>
  <div class="settings-section"><h3>Trim Color</h3><div class="swatch-row">${trims.map(t => `<button type="button" class="swatch ${c.trim===t.hex?'active':''}" style="background:${t.hex}" title="${t.label}" data-crest-trim="${t.hex}"></button>`).join('')}</div></div>
+ <div class="settings-section"><h3>Icon Color</h3><div class="settings-row"><div class="swatch-row">${iconColors.map(ic => `<button type="button" class="swatch ${icColor.toLowerCase()===ic.hex.toLowerCase()?'active':''}" style="background:${ic.hex}" title="${ic.label}" data-crest-icon-color="${ic.hex}"></button>`).join('')}</div><label style="display:inline-flex;align-items:center;gap:6px;" class="muted">Custom <input type="color" id="crestIconColorPicker" value="${/^#[0-9a-fA-F]{6}$/.test(icColor)?icColor:'#e5c675'}" style="width:36px;height:28px;padding:0;border:none;background:transparent;cursor:pointer;" /></label></div></div>
  <div class="settings-section"><h3>Emblem</h3><div class="btn-row">${icons.map(ic => `<button type="button" class="btn-sm ${c.icon===ic.id?'btn-gold':''}" data-crest-icon="${ic.id}">${ic.label}</button>`).join('')}</div></div>`;
  document.getElementById('modalOverlay').classList.add('open');
+ const picker = document.getElementById('crestIconColorPicker');
+ if (picker) picker.addEventListener('input', (e) => { state.crest.iconColor = e.target.value; saveState(); renderHeader(); const preview = document.querySelector('#modalBody [aria-label="Guild Crest"]'); if (preview) preview.outerHTML = renderCrestSvg(state.crest, 96); });
  }
 
  function openOfflineReportModal() {
@@ -4031,7 +4125,7 @@
  const atCap = state.members.length >= getMaxClanMembers();
  const mHp = r.hp || 110, mEn = r.energy || 100, mMp = r.magic || 80;
  document.getElementById('modalBody').innerHTML = `
- <div class="row-between" style="margin-bottom:8px;"><div><h2 style="color:var(--gold-bright);">${r.name} (Recruit)</h2><div class="btn-row"><span class="badge">${r.spec}</span><span class="badge synergy">${r.synergy}</span><span class="badge idle">${r.qualityTier||'commoner'}</span></div></div><button type="button" data-action="close-modal">Close</button></div>
+ <div class="row-between" style="margin-bottom:8px;"><div><h2 style="color:var(--gold-bright);">${r.name} (Recruit)</h2><div class="btn-row"><span class="badge">${r.spec}</span><span class="badge synergy">${r.synergy}</span><span class="badge ${getQualityTierBadgeClass(r.qualityTier)}">${r.qualityTier||'commoner'}</span></div></div><button type="button" data-action="close-modal">Close</button></div>
  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">${renderHeroSvg(Object.assign({xp:0},r))}<div style="flex:1;min-width:200px;"><div class="muted">Hire Cost: <strong style="color:var(--gold-bright);">${r.cost}g</strong> • Biz Boost: <strong>+${Math.round((r.bizBoost||0.08)*100)}%</strong></div><div class="metrics-grid" style="margin-top:6px;"><div>HP: <strong>${mHp}</strong></div><div>ATK: <strong>${r.atk||10}</strong></div><div>EN / MP: <strong>${mEn} / ${mMp}</strong></div><div>DEF: <strong>${r.def||3}</strong></div></div><div class="muted" style="font-size:11px;margin-top:6px;">Starting Gear: <strong>${Object.keys(r.equipped||{}).length ? Object.entries(r.equipped).map(([sl,gid])=>{const g=GEAR_CATALOG.find(x=>x.id===gid);return `${SLOT_LABELS[sl]}: ${g?g.name:gid}`;}).join(', ') : 'None'}</strong></div></div></div>
  <div class="settings-section"><h3>Combat &amp; Reputation Sheet (Cmb Lv. ${getCombatLv(r)}/99 • Rep Lv. ${getRepLv(r)}/99)</h3><div class="skill-grid-9">${ALL_SKILLS.map(k=>`<div class="item-card" style="padding:6px;"><div class="row-between"><strong>${k.toUpperCase()}</strong><span>Lv.${r.skills[k]||1}</span></div><span class="muted" style="font-size:10px;">${(r.affinities||[]).includes(k)?'Affinity Active':'No Affinity'}</span></div>`).join('')}</div></div>
  <div class="btn-row"><button type="button" class="btn-gold" ${state.gold<r.cost||atCap?'disabled':''} data-hire-idx="${idx}" data-hire-close="1">${atCap?'Roster Full':`Hire (${r.cost}g)`}</button><button type="button" data-action="close-modal">Close</button></div>`;
@@ -4216,17 +4310,17 @@
    <button type="button" class="btn-xs" title="About Reputation &amp; Enhancement Points" data-action="toggle-skills-help" data-member-id="${m.id}">?</button>
   </div>
   ${state.skillsHelpOpen?`<div class="catalyst-box" style="margin-top:6px;"><strong>Reputation (Rep Lv.):</strong> Rounded average of all 9 skills (1–99). Used for passive quest requirements and Guild milestones.<br><strong>Combat Level (Cmb Lv.):</strong> Average of Melee, Ranged, Magic, and Defense. Unlocks higher-tier monsters.<br><strong>Enhance Points (EP):</strong> Earned when a skill or Rep Lv. hits 99. Spend EP to promote member tier or add a skill affinity.</div>`:''}
-  <div class="row-between" style="margin-top:6px;font-size:11px;"><span class="muted">Tier: <strong>${m.qualityTier||'commoner'}</strong> • EP: <strong>${m.enhancePoints||0}</strong></span><span class="muted">QP: <strong>${m.questPoints||0}/15</strong> • Tokens: <strong>${m.questTokens||0}</strong> • Done: <strong>${m.questsCompleted||0}</strong></span></div>
+  <div class="row-between" style="margin-top:6px;font-size:11px;"><span class="muted">Tier: <strong style="color:${getQualityTierColor(m.qualityTier)};">${m.qualityTier||'commoner'}</strong> • EP: <strong>${m.enhancePoints||0}</strong></span><span class="muted">QP: <strong>${m.questPoints||0}/15</strong> • Tokens: <strong>${m.questTokens||0}</strong> • Done: <strong>${m.questsCompleted||0}</strong></span></div>
   ${state.memberSkillsOpen?`<div class="skill-grid-9" style="margin-top:6px;">${ALL_SKILLS.map(k=>{
    const meta = SKILL_META[k] || { icon: '✦', name: k.toUpperCase() };
    const lv = m.skills[k] || 1;
    const need = COMBAT_SKILLS.includes(k) ? (45 + lv * 35) : (120 + lv * 45);
    const pct = lv >= MAX_SKILL_LV ? 100 : Math.min(100, ((m.skillXp[k] || 0) / Math.max(1, need)) * 100);
-   const hasAff = (m.affinities || []).includes(k);
+   const hasAff = getMemberAffinities(m).includes(k);
    return `<button type="button" class="skill-tile-btn ${hasAff?'affinity':''}" data-open-skill-prog="${m.id}" data-skill-key="${k}" >
-    <div class="row-between"><strong>${meta.icon} ${meta.name}</strong><span style="color:var(--gold-bright);font-weight:700;">Lv.${lv}</span></div>
+    <div class="row-between"><strong>${meta.icon} ${meta.name}${hasAff?' 🔥':''}</strong><span style="color:var(--gold-bright);font-weight:700;">Lv.${lv}</span></div>
     <div class="bar-wrap slim"><div class="fill-xp" style="width:${pct}%"></div></div>
-    <div class="row-between"><span class="muted" style="font-size:10px;">${hasAff?'Affinity':'Tap for buffs'}</span><span class="muted" style="font-size:10px;">${pct.toFixed(0)}%</span></div>
+    <div class="row-between"><span class="muted" style="font-size:10px;">${hasAff?'🔥 Affinity':'Tap for buffs'}</span><span class="muted" style="font-size:10px;">${pct.toFixed(0)}%</span></div>
    </button>`;
   }).join('')}</div><div class="btn-row" style="margin-top:6px;">${getTierIdx(m.qualityTier)<QUALITY_TIERS.length-1?`<button type="button" class="btn-gold btn-xs" ${(m.enhancePoints||0)<1?'disabled':''} data-promote-tier="${m.id}">Promote Tier (1 EP)</button>`:`<button type="button" class="btn-gold btn-xs" ${(m.enhancePoints||0)<1?'disabled':''} data-add-aff="${m.id}" data-aff-sk="questing">Add Questing Affinity (1 EP)</button>`}</div>`:''}
  </div>
@@ -4594,7 +4688,18 @@ function openGearInspectModal(gearId, opts) {
  let aqBanner = '';
  if (state.activeDailyQuestId) {
  const aq = state.dailyQuests.find(q => q.id === state.activeDailyQuestId);
- if (aq && !aq.claimed) aqBanner = `<div class="active-quest-banner"><div class="row-between"><div><span class="badge purple">Active Daily Quest</span><strong style="color:var(--gold-bright);margin-left:6px;">Slay ${aq.target} ${aq.monsterName}s: ${aq.progress}/${aq.target}</strong></div><div class="btn-row">${state.monsterId !== aq.monsterId ? `<button type="button" class="btn-purple btn-xs" data-target-monster="${aq.monsterId}">Target Quest Monster</button>` : ''}${aq.progress >= aq.target ? `<button type="button" class="btn-gold btn-xs" data-claim-daily="${aq.id}">Claim Reward</button>` : ''}</div></div><div class="bar-wrap slim"><div class="fill-xp" style="width:${Math.min(100,(aq.progress/aq.target)*100)}%"></div></div></div>`;
+ if (aq && !aq.claimed) aqBanner += `<div class="active-quest-banner"><div class="row-between"><div><span class="badge purple">Active Daily Quest</span><strong style="color:var(--gold-bright);margin-left:6px;">Slay ${aq.target} ${aq.monsterName}s: ${aq.progress}/${aq.target}</strong></div><div class="btn-row">${state.monsterId !== aq.monsterId ? `<button type="button" class="btn-purple btn-xs" data-target-monster="${aq.monsterId}">Target Quest Monster</button>` : ''}${aq.progress >= aq.target ? `<button type="button" class="btn-gold btn-xs" data-claim-daily="${aq.id}">Claim Reward</button>` : ''}</div></div><div class="bar-wrap slim"><div class="fill-xp" style="width:${Math.min(100,(aq.progress/aq.target)*100)}%"></div></div></div>`;
+ }
+ if (Array.isArray(state.passiveRuns) && state.passiveRuns.length) {
+ const nowQ = Date.now();
+ aqBanner += `<div class="active-quest-banner">${state.passiveRuns.map(run => {
+  const ready = nowQ >= run.endsAt;
+  const totalDur = Math.max(1, (run.endsAt - (run.startedAt || nowQ)) / 1000);
+  const elapsed = Math.max(0, (nowQ - (run.startedAt || nowQ)) / 1000);
+  const pct = ready ? 100 : Math.min(100, (elapsed / totalDur) * 100);
+  const left = Math.max(0, Math.ceil((run.endsAt - nowQ) / 1000));
+  return `<div style="margin-bottom:4px;"><div class="row-between"><div><span class="badge ${ready?'done':'purple'}">${ready?'Ready':formatDuration(left)}</span><strong style="color:var(--gold-bright);margin-left:6px;">${escapeHtml(run.name)}</strong><span class="muted" style="margin-left:6px;">+${run.rewardGold}g • +${run.rewardXp} XP</span></div>${ready?`<button type="button" class="btn-gold btn-xs" data-claim-passive="${run.runId}">Claim</button>`:''}</div><div class="bar-wrap slim" style="margin-top:3px;"><div class="fill-xp" style="width:${pct}%"></div></div></div>`;
+ }).join('')}</div>`;
  }
  return `<div class="card">
  ${aqBanner}
@@ -4628,19 +4733,36 @@ function openGearInspectModal(gearId, opts) {
  function renderRoster() {
  ensureRecruitPool(); const maxSlots = getMaxClanMembers(), atCap = state.members.length >= maxSlots, rLeft = Math.max(0, Math.ceil((state.recruitReadyAt - Date.now()) / 1000));
  const membersOpen = state.rosterOpen && state.rosterOpen.members !== false, recruitsOpen = state.rosterOpen && state.rosterOpen.recruits !== false;
- return `<div class="card"><button type="button" class="accordion-header" data-acc="rosterOpen" data-key="members"><span>${membersOpen?'▼':'▶'} Guild Roster (${state.members.length} / ${maxSlots} Slots)</span><span class="accordion-badge">Training: ${state.members.filter(x=>x.role==='training').length}/${getMaxTrainingSlots()}</span></button>${membersOpen?`<div class="accordion-body"><div class="row-between" style="margin-bottom:8px;"><span class="muted">Click any card for stats &amp; gear</span><button type="button" class="btn-gold btn-sm" data-action="auto-equip-all">Auto-Equip Best Gear</button></div><div class="grid-2">${state.members.map(m => `<div class="item-card clickable" data-open-member="${m.id}"><div class="row-between"><div style="display:flex;align-items:center;gap:8px;"><div style="width:44px;height:44px;border-radius:8px;overflow:hidden;background:var(--bg-deep);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;">${renderHeroSvg(m).replace('width="92" height="92"','width="42" height="42"')}</div><div><strong>${m.name}</strong><div class="muted" style="font-size:10px;">Cmb Lv.${getCombatLv(m)} • Rep Lv.${getRepLv(m)} • ${m.qualityTier||'commoner'}</div></div></div><span class="badge">${m.spec}</span></div>${(() => {
+ const rFilter = state.rosterFilter || 'all';
+ const qFilter = state.rosterQualityFilter || 'all';
+ const assignDefs = [
+  ['all', 'All Assignments'], ['combat', 'Combat'], ['training', 'Training'], ['quest', 'Quest'],
+  ['business', 'Business'], ['resting', 'Resting'], ['idle', 'Idle'], ['injured', 'Injured']
+ ];
+ const qualityDefs = [
+  ['all', 'All Qualities'], ['commoner', 'Commoner'], ['apprentice', 'Apprentice'],
+  ['master', 'Master'], ['grandmaster', 'Grandmaster']
+ ];
+ const curAssignLbl = (assignDefs.find(x => x[0] === rFilter) || assignDefs[0])[1];
+ const curQualLbl = (qualityDefs.find(x => x[0] === qFilter) || qualityDefs[0])[1];
+ const filteredMembers = state.members.filter(m => {
+  const assignOk = rFilter === 'all' ? true : (rFilter === 'injured' ? !!m.injured : (m.role || 'idle') === rFilter);
+  const qualOk = qFilter === 'all' ? true : (m.qualityTier || 'commoner') === qFilter;
+  return assignOk && qualOk;
+ });
+ return `<div class="card"><button type="button" class="accordion-header" data-acc="rosterOpen" data-key="members"><span>${membersOpen?'▼':'▶'} Guild Roster (${filteredMembers.length}/${state.members.length} • Max ${maxSlots})</span><span class="accordion-badge">Training: ${state.members.filter(x=>x.role==='training').length}/${getMaxTrainingSlots()}</span></button>${membersOpen?`<div class="accordion-body"><div class="filter-bar"><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="rosterAssignDd">${curAssignLbl} ▼</button><div class="dropdown-menu" id="rosterAssignDd">${assignDefs.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-roster-filter="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="rosterQualityDd">${curQualLbl} ▼</button><div class="dropdown-menu" id="rosterQualityDd">${qualityDefs.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-roster-quality="${k}">${lbl}</button>`).join('')}</div></div></div><div class="row-between" style="margin-bottom:8px;"><span class="muted">Click any card for stats &amp; gear</span><button type="button" class="btn-gold btn-sm" data-action="auto-equip-all">Auto-Equip Best Gear</button></div><div class="grid-2">${filteredMembers.length ? filteredMembers.map(m => `<div class="item-card clickable" data-open-member="${m.id}"><div class="row-between"><div style="display:flex;align-items:center;gap:8px;"><div style="width:44px;height:44px;border-radius:8px;overflow:hidden;background:var(--bg-deep);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;">${renderHeroSvg(m).replace('width="92" height="92"','width="42" height="42"')}</div><div><strong>${m.name}</strong><div class="muted" style="font-size:10px;">Cmb Lv.${getCombatLv(m)} • Rep Lv.${getRepLv(m)} • <span style="color:${getQualityTierColor(m.qualityTier)};font-weight:700;">${m.qualityTier||'commoner'}</span></div></div></div><div class="btn-row"><span class="badge">${m.spec}</span><span class="badge synergy">${m.specialty||'General'} ${Math.round((m.bizBoost||0.08)*100)}%</span></div></div>${(() => {
  const trainCount = state.members.filter(x => x.role === 'training').length;
  const trainCap = getMaxTrainingSlots();
  const busyIds = new Set(state.passiveRuns.flatMap(r => r.memberIds || []));
  const questCount = state.members.filter(x => x.role === 'quest' && !busyIds.has(x.id)).length;
  const questCap = getMaxPassiveSlots();
  const trainRate = getMemberTrainingXpPerSec(m) * (state.upgrades.trainingOwned ? 1.25 : 1.0);
- return `<div class="muted">Role: ${m.role}${m.role==='training'?` • <strong style="color:var(--gold-bright);">+${trainRate.toFixed(1)} XP/s</strong>`:''}</div><div class="btn-row">${['combat','training','quest','business','resting','idle'].map(r=>{
+ return `<div class="muted">Role: ${m.role}${m.injured?' • <span class="neg">Injured</span>':''}${m.role==='training'?` • <strong style="color:var(--gold-bright);">+${trainRate.toFixed(1)} XP/s</strong>`:''}</div><div class="btn-row">${['combat','training','quest','business','resting','idle'].map(r=>{
   const dis = (m.injured && r!=='idle' && r!=='resting') || (r==='training' && m.role!=='training' && trainCount>=trainCap) || (r==='quest' && m.role!=='quest' && questCount>=questCap);
   return `<button type="button" class="btn-xs ${m.role===r?'btn-gold':''}" ${dis?'disabled':''} data-set-role="${r}" data-member-id="${m.id}">${r[0].toUpperCase()+r.slice(1)}</button>`;
  }).join('')}</div>`;
-})()}</div>`).join('')}</div></div>`:''}</div>
- <div class="card"><button type="button" class="accordion-header" data-acc="rosterOpen" data-key="recruits"><span>${recruitsOpen?'▼':'▶'} Recruitment Board (3 Members / 15m)</span><span class="accordion-badge">${rLeft>0?'Next in '+formatDuration(rLeft):'Ready'}</span></button>${recruitsOpen?`<div class="accordion-body"><div class="row-between" style="margin-bottom:8px;"><span class="muted">${atCap?'Roster full.':'New pool every 15m.'}</span><button type="button" data-action="refresh-recruits" ${rLeft>0?'disabled':''}>${rLeft>0?`Refresh (${formatDuration(rLeft)})`:'Refresh Pool'}</button></div><div class="grid-2">${state.recruitPool.slice(0,3).map((r,i)=>`<div class="item-card clickable" data-open-recruit="${i}"><div class="row-between"><div style="display:flex;align-items:center;gap:8px;"><div style="width:44px;height:44px;border-radius:8px;overflow:hidden;background:var(--bg-deep);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${renderHeroSvg(Object.assign({xp:0},r)).replace('width="92" height="92"','width="42" height="42"')}</div><div><strong>${r.name}</strong><div class="muted" style="font-size:10px;">Cmb Lv.${getCombatLv(r)} • Rep Lv.${getRepLv(r)} • ${r.qualityTier||'commoner'}</div></div></div><span>${r.cost}g</span></div><span class="muted">${r.synergy} • Biz +${Math.round(r.bizBoost*100)}%</span><div class="btn-row"><button type="button" class="btn-sm" data-open-recruit="${i}">Inspect</button><button type="button" class="btn-gold btn-sm" ${state.gold<r.cost||atCap?'disabled':''} data-hire-idx="${i}">${atCap?'Roster Full':'Hire'}</button></div></div>`).join('')}</div></div>`:''}</div>`;
+})()}</div>`).join('') : '<span class="muted">No guild members match this assignment filter.</span>'}</div></div>`:''}</div>
+ <div class="card"><button type="button" class="accordion-header" data-acc="rosterOpen" data-key="recruits"><span>${recruitsOpen?'▼':'▶'} Recruitment Board (3 Members / 15m)</span><span class="accordion-badge">${rLeft>0?'Next in '+formatDuration(rLeft):'Ready'}</span></button>${recruitsOpen?`<div class="accordion-body"><div class="row-between" style="margin-bottom:8px;"><span class="muted">${atCap?'Roster full.':'New pool every 15m.'}</span><button type="button" data-action="refresh-recruits" ${rLeft>0?'disabled':''}>${rLeft>0?`Refresh (${formatDuration(rLeft)})`:'Refresh Pool'}</button></div><div class="grid-2">${state.recruitPool.slice(0,3).map((r,i)=>`<div class="item-card clickable" data-open-recruit="${i}"><div class="row-between"><div style="display:flex;align-items:center;gap:8px;"><div style="width:44px;height:44px;border-radius:8px;overflow:hidden;background:var(--bg-deep);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${renderHeroSvg(Object.assign({xp:0},r)).replace('width="92" height="92"','width="42" height="42"')}</div><div><strong>${r.name}</strong><div class="muted" style="font-size:10px;">Cmb Lv.${getCombatLv(r)} • Rep Lv.${getRepLv(r)} • <span class="badge ${getQualityTierBadgeClass(r.qualityTier)}" style="padding:1px 5px;font-size:9.5px;">${r.qualityTier||'commoner'}</span></div></div></div><span>${r.cost}g</span></div><span class="muted">${r.synergy} • Biz +${Math.round(r.bizBoost*100)}%</span><div class="btn-row"><button type="button" class="btn-sm" data-open-recruit="${i}">Inspect</button><button type="button" class="btn-gold btn-sm" ${state.gold<r.cost||atCap?'disabled':''} data-hire-idx="${i}">${atCap?'Roster Full':'Hire'}</button></div></div>`).join('')}</div></div>`:''}</div>`;
  }
  function renderQuests() {
  ensureDailyQuests(); ensurePassivePool();
@@ -4964,6 +5086,7 @@ function openGearInspectModal(gearId, opts) {
  if (el.dataset.crestBg) { state.crest.bg = el.dataset.crestBg; saveState(); renderHeader(); openCrestModal(); return; }
  if (el.dataset.crestTrim) { state.crest.trim = el.dataset.crestTrim; saveState(); renderHeader(); openCrestModal(); return; }
  if (el.dataset.crestIcon) { state.crest.icon = el.dataset.crestIcon; saveState(); renderHeader(); openCrestModal(); return; }
+ if (el.dataset.crestIconColor) { state.crest.iconColor = el.dataset.crestIconColor; saveState(); renderHeader(); openCrestModal(); return; }
  if (el.dataset.action === 'toggle-gear') { state.gearOpen = !state.gearOpen; render(); return; }
  if (el.dataset.action === 'toggle-supplies') { state.suppliesOpen = !state.suppliesOpen; render(); return; }
  if (el.dataset.action === 'toggle-afk') { if (!state.afkRunning && !hasCombatFighter()) { state.afkRunning = false; state.interTurnPause = false; cancelCombatAnimations(); openAssignCombatModal(); return; } state.afkRunning = !state.afkRunning; if (!state.afkRunning) { state.interTurnPause = false; animState.hero = {}; animState.monster = { type: null, at: 0 }; cancelCombatAnimations(); render(); return; } state.combatStartedOnce = true; state.outOfSupplies = false; syncMonsterToActiveFighter('Combat resumed'); render(); scheduleNextRound(400); return; }
@@ -5005,6 +5128,8 @@ function openGearInspectModal(gearId, opts) {
  if (el.dataset.inspectGear) { e.stopPropagation(); openGearInspectModal(el.dataset.inspectGear, { mode: el.dataset.inspectMode || 'shop', invIdx: el.dataset.inspectIdx !== undefined ? +el.dataset.inspectIdx : undefined, memberId: el.dataset.inspectMember, slotCtx: el.dataset.slotCtx }); return; }
   if (el.dataset.equipIdx !== undefined) { e.stopPropagation(); const m = getMember(el.dataset.memberId), i = +el.dataset.equipIdx, g = GEAR_CATALOG.find(x => x.id === state.inventory[i]); if (m && g && canEquip(g,m)) { if (!m.equipped) m.equipped={}; const prev=m.equipped[g.slot]; if(prev)state.inventory.push(prev); m.equipped[g.slot]=g.id; advanceStoryQuest('sq_3', 1); state.inventory.splice(i,1); showToast(`Equipped ${g.name} on ${m.name}.`); if(el.dataset.slotCtx==='roster')openMemberModal(m.id);else render(); } return; }
  if (el.dataset.unequipSlot) { e.stopPropagation(); const m = getMember(el.dataset.memberId), slot = el.dataset.unequipSlot; if (m && m.equipped && m.equipped[slot]) { state.inventory.push(m.equipped[slot]); delete m.equipped[slot]; showToast(`Unequipped ${SLOT_LABELS[slot] || slot}.`); if (el.dataset.slotCtx==='roster') openMemberModal(m.id); else render(); } return; }
+ if (el.dataset.rosterFilter) { state.rosterFilter = el.dataset.rosterFilter; document.querySelectorAll('.dropdown-menu.open').forEach(x=>x.classList.remove('open')); saveState(); render(); return; }
+ if (el.dataset.rosterQuality) { state.rosterQualityFilter = el.dataset.rosterQuality; document.querySelectorAll('.dropdown-menu.open').forEach(x=>x.classList.remove('open')); saveState(); render(); return; }
  if (el.dataset.setRole) {
   e.stopPropagation();
   const m = getMember(el.dataset.memberId);
