@@ -519,6 +519,7 @@
  /* Sub-tabs */
  .sub-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
  .sub-tab-btn {
+ position: relative;
  background: var(--panel-alt);
  color: var(--muted);
  border: 1px solid var(--border-subtle);
@@ -526,6 +527,18 @@
  padding: 6px 12px;
  font-size: 12px;
  font-weight: 700;
+ }
+ .sub-tab-btn .sub-tab-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  border: 1.5px solid #1b1410;
+  box-shadow: 0 0 6px rgba(217, 67, 54, 0.85);
+  pointer-events: none;
  }
  .sub-tab-btn.active {
  background: linear-gradient(180deg, #543b24, #332317);
@@ -4803,7 +4816,7 @@ function openGearInspectModal(gearId, opts) {
  return `<div class="card"><button type="button" class="accordion-header" data-acc="passiveDiffOpen" data-key="${d}"><span>${open?'▼':'▶'} ${d} Quests</span><span class="accordion-badge">${totalInDiff}</span></button>${open?`<div class="accordion-body"><div class="sub-tabs">${[['supply','Supply Runs'],['scouting','Scouting'],['trade','Trade']].map(([k,l])=>`<button type="button" class="sub-tab-btn ${activeStyle===k?'active':''}" data-pdiff-style="${d}" data-pstyle="${k}">${l} (${(buckets[k]||[]).length})</button>`).join('')}</div><div class="grid-2">${items.map(q=>{ const elig = questReady.filter(m => getRepLv(m) >= (q.reqLvl||1)); const ok = state.passiveRuns.length < maxPassive && elig.length >= q.reqMembers; return `<div class="item-card"><div class="row-between"><strong>${q.name}</strong><span class="badge">${q.diff}</span></div><span class="muted">${q.desc}</span><div class="muted" style="font-size:11px;">Req Rep Lv.${q.reqLvl||1} • ${q.reqMembers} Quest • ${formatDuration(q.durSec)}</div><div style="font-size:11px;color:var(--gold-bright);">Est. Reward: +${Math.floor(q.baseGold*gScale*0.85)}g • +${Math.floor(q.baseXp*gScale*0.75)} Quest XP • +${Math.floor(q.baseXp*gScale*0.75*0.10)} Guild XP (${(Math.floor(q.baseGold*gScale*0.85)/Math.max(1,q.durSec/60)).toFixed(1)}g/m)</div><button class="btn-gold btn-sm" ${ok?'':'disabled'} data-start-passive="${q.id}">${ok?'Dispatch':'Need Quest Member'}</button></div>`; }).join('')}</div></div>`:''}</div>`;
  }).join('');
  const passiveHtml = `${ongoingHtml}${diffAccordions}`;
- ensureStoryState(); const storyReady = STORY_QUESTS.filter(q=>!state.storyClaimed[q.id]&&(state.storyProgress[q.id]||0)>=q.target).length; return `<div class="sub-tabs"><button type="button" class="sub-tab-btn ${state.questSubTab==='story'?'active':''}" data-quest-subtab="story">Story Quests${storyReady?` (${storyReady}!)`:''}</button><button type="button" class="sub-tab-btn ${state.questSubTab==='active'?'active':''}" data-quest-subtab="active">Active Questing</button><button type="button" class="sub-tab-btn ${state.questSubTab==='passive'?'active':''}" data-quest-subtab="passive">Passive Quests (${state.passiveRuns.length}/${maxPassive})</button></div>${state.questSubTab==='story'?renderStoryQuests():(state.questSubTab==='active'?activeHtml:passiveHtml)}`;
+ ensureStoryState(); const storyReady = STORY_QUESTS.filter(q=>!state.storyClaimed[q.id]&&(state.storyProgress[q.id]||0)>=q.target).length; const dailyReady = Array.isArray(state.dailyQuests) && state.dailyQuests.some(q=>!q.claimed&&q.progress>=q.target); const passiveReady = Array.isArray(state.passiveRuns) && state.passiveRuns.some(r=>now>=r.endsAt); return `<div class="sub-tabs"><button type="button" class="sub-tab-btn ${state.questSubTab==='story'?'active':''}" data-quest-subtab="story">Story Quests${storyReady?'<span class="sub-tab-dot"></span>':''}</button><button type="button" class="sub-tab-btn ${state.questSubTab==='active'?'active':''}" data-quest-subtab="active">Active Questing${dailyReady?'<span class="sub-tab-dot"></span>':''}</button><button type="button" class="sub-tab-btn ${state.questSubTab==='passive'?'active':''}" data-quest-subtab="passive">Passive Quests (${state.passiveRuns.length}/${maxPassive})${passiveReady?'<span class="sub-tab-dot"></span>':''}</button></div>${state.questSubTab==='story'?renderStoryQuests():(state.questSubTab==='active'?activeHtml:passiveHtml)}`;
  }
  function renderInventory() {
  const sel = getSelectedCombatMember();
@@ -4874,17 +4887,10 @@ function openGearInspectModal(gearId, opts) {
  const hasReadyStory = STORY_QUESTS.some(q => !state.storyClaimed[q.id] && (state.storyProgress[q.id] || 0) >= q.target);
  const hasFinishedBuild = Object.keys(state.bizTimers || {}).some(bid => { const t = state.bizTimers[bid]; return t && nowAlerts >= t.endsAt; });
  const hasFullVault = getVaultCap() > 0 && state.vault >= getVaultCap() - 0.5;
- const hasAvailBizUpgrade = BUSINESSES.some(b => {
-  if (state.bizTimers && state.bizTimers[b.id]) return false;
-  const lvl = (state.businesses && state.businesses[b.id]) || 0;
-  if (lvl === 0 && guildLvAlerts < getBusinessUnlockLevel(b.id)) return false;
-  const cost = Math.floor(b.baseCost * Math.pow(1.45, lvl));
-  return state.gold >= cost;
- });
  const hasInjuredMember = Array.isArray(state.members) && state.members.some(m => !!m.injured);
  const tabAlerts = {
   quests: !!(hasCompletedPassive || hasReadyDaily || hasReadyStory),
-  ledger: !!(hasFinishedBuild || hasFullVault || hasAvailBizUpgrade),
+  ledger: !!(hasFinishedBuild || hasFullVault),
   roster: !!hasInjuredMember
  };
  document.querySelectorAll('.icon-tab-btn').forEach(b => {
