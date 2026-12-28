@@ -1543,7 +1543,7 @@
   { lvl: 65, slots: 9 },
   { lvl: 95, slots: 12 }
  ];
- const RECRUIT_INTERVAL_MS = 15 * 60 * 1000;
+ const RECRUIT_INTERVAL_MS = 7 * 60 * 1000;
  const PROGRESSION_GOLD_MULT = 0.25;
  const PROGRESSION_XP_MULT = 0.40;
  const GEAR_SLOTS = ['mainHand', 'offhand', 'cape', 'chest', 'helm', 'legs', 'boots', 'gloves', 'necklace', 'ring'];
@@ -2011,17 +2011,17 @@
  const PASSIVE_QUESTS = {
  supply: [
  { id: 'ps_fish', name: 'Coastal Supply Run', diff: 'Easy', reqMembers: 1, durSec: 60, baseGold: 45, baseXp: 65, desc: 'Ferry dried fish and hearth bread from the port.' },
- { id: 'ps_timber', name: 'Timber Wagon Haul', diff: 'Medium', reqMembers: 1, durSec: 300, baseGold: 120, baseXp: 190, desc: 'Deliver seasoned oak planks to the guild hall.' },
- { id: 'ps_iron', name: 'Smelter Ore Caravan', diff: 'Hard', reqMembers: 2, durSec: 900, baseGold: 340, baseXp: 560, desc: 'Haul raw iron ingots across the ridge.' }
+ { id: 'ps_timber', name: 'Timber Wagon Haul', diff: 'Medium', reqMembers: 1, durSec: 300, baseGold: 269, baseXp: 190, desc: 'Deliver seasoned oak planks to the guild hall.' },
+ { id: 'ps_iron', name: 'Smelter Ore Caravan', diff: 'Hard', reqMembers: 2, durSec: 900, baseGold: 1298, baseXp: 560, desc: 'Haul raw iron ingots across the ridge.' }
  ],
  scouting: [
- { id: 'psc_pass', name: 'Mountain Pass Recon', diff: 'Medium', reqMembers: 1, durSec: 1800, baseGold: 520, baseXp: 940, desc: 'Map safe trade detours through the high pass.' },
- { id: 'psc_border', name: 'Frontier Watchtower', diff: 'Hard', reqMembers: 2, durSec: 3600, baseGold: 1120, baseXp: 2150, desc: 'Observe rival mercenary movements for a full hour.' },
- { id: 'psc_court', name: 'Royal Court Spycraft', diff: 'Master', reqMembers: 2, durSec: 7200, baseGold: 2400, baseXp: 4800, desc: 'Gather guild charter intelligence in the capital.' }
+ { id: 'psc_pass', name: 'Mountain Pass Recon', diff: 'Medium', reqMembers: 1, durSec: 1800, baseGold: 2291, baseXp: 940, desc: 'Map safe trade detours through the high pass.' },
+ { id: 'psc_border', name: 'Frontier Watchtower', diff: 'Hard', reqMembers: 2, durSec: 3600, baseGold: 7779, baseXp: 2150, desc: 'Observe rival mercenary movements for a full hour.' },
+ { id: 'psc_court', name: 'Royal Court Spycraft', diff: 'Master', reqMembers: 2, durSec: 7200, baseGold: 25091, baseXp: 4800, desc: 'Gather guild charter intelligence in the capital.' }
  ],
  trade: [
- { id: 'pt_spice', name: 'Southern Spice Escort', diff: 'Master', reqMembers: 3, durSec: 14400, baseGold: 5400, baseXp: 11800, desc: 'Escort a saffron merchant fleet across the straits.' },
- { id: 'pt_grand', name: 'Grand Imperial Charter', diff: 'Grandmaster', reqMembers: 3, durSec: 28800, baseGold: 14200, baseXp: 32000, desc: 'An 8-hour continental trade charter with royal dividends.' }
+ { id: 'pt_spice', name: 'Southern Spice Escort', diff: 'Master', reqMembers: 3, durSec: 14400, baseGold: 65775, baseXp: 11800, desc: 'Escort a saffron merchant fleet across the straits.' },
+ { id: 'pt_grand', name: 'Grand Imperial Charter', diff: 'Grandmaster', reqMembers: 3, durSec: 28800, baseGold: 176195, baseXp: 32000, desc: 'An 8-hour continental trade charter with royal dividends.' }
  ]
  };
  const DEFAULT_STOCKS = [
@@ -2067,7 +2067,7 @@
   const lvl = guildLevelFromXp(xp), cur = GUILD_XP_TABLE[lvl], next = lvl < MAX_GUILD_LEVEL ? GUILD_XP_TABLE[lvl + 1] : GUILD_XP_TABLE[MAX_GUILD_LEVEL];
   return { lvl, pct: lvl < MAX_GUILD_LEVEL ? Math.min(100, ((xp - cur) / Math.max(1, next - cur)) * 100) : 100 };
  }
- function guildLevelScale(lvl) { return 1 + Math.max(0, lvl - 1) * 0.04; }
+ function guildLevelScale(lvl) { const l = Math.max(1, lvl || 1); return 1 + (l - 1) * 0.14 + Math.pow(l - 1, 1.35) * 0.025; }
  function getTodayStr() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
  function getSecondsToMidnight() { const now = new Date(), tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0); return Math.max(0, Math.floor((tomorrow.getTime() - now.getTime()) / 1000)); }
  function formatDuration(sec) { const s = Math.max(0, Math.floor(sec)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60; return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`; }
@@ -2931,7 +2931,15 @@
  return cnt;
  }
  function getMaxTrainingSlots() { const lvl = guildXpProgress(state.clanXp).lvl; return Math.max(1, Math.min(10, 1 + Math.floor(((lvl - 1) / 119) * 9))); }
- function getMemberTrainingXpPerSec(m) { const mLvl = getCombatLv(m), eligible = MONSTERS.filter(x => x.level <= mLvl), topMon = eligible.length ? eligible[eligible.length - 1] : MONSTERS[0]; return (topMon.xp * PROGRESSION_XP_MULT * 0.60) / 7; }
+ function getTrainingGuildScale() {
+ const lvl = guildXpProgress(state.clanXp).lvl;
+ const l = Math.max(1, lvl || 1);
+ return 1.35 * (1 + (l - 1) * 0.16 + Math.pow(l - 1, 1.35) * 0.03);
+}
+function getMemberTrainingXpPerSec(m) {
+ const mLvl = getCombatLv(m), eligible = MONSTERS.filter(x => x.level <= mLvl), topMon = eligible.length ? eligible[eligible.length - 1] : MONSTERS[0];
+ return ((topMon.xp * PROGRESSION_XP_MULT * 0.60) / 7) * getTrainingGuildScale();
+}
  function getSupplyCatalog(kind) { return kind === 'food' ? FOOD_CATALOG : POTION_CATALOG.filter(p => (p.kind || 'hp') === kind); }
  function getSupplyInv(kind) { return kind === 'food' ? state.foodInv : state.potionInv; }
  function renderHpPotionSvg(size) { const s = size || 14; return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect x="9" y="2" width="6" height="3.5" rx="1" fill="#c9a44c"/><path d="M10 5.5 H14 L15.5 9.2 C18.6 10.7 20 13.4 20 16.3 C20 19.8 17.1 22 12 22 C6.9 22 4 19.8 4 16.3 C4 13.4 5.4 10.7 8.5 9.2 Z" fill="#d94336" stroke="#87231a" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.5 14.2 Q12 15.8 15.5 14.2" fill="none" stroke="#ff9c94" stroke-width="1.4" stroke-linecap="round"/><circle cx="9.2" cy="12.5" r="1.3" fill="#ffd1cc" opacity="0.85"/></svg>`; }
@@ -3100,106 +3108,106 @@
  Easy: {
  supply: [
  { id:'ps_fish', name:'Coastal Supply Run', diff:'Easy', reqLvl:1, reqMembers:1, durSec:60, baseGold:45, baseXp:65, desc:'Ferry dried fish and hearth bread from the port.' },
- { id:'ps_herbs', name:'Moonleaf Foraging', diff:'Easy', reqLvl:3, reqMembers:1, durSec:180, baseGold:65, baseXp:95, desc:'Gather apothecary herbs along the river.' },
- { id:'ps_salt', name:'Saltmarsh Cart Run', diff:'Easy', reqLvl:5, reqMembers:1, durSec:240, baseGold:85, baseXp:125, desc:'Deliver curing salt to the guild pantry.' }
+ { id:'ps_herbs', name:'Moonleaf Foraging', diff:'Easy', reqLvl:3, reqMembers:1, durSec:180, baseGold:117, baseXp:95, desc:'Gather apothecary herbs along the river.' },
+ { id:'ps_salt', name:'Saltmarsh Cart Run', diff:'Easy', reqLvl:5, reqMembers:1, durSec:240, baseGold:179, baseXp:125, desc:'Deliver curing salt to the guild pantry.' }
  ],
  scouting: [
  { id:'psc_orchard', name:'Orchard Perimeter Check', diff:'Easy', reqLvl:1, reqMembers:1, durSec:120, baseGold:55, baseXp:80, desc:'Patrol nearby lanes for stray raiders.' },
- { id:'psc_mill', name:'Riverford Watch', diff:'Easy', reqLvl:4, reqMembers:1, durSec:240, baseGold:80, baseXp:120, desc:'Monitor bridge traffic before dusk.' },
- { id:'psc_cairn', name:'Cairn Trail Survey', diff:'Easy', reqLvl:6, reqMembers:1, durSec:360, baseGold:110, baseXp:165, desc:'Mark safe stone cairns along the foothills.' }
+ { id:'psc_mill', name:'Riverford Watch', diff:'Easy', reqLvl:4, reqMembers:1, durSec:240, baseGold:167, baseXp:120, desc:'Monitor bridge traffic before dusk.' },
+ { id:'psc_cairn', name:'Cairn Trail Survey', diff:'Easy', reqLvl:6, reqMembers:1, durSec:360, baseGold:286, baseXp:165, desc:'Mark safe stone cairns along the foothills.' }
  ],
  trade: [
- { id:'pt_wool', name:'Hearth Wool Exchange', diff:'Easy', reqLvl:2, reqMembers:1, durSec:180, baseGold:75, baseXp:105, desc:'Swap spun wool bolts with village weavers.' },
- { id:'pt_honey', name:'Apiary Charter', diff:'Easy', reqLvl:5, reqMembers:1, durSec:300, baseGold:105, baseXp:155, desc:'Bring wildflower mead casks to market.' }
+ { id:'pt_wool', name:'Hearth Wool Exchange', diff:'Easy', reqLvl:2, reqMembers:1, durSec:180, baseGold:108, baseXp:105, desc:'Swap spun wool bolts with village weavers.' },
+ { id:'pt_honey', name:'Apiary Charter', diff:'Easy', reqLvl:5, reqMembers:1, durSec:300, baseGold:224, baseXp:155, desc:'Bring wildflower mead casks to market.' }
  ],
  combat: [
  { id:'pc_rats', name:'Cellar Skirmish Contract', diff:'Easy', reqLvl:1, reqMembers:1, durSec:120, baseGold:55, baseXp:85, desc:'Clear out vermin and petty cutthroats for a tavern keeper.' },
- { id:'pc_guard', name:'Market Gate Bounty', diff:'Easy', reqLvl:4, reqMembers:1, durSec:240, baseGold:85, baseXp:130, desc:'Stand mercenary watch and disperse rowdy bandits at dusk.' },
- { id:'pc_camp', name:'Poacher Camp Sweep', diff:'Easy', reqLvl:6, reqMembers:1, durSec:360, baseGold:115, baseXp:175, desc:'Flush illegal trappers from the guild timberlands.' }
+ { id:'pc_guard', name:'Market Gate Bounty', diff:'Easy', reqLvl:4, reqMembers:1, durSec:240, baseGold:167, baseXp:130, desc:'Stand mercenary watch and disperse rowdy bandits at dusk.' },
+ { id:'pc_camp', name:'Poacher Camp Sweep', diff:'Easy', reqLvl:6, reqMembers:1, durSec:360, baseGold:286, baseXp:175, desc:'Flush illegal trappers from the guild timberlands.' }
  ]
  },
  Moderate: {
  supply: [
- { id:'ps_timber', name:'Timber Wagon Haul', diff:'Medium', reqLvl:8, reqMembers:1, durSec:300, baseGold:140, baseXp:220, desc:'Deliver seasoned oak planks to the guild hall.' },
- { id:'ps_clay', name:'Kiln Clay Convoy', diff:'Medium', reqLvl:12, reqMembers:1, durSec:600, baseGold:220, baseXp:350, desc:'Transport refractory clay for forge linings.' },
- { id:'ps_grain', name:'Valley Granary Run', diff:'Medium', reqLvl:16, reqMembers:2, durSec:900, baseGold:310, baseXp:490, desc:'Escort threshed grain wagons across the valley.' }
+ { id:'ps_timber', name:'Timber Wagon Haul', diff:'Medium', reqLvl:8, reqMembers:1, durSec:300, baseGold:269, baseXp:220, desc:'Deliver seasoned oak planks to the guild hall.' },
+ { id:'ps_clay', name:'Kiln Clay Convoy', diff:'Medium', reqLvl:12, reqMembers:1, durSec:600, baseGold:665, baseXp:350, desc:'Transport refractory clay for forge linings.' },
+ { id:'ps_grain', name:'Valley Granary Run', diff:'Medium', reqLvl:16, reqMembers:2, durSec:900, baseGold:1196, baseXp:490, desc:'Escort threshed grain wagons across the valley.' }
  ],
  scouting: [
- { id:'psc_pass', name:'Mountain Pass Recon', diff:'Medium', reqLvl:15, reqMembers:1, durSec:1800, baseGold:520, baseXp:940, desc:'Map safe trade detours through the high pass.' },
- { id:'psc_ruins', name:'Sunken Ruin Sweep', diff:'Medium', reqLvl:20, reqMembers:2, durSec:2400, baseGold:680, baseXp:1180, desc:'Check old watch-crypts for cult activity.' }
+ { id:'psc_pass', name:'Mountain Pass Recon', diff:'Medium', reqLvl:15, reqMembers:1, durSec:1800, baseGold:2291, baseXp:940, desc:'Map safe trade detours through the high pass.' },
+ { id:'psc_ruins', name:'Sunken Ruin Sweep', diff:'Medium', reqLvl:20, reqMembers:2, durSec:2400, baseGold:3738, baseXp:1180, desc:'Check old watch-crypts for cult activity.' }
  ],
  trade: [
- { id:'pt_wine', name:'Vineyard Tariff Run', diff:'Medium', reqLvl:14, reqMembers:1, durSec:1200, baseGold:410, baseXp:690, desc:'Clear customs seals on vintage shipments.' },
- { id:'pt_hide', name:'Tannery Ledger Deal', diff:'Medium', reqLvl:22, reqMembers:2, durSec:2700, baseGold:760, baseXp:1320, desc:'Negotiate bulk leather contracts for the armory.' }
+ { id:'pt_wine', name:'Vineyard Tariff Run', diff:'Medium', reqLvl:14, reqMembers:1, durSec:1200, baseGold:1461, baseXp:690, desc:'Clear customs seals on vintage shipments.' },
+ { id:'pt_hide', name:'Tannery Ledger Deal', diff:'Medium', reqLvl:22, reqMembers:2, durSec:2700, baseGold:4521, baseXp:1320, desc:'Negotiate bulk leather contracts for the armory.' }
  ],
  combat: [
- { id:'pc_toll', name:'Bridge Toll Enforcement', diff:'Medium', reqLvl:12, reqMembers:1, durSec:600, baseGold:235, baseXp:370, desc:'Hold a contested river crossing against rival sellswords.' },
- { id:'pc_raider', name:'Orc Outrider Ambush', diff:'Medium', reqLvl:18, reqMembers:2, durSec:1800, baseGold:540, baseXp:960, desc:'Intercept mounted raiders harrying outer farmsteads.' }
+ { id:'pc_toll', name:'Bridge Toll Enforcement', diff:'Medium', reqLvl:12, reqMembers:1, durSec:600, baseGold:665, baseXp:370, desc:'Hold a contested river crossing against rival sellswords.' },
+ { id:'pc_raider', name:'Orc Outrider Ambush', diff:'Medium', reqLvl:18, reqMembers:2, durSec:1800, baseGold:2596, baseXp:960, desc:'Intercept mounted raiders harrying outer farmsteads.' }
  ]
  },
  Hard: {
  supply: [
- { id:'ps_iron', name:'Smelter Ore Caravan', diff:'Hard', reqLvl:18, reqMembers:2, durSec:900, baseGold:380, baseXp:620, desc:'Haul raw iron ingots across the ridge.' },
- { id:'ps_coal', name:'Embercoal Barge', diff:'Hard', reqLvl:28, reqMembers:2, durSec:1800, baseGold:690, baseXp:1180, desc:'Move high-heat coal to the guild foundries.' },
- { id:'ps_relic', name:'Relic Courier Run', diff:'Hard', reqLvl:45, reqMembers:1, durSec:10800, baseGold:1750, baseXp:3200, desc:'Carry sealed archive scrolls to Frostwatch.' }
+ { id:'ps_iron', name:'Smelter Ore Caravan', diff:'Hard', reqLvl:18, reqMembers:2, durSec:900, baseGold:1298, baseXp:620, desc:'Haul raw iron ingots across the ridge.' },
+ { id:'ps_coal', name:'Embercoal Barge', diff:'Hard', reqLvl:28, reqMembers:2, durSec:1800, baseGold:3666, baseXp:1180, desc:'Move high-heat coal to the guild foundries.' },
+ { id:'ps_relic', name:'Relic Courier Run', diff:'Hard', reqLvl:45, reqMembers:1, durSec:10800, baseGold:33916, baseXp:3200, desc:'Carry sealed archive scrolls to Frostwatch.' }
  ],
  scouting: [
- { id:'psc_border', name:'Frontier Watchtower', diff:'Hard', reqLvl:30, reqMembers:2, durSec:3600, baseGold:1120, baseXp:2150, desc:'Observe rival mercenary movements for a full hour.' },
- { id:'psc_mire', name:'Ashmire Ambush Line', diff:'Hard', reqLvl:38, reqMembers:2, durSec:5400, baseGold:1580, baseXp:2950, desc:'Scout bog crossings used by orc warbands.' }
+ { id:'psc_border', name:'Frontier Watchtower', diff:'Hard', reqLvl:30, reqMembers:2, durSec:3600, baseGold:7779, baseXp:2150, desc:'Observe rival mercenary movements for a full hour.' },
+ { id:'psc_mire', name:'Ashmire Ambush Line', diff:'Hard', reqLvl:38, reqMembers:2, durSec:5400, baseGold:14433, baseXp:2950, desc:'Scout bog crossings used by orc warbands.' }
  ],
  trade: [
- { id:'pt_bullion', name:'Assay Escort', diff:'Hard', reqLvl:32, reqMembers:2, durSec:3600, baseGold:1240, baseXp:2250, desc:'Guard stamped bullion crates to the mint.' },
- { id:'pt_glass', name:'Runeglass Shipment', diff:'Hard', reqLvl:42, reqMembers:2, durSec:7200, baseGold:1920, baseXp:3600, desc:'Deliver fragile lenses under armed guard.' }
+ { id:'pt_bullion', name:'Assay Escort', diff:'Hard', reqLvl:32, reqMembers:2, durSec:3600, baseGold:8231, baseXp:2250, desc:'Guard stamped bullion crates to the mint.' },
+ { id:'pt_glass', name:'Runeglass Shipment', diff:'Hard', reqLvl:42, reqMembers:2, durSec:7200, baseGold:21153, baseXp:3600, desc:'Deliver fragile lenses under armed guard.' }
  ],
  combat: [
- { id:'pc_keep', name:'Border Keep Defense', diff:'Hard', reqLvl:28, reqMembers:2, durSec:3600, baseGold:1160, baseXp:2200, desc:'Reinforce a garrison wall during a night siege.' },
- { id:'pc_hunt', name:'Mirefen Troll Bounty', diff:'Hard', reqLvl:40, reqMembers:2, durSec:5400, baseGold:1650, baseXp:3050, desc:'Track and put down marauding trolls for a lord\'s writ.' }
+ { id:'pc_keep', name:'Border Keep Defense', diff:'Hard', reqLvl:28, reqMembers:2, durSec:3600, baseGold:7332, baseXp:2200, desc:'Reinforce a garrison wall during a night siege.' },
+ { id:'pc_hunt', name:'Mirefen Troll Bounty', diff:'Hard', reqLvl:40, reqMembers:2, durSec:5400, baseGold:15145, baseXp:3050, desc:'Track and put down marauding trolls for a lord\'s writ.' }
  ]
  },
  Elite: {
  supply: [
- { id:'ps_mithril', name:'Mithril Vein Convoy', diff:'Master', reqLvl:55, reqMembers:2, durSec:5400, baseGold:1980, baseXp:3800, desc:'Extract and haul mithril blooms under warded tarps.' },
- { id:'ps_aether', name:'Aetherial Dew Run', diff:'Master', reqLvl:65, reqMembers:2, durSec:10800, baseGold:3400, baseXp:6600, desc:'Collect volatile distillates before dawn.' }
+ { id:'ps_mithril', name:'Mithril Vein Convoy', diff:'Master', reqLvl:55, reqMembers:2, durSec:5400, baseGold:20724, baseXp:3800, desc:'Extract and haul mithril blooms under warded tarps.' },
+ { id:'ps_aether', name:'Aetherial Dew Run', diff:'Master', reqLvl:65, reqMembers:2, durSec:10800, baseGold:49332, baseXp:6600, desc:'Collect volatile distillates before dawn.' }
  ],
  scouting: [
- { id:'psc_court', name:'Royal Court Spycraft', diff:'Master', reqLvl:50, reqMembers:2, durSec:7200, baseGold:2400, baseXp:4800, desc:'Gather guild charter intelligence in the capital.' },
- { id:'psc_citadel', name:'Obsidian Citadel Probe', diff:'Master', reqLvl:68, reqMembers:3, durSec:12600, baseGold:4100, baseXp:8100, desc:'Chart outer defenses of a fortified stronghold.' }
+ { id:'psc_court', name:'Royal Court Spycraft', diff:'Master', reqLvl:50, reqMembers:2, durSec:7200, baseGold:25091, baseXp:4800, desc:'Gather guild charter intelligence in the capital.' },
+ { id:'psc_citadel', name:'Obsidian Citadel Probe', diff:'Master', reqLvl:68, reqMembers:3, durSec:12600, baseGold:60389, baseXp:8100, desc:'Chart outer defenses of a fortified stronghold.' }
  ],
  trade: [
  { id: 'pt_spice', name:'Southern Spice Escort', diff:'Master', reqLvl:65, reqMembers:3, durSec:14400, baseGold:5400, baseXp:11800, desc:'Escort a saffron merchant fleet across the straits.' },
  { id: 'pt_silk', name:'Silk Road Syndicate', diff:'Master', reqLvl:72, reqMembers:2, durSec:16200, baseGold:6100, baseXp:12900, desc:'Broker high-margin royal silk charters.' }
  ],
  combat: [
- { id:'pc_ward', name:'Spire Cult Purge', diff:'Master', reqLvl:55, reqMembers:2, durSec:7200, baseGold:2550, baseXp:5000, desc:'Break an entrenched cabal before their summoning completes.' },
- { id:'pc_wyrmling', name:'Drake Nest Culling', diff:'Master', reqLvl:68, reqMembers:3, durSec:12600, baseGold:4250, baseXp:8350, desc:'Clear roosting shadow drakes from the high pass.' }
+ { id:'pc_ward', name:'Spire Cult Purge', diff:'Master', reqLvl:55, reqMembers:2, durSec:7200, baseGold:27632, baseXp:5000, desc:'Break an entrenched cabal before their summoning completes.' },
+ { id:'pc_wyrmling', name:'Drake Nest Culling', diff:'Master', reqLvl:68, reqMembers:3, durSec:12600, baseGold:60389, baseXp:8350, desc:'Clear roosting shadow drakes from the high pass.' }
  ]
  },
  Grandmaster: {
  supply: [
- { id:'ps_runite', name:'Runite Foundry Mandate', diff:'Grandmaster', reqLvl:80, reqMembers:3, durSec:18000, baseGold:8600, baseXp:19000, desc:'Supply an entire siege-engine campaign.' },
- { id:'ps_starforge', name:'Star-Metal Supply', diff:'Grandmaster', reqLvl:90, reqMembers:3, durSec:25200, baseGold:12400, baseXp:28500, desc:'Deliver celestial ore under guild banner.' }
+ { id:'ps_runite', name:'Runite Foundry Mandate', diff:'Grandmaster', reqLvl:80, reqMembers:3, durSec:18000, baseGold:102951, baseXp:19000, desc:'Supply an entire siege-engine campaign.' },
+ { id:'ps_starforge', name:'Star-Metal Supply', diff:'Grandmaster', reqLvl:90, reqMembers:3, durSec:25200, baseGold:164384, baseXp:28500, desc:'Deliver celestial ore under guild banner.' }
  ],
  scouting: [
- { id:'psc_abyss', name:'Abyssal Rift Recon', diff:'Grandmaster', reqLvl:82, reqMembers:3, durSec:21600, baseGold:10200, baseXp:23500, desc:'Track planar breaches along the northern rim.' },
- { id:'psc_crown', name:'Sovereign Conclave Watch', diff:'Grandmaster', reqLvl:92, reqMembers:3, durSec:28800, baseGold:14800, baseXp:33500, desc:'Coordinate counter-espionage across three realms.' }
+ { id:'psc_abyss', name:'Abyssal Rift Recon', diff:'Grandmaster', reqLvl:82, reqMembers:3, durSec:21600, baseGold:126965, baseXp:23500, desc:'Track planar breaches along the northern rim.' },
+ { id:'psc_crown', name:'Sovereign Conclave Watch', diff:'Grandmaster', reqLvl:92, reqMembers:3, durSec:28800, baseGold:192592, baseXp:33500, desc:'Coordinate counter-espionage across three realms.' }
  ],
  trade: [
- { id:'pt_grand', name:'Grand Imperial Charter', diff:'Grandmaster', reqLvl:85, reqMembers:3, durSec:28800, baseGold:14200, baseXp:32000, desc:'An 8-hour continental trade charter with royal dividends.' },
- { id:'pt_sovereign', name:'Sovereign Treaty Fleet', diff:'Grandmaster', reqLvl:95, reqMembers:3, durSec:28800, baseGold:16500, baseXp:38000, desc:'Seal a multi-kingdom trade accord.' }
+ { id:'pt_grand', name:'Grand Imperial Charter', diff:'Grandmaster', reqLvl:85, reqMembers:3, durSec:28800, baseGold:176195, baseXp:32000, desc:'An 8-hour continental trade charter with royal dividends.' },
+ { id:'pt_sovereign', name:'Sovereign Treaty Fleet', diff:'Grandmaster', reqLvl:95, reqMembers:3, durSec:28800, baseGold:199737, baseXp:38000, desc:'Seal a multi-kingdom trade accord.' }
  ],
  combat: [
- { id:'pc_citadel', name:'Warlord Bastion Assault', diff:'Grandmaster', reqLvl:82, reqMembers:3, durSec:21600, baseGold:10800, baseXp:24500, desc:'Spearhead a mercenary breach against a fortified warlord.' },
- { id:'pc_sovereign_hunt', name:'Royal Wyrm Contract', diff:'Grandmaster', reqLvl:92, reqMembers:3, durSec:28800, baseGold:17200, baseXp:39500, desc:'Fulfill the Crown\'s highest bounty against an apex dragon.' }
+ { id:'pc_citadel', name:'Warlord Bastion Assault', diff:'Grandmaster', reqLvl:82, reqMembers:3, durSec:21600, baseGold:126965, baseXp:24500, desc:'Spearhead a mercenary breach against a fortified warlord.' },
+ { id:'pc_sovereign_hunt', name:'Royal Wyrm Contract', diff:'Grandmaster', reqLvl:92, reqMembers:3, durSec:28800, baseGold:192592, baseXp:39500, desc:'Fulfill the Crown\'s highest bounty against an apex dragon.' }
  ]
  }
  };
 
  const SPECIAL_BOSS_QUESTS = {
-  Easy: { special: [{ id:'sp_boss_1', name:'Goblin Warlord Siege', diff:'Boss', reqLvl:15, reqMembers:2, durSec:28800, baseGold:2600, baseXp:5200, desc:'An 8-hour boss charter against a fortified goblin warlord.' }] },
-  Moderate: { special: [{ id:'sp_boss_2', name:'Ironclad Dreadnought Hunt', diff:'Boss', reqLvl:35, reqMembers:2, durSec:28800, baseGold:6400, baseXp:12800, desc:'An 8-hour boss charter to dismantle a siege dreadnought.' }] },
-  Hard: { special: [{ id:'sp_boss_3', name:'Abyssal Archon Incursion', diff:'Boss', reqLvl:60, reqMembers:3, durSec:28800, baseGold:14800, baseXp:29500, desc:'An 8-hour boss charter against an abyssal archon.' }] },
-  Elite: { special: [{ id:'sp_boss_4', name:'Cinder Wyrm Matriarch', diff:'Boss', reqLvl:80, reqMembers:3, durSec:28800, baseGold:28500, baseXp:56000, desc:'An 8-hour boss charter to fell a cinder wyrm matriarch.' }] },
-  Grandmaster: { special: [{ id:'sp_boss_5', name:'Sovereign of the Shattered Crown', diff:'Boss', reqLvl:99, reqMembers:3, durSec:28800, baseGold:52000, baseXp:105000, desc:'An 8-hour apex boss charter for guild legends.' }] }
+  Easy: { special: [{ id:'sp_boss_1', name:'Goblin Warlord Siege', diff:'Boss', reqLvl:15, reqMembers:2, durSec:28800, baseGold:45824, baseXp:5200, desc:'An 8-hour boss charter against a fortified goblin warlord.' }] },
+  Moderate: { special: [{ id:'sp_boss_2', name:'Ironclad Dreadnought Hunt', diff:'Boss', reqLvl:35, reqMembers:2, durSec:28800, baseGold:89204, baseXp:12800, desc:'An 8-hour boss charter to dismantle a siege dreadnought.' }] },
+  Hard: { special: [{ id:'sp_boss_3', name:'Abyssal Archon Incursion', diff:'Boss', reqLvl:60, reqMembers:3, durSec:28800, baseGold:151159, baseXp:29500, desc:'An 8-hour boss charter against an abyssal archon.' }] },
+  Elite: { special: [{ id:'sp_boss_4', name:'Cinder Wyrm Matriarch', diff:'Boss', reqLvl:80, reqMembers:3, durSec:28800, baseGold:205903, baseXp:56000, desc:'An 8-hour boss charter to fell a cinder wyrm matriarch.' }] },
+  Grandmaster: { special: [{ id:'sp_boss_5', name:'Sovereign of the Shattered Crown', diff:'Boss', reqLvl:99, reqMembers:3, durSec:28800, baseGold:261713, baseXp:105000, desc:'An 8-hour apex boss charter for guild legends.' }] }
  };
  function getQuestSkillLv(m) { ensureProg(m); return Math.max(1, Number((m.skills && m.skills.questing) || 1)); }
  function getQuestReqMetricLv(m, cat) { return cat === 'special' ? getRepLv(m) : getQuestSkillLv(m); }
