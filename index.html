@@ -1526,7 +1526,13 @@
  const MAX_GUILD_LEVEL = 120;
  const MAX_CHAR_LEVEL = 99;
  const MAX_OFFLINE_SEC = 8 * 3600;
- const PASSIVE_SLOT_UNLOCKS = [1, 15, 35, 65, 95];
+ const PASSIVE_SLOT_UNLOCKS = [
+  { lvl: 1, slots: 1 },
+  { lvl: 15, slots: 3 },
+  { lvl: 35, slots: 6 },
+  { lvl: 65, slots: 9 },
+  { lvl: 95, slots: 12 }
+ ];
  const RECRUIT_INTERVAL_MS = 15 * 60 * 1000;
  const PROGRESSION_GOLD_MULT = 0.25;
  const PROGRESSION_XP_MULT = 0.40;
@@ -2971,8 +2977,8 @@
  }
  function getMember(id) { return state.members.find(m => m.id === id); }
  function getMaxCombatSlots() { return 1; }
- function getMaxPassiveSlots() { const lvl = guildXpProgress(state.clanXp).lvl; let count = 1; for (let i = 1; i < PASSIVE_SLOT_UNLOCKS.length; i++) if (lvl >= PASSIVE_SLOT_UNLOCKS[i]) count = i + 1; return count; }
- function getNextPassiveSlotLevel() { const lvl = guildXpProgress(state.clanXp).lvl; for (const req of PASSIVE_SLOT_UNLOCKS) if (lvl < req) return req; return null; }
+ function getMaxPassiveSlots() { const lvl = guildXpProgress(state.clanXp).lvl; let slots = 1; for (const tier of PASSIVE_SLOT_UNLOCKS) if (lvl >= tier.lvl) slots = tier.slots; return slots; }
+ function getNextPassiveSlotLevel() { const lvl = guildXpProgress(state.clanXp).lvl; for (const tier of PASSIVE_SLOT_UNLOCKS) if (lvl < tier.lvl) return tier.lvl; return null; }
  function getActiveFighters() { const list = state.members.filter(m => m.role === 'combat' && !m.injured); return list.length ? list.slice(0, getMaxCombatSlots()) : []; }
  function hasCombatFighter() { return getActiveFighters().length > 0; }
  function getHighestActiveFighterLevel() { const active = getSelectedCombatMember() || getActiveFighters()[0]; return active ? getCombatLv(active) : 1; }
