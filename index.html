@@ -2115,6 +2115,13 @@
  merged.leader.editingName = false;
  merged.leaderOpen = Object.assign({}, DEFAULT_STATE.leaderOpen, parsed.leaderOpen || {});
  merged.showcase = Object.assign({}, DEFAULT_STATE.showcase, parsed.showcase || {});
+ const _usedSc = new Set();
+ for (const _k of Object.keys(merged.showcase)) {
+  const _v = merged.showcase[_k];
+  if (!_v) continue;
+  if (_usedSc.has(_v)) merged.showcase[_k] = null;
+  else _usedSc.add(_v);
+ }
  merged.lifestyleOwned = Array.isArray(parsed.lifestyleOwned) ? parsed.lifestyleOwned : ['hall_basic'];
  if (!merged.lifestyleOwned.includes('hall_basic')) merged.lifestyleOwned.push('hall_basic');
  merged.achievementsClaimed = parsed.achievementsClaimed && typeof parsed.achievementsClaimed === 'object' ? parsed.achievementsClaimed : {};
@@ -2568,31 +2575,54 @@
   { id: 'large', label: 'Large Collectibles' }
  ];
  const LIFESTYLE_CATALOG = [
-  // Guild Halls (strongest minor XP boost, purchasable scaling)
-  { id: 'hall_basic', name: 'Timber Charter Hall', cat: 'guild_hall', icon: '🏠', xpPct: 2.5, price: 0, source: 'starter', desc: 'A sturdy wooden hall for a fledgling guild.' },
-  { id: 'hall_stone', name: 'Stone Keep Hall', cat: 'guild_hall', icon: '🏰', xpPct: 3.5, price: 1800, source: 'shop', desc: 'Fortified masonry with banner-lined great room.' },
-  { id: 'hall_gilded', name: 'Gilded Citadel Hall', cat: 'guild_hall', icon: '🏛', xpPct: 4.2, price: 6500, source: 'shop', desc: 'Grand vaulted hall inlaid with brass & marble.' },
-  { id: 'hall_sovereign', name: 'Sovereign Spire', cat: 'guild_hall', icon: '👑', xpPct: 5.0, price: 22000, source: 'shop', desc: 'Towering royal seat visible across the realm.' },
-  // Transport (purchasable scaling)
-  { id: 'tr_mule', name: 'Pack Mule & Cart', cat: 'transport', icon: '🫏', xpPct: 1.5, price: 450, source: 'shop', desc: 'Reliable courier cart for guild errands.' },
-  { id: 'tr_horse', name: 'Armored Warhorse', cat: 'transport', icon: '🐎', xpPct: 2.0, price: 1900, source: 'shop', desc: 'Swift steed barded in guild colors.' },
-  { id: 'tr_carriage', name: 'Royal Gilded Carriage', cat: 'transport', icon: '🛞', price: 7200, xpPct: 2.5, source: 'shop', desc: 'Velvet-lined carriage fit for nobles.' },
-  { id: 'tr_griffin', name: 'Sky-Crest Griffin', cat: 'transport', icon: '🦅', xpPct: 3.0, price: 19500, source: 'shop', desc: 'Legendary winged mount for the guild leader.' },
-  // Weapons (basic in shop, best via combat/achievements)
-  { id: 'wpn_ceremonial', name: 'Iron Ceremonial Blade', cat: 'weapon', icon: '🗡', xpPct: 1.0, price: 500, source: 'shop', desc: 'Polished display sword hung above the hearth.' },
-  { id: 'wpn_dragonfang', name: 'Dragon-Fang Greatsword', cat: 'weapon', icon: '⚔', xpPct: 2.0, price: 0, source: 'achievement', desc: 'Earned from combat mastery achievements.' },
-  // Armour Sets
-  { id: 'arm_parade', name: 'Squire Parade Mail', cat: 'armour_set', icon: '🛡', xpPct: 1.0, price: 600, source: 'shop', desc: 'Clean display harness on a wooden stand.' },
-  { id: 'arm_sovereign', name: 'Aegis of Ironhearth', cat: 'armour_set', icon: '⚜', xpPct: 2.0, price: 0, source: 'achievement', desc: 'Earned from guild achievement milestones.' },
-  // Small Collectibles
-  { id: 'sm_coin', name: 'First Charter Coin', cat: 'small', icon: '🪙', xpPct: 0.5, price: 220, source: 'shop', desc: 'Framed copper coin from the guild founding.' },
-  { id: 'sm_chalice', name: 'Silver Hearth Chalice', cat: 'small', icon: '🏆', xpPct: 0.7, price: 480, source: 'shop', desc: 'Engraved goblet shared at feast nights.' },
-  { id: 'sm_lantern', name: 'Emberglass Lantern', cat: 'small', icon: '🏮', xpPct: 0.6, price: 0, source: 'quest', desc: 'Rare relic uncovered on quests.' },
-  { id: 'sm_ruby', name: 'Wyrmheart Signet', cat: 'small', icon: '💎', xpPct: 1.0, price: 0, source: 'combat', desc: 'Glowing trophy gem dropped by fierce foes.' },
-  { id: 'sm_compass', name: 'Starlight Astrolabe', cat: 'small', icon: '🧭', xpPct: 0.8, price: 0, source: 'achievement', desc: 'Awarded for completing guild quests.' },
-  // Large Collectibles
-  { id: 'lg_banner', name: 'Woven Tapestry', cat: 'large', icon: '🧵', xpPct: 1.5, price: 850, source: 'shop', desc: 'Hand-stitched chronicle of Ironhearth.' },
-  { id: 'lg_skull', name: 'Elder Drake Skull', cat: 'large', icon: '💀', xpPct: 2.5, price: 0, source: 'achievement', desc: 'Massive trophy won by slaying monsters.' }
+  // Guild Halls (steep late-game gold sinks, strongest XP boost)
+  { id: 'hall_basic', name: 'Timber Charter Hall', cat: 'guild_hall', icon: '🏠', xpPct: 1.5, price: 0, source: 'starter', desc: 'A sturdy wooden hall for a fledgling guild.' },
+  { id: 'hall_stone', name: 'Stone Keep Hall', cat: 'guild_hall', icon: '🏰', xpPct: 2.5, price: 18500, source: 'shop', desc: 'Fortified masonry with banner-lined great room.' },
+  { id: 'hall_manor', name: 'Baronial Guild Manor', cat: 'guild_hall', icon: '🏡', xpPct: 3.6, price: 68000, source: 'shop', desc: 'Courtyards, armory wings, and council chambers.' },
+  { id: 'hall_gilded', name: 'Gilded Citadel Hall', cat: 'guild_hall', icon: '🏛', xpPct: 4.8, price: 225000, source: 'shop', desc: 'Grand vaulted hall inlaid with brass & marble.' },
+  { id: 'hall_astral', name: 'Sanctum of the Anvils', cat: 'guild_hall', icon: '⛩', xpPct: 6.2, price: 620000, source: 'shop', desc: 'Runic arches humming with ancient guild prestige.' },
+  { id: 'hall_sovereign', name: 'Sovereign Spire', cat: 'guild_hall', icon: '👑', xpPct: 8.0, price: 1450000, source: 'shop', desc: 'Towering royal seat visible across the realm.' },
+
+  // Transport (multi-tier courier to mythical mounts)
+  { id: 'tr_mule', name: 'Pack Mule & Cart', cat: 'transport', icon: '🫏', xpPct: 0.8, price: 4200, source: 'shop', desc: 'Reliable courier cart for guild errands.' },
+  { id: 'tr_horse', name: 'Armored Warhorse', cat: 'transport', icon: '🐎', xpPct: 1.4, price: 24000, source: 'shop', desc: 'Swift steed barded in guild colors.' },
+  { id: 'tr_wagon', name: 'Ironclad Supply Wagon', cat: 'transport', icon: '🚚', xpPct: 2.1, price: 78000, source: 'shop', desc: 'Reinforced convoy rig built for contested roads.' },
+  { id: 'tr_carriage', name: 'Royal Gilded Carriage', cat: 'transport', icon: '🛞', price: 240000, xpPct: 3.0, source: 'shop', desc: 'Velvet-lined carriage fit for nobles.' },
+  { id: 'tr_drake', name: 'Ashen Wyvern Mount', cat: 'transport', icon: '🐉', xpPct: 4.0, price: 580000, source: 'shop', desc: 'Tamed ridge-drake reserved for high commanders.' },
+  { id: 'tr_griffin', name: 'Sky-Crest Griffin', cat: 'transport', icon: '🦅', xpPct: 5.2, price: 1200000, source: 'shop', desc: 'Legendary winged mount for the guild leader.' },
+
+  // Weapons (shop tiers + combat/achievement relics)
+  { id: 'wpn_ceremonial', name: 'Iron Ceremonial Blade', cat: 'weapon', icon: '🗡', xpPct: 0.6, price: 6500, source: 'shop', desc: 'Polished display sword hung above the hearth.' },
+  { id: 'wpn_halberd', name: 'Garrison Halberd', cat: 'weapon', icon: '🪓', xpPct: 1.1, price: 32000, source: 'shop', desc: 'Long-hafted polearm of seasoned guild wardens.' },
+  { id: 'wpn_runeblade', name: 'Runeforged Bastard Sword', cat: 'weapon', icon: '⚔', xpPct: 1.8, price: 115000, source: 'shop', desc: 'Etched steel blade tempered over dragon-coal.' },
+  { id: 'wpn_scepter', name: 'Sovereign Dawn Scepter', cat: 'weapon', icon: '🪄', xpPct: 2.7, price: 360000, source: 'shop', desc: 'Crowned rod symbolizing authority over the realm.' },
+  { id: 'wpn_dragonfang', name: 'Dragon-Fang Greatsword', cat: 'weapon', icon: '🔱', xpPct: 3.6, price: 0, source: 'achievement', desc: 'Earned from combat mastery achievements.' },
+
+  // Armour Sets (shop tiers + achievement aegis)
+  { id: 'arm_parade', name: 'Squire Parade Mail', cat: 'armour_set', icon: '🛡', xpPct: 0.6, price: 8000, source: 'shop', desc: 'Clean display harness on a wooden stand.' },
+  { id: 'arm_warden', name: 'Ironhearth Warden Plate', cat: 'armour_set', icon: '🦺', xpPct: 1.2, price: 38000, source: 'shop', desc: 'Fluted steel harness engraved with guild knots.' },
+  { id: 'arm_mithril', name: 'Mithril Brigandine', cat: 'armour_set', icon: '🥋', xpPct: 1.9, price: 135000, source: 'shop', desc: 'Featherweight silvered links with gold pauldrons.' },
+  { id: 'arm_imperial', name: 'Imperial Oath Regalia', cat: 'armour_set', icon: '🎖', xpPct: 2.9, price: 420000, source: 'shop', desc: 'Ceremonial mantle and plate of high marshals.' },
+  { id: 'arm_sovereign', name: 'Aegis of Ironhearth', cat: 'armour_set', icon: '⚜', xpPct: 3.8, price: 0, source: 'achievement', desc: 'Earned from guild achievement milestones.' },
+
+  // Small Collectibles (unique per showcase slot; broad wealth ladder)
+  { id: 'sm_coin', name: 'First Charter Coin', cat: 'small', icon: '🪙', xpPct: 0.3, price: 2500, source: 'shop', desc: 'Framed copper coin from the guild founding.' },
+  { id: 'sm_seal', name: 'Waxed Council Seal', cat: 'small', icon: '🔏', xpPct: 0.5, price: 7500, source: 'shop', desc: 'Stamped brass matrix from early trade pacts.' },
+  { id: 'sm_chalice', name: 'Silver Hearth Chalice', cat: 'small', icon: '🏆', xpPct: 0.7, price: 19000, source: 'shop', desc: 'Engraved goblet shared at feast nights.' },
+  { id: 'sm_hour', name: 'Brass Guild Hourglass', cat: 'small', icon: '⏳', xpPct: 0.9, price: 44000, source: 'shop', desc: 'Precision sand-glass tracking charter shifts.' },
+  { id: 'sm_quill', name: 'Phoenix-Quill Inkwell', cat: 'small', icon: '🖋', xpPct: 1.2, price: 96000, source: 'shop', desc: 'Gilded stand for signing royal writs.' },
+  { id: 'sm_medallion', name: 'Vaultmaster Medallion', cat: 'small', icon: '🏅', xpPct: 1.5, price: 210000, source: 'shop', desc: 'Heavy bullion medal struck for treasury milestones.' },
+  { id: 'sm_orb', name: 'Star-Crystallized Prism', cat: 'small', icon: '🔮', xpPct: 1.9, price: 460000, source: 'shop', desc: 'Refracting relic kept in a velvet plinth.' },
+  { id: 'sm_lantern', name: 'Emberglass Lantern', cat: 'small', icon: '🏮', xpPct: 0.8, price: 0, source: 'quest', desc: 'Rare relic uncovered on quests.' },
+  { id: 'sm_ruby', name: 'Wyrmheart Signet', cat: 'small', icon: '💎', xpPct: 1.3, price: 0, source: 'combat', desc: 'Glowing trophy gem dropped by fierce foes.' },
+  { id: 'sm_compass', name: 'Starlight Astrolabe', cat: 'small', icon: '🧭', xpPct: 1.1, price: 0, source: 'achievement', desc: 'Awarded for completing guild quests.' },
+
+  // Large Collectibles (grand display pieces)
+  { id: 'lg_banner', name: 'Woven Tapestry', cat: 'large', icon: '🧵', xpPct: 1.0, price: 16000, source: 'shop', desc: 'Hand-stitched chronicle of Ironhearth.' },
+  { id: 'lg_table', name: 'Oak War Table', cat: 'large', icon: '🪵', xpPct: 1.7, price: 62000, source: 'shop', desc: 'Carved campaign table inlaid with frontier maps.' },
+  { id: 'lg_brazier', name: 'Eternal Hearth Brazier', cat: 'large', icon: '🔥', xpPct: 2.5, price: 195000, source: 'shop', desc: 'Bronze tripod burning smokeless ember-oil.' },
+  { id: 'lg_organ', name: 'Gilded Chime Organ', cat: 'large', icon: '🎹', xpPct: 3.4, price: 540000, source: 'shop', desc: 'Hall centerpiece tuned for victory banquets.' },
+  { id: 'lg_skull', name: 'Elder Drake Skull', cat: 'large', icon: '💀', xpPct: 4.4, price: 0, source: 'achievement', desc: 'Massive trophy won by slaying monsters.' }
  ];
  // Clean carriage emoji
  const ACHIEVEMENTS = [
@@ -2624,9 +2654,13 @@
  ];
  function getShowcaseXpPct() {
   const sc = state.showcase || {};
+  const seen = new Set();
   let total = 0;
   for (const k of Object.keys(sc)) {
-   const it = LIFESTYLE_CATALOG.find(x => x.id === sc[k]);
+   const id = sc[k];
+   if (!id || seen.has(id)) continue;
+   seen.add(id);
+   const it = LIFESTYLE_CATALOG.find(x => x.id === id);
    if (it) total += (it.xpPct || 0);
   }
   return total;
@@ -2730,8 +2764,21 @@
  function openShowcasePickerModal(slotKey) {
   const def = SHOWCASE_SLOT_DEFS.find(x => x.key === slotKey);
   if (!def) return;
+  const sc = state.showcase || {};
+  const usedByOther = {};
+  for (const [k, v] of Object.entries(sc)) {
+   if (v && k !== slotKey) {
+    const sDef = SHOWCASE_SLOT_DEFS.find(x => x.key === k);
+    usedByOther[v] = (sDef && sDef.label) || k;
+   }
+  }
   const owned = LIFESTYLE_CATALOG.filter(it => it.cat === def.cat && (state.lifestyleOwned||[]).includes(it.id));
-  document.getElementById('modalBody').innerHTML = `<div class="row-between" style="margin-bottom:8px;"><h2 style="color:var(--gold-bright);">Set ${def.label}</h2><button type="button" data-action="close-modal">Close</button></div><div class="grid-2">${owned.length ? owned.map(it => `<button type="button" class="item-card clickable" data-set-showcase-slot="${slotKey}" data-set-showcase-item="${it.id}"><div class="row-between"><strong>${it.icon} ${it.name}</strong><span class="badge done">+${it.xpPct.toFixed(1)}% XP</span></div><span class="muted">${it.desc}</span></button>`).join('') : `<span class="muted">No owned ${def.label} items yet. Visit Shop → Lifestyle &amp; Collectables or earn them via quests &amp; achievements.</span>`}</div>`;
+  const curId = sc[slotKey];
+  document.getElementById('modalBody').innerHTML = `<div class="row-between" style="margin-bottom:8px;"><div><h2 style="color:var(--gold-bright);">Set ${def.label}</h2><div class="muted" style="font-size:11px;">Each item can only occupy one showcase spot at a time.</div></div><div class="btn-row">${curId ? `<button type="button" class="btn-sm" data-set-showcase-slot="${slotKey}" data-set-showcase-item="">Clear Slot</button>` : ''}<button type="button" data-action="close-modal">Close</button></div></div><div class="grid-2">${owned.length ? owned.map(it => {
+   const otherLbl = usedByOther[it.id];
+   const isCur = curId === it.id;
+   return `<button type="button" class="item-card clickable ${isCur?'active':''}" ${otherLbl?'disabled':''} data-set-showcase-slot="${slotKey}" data-set-showcase-item="${it.id}" style="${isCur?'border-color:var(--gold-bright);background:#463225;':''}"><div class="row-between"><strong>${it.icon} ${it.name}</strong><span class="badge ${otherLbl?'idle':'done'}">${otherLbl?`In ${otherLbl}`:`+${it.xpPct.toFixed(1)}% XP`}</span></div><span class="muted">${it.desc}</span></button>`;
+  }).join('') : `<span class="muted">No owned ${def.label} items yet. Visit Shop → Lifestyle &amp; Collectables or earn them via quests &amp; achievements.</span>`}</div>`;
   document.getElementById('modalOverlay').classList.add('open');
  }
 
@@ -3127,12 +3174,36 @@
  ]
  }
  };
+
+ const SPECIAL_BOSS_QUESTS = {
+  Easy: { special: [{ id:'sp_boss_1', name:'Goblin Warlord Siege', diff:'Boss', reqLvl:15, reqMembers:2, durSec:28800, baseGold:2600, baseXp:5200, desc:'An 8-hour boss charter against a fortified goblin warlord.' }] },
+  Moderate: { special: [{ id:'sp_boss_2', name:'Ironclad Dreadnought Hunt', diff:'Boss', reqLvl:35, reqMembers:2, durSec:28800, baseGold:6400, baseXp:12800, desc:'An 8-hour boss charter to dismantle a siege dreadnought.' }] },
+  Hard: { special: [{ id:'sp_boss_3', name:'Abyssal Archon Incursion', diff:'Boss', reqLvl:60, reqMembers:3, durSec:28800, baseGold:14800, baseXp:29500, desc:'An 8-hour boss charter against an abyssal archon.' }] },
+  Elite: { special: [{ id:'sp_boss_4', name:'Cinder Wyrm Matriarch', diff:'Boss', reqLvl:80, reqMembers:3, durSec:28800, baseGold:28500, baseXp:56000, desc:'An 8-hour boss charter to fell a cinder wyrm matriarch.' }] },
+  Grandmaster: { special: [{ id:'sp_boss_5', name:'Sovereign of the Shattered Crown', diff:'Boss', reqLvl:99, reqMembers:3, durSec:28800, baseGold:52000, baseXp:105000, desc:'An 8-hour apex boss charter for guild legends.' }] }
+ };
+ function getQuestSkillLv(m) { ensureProg(m); return Math.max(1, Number((m.skills && m.skills.questing) || 1)); }
+ function getQuestReqMetricLv(m, cat) { return cat === 'special' ? getRepLv(m) : getQuestSkillLv(m); }
+ function selectPassiveQuestParty(q, cat, available) {
+  const reqLv = q.reqLvl || 1;
+  const reqN = Math.max(1, q.reqMembers || 1);
+  const lead = available.find(m => getQuestReqMetricLv(m, cat) >= reqLv);
+  if (!lead) return null;
+  if (reqN === 1) return [lead];
+  const floorLv = Math.max(1, reqLv - 5);
+  const supports = available.filter(m => m.id !== lead.id && getQuestReqMetricLv(m, cat) >= floorLv);
+  if (supports.length < reqN - 1) return null;
+  return [lead].concat(supports.slice(0, reqN - 1));
+ }
+
  function findExpandedPassiveQuest(qid) {
  for (const diffKey of Object.keys(EXPANDED_PASSIVE_QUESTS)) {
- for (const cat of ['supply','scouting','trade','combat']) {
+ for (const cat of ['special','supply','scouting','trade','combat']) {
  const found = (EXPANDED_PASSIVE_QUESTS[diffKey][cat] || []).find(q => q.id === qid);
  if (found) return { quest: found, cat, diffKey };
  }
+ const spFound = ((SPECIAL_BOSS_QUESTS[diffKey] && SPECIAL_BOSS_QUESTS[diffKey].special) || []).find(q => q.id === qid);
+ if (spFound) return { quest: spFound, cat: 'special', diffKey };
  }
  return null;
  }
@@ -3380,7 +3451,7 @@
     <p style="font-size:13px;margin-bottom:10px;">${escapeHtml(q.desc)}</p>
     <div class="metrics-grid" style="margin-bottom:10px;">
      <div>Duration: <strong>${formatDuration(q.durSec)}</strong></div>
-     <div>Required: <strong>${q.reqMembers} Member(s) • Rep Lv.${q.reqLvl || 1}+</strong></div>
+     <div>Required: <strong>Party ${q.reqMembers} • ${cat==='special'?'Rep':'Quest'} Lv.${q.reqLvl || 1}+ (party within 5 lv)</strong></div>
      <div>Gold Reward: <strong>+${estGold}g</strong></div>
      <div>Primary Questing XP: <strong>+${estXp} XP</strong></div>
      <div style="grid-column:1 / -1;">Minor Skill Trickle: <strong>${trickles}</strong></div>
@@ -4191,6 +4262,8 @@
 }
  function ensureRecruitPool() {
  if (state.recruitPool.length) return;
+ if (state.recruitPoolInitialized && state.recruitReadyAt && Date.now() < state.recruitReadyAt) return;
+ state.recruitPoolInitialized = true;
  const pool = [
  { name: 'Torin Ash', spec: 'Melee', specialty: 'Craft', synergy: 'Melee / Craft', bizBoost: 0.10, skills: { melee: 5, ranged: 2, magic: 1, defense: 4 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, melee: 5, ranged: 2, atk: 12, def: 4, mag: 1, hospitality: 4, craft: 14, logistics: 6, finance: 4, cost: 240 },
  { name: 'Mirelle Dawn', spec: 'Ranged', specialty: 'Logistics', synergy: 'Ranged / Logistics', bizBoost: 0.12, skills: { melee: 2, ranged: 6, magic: 2, defense: 3 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, melee: 2, ranged: 6, atk: 10, def: 3, mag: 2, hospitality: 7, craft: 7, logistics: 15, finance: 8, cost: 310 },
@@ -4342,7 +4415,7 @@
  }
  }
  }
- function closeModal() { resetConfirmArmed = false; openMemberModalId = null; openSkillModalKey = null; openAssignBizModalId = null; assignBizReturnToMember = false; document.getElementById('modalOverlay').classList.remove('open'); }
+ function closeModal() { resetConfirmArmed = false; removeMemberConfirmArmed = false; openMemberModalId = null; openSkillModalKey = null; openAssignBizModalId = null; assignBizReturnToMember = false; document.getElementById('modalOverlay').classList.remove('open'); }
  function openCrestModal() {
  const c = state.crest;
  const icColor = c.iconColor || c.trim || '#e5c675';
@@ -4694,7 +4767,9 @@
   });
  }
  let openMemberModalId = null;
+ let removeMemberConfirmArmed = false;
  function openMemberModal(id) {
+ removeMemberConfirmArmed = false;
  openMemberModalId = id;
  openSkillModalKey = null;
  openAssignBizModalId = null;
@@ -4740,6 +4815,12 @@
  <div class="settings-section">
   <button type="button" class="accordion-header" data-member-acc="gear" data-member-id="${m.id}"><span>${state.memberGearOpen?'▼':'▶'} Gear (9-Slot Equipment)</span></button>
   ${state.memberGearOpen?`<div style="margin-top:6px;">${renderGearSlots(m, state.rosterSlotPicker, 'roster')}</div>`:''}
+ </div>
+ <div class="settings-section" style="border-color:var(--red);">
+  <div class="settings-row">
+   <span class="muted">Equipped gear returns to Inventory; assignments clear.</span>
+   <button type="button" class="btn-danger btn-sm" data-action="remove-member" data-member-id="${m.id}">Remove from Guild</button>
+  </div>
  </div>`;
  document.getElementById('modalOverlay').classList.add('open');
  const mDisp = document.getElementById('memberNameDisplay');
@@ -5244,7 +5325,7 @@ function openBusinessModal(bizId) {
   return `<button type="button" class="btn-xs ${m.role===r?'btn-gold':''}" ${dis?'disabled':''} data-set-role="${r}" data-member-id="${m.id}">${r[0].toUpperCase()+r.slice(1)}</button>`;
  }).join('')}</div>`;
 })()}</div>`).join('') : '<span class="muted">No guild members match this assignment filter.</span>'}</div></div>`:''}</div>
- <div class="card"><button type="button" class="accordion-header" data-acc="rosterOpen" data-key="recruits"><span>${recruitsOpen?'▼':'▶'} Recruitment Board (3 Members / 15m)</span><span class="accordion-badge">${rLeft>0?'Next in '+formatDuration(rLeft):'Ready'}</span></button>${recruitsOpen?`<div class="accordion-body"><div class="row-between" style="margin-bottom:8px;"><span class="muted">${atCap?'Roster full.':'New pool every 15m.'}</span><button type="button" data-action="refresh-recruits" ${rLeft>0?'disabled':''}>${rLeft>0?`Refresh (${formatDuration(rLeft)})`:'Refresh Pool'}</button></div><div class="grid-2">${state.recruitPool.slice(0,3).map((r,i)=>`<div class="item-card clickable" data-open-recruit="${i}"><div class="row-between"><div style="display:flex;align-items:center;gap:8px;"><div style="width:44px;height:44px;border-radius:8px;overflow:hidden;background:var(--bg-deep);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${renderHeroSvg(Object.assign({xp:0},r)).replace('width="92" height="92"','width="42" height="42"')}</div><div><strong>${r.name}</strong><div class="muted" style="font-size:10px;">Cmb Lv.${getCombatLv(r)} • Rep Lv.${getRepLv(r)} • <span class="badge ${getQualityTierBadgeClass(r.qualityTier)}" style="padding:1px 5px;font-size:9.5px;">${r.qualityTier||'commoner'}</span></div></div></div><span>${r.cost}g</span></div><span class="muted">${r.synergy} • Biz +${Math.round(r.bizBoost*100)}%</span><div class="btn-row"><button type="button" class="btn-sm" data-open-recruit="${i}">Inspect</button><button type="button" class="btn-gold btn-sm" ${state.gold<r.cost||atCap?'disabled':''} data-hire-idx="${i}">${atCap?'Roster Full':'Hire'}</button></div></div>`).join('')}</div></div>`:''}</div>`;
+ <div class="card"><button type="button" class="accordion-header" data-acc="rosterOpen" data-key="recruits"><span>${recruitsOpen?'▼':'▶'} Recruitment Board (3 Members / 15m)</span><span class="accordion-badge">${rLeft>0?'Next in '+formatDuration(rLeft):'Ready'}</span></button>${recruitsOpen?`<div class="accordion-body"><div class="row-between" style="margin-bottom:8px;"><span class="muted">${atCap?'Roster full.':'New pool every 15m.'}</span><button type="button" data-action="refresh-recruits" ${rLeft>0?'disabled':''}>${rLeft>0?`Refresh (${formatDuration(rLeft)})`:'Refresh Pool'}</button></div><div class="grid-2">${state.recruitPool.length ? state.recruitPool.slice(0,3).map((r,i)=>`<div class="item-card clickable" data-open-recruit="${i}"><div class="row-between"><div style="display:flex;align-items:center;gap:8px;"><div style="width:44px;height:44px;border-radius:8px;overflow:hidden;background:var(--bg-deep);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${renderHeroSvg(Object.assign({xp:0},r)).replace('width="92" height="92"','width="42" height="42"')}</div><div><strong>${r.name}</strong><div class="muted" style="font-size:10px;">Cmb Lv.${getCombatLv(r)} • Rep Lv.${getRepLv(r)} • <span class="badge ${getQualityTierBadgeClass(r.qualityTier)}" style="padding:1px 5px;font-size:9.5px;">${r.qualityTier||'commoner'}</span></div></div></div><span>${r.cost}g</span></div><span class="muted">${r.synergy} • Biz +${Math.round(r.bizBoost*100)}%</span><div class="btn-row"><button type="button" class="btn-sm" data-open-recruit="${i}">Inspect</button><button type="button" class="btn-gold btn-sm" ${state.gold<r.cost||atCap?'disabled':''} data-hire-idx="${i}">${atCap?'Roster Full':'Hire'}</button></div></div>`).join('') : `<div class="muted" style="padding:8px 0;">All recruits hired — next pool arrives in ${formatDuration(rLeft)}.</div>`}</div></div>`:''}</div>`;
  }
  function renderQuests() {
  ensureDailyQuests(); ensurePassivePool();
@@ -5263,7 +5344,7 @@ function openBusinessModal(bizId) {
  const buckets = EXPANDED_PASSIVE_QUESTS[d] || { supply:[], scouting:[], trade:[], combat:[] };
  const totalInDiff = (buckets.supply||[]).length + (buckets.scouting||[]).length + (buckets.trade||[]).length + (buckets.combat||[]).length;
  const items = buckets[activeStyle] || [];
- return `<div class="card"><button type="button" class="accordion-header" data-acc="passiveDiffOpen" data-key="${d}"><span>${open?'▼':'▶'} ${d} Quests</span><span class="accordion-badge">${totalInDiff}</span></button>${open?`<div class="accordion-body"><div class="sub-tabs">${[['supply','Supply Runs'],['scouting','Scouting'],['trade','Trade'],['combat','Mercenary']].map(([k,l])=>`<button type="button" class="sub-tab-btn ${activeStyle===k?'active':''}" data-pdiff-style="${d}" data-pstyle="${k}">${l} (${(buckets[k]||[]).length})</button>`).join('')}</div><div class="grid-2">${items.map(q=>{ const elig = questReady.filter(m => getRepLv(m) >= (q.reqLvl||1)); const ok = state.passiveRuns.length < maxPassive && elig.length >= q.reqMembers; return `<div class="item-card clickable" data-open-quest-kind="passive" data-open-quest-id="${q.id}"><div class="row-between"><strong>${q.name}</strong><span class="badge">${q.diff}</span></div><span class="muted">${q.desc}</span><div class="muted" style="font-size:11px;">Req Rep Lv.${q.reqLvl||1} • ${q.reqMembers} Quest • ${formatDuration(q.durSec)}</div><div style="font-size:11px;color:var(--gold-bright);">Est. Reward: +${Math.floor(q.baseGold*gScale*0.85)}g • +${Math.floor(q.baseXp*gScale*0.75)} Quest XP • +${Math.floor(q.baseXp*gScale*0.75*0.10)} Guild XP (${(Math.floor(q.baseGold*gScale*0.85)/Math.max(1,q.durSec/60)).toFixed(1)}g/m)</div><button class="btn-gold btn-sm" ${ok?'':'disabled'} data-start-passive="${q.id}">${ok?'Dispatch':'Need Quest Member'}</button></div>`; }).join('')}</div></div>`:''}</div>`;
+ return `<div class="card"><button type="button" class="accordion-header" data-acc="passiveDiffOpen" data-key="${d}"><span>${open?'▼':'▶'} ${d} Quests</span><span class="accordion-badge">${totalInDiff}</span></button>${open?`<div class="accordion-body"><div class="sub-tabs">${[['supply','Supply Runs'],['scouting','Scouting'],['trade','Trade'],['combat','Mercenary']].map(([k,l])=>`<button type="button" class="sub-tab-btn ${activeStyle===k?'active':''}" data-pdiff-style="${d}" data-pstyle="${k}">${l} (${(buckets[k]||[]).length})</button>`).join('')}</div><div class="grid-2">${items.map(q=>{ const elig = questReady.filter(m => getRepLv(m) >= (q.reqLvl||1)); const ok = state.passiveRuns.length < maxPassive && elig.length >= q.reqMembers; return `<div class="item-card clickable" data-open-quest-kind="passive" data-open-quest-id="${q.id}"><div class="row-between"><strong>${q.name}</strong><span class="badge">${q.diff}</span></div><span class="muted">${q.desc}</span><div class="muted" style="font-size:11px;">${activeStyle==='special'?'Req Rep':'Req Quest'} Lv.${q.reqLvl||1} • Party ${q.reqMembers} • ${formatDuration(q.durSec)}</div><div style="font-size:11px;color:var(--gold-bright);">Est. Reward: +${Math.floor(q.baseGold*gScale*0.85)}g • +${Math.floor(q.baseXp*gScale*0.75)} Quest XP • +${Math.floor(q.baseXp*gScale*0.75*0.10)} Guild XP (${(Math.floor(q.baseGold*gScale*0.85)/Math.max(1,q.durSec/60)).toFixed(1)}g/m)</div><button class="btn-gold btn-sm" ${ok?'':'disabled'} data-start-passive="${q.id}">${ok?'Dispatch':'Need Quest Member'}</button></div>`; }).join('')}</div></div>`:''}</div>`;
  }).join('');
  const passiveHtml = `${ongoingHtml}${diffAccordions}`;
  ensureStoryState(); const storyReady = STORY_QUESTS.filter(q=>!state.storyClaimed[q.id]&&(state.storyProgress[q.id]||0)>=q.target).length; const dailyReady = Array.isArray(state.dailyQuests) && state.dailyQuests.some(q=>!q.claimed&&q.progress>=q.target); const passiveReady = Array.isArray(state.passiveRuns) && state.passiveRuns.some(r=>now>=r.endsAt); return `<div class="sub-tabs"><button type="button" class="sub-tab-btn ${state.questSubTab==='story'?'active':''}" data-quest-subtab="story">Story Quests${storyReady?'<span class="sub-tab-dot"></span>':''}</button><button type="button" class="sub-tab-btn ${state.questSubTab==='active'?'active':''}" data-quest-subtab="active">Daily Quests${dailyReady?'<span class="sub-tab-dot"></span>':''}</button><button type="button" class="sub-tab-btn ${state.questSubTab==='passive'?'active':''}" data-quest-subtab="passive">Guild Quests (${state.passiveRuns.length}/${maxPassive})${passiveReady?'<span class="sub-tab-dot"></span>':''}</button></div>${state.questSubTab==='story'?renderStoryQuests():(state.questSubTab==='active'?activeHtml:passiveHtml)}`;
@@ -5598,7 +5679,42 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
  if (el.dataset.action === 'save-now') { saveState(); showToast('Game saved!'); return; }
  if (el.dataset.action === 'export-save') { const box = document.getElementById('saveJsonBox'); if (box) { box.value = JSON.stringify(state); box.select(); } showToast('Save exported!'); return; }
  if (el.dataset.action === 'import-save') { try { const box = document.getElementById('saveJsonBox'); if (!box || !box.value.trim()) return; localStorage.setItem(SAVE_KEY, JSON.stringify(JSON.parse(box.value.trim()))); state = loadState(); closeModal(); render(); showToast('Imported!'); } catch { showToast('Invalid JSON.'); } return; }
- if (el.dataset.action === 'reset-save') { if (!resetConfirmArmed) { resetConfirmArmed = true; el.textContent = 'Click again to confirm'; return; } localStorage.removeItem(SAVE_KEY); state = JSON.parse(JSON.stringify(DEFAULT_STATE)); state.members.forEach(m => { m.currentHp = getMemberMaxHp(m); m.currentEnergy = getMemberMaxEn(m); m.currentMagic = getMemberMaxMp(m); m.injured = false; }); state.monsterHp = (MONSTERS.find(x => x.id === state.monsterId) || MONSTERS[0]).hp; closeModal(); render(); showToast('Reset.'); return; }
+ if (el.dataset.action === 'remove-member') {
+   const mid = el.dataset.memberId;
+   const m = getMember(mid);
+   if (!m) return;
+   if (state.members.length <= 1) { showToast('Cannot remove the last guild member.'); return; }
+   if (!removeMemberConfirmArmed) {
+    removeMemberConfirmArmed = true;
+    el.textContent = 'Confirm Remove';
+    return;
+   }
+   removeMemberConfirmArmed = false;
+   if (m.equipped) {
+    for (const sl of GEAR_SLOTS) {
+     if (m.equipped[sl]) { state.inventory.push(m.equipped[sl]); delete m.equipped[sl]; }
+    }
+   }
+   for (const bid of Object.keys(state.bizManagers || {})) {
+    if (state.bizManagers[bid] === mid) state.bizManagers[bid] = null;
+   }
+   if (Array.isArray(state.passiveRuns)) {
+    state.passiveRuns = state.passiveRuns.filter(r => !(Array.isArray(r.memberIds) && r.memberIds.includes(mid)));
+   }
+   state.members = state.members.filter(x => x.id !== mid);
+   if (state.selectedCombatMemberId === mid) {
+    const nextC = state.members.find(x => x.role === 'combat' && !x.injured) || state.members[0];
+    state.selectedCombatMemberId = nextC ? nextC.id : null;
+   }
+   if (!getActiveFighters().length) { state.afkRunning = false; cancelCombatAnimations(); }
+   pushLog(`${m.name} was removed from the guild.`);
+   showToast(`${m.name} removed from guild.`);
+   closeModal();
+   saveState();
+   render();
+   return;
+  }
+  if (el.dataset.action === 'reset-save') { if (!resetConfirmArmed) { resetConfirmArmed = true; el.textContent = 'Click again to confirm'; return; } localStorage.removeItem(SAVE_KEY); state = JSON.parse(JSON.stringify(DEFAULT_STATE)); state.members.forEach(m => { m.currentHp = getMemberMaxHp(m); m.currentEnergy = getMemberMaxEn(m); m.currentMagic = getMemberMaxMp(m); m.injured = false; }); state.monsterHp = (MONSTERS.find(x => x.id === state.monsterId) || MONSTERS[0]).hp; closeModal(); render(); showToast('Reset.'); return; }
  if (el.dataset.acc && el.dataset.key) { state[el.dataset.acc][el.dataset.key] = !state[el.dataset.acc][el.dataset.key]; render(); return; }
  if (el.dataset.questSubtab) { state.questSubTab = el.dataset.questSubtab; render(); return; }
  if (el.dataset.jumpTab) { state.activeTab = el.dataset.jumpTab; render(); return; }
@@ -5734,7 +5850,7 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
  if (el.dataset.stockFilter) { state.stockFilter = el.dataset.stockFilter; render(); return; }
  if (el.dataset.toggleFav) { e.stopPropagation(); const tkr=el.dataset.toggleFav, idx=state.stockFavorites.indexOf(tkr); if(idx>=0)state.stockFavorites.splice(idx,1);else state.stockFavorites.push(tkr); render(); return; }
  if (el.dataset.action === 'refresh-recruits') { if (Date.now()>=state.recruitReadyAt) { state.recruitPool=[makeProceduralRecruit(),makeProceduralRecruit(),makeProceduralRecruit()]; state.recruitReadyAt=Date.now()+RECRUIT_INTERVAL_MS; render(); } return; }
- if (el.dataset.hireIdx !== undefined) { e.stopPropagation(); const r=state.recruitPool[+el.dataset.hireIdx]; if(r&&state.gold>=r.cost&&state.members.length<getMaxClanMembers()){state.gold-=r.cost;state.members.push(Object.assign({},r,{role:'idle',assignedBusiness:null,xp:0,currentHp:r.hp,currentEnergy:r.energy,currentMagic:r.magic,equipped:Object.assign({},r.equipped||getStarterGearForRecruit(r)),injured:false}));state.recruitPool.splice(+el.dataset.hireIdx,1); advanceStoryQuest('sq_5', 1); if (state.stats) state.stats.totalMembersHired = (state.stats.totalMembersHired||0) + 1;if(el.dataset.hireClose)closeModal();render();} return; }
+ if (el.dataset.hireIdx !== undefined) { e.stopPropagation(); const r=state.recruitPool[+el.dataset.hireIdx]; if(r&&state.gold>=r.cost&&state.members.length<getMaxClanMembers()){state.gold-=r.cost;state.members.push(Object.assign({},r,{role:'idle',assignedBusiness:null,xp:0,currentHp:r.hp,currentEnergy:r.energy,currentMagic:r.magic,equipped:Object.assign({},r.equipped||getStarterGearForRecruit(r)),injured:false}));state.recruitPool.splice(+el.dataset.hireIdx,1); state.recruitPoolInitialized = true; if (!state.recruitReadyAt || Date.now() >= state.recruitReadyAt) state.recruitReadyAt = Date.now() + RECRUIT_INTERVAL_MS; advanceStoryQuest('sq_5', 1); if (state.stats) state.stats.totalMembersHired = (state.stats.totalMembersHired||0) + 1;if(el.dataset.hireClose)closeModal();render();} return; }
  if (el.dataset.buyFood) { const f=FOOD_CATALOG.find(x=>x.id===el.dataset.buyFood),q=+el.dataset.qty; if(f&&state.gold>=f.price*q){state.gold-=f.price*q;state.foodInv[f.id]=(state.foodInv[f.id]||0)+q;state.outOfSupplies=false;render();} return; }
  if (el.dataset.buyPot) { const p=POTION_CATALOG.find(x=>x.id===el.dataset.buyPot),q=+el.dataset.qty; if(p&&state.gold>=p.price*q){state.gold-=p.price*q;state.potionInv[p.id]=(state.potionInv[p.id]||0)+q;state.outOfSupplies=false;render();} return; }
  if (el.dataset.buySpell) {
@@ -5801,7 +5917,17 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
  if (el.dataset.action === 'open-portrait-modal') { openPortraitModal(); return; }
  if (el.dataset.pickPortrait) { state.leader.portrait = el.dataset.pickPortrait; saveState(); closeModal(); render(); return; }
  if (el.dataset.pickShowcase) { openShowcasePickerModal(el.dataset.pickShowcase); return; }
- if (el.dataset.setShowcaseSlot) { state.showcase[el.dataset.setShowcaseSlot] = el.dataset.setShowcaseItem; saveState(); closeModal(); render(); showToast('Showcase updated!'); return; }
+ if (el.dataset.setShowcaseSlot) {
+   const slotK = el.dataset.setShowcaseSlot;
+   const itemId = el.dataset.setShowcaseItem || null;
+   if (itemId) {
+    for (const k of Object.keys(state.showcase)) {
+     if (k !== slotK && state.showcase[k] === itemId) state.showcase[k] = null;
+    }
+   }
+   state.showcase[slotK] = itemId;
+   saveState(); closeModal(); render(); showToast(itemId ? 'Showcase updated!' : 'Showcase slot cleared.'); return;
+  }
  if (el.dataset.claimAch) { const a=ACHIEVEMENTS.find(x=>x.id===el.dataset.claimAch); if(a&&!(state.achievementsClaimed||{})[a.id]&&(state.stats[a.stat]||0)>=a.target){ state.achievementsClaimed[a.id]=true; if(a.rewardGold) state.gold+=a.rewardGold; if(a.rewardItem&&!(state.lifestyleOwned||[]).includes(a.rewardItem)) state.lifestyleOwned.push(a.rewardItem); showToast(`Achievement claimed: ${a.title}!`); render(); } return; }
  if (el.dataset.tavernHeal) {
   const m = getMember(el.dataset.tavernHeal);
