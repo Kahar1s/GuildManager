@@ -2064,7 +2064,7 @@
  selectedSupplyId: { food: 'auto', hp: 'auto', en: 'auto', mp: 'auto' },
  foodCd: 0, hpPotCd: 0, enPotCd: 0, mpPotCd: 0,
  autoRestock: false, autoBuyMinGold: 500, autoBuyEnabled: { food: true, hp: false, en: false, mp: false }, autoBuyItemId: { food: 'dried_fish', hp: 'minor_pot', en: 'draught_vigor', mp: 'mana_vial' },
- afkRunning: false, combatStartedOnce: false, outOfSupplies: false, combatSpeed: 1, turnNumber: 1, fightDamageTaken: 0, turnPhase: 'player', interTurnPause: false, bonusActionUsed: false, activeFighterIdx: 0, lastCastSkillId: {}, selectedCombatMemberId: 'm1',
+ afkRunning: false, combatStartedOnce: false, outOfSupplies: false, combatSpeed: 1, turnNumber: 1, fightDamageTaken: 0, bgCombatAccum: 0, dailyRerollsLeft: 1, sessionTelemetry: { kills: 0, gold: 0, xp: 0, loot: 0, startedAt: Date.now() }, turnPhase: 'player', interTurnPause: false, bonusActionUsed: false, activeFighterIdx: 0, lastCastSkillId: {}, selectedCombatMemberId: 'm1',
  gearOpen: false, suppliesOpen: false, combatSlotPicker: null, rosterSlotPicker: null, monsterDropdownOpen: false, monsterId: 'goblin', monsterHp: 75,
  inventory: ['iron_blade', 'cloth_robes', 'march_boots'],
  treasures: [{ id: 't_goblin_idol', name: 'Gilded Goblin Idol', value: 36 }],
@@ -3229,6 +3229,43 @@
  }
  }
 
+ function advanceDailyQuestProgress(mon, fighter, isKill, runInfo) {
+ if (!Array.isArray(state.dailyQuests)) return;
+ for (const aq of state.dailyQuests) {
+  if (!aq || aq.claimed || aq.progress >= aq.target) continue;
+  const isActive = state.activeDailyQuestId === aq.id;
+  if (isKill && mon) {
+   if (!isActive) continue;
+   const qType = aq.type || 'slay';
+   const condOk =
+    qType === 'slay' ||
+    (qType === 'flawless_slay' && (state.fightDamageTaken || 0) === 0) ||
+    (qType === 'speed_slay' && (state.turnNumber || 1) <= 2) ||
+    (qType === 'magic_slay' && fighter && fighter.spec === 'Magic') ||
+    (qType === 'ranged_slay' && fighter && fighter.spec === 'Ranged') ||
+    (qType === 'melee_slay' && fighter && fighter.spec === 'Melee');
+   if (aq.monsterId === mon.id && condOk) {
+    aq.progress = Math.min(aq.target, aq.progress + 1);
+    pushLog(`Daily Quest progress: ${aq.progress}/${aq.target} (${aq.title || aq.monsterName}).`);
+   }
+  } else if (runInfo) {
+   const runCat = runInfo.cat || 'supply';
+   if (aq.type === 'quest_hours') {
+    const durHrs = Math.max(0.1, ((runInfo.endsAt || Date.now()) - (runInfo.startedAt || Date.now())) / 3600000);
+    aq.progress = Math.min(aq.target, Number(((aq.progress || 0) + durHrs).toFixed(2)));
+   } else if (aq.type === 'dispatch_member_quests') {
+    if (!aq.memberCounts || typeof aq.memberCounts !== 'object') aq.memberCounts = {};
+    for (const mid of (runInfo.memberIds || [])) {
+     aq.memberCounts[mid] = (aq.memberCounts[mid] || 0) + 1;
+     if (aq.memberCounts[mid] > aq.progress) aq.progress = Math.min(aq.target, aq.memberCounts[mid]);
+    }
+   } else if (aq.type === 'quest_type_count' && aq.questCat === runCat) {
+    aq.progress = Math.min(aq.target, (aq.progress || 0) + 1);
+   }
+  }
+ }
+}
+
  function advanceStoryQuest(qid, amount) {
  ensureStoryState();
  const q = STORY_QUESTS.find(x => x.id === qid);
@@ -3348,7 +3385,13 @@
  </div>`;
  }
 
- function ensureDailyQuests() { const today = getTodayStr(); if (state.dailyDate !== today || !Array.isArray(state.dailyQuests) || !state.dailyQuests.length) { state.dailyDate = today; state.dailyQuests = generateDailyQuests(guildXpProgress(state.clanXp).lvl); state.activeDailyQuestId = null; state.dailyBonusClaimed = false; } }
+ const DAILY_REROLL_COST = 5000; function getDailyRerollCost() { return DAILY_REROLL_COST; }
+ function ensureDailyQuests() { const today = getTodayStr(); if (state.dailyDate !== today || !Array.isArray(state.dailyQuests) || !state.dailyQuests.length) { state.dailyDate = today; state.dailyQuests = generateDailyQuests(guildXpProgress(state.clanXp).lvl); state.activeDailyQuestId = null; state.dailyBonusClaimed = false; state.dailyRerollsLeft = 1; }
+ if (state.activeDailyQuestId) {
+  const curAq = state.dailyQuests.find(q => q.id === state.activeDailyQuestId);
+  if (!curAq || curAq.claimed) state.activeDailyQuestId = null;
+ }
+}
  const BUSINESS_UNLOCK_LEVELS = [1, 4, 9, 15, 21, 27, 33, 39, 45, 50, 58, 66];
  const FLAVOR_BIZ_NAMES = {
   tavern: 'The Rusty Flagon',
@@ -3409,6 +3452,7 @@
   return total;
  }
  function getVaultCap() { const rank = state.upgrades.treasuryRank || 0; let base = 400 + rank * 500; for (const b of BUSINESSES) base += (state.businesses[b.id] || 0) * b.capAdd; return Math.floor(base * (1 + rank * 0.15)); }
+ function getSupplyDiscountMult() { const tavLv = (state.businesses && state.businesses.tavern) || 0; const apoLv = (state.businesses && state.businesses.apothecary) || 0; return Math.max(0.75, 1 - Math.min(0.15, tavLv * 0.02) - Math.min(0.10, apoLv * 0.02)); }
  function getPortfolioStats() { let value = 0, cost = 0, divTick = 0; for (const s of state.stocks) { const pos = state.portfolio[s.ticker] || { shares: 0, avg: 0 }; value += pos.shares * s.price; cost += pos.shares * pos.avg; divTick += pos.shares * s.price * s.div; } return { value, cost, pl: value - cost, divTick }; }
  function showToast(msg) { const el = document.getElementById('toastBanner'); if (!el) return; el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200); }
  function pushLog(msg) { state.log.unshift(msg); if (state.log.length > 35) state.log.pop(); }
@@ -3641,21 +3685,9 @@
  state.gold += goldGain; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + goldGain; state.stats.totalMonstersKilled = (state.stats.totalMonstersKilled||0) + 1; } state.clanXp += Math.floor(xpGain * 0.18 * getShowcaseXpMult());
  fighters.forEach(ff => { ff.xp += Math.floor(xpGain / fighters.length); ff.currentEnergy = Math.min(getMemberMaxEn(ff), (ff.currentEnergy ?? getMemberMaxEn(ff)) + getMemberMaxEn(ff) * 0.35); ff.currentMagic = Math.min(getMemberMaxMp(ff), (ff.currentMagic ?? getMemberMaxMp(ff)) + getMemberMaxMp(ff) * 0.35); const kSk = ff.spec === 'Magic' ? 'magic' : ff.spec === 'Ranged' ? 'ranged' : 'melee'; grantSkillXp(ff, kSk, 28 * getStyleXpBoost(ff, kSk)); });
  emitCombatFloat('hero', 'Resources restored!', 'is-restore');
- if (state.activeDailyQuestId) {
- const aq = state.dailyQuests.find(q => q.id === state.activeDailyQuestId);
- const qType = (aq && aq.type) || 'slay';
- const condOk =
-  qType === 'slay' ||
-  (qType === 'flawless_slay' && (state.fightDamageTaken || 0) === 0) ||
-  (qType === 'speed_slay' && (state.turnNumber || 1) <= 2) ||
-  (qType === 'magic_slay' && f.spec === 'Magic') ||
-  (qType === 'ranged_slay' && f.spec === 'Ranged') ||
-  (qType === 'melee_slay' && f.spec === 'Melee');
- if (aq && !aq.claimed && aq.monsterId === mon.id && condOk && aq.progress < aq.target) {
-  aq.progress = Math.min(aq.target, aq.progress + 1);
-  pushLog(`Daily Quest progress: ${aq.progress}/${aq.target} (${aq.title || aq.monsterName}).`);
- }
-}
+ if (!state.sessionTelemetry) state.sessionTelemetry = { kills: 0, gold: 0, xp: 0, loot: 0, startedAt: Date.now() };
+ state.sessionTelemetry.kills += 1; state.sessionTelemetry.gold += goldGain; state.sessionTelemetry.xp += xpGain;
+ advanceDailyQuestProgress(mon, f, true, null);
  state.fightDamageTaken = 0;
  if (Math.random() < 0.32) { const tr = rollMonsterTreasure(mon.id); state.treasures.push(tr); pushLog(`Looted ${tr.name}!`); } rollTieredGearDrop('Combat', mon.id);
  pushLog(`Defeated ${mon.name}! +${goldGain}g, +${xpGain} XP. EN/MP restored.`); advanceStoryQuest('sq_2', 1); advanceStoryQuest('sq_10', 1); advanceStoryQuest('sq_12', 1); playSfx('loot');
@@ -4177,7 +4209,33 @@
  }
  function stepSimulation(dtSec) {
  const prevDaily = state.dailyDate; ensureDailyQuests(); if (prevDaily && prevDaily !== state.dailyDate) pushLog('Daily quests automatically refreshed for the new 24h cycle.'); ensurePassivePool();
- if (state.activeTab === 'combat' && state.afkRunning && !state.outOfSupplies && totalFood() <= 0) { state.afkRunning = false; state.outOfSupplies = true; state.interTurnPause = false; cancelCombatAnimations(); pushLog('Food ran out! AFK combat paused.'); showToast('Food ran out — combat paused.'); }
+ if (state.afkRunning && !state.outOfSupplies && totalFood() <= 0) { state.afkRunning = false; state.outOfSupplies = true; state.interTurnPause = false; cancelCombatAnimations(); pushLog('Food ran out! AFK combat paused.'); showToast('Food ran out — combat paused.'); }
+ if (state.activeTab !== 'combat' && state.afkRunning && !state.outOfSupplies) {
+  const fighters = getActiveFighters(), mon = MONSTERS.find(x => x.id === state.monsterId) || MONSTERS[0];
+  if (fighters.length && mon) {
+   state.bgCombatAccum = (state.bgCombatAccum || 0) + dtSec;
+   const killInterval = 11;
+   while (state.bgCombatAccum >= killInterval && totalFood() > 0) {
+    state.bgCombatAccum -= killInterval;
+    const f = fighters[0];
+    const xpMult = (state.upgrades.bannerOwned ? 1.2 : 1.0) * ((state.leader && state.leader.focus==='combat') ? 1.10 : 1.0);
+    const gScale = 1 + (guildXpProgress(state.clanXp).lvl - 1) * 0.02;
+    const goldGain = Math.floor(mon.gold * gScale * PROGRESSION_GOLD_MULT);
+    const xpGain = Math.floor(mon.xp * xpMult * PROGRESSION_XP_MULT);
+    state.gold += goldGain;
+    if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + goldGain; state.stats.totalMonstersKilled = (state.stats.totalMonstersKilled||0) + 1; }
+    state.clanXp += Math.floor(xpGain * 0.18 * getShowcaseXpMult());
+    fighters.forEach(ff => { ff.xp += Math.floor(xpGain / fighters.length); const kSk = ff.spec === 'Magic' ? 'magic' : ff.spec === 'Ranged' ? 'ranged' : 'melee'; grantSkillXp(ff, kSk, 20 * getStyleXpBoost(ff, kSk), true); });
+    if (!state.sessionTelemetry) state.sessionTelemetry = { kills: 0, gold: 0, xp: 0, loot: 0, startedAt: Date.now() };
+    state.sessionTelemetry.kills += 1; state.sessionTelemetry.gold += goldGain; state.sessionTelemetry.xp += xpGain;
+    if (Math.random() < 0.28) { const tr = rollMonsterTreasure(mon.id); state.treasures.push(tr); state.sessionTelemetry.loot += 1; }
+    rollTieredGearDrop('Background Combat', mon.id);
+    advanceDailyQuestProgress(mon, f, true, null);
+    advanceStoryQuest('sq_2', 1); advanceStoryQuest('sq_10', 1); advanceStoryQuest('sq_12', 1);
+    if (Math.random() < 0.35) consumeSupplyWithFallback('food');
+   }
+  }
+ }
  runAutoRestockIfNeeded();
  const rate = getBusinessRate(), cap = getVaultCap();
  if (rate > 0 && state.vault < cap) state.vault = Math.min(cap, state.vault + rate * dtSec);
@@ -4982,6 +5040,7 @@ function openGearInspectModal(gearId, opts) {
  </div>
  <div class="btn-row" style="margin:8px 0;">${hasFighter ? `<button type="button" data-action="toggle-gear">${state.gearOpen?'▲':'▼'} Combat Gear</button>` : `<button type="button" class="btn-purple" data-action="open-assign-combat">Assign Combat Member</button>`}<button type="button" data-action="toggle-supplies">${state.suppliesOpen?'▲':'▼'} Combat Supplies</button></div>
  ${hasFighter && state.gearOpen ? renderGearSlots(selected, state.combatSlotPicker, 'combat') : ''}
+ ${(() => { const t = state.sessionTelemetry || { kills: 0, gold: 0, xp: 0, loot: 0 }; return `<div class="muted" style="font-size:11px;margin:4px 0 6px;">Session: <strong>${t.kills}</strong> kills • <strong>+${t.gold}g</strong> • <strong>+${t.xp} XP</strong> • <strong>${t.loot}</strong> loot • Supply Synergy: <strong>${Math.round((1 - getSupplyDiscountMult()) * 100)}% off</strong></div>`; })()}
  ${state.suppliesOpen ? `<div class="supplies-bar">
  <div class="supply-cell" data-open-supply="food"><span class="supply-meta"><span class="badge hp-pot">${getSupplyIcon('food', (getActiveSupplyItem('food') && getActiveSupplyItem('food').id) || 'hearth_bread')} Food</span><span>${totalFood()}</span></span><span class="supply-controls">&le; <select id="autoFoodSel">${[40,65,80].map(p=>`<option value="${p}" ${state.autoFoodPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.foodCd||0)>0||totalFood()===0?'disabled':''} data-use-supply="food">Eat</button><span class="badge cd-pill ${(state.foodCd||0)>0?'injured':'done'}">CD ${state.foodCd||0}</span></span></div>
  <div class="supply-cell" data-open-supply="hp"><span class="supply-meta"><span class="badge hp-pot">${renderHpPotionSvg(14)} HP Pot</span><span>${totalPotions('hp')}</span></span><span class="supply-controls">&le; <select id="autoPotSel">${[20,30,50].map(p=>`<option value="${p}" ${state.autoPotionPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.hpPotCd||0)>0||totalPotions('hp')===0?'disabled':''} data-use-supply="hp">Use</button><span class="badge cd-pill ${(state.hpPotCd||0)>0?'injured':'done'}">CD ${state.hpPotCd||0}</span></span></div>
@@ -5037,7 +5096,7 @@ function openGearInspectModal(gearId, opts) {
  ensureDailyQuests(); ensurePassivePool();
  const gLv = guildXpProgress(state.clanXp).lvl, gScale = guildLevelScale(gLv), now = Date.now();
  const doneCount = state.dailyQuests.filter(q => q.claimed).length, allDone = doneCount === state.dailyQuests.length;
- const activeHtml = `<div class="daily-bonus-card"><div class="row-between"><div><strong style="color:var(--gold-bright);">Daily Completion Bonus (${doneCount}/${state.dailyQuests.length})</strong><div class="muted" style="font-size:11px;">Refresh in <strong>${formatDuration(getSecondsToMidnight())}</strong></div></div><div class="btn-row">${state.dailyBonusClaimed?'<span class="badge done">Claimed</span>':`<button type="button" class="btn-gold btn-sm" ${allDone?'':'disabled'} data-action="claim-daily-bonus">Claim Bonus</button>`}</div></div></div><div class="card"><div class="card-title" style="margin-bottom:8px;">Daily Active Quests</div><div class="grid-2">${state.dailyQuests.map(q=>{ const isActive = state.activeDailyQuestId===q.id; return `<div class="item-card clickable" data-open-quest-kind="daily" data-open-quest-id="${q.id}"><strong>${escapeHtml(q.title || ('Slay ' + q.target + ' ' + q.monsterName + 's'))}</strong>${q.hint?`<div class="muted" style="font-size:10.5px;">${escapeHtml(q.hint)}</div>`:''}<div class="muted">${q.progress}/${q.target} • +${q.rewardGold}g • +${q.rewardXp} XP</div><div class="bar-wrap slim"><div class="fill-xp" style="width:${Math.min(100,(q.progress/q.target)*100)}%"></div></div>${q.claimed?'<button class="btn-sm" disabled>Done</button>':isActive&&q.progress>=q.target?`<button class="btn-gold btn-sm" data-claim-daily="${q.id}">Claim</button>`:isActive?`<div class="btn-row"><button class="btn-purple btn-xs" data-target-monster="${q.monsterId}">Fight</button><button class="btn-xs" data-action="abandon-daily">Abandon</button></div>`:`<button class="btn-gold btn-sm" ${state.activeDailyQuestId?'disabled':''} data-accept-daily="${q.id}">Accept</button>`}</div>`; }).join('')}</div></div>`;
+ const activeHtml = `<div class="daily-bonus-card"><div class="row-between"><div><strong style="color:var(--gold-bright);">Daily Completion Bonus (${doneCount}/${state.dailyQuests.length})</strong><div class="muted" style="font-size:11px;">Refresh in <strong>${formatDuration(getSecondsToMidnight())}</strong></div></div><div class="btn-row"><button type="button" class="btn-sm" ${((state.dailyRerollsLeft ?? 1) <= 0 || state.gold < getDailyRerollCost() || !state.dailyQuests.some(q => !q.claimed)) ? 'disabled' : ''} data-action="reroll-daily">${(state.dailyRerollsLeft ?? 1) <= 0 ? 'Reroll Used' : `Reroll Unclaimed (${getDailyRerollCost().toLocaleString()}g)`}</button>${state.dailyBonusClaimed?'<span class="badge done">Claimed</span>':`<button type="button" class="btn-gold btn-sm" ${allDone?'':'disabled'} data-action="claim-daily-bonus">Claim Bonus</button>`}</div></div></div><div class="card"><div class="card-title" style="margin-bottom:8px;">Daily Active Quests</div><div class="grid-2">${state.dailyQuests.map(q=>{ const isActive = state.activeDailyQuestId===q.id; return `<div class="item-card clickable" data-open-quest-kind="daily" data-open-quest-id="${q.id}"><strong>${escapeHtml(q.title || ('Slay ' + q.target + ' ' + q.monsterName + 's'))}</strong>${q.hint?`<div class="muted" style="font-size:10.5px;">${escapeHtml(q.hint)}</div>`:''}<div class="muted">${q.progress}/${q.target} • +${q.rewardGold}g • +${q.rewardXp} XP</div><div class="bar-wrap slim"><div class="fill-xp" style="width:${Math.min(100,(q.progress/q.target)*100)}%"></div></div>${q.claimed?'<button class="btn-sm" disabled>Done</button>':isActive&&q.progress>=q.target?`<button class="btn-gold btn-sm" data-claim-daily="${q.id}">Claim</button>`:isActive?`<div class="btn-row"><button class="btn-purple btn-xs" data-target-monster="${q.monsterId}">Fight</button><button class="btn-xs" data-action="abandon-daily">Abandon</button></div>`:`<button class="btn-gold btn-sm" ${state.activeDailyQuestId?'disabled title="Abandon or claim your active quest first"':''} data-accept-daily="${q.id}">${state.activeDailyQuestId?'Active Quest Locked':'Accept'}</button>`}</div>`; }).join('')}</div></div>`;
  const maxPassive = getMaxPassiveSlots(), busyIds = new Set(state.passiveRuns.flatMap(r => r.memberIds || [])), questReady = state.members.filter(m => m.role === 'quest' && !m.injured && !busyIds.has(m.id));
  const totalTokens = state.members.reduce((a,m)=>a+(m.questTokens||0),0);
  const ongoingHtml = state.passiveRuns.length ? `<div class="card"><div class="card-header"><span class="card-title">Ongoing Passive Quests (${state.passiveRuns.length}/${maxPassive})</span><span class="badge purple">Tokens: ${totalTokens}</span></div><div class="grid-2">${state.passiveRuns.map(run=>{ const ready = now >= run.endsAt, left = Math.max(0, Math.ceil((run.endsAt - now)/1000)); return `<div class="item-card clickable" data-open-quest-kind="passive" data-open-quest-id="${run.questId}"><div class="row-between"><strong>${run.name}</strong><span class="badge ${ready?'done':'purple'}">${ready?'Ready':formatDuration(left)}</span></div><div class="muted">+${run.rewardGold}g • +${run.rewardXp} XP</div><div class="btn-row">${ready?`<button class="btn-gold btn-sm" data-claim-passive="${run.runId}">Claim</button>`:`<button class="btn-purple btn-xs" ${totalTokens<1?'disabled':''} data-auto-complete-passive="${run.runId}">Use Token</button>`}</div></div>`; }).join('')}</div></div>` : '';
@@ -5237,6 +5296,7 @@ function openGearInspectModal(gearId, opts) {
  document.addEventListener('click', (e) => {
  if (!e.target.closest('.dropdown-wrap')) { document.querySelectorAll('.dropdown-menu.open').forEach(x => x.classList.remove('open')); }
  const el = e.target.closest('button, .supply-cell, .stock-info-area, .item-card.clickable, .fighter-card, #modalOverlay'); if (!el) return;
+ const action = el.dataset.action || '';
  if (el.id === 'modalOverlay' && e.target === el) { if (Date.now() < skillModalLockUntil) return; closeModal(); return; }
  if (!e.target.closest('.dropdown-wrap')) { document.querySelectorAll('.dropdown-menu.open').forEach(x => x.classList.remove('open')); }
  if (el.dataset.toggleAutobuyPicker) { const kind = el.dataset.toggleAutobuyPicker; state.autoBuyPickerOpen = !state.autoBuyPickerOpen; openSupplyModal(kind, false, state.autoBuyPickerOpen); return; }
@@ -5413,29 +5473,30 @@ function openGearInspectModal(gearId, opts) {
  }
  if (el.dataset.swapOut && el.dataset.swapIn) { const outM = getMember(el.dataset.swapOut), inM = getMember(el.dataset.swapIn); if (outM && inM && !inM.injured) { cancelCombatAnimations(); outM.role = 'idle'; for (const bid of Object.keys(state.bizManagers)) if (state.bizManagers[bid] === inM.id) state.bizManagers[bid] = null; inM.role = 'combat'; inM.assignedBusiness = null; state.selectedCombatMemberId = inM.id; state.outOfSupplies = false; syncMonsterToActiveFighter(`${inM.name} entered combat`); closeModal(); render(); if (state.afkRunning && !state.outOfSupplies) scheduleNextRound(400); } return; }
  if (el.dataset.action === 'refresh-daily') { state.dailyQuests = generateDailyQuests(guildXpProgress(state.clanXp).lvl); state.activeDailyQuestId = null; state.dailyBonusClaimed = false; render(); return; }
- if (el.dataset.acceptDaily) { if (state.activeDailyQuestId) return; state.activeDailyQuestId = el.dataset.acceptDaily; render(); return; }
- if (el.dataset.action === 'abandon-daily') { state.activeDailyQuestId = null; render(); return; }
+ if (action === 'reroll-daily') {
+ ensureDailyQuests();
+ if ((state.dailyRerollsLeft ?? 1) <= 0) { showToast('Daily reroll already used today.'); return; }
+ const cost = getDailyRerollCost();
+ if (state.gold < cost) { showToast(`Need ${cost.toLocaleString()}g to reroll.`); return; }
+ const unclaimedCount = (state.dailyQuests || []).filter(q => !q.claimed).length;
+ if (unclaimedCount === 0) { showToast('All daily quests are already claimed.'); return; }
+ const freshBoard = generateDailyQuests(guildXpProgress(state.clanXp).lvl);
+ state.gold -= cost;
+ state.dailyRerollsLeft = 0;
+ state.dailyQuests = (state.dailyQuests || []).map((q, idx) => q.claimed ? q : (freshBoard[idx] || q));
+ const activeQ = state.dailyQuests.find(q => q.id === state.activeDailyQuestId);
+ if (!activeQ || activeQ.claimed) state.activeDailyQuestId = null;
+ saveState();
+ showToast(`Rerolled ${unclaimedCount} unclaimed daily quest(s) (-${cost.toLocaleString()}g)!`);
+ render();
+ return;
+}
+ if (el.dataset.acceptDaily) { if (state.activeDailyQuestId) { showToast('Finish or abandon your active daily quest first.'); return; } state.activeDailyQuestId = el.dataset.acceptDaily; const qObj = state.dailyQuests.find(x => x.id === state.activeDailyQuestId); saveState(); render(); showToast(qObj ? `Active quest: ${qObj.title || qObj.monsterName}` : 'Daily quest accepted!'); return; }
+ if (el.dataset.action === 'abandon-daily') { state.activeDailyQuestId = null; saveState(); render(); showToast('Active daily quest abandoned.'); return; }
  if (el.dataset.claimDaily) { const aq = state.dailyQuests.find(q => q.id === el.dataset.claimDaily); if (aq && !aq.claimed && aq.progress >= aq.target) { aq.claimed = true; state.activeDailyQuestId = null; state.gold += aq.rewardGold; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + aq.rewardGold; state.stats.totalQuestsCompleted = (state.stats.totalQuestsCompleted||0) + 1; } state.clanXp += aq.rewardXp; render(); } return; }
  if (el.dataset.action === 'claim-daily-bonus') { if (!state.dailyBonusClaimed && state.dailyQuests.every(q => q.claimed)) { const gScale = guildLevelScale(guildXpProgress(state.clanXp).lvl); state.dailyBonusClaimed = true; state.gold += Math.floor(350*gScale); state.clanXp += Math.floor(600*gScale); render(); } return; }
  if (el.dataset.startPassive) { const found = findPassiveQuestDef(el.dataset.startPassive); if (!found) return; const q = found.quest, busyIds = new Set(state.passiveRuns.flatMap(r => r.memberIds || [])), elig = state.members.filter(m => m.role==='quest' && !m.injured && !busyIds.has(m.id) && getRepLv(m)>=(q.reqLvl||1)).slice(0,q.reqMembers); if (elig.length<q.reqMembers || state.passiveRuns.length>=getMaxPassiveSlots()) return; const gScale = guildLevelScale(guildXpProgress(state.clanXp).lvl), now = Date.now(); state.passiveRuns.push({ runId:'pr_'+now, questId:q.id, cat:found.cat, name:q.name, memberIds:elig.map(m=>m.id), startedAt:now, endsAt:now+Math.max(15, Math.floor(q.durSec*(1-Math.min(0.45, elig.reduce((a,m)=>a+getAffinityReduction(m)+(m.skills.questing||1)*0.002,0)/Math.max(1,elig.length)))))*1000, rewardGold:Math.floor(q.baseGold*gScale*0.85), rewardXp:Math.floor(q.baseXp*gScale*0.75) }); advanceStoryQuest('sq_6', 1); render(); return; }
- if (el.dataset.claimPassive) { const idx = state.passiveRuns.findIndex(r => r.runId === el.dataset.claimPassive); if (idx>=0 && Date.now()>=state.passiveRuns[idx].endsAt) { const run = state.passiveRuns[idx]; const pDef = findPassiveQuestDef(run.questId); state.gold += run.rewardGold; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + run.rewardGold; state.stats.totalQuestsCompleted = (state.stats.totalQuestsCompleted||0) + 1; } const clanGain = Math.floor(run.rewardXp * 0.10 * getShowcaseXpMult()); state.clanXp += clanGain; awardQuestProg(run.memberIds, pDef ? pDef.quest.diff : 'Medium', run.rewardXp, run.cat || (pDef ? pDef.cat : 'supply')); if (state.activeDailyQuestId) {
-  const aq = state.dailyQuests.find(q => q.id === state.activeDailyQuestId);
-  if (aq && !aq.claimed && aq.progress < aq.target) {
-   const runCat = run.cat || (pDef ? pDef.cat : 'supply');
-   if (aq.type === 'quest_hours') {
-    const durHrs = Math.max(0.1, ((run.endsAt || Date.now()) - (run.startedAt || Date.now())) / 3600000);
-    aq.progress = Math.min(aq.target, Number(((aq.progress || 0) + durHrs).toFixed(2)));
-   } else if (aq.type === 'dispatch_member_quests') {
-    if (!aq.memberCounts || typeof aq.memberCounts !== 'object') aq.memberCounts = {};
-    for (const mid of (run.memberIds || [])) {
-     aq.memberCounts[mid] = (aq.memberCounts[mid] || 0) + 1;
-     if (aq.memberCounts[mid] > aq.progress) aq.progress = Math.min(aq.target, aq.memberCounts[mid]);
-    }
-   } else if (aq.type === 'quest_type_count' && aq.questCat === runCat) {
-    aq.progress = Math.min(aq.target, (aq.progress || 0) + 1);
-   }
-  }
- }
+ if (el.dataset.claimPassive) { const idx = state.passiveRuns.findIndex(r => r.runId === el.dataset.claimPassive); if (idx>=0 && Date.now()>=state.passiveRuns[idx].endsAt) { const run = state.passiveRuns[idx]; const pDef = findPassiveQuestDef(run.questId); state.gold += run.rewardGold; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + run.rewardGold; state.stats.totalQuestsCompleted = (state.stats.totalQuestsCompleted||0) + 1; } const clanGain = Math.floor(run.rewardXp * 0.10 * getShowcaseXpMult()); state.clanXp += clanGain; awardQuestProg(run.memberIds, pDef ? pDef.quest.diff : 'Medium', run.rewardXp, run.cat || (pDef ? pDef.cat : 'supply')); advanceDailyQuestProgress(null, null, false, Object.assign({}, run, { cat: run.cat || (pDef ? pDef.cat : 'supply') }));
  showToast(`Claimed ${run.name}: +${run.rewardGold}g, +${run.rewardXp} Quest XP, +${clanGain} Guild XP`); state.passiveRuns.splice(idx,1); render(); } return; }
  if (el.dataset.autoEquip) { e.stopPropagation(); const m = getMember(el.dataset.autoEquip); if (m) { const cnt = autoEquipMember(m); showToast(cnt ? `Equipped ${cnt} upgrade(s) on ${m.name}.` : `No better gear unlocked for ${m.name}.`); if (el.dataset.slotCtx==='roster') openMemberModal(m.id); else render(); } return; }
  if (el.dataset.pickSlot) { e.stopPropagation(); const ctx=el.dataset.slotCtx, slot=el.dataset.pickSlot; if (ctx==='combat') state.combatSlotPicker = state.combatSlotPicker===slot?null:slot; else state.rosterSlotPicker = state.rosterSlotPicker===slot?null:slot; if (ctx==='roster') openMemberModal(el.dataset.memberId); else render(); return; }
@@ -5625,7 +5686,156 @@ function openGearInspectModal(gearId, opts) {
  }
  if (el.dataset.openStock) { openStockModal(el.dataset.openStock); return; }
  });
- document.addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.qtyTicker) { state.tradeQty[e.target.dataset.qtyTicker] = Math.max(1, parseInt(e.target.value, 10) || 1); saveState(); } });
+ document.addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.qtyTicker) { state.tradeQty[e.target.dataset.qtyTicker] = Math.max(1, parseInt(e.target.value, 10) || 1); saveState(); } 
+ if (el.dataset.acceptDaily) {
+  ensureDailyQuests();
+  const qid = el.dataset.acceptDaily;
+  const q = state.dailyQuests.find(x => x.id === qid);
+  if (!q || q.claimed) return;
+  if (state.activeDailyQuestId && state.activeDailyQuestId !== qid) {
+   showToast('Abandon or claim your active daily quest first.');
+   return;
+  }
+  state.activeDailyQuestId = qid;
+  if (q.monsterId) {
+   const mon = MONSTERS.find(x => x.id === q.monsterId);
+   if (mon) { state.monsterId = mon.id; state.monsterHp = mon.hp; }
+  }
+  saveState();
+  showToast(`Accepted: ${q.title || q.monsterName}`);
+  render();
+  if (document.getElementById('modalOverlay').classList.contains('open')) openQuestDetailModal('daily', qid);
+  return;
+ }
+ if (action === 'abandon-daily') {
+  state.activeDailyQuestId = null;
+  saveState();
+  showToast('Abandoned active daily quest.');
+  render();
+  return;
+ }
+ if (el.dataset.claimDaily) {
+  ensureDailyQuests();
+  const q = state.dailyQuests.find(x => x.id === el.dataset.claimDaily);
+  if (!q || q.claimed || q.progress < q.target) return;
+  q.claimed = true;
+  state.gold += q.rewardGold;
+  state.clanXp += q.rewardXp * getShowcaseXpMult();
+  if (state.stats) {
+   state.stats.totalGoldEarned = (state.stats.totalGoldEarned || 0) + q.rewardGold;
+   state.stats.totalQuestsCompleted = (state.stats.totalQuestsCompleted || 0) + 1;
+  }
+  if (state.activeDailyQuestId === q.id) state.activeDailyQuestId = null;
+  pushLog(`Claimed daily quest: ${q.title || q.monsterName} (+${q.rewardGold}g, +${q.rewardXp} XP).`);
+  saveState();
+  showToast(`Claimed +${q.rewardGold}g & +${q.rewardXp} XP!`);
+  closeModal();
+  render();
+  return;
+ }
+ if (action === 'claim-daily-bonus') {
+  ensureDailyQuests();
+  if (state.dailyBonusClaimed) return;
+  if (!state.dailyQuests.every(q => q.claimed)) return;
+  const gScale = guildLevelScale(guildXpProgress(state.clanXp).lvl);
+  const bGold = Math.floor(350 * gScale);
+  const bXp = Math.floor(600 * gScale * getShowcaseXpMult());
+  state.dailyBonusClaimed = true;
+  state.gold += bGold;
+  state.clanXp += bXp;
+  if (state.stats) state.stats.totalGoldEarned = (state.stats.totalGoldEarned || 0) + bGold;
+  pushLog(`Claimed Daily Completion Bonus (+${bGold}g, +${bXp} XP)!`);
+  saveState();
+  showToast(`Daily Bonus: +${bGold}g & +${bXp} XP!`);
+  render();
+  return;
+ }
+ if (el.dataset.targetMonster) {
+  const mon = MONSTERS.find(x => x.id === el.dataset.targetMonster);
+  if (mon) {
+   cancelCombatAnimations();
+   state.monsterId = mon.id;
+   state.monsterHp = mon.hp;
+   state.activeTab = 'combat';
+   saveState();
+   closeModal();
+   render();
+   showToast(`Targeting ${mon.name}!`);
+  }
+  return;
+ }
+ if (el.dataset.startPassive) {
+  const qid = el.dataset.startPassive;
+  const found = findPassiveQuestDef(qid);
+  if (!found) return;
+  const q = found.quest, cat = found.cat;
+  const maxPassive = getMaxPassiveSlots();
+  if (state.passiveRuns.length >= maxPassive) { showToast('All passive quest slots are busy.'); return; }
+  const busyIds = new Set(state.passiveRuns.flatMap(r => r.memberIds || []));
+  const elig = state.members.filter(m => m.role === 'quest' && !m.injured && !busyIds.has(m.id) && getRepLv(m) >= (q.reqLvl || 1));
+  if (elig.length < q.reqMembers) { showToast(`Need ${q.reqMembers} eligible Quest member(s) (Rep Lv.${q.reqLvl || 1}+).`); return; }
+  const chosen = elig.slice(0, q.reqMembers);
+  const gScale = guildLevelScale(guildXpProgress(state.clanXp).lvl);
+  const rewardGold = Math.floor(q.baseGold * gScale * 0.85);
+  const rewardXp = Math.floor(q.baseXp * gScale * 0.75);
+  const now = Date.now();
+  state.passiveRuns.push({
+   runId: 'pr_' + now + '_' + Math.random().toString(36).slice(2, 6),
+   questId: q.id,
+   name: q.name,
+   cat,
+   diff: q.diff,
+   memberIds: chosen.map(m => m.id),
+   startedAt: now,
+   endsAt: now + q.durSec * 1000,
+   rewardGold,
+   rewardXp
+  });
+  advanceStoryQuest('sq_6', 1);
+  pushLog(`Dispatched ${chosen.map(m => m.name).join(', ')} on ${q.name}.`);
+  saveState();
+  showToast(`Dispatched ${q.name}!`);
+  closeModal();
+  render();
+  return;
+ }
+ if (el.dataset.claimPassive) {
+  const runId = el.dataset.claimPassive;
+  const idx = state.passiveRuns.findIndex(r => r.runId === runId);
+  if (idx < 0) return;
+  const run = state.passiveRuns[idx];
+  if (Date.now() < run.endsAt) { showToast('Quest is still in progress.'); return; }
+  state.passiveRuns.splice(idx, 1);
+  state.gold += run.rewardGold;
+  const xpGain = Math.floor(run.rewardXp * getShowcaseXpMult());
+  state.clanXp += xpGain;
+  if (state.stats) {
+   state.stats.totalGoldEarned = (state.stats.totalGoldEarned || 0) + run.rewardGold;
+   state.stats.totalQuestsCompleted = (state.stats.totalQuestsCompleted || 0) + 1;
+  }
+  awardQuestProg(run.memberIds, run.diff, run.rewardXp, run.cat || 'supply');
+  advanceDailyQuestProgress(null, null, false, run);
+  pushLog(`Claimed ${run.name} (+${run.rewardGold}g, +${xpGain} Guild XP).`);
+  saveState();
+  showToast(`Claimed +${run.rewardGold}g!`);
+  closeModal();
+  render();
+  return;
+ }
+ if (el.dataset.autoCompletePassive) {
+  const runId = el.dataset.autoCompletePassive;
+  const run = state.passiveRuns.find(r => r.runId === runId);
+  if (!run) return;
+  const donor = state.members.find(m => (m.questTokens || 0) > 0);
+  if (!donor) { showToast('No Quest Tokens available.'); return; }
+  donor.questTokens -= 1;
+  run.endsAt = Date.now();
+  saveState();
+  showToast('Used 1 Quest Token — ready to claim!');
+  render();
+  return;
+ }
+});
  
  document.getElementById('modalOverlay').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-open-skill-prog]');
