@@ -4189,7 +4189,8 @@ function getMemberTrainingXpPerSec(m) {
   const memberCount = Array.isArray(state.members) ? state.members.length : 0;
   const memberMult = 1 + Math.max(0, memberCount - 2) * 0.10;
   const rawClanHr = (650 + 140 * Math.pow(guildLvl, 1.65)) * memberMult;
-  const clanUpkeepCap = grossRate > 0 ? grossRate * 0.22 : (rawClanHr / 3600);
+  const hallRateFactor = Math.max(0.10, Math.min(0.12, 0.12 - Math.min(0.02, Math.max(0, guildLvl - 1) * 0.0005)));
+  const clanUpkeepCap = grossRate > 0 ? grossRate * hallRateFactor : (rawClanHr / 3600);
   const clanUpkeep = Math.min(rawClanHr / 3600, clanUpkeepCap);
   const vaultOver = Math.max(0, (state.vault || 0) - 10000);
   const vaultFee = typeof getVaultInsuranceFeePerSec === 'function' ? getVaultInsuranceFeePerSec() : ((vaultOver * 0.01) / 3600);
