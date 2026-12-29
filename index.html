@@ -1264,6 +1264,7 @@
  }
  .modal-overlay.open { display: flex; }
  .modal-box {
+ position: relative;
  background: var(--bg-card);
  border: 1.5px solid var(--gold);
  border-radius: 13px;
@@ -1273,6 +1274,33 @@
  max-height: 90vh;
  overflow-y: auto;
  font-family: system-ui, -apple-system, sans-serif;
+ }
+ .modal-box > .row-between:first-child {
+ display: flex;
+ flex-wrap: nowrap;
+ align-items: flex-start;
+ justify-content: space-between;
+ gap: 10px;
+ position: sticky;
+ top: -16px;
+ z-index: 20;
+ background: var(--bg-card);
+ margin: -16px -16px 10px;
+ padding: 16px 16px 8px;
+ border-bottom: 1px solid var(--border-subtle);
+ }
+ .modal-box > .row-between:first-child > :first-child {
+ flex: 1 1 auto;
+ min-width: 0;
+ }
+ .modal-box > .row-between:first-child h2 {
+ word-break: break-word;
+ overflow-wrap: anywhere;
+ }
+ .modal-box [data-action="close-modal"] {
+ flex-shrink: 0;
+ white-space: nowrap;
+ margin-left: auto;
  }
  .settings-section {
  background: var(--panel-alt);
@@ -1888,9 +1916,241 @@
  { id: 'vitality_elixir', name: 'Elixir of Vitality', heal: 920, price: 660, kind: 'hp' },
  { id: 'draught_vigor', name: 'Draught of Vigor', heal: 45, price: 68, kind: 'en' },
  { id: 'stamina_tonic', name: 'Stamina Tonic', heal: 95, price: 145, kind: 'en' },
+ { id: 'surge_draught', name: 'Surge Draught', heal: 175, price: 270, kind: 'en' },
+ { id: 'titan_vigor_elixir', name: 'Titan Vigor Elixir', heal: 310, price: 490, kind: 'en' },
  { id: 'mana_vial', name: 'Mana Vial', heal: 45, price: 68, kind: 'mp' },
- { id: 'arcane_elixir', name: 'Arcane Elixir', heal: 95, price: 145, kind: 'mp' }
+ { id: 'arcane_elixir', name: 'Arcane Elixir', heal: 95, price: 145, kind: 'mp' },
+ { id: 'astral_phial', name: 'Astral Phial', heal: 175, price: 270, kind: 'mp' },
+ { id: 'archmage_elixir', name: 'Archmage Elixir', heal: 310, price: 490, kind: 'mp' }
  ];
+
+ const FORGE_SLOTS = ['chest', 'mainHand', 'offhand'];
+ const FORGE_RESOURCES = [
+  { id: 'scrap_ore', name: 'Scrap Ore', icon: '🪨', desc: 'Salvaged from Tier 0–1 gear; used for free repairs & tempering.' },
+  { id: 'iron_ingot', name: 'Iron Ingot', icon: '⛓', desc: 'Salvaged from Tier 2–3 gear; used for free repairs & tempering.' },
+  { id: 'mithril_bar', name: 'Mithril Bar', icon: '💠', desc: 'Salvaged from Tier 4+ gear; used for free repairs & tempering.' }
+ ];
+ const RUNESTONE_CATALOG = [
+  { id: 'rune_t1_might', name: 'Minor Might Rune', kind: 'rune', tier: 1, skill: 'melee', bonusLabel: '+1 Melee Eff.', atk: 1, def: 0, hp: 0, price: 650, questOnly: false },
+  { id: 'rune_t2_ward', name: 'Aegis Rune', kind: 'rune', tier: 2, skill: 'defense', bonusLabel: '+1 DEF, +8 HP', atk: 0, def: 1, hp: 8, price: 2400, questOnly: false },
+  { id: 'rune_t3_gale', name: 'Swiftness Rune', kind: 'rune', tier: 3, skill: 'ranged', bonusLabel: '+2 ATK, +12 HP', atk: 2, def: 0, hp: 12, price: 9500, questOnly: false },
+  { id: 'rune_t4_arcana', name: 'Arcane Sigil Rune', kind: 'rune', tier: 4, skill: 'magic', bonusLabel: '+3 ATK, +1 DEF', atk: 3, def: 1, hp: 0, price: 36000, questOnly: false },
+  { id: 'rune_t5_runite', name: 'Runite War Rune', kind: 'rune', tier: 5, skill: 'melee', bonusLabel: '+4 ATK, +2 DEF', atk: 4, def: 2, hp: 20, price: 0, questOnly: true },
+  { id: 'rune_t6_wyrm', name: 'Sovereign Wyrm Rune', kind: 'rune', tier: 6, skill: 'defense', bonusLabel: '+6 ATK, +4 DEF, +35 HP', atk: 6, def: 4, hp: 35, price: 0, questOnly: true }
+ ];
+ const GEMSTONE_CATALOG = [
+  { id: 'gem_t1_amber', name: 'Hearth Amber', kind: 'gem', tier: 1, skill: 'hospitality', bonusLabel: '+1% Biz Yield', bizPct: 1, price: 700, questOnly: false },
+  { id: 'gem_t2_jade', name: 'Artisan Jade', kind: 'gem', tier: 2, skill: 'craft', bonusLabel: '+1.5% Biz Yield', bizPct: 1.5, price: 2600, questOnly: false },
+  { id: 'gem_t3_topaz', name: 'Caravan Topaz', kind: 'gem', tier: 3, skill: 'logistics', bonusLabel: '+2% Biz Yield', bizPct: 2, price: 10500, questOnly: false },
+  { id: 'gem_t4_sapphire', name: 'Vault Sapphire', kind: 'gem', tier: 4, skill: 'finance', bonusLabel: '+2.5% Biz Yield', bizPct: 2.5, price: 39000, questOnly: false },
+  { id: 'gem_t5_emerald', name: 'Charter Emerald', kind: 'gem', tier: 5, skill: 'finance', bonusLabel: '+3.5% Biz Yield', bizPct: 3.5, price: 0, questOnly: true },
+  { id: 'gem_t6_diamond', name: 'Sovereign Crown Gem', kind: 'gem', tier: 6, skill: 'hospitality', bonusLabel: '+5% Biz Yield', bizPct: 5, price: 0, questOnly: true }
+ ];
+ const SOCKET_CATALOG = RUNESTONE_CATALOG.concat(GEMSTONE_CATALOG);
+ const AUTO_TRADE_TIERS = [
+  { rank: 1, name: 'Auto-Trade Charter I (1 Order)', cost: 25000, maxOrders: 1 },
+  { rank: 2, name: 'Auto-Trade Charter II (2 Orders)', cost: 140000, maxOrders: 2 },
+  { rank: 3, name: 'Auto-Trade Charter III (3 Orders)', cost: 780000, maxOrders: 3 }
+ ];
+ const AUTO_REPAIR_UPGRADE_COST = 2500;
+  function renderSocketBox(sd, opts) {
+  opts = opts || {};
+  const boxCls = sd ? 'purple' : 'idle';
+  const glyph = sd ? (sd.kind === 'rune' ? '🔮' : '💎') : '+';
+  const lbl = sd ? escapeHtml(sd.name) : 'Empty Socket';
+  const buff = sd ? escapeHtml(sd.bonusLabel || (sd.kind === 'rune' ? 'Combat Buff' : 'Business Buff')) : (opts.emptyHint || 'Click to socket stone');
+  const attrs = opts.attrs || '';
+  const tag = opts.interactive ? 'button' : 'div';
+  const typeAttr = opts.interactive ? ' type="button"' : '';
+  return `<${tag}${typeAttr} style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:96px;padding:8px;border-radius:8px;background:var(--panel-alt);border:1px solid var(--border-subtle);text-align:center;${opts.interactive?'cursor:pointer;':''}"${attrs}>
+   <span class="badge ${boxCls}" style="border-radius:6px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;padding:0;">${glyph}</span>
+   <span style="font-size:11px;font-weight:700;color:${sd?'var(--gold-bright)':'var(--muted)'};line-height:1.2;">${lbl}</span>
+   <span class="muted" style="font-size:10px;line-height:1.15;">${buff}</span>
+  </${tag}>`;
+ }
+function getMaxSocketSlots(g) {
+  if (!g || !FORGE_SLOTS.includes(g.slot)) return 0;
+  const t = getGearTierNum(g);
+  if (t >= 5) return 3;
+  if (t >= 2) return 2;
+  return 1;
+ }
+ function getGearMaxDur(g) { return 80 + getGearTierNum(g) * 35; }
+ function ensureGearInstance(inst) {
+  if (!inst || typeof inst !== 'object') return null;
+  const g = GEAR_CATALOG.find(x => x.id === inst.id);
+  const maxDur = getGearMaxDur(g);
+  if (typeof inst.dur !== 'number') inst.dur = maxDur;
+  if (!Array.isArray(inst.sockets)) inst.sockets = [];
+  return inst;
+ }
+ function getAutoTradeMaxOrders() {
+  const r = Math.max(0, Math.min(3, Number((state.upgrades && state.upgrades.autoTradeRank) || (state.upgrades && state.upgrades.marketCallsOwned ? 1 : 0)) || 0));
+  return r;
+ }
+ function pickBestSocketForMember(m, bizSpec) {
+ const inv = state.socketInv || {};
+ const isBiz = (m && m.role === 'business') || !!bizSpec;
+ const preferKind = isBiz ? 'gem' : 'rune';
+ const prefSkill = isBiz ? String(bizSpec || m.specialty || '').toLowerCase() : getSpecSkillKey(m && m.spec);
+ const candidates = SOCKET_CATALOG.filter(s => (inv[s.id] || 0) > 0);
+ if (!candidates.length) return null;
+ candidates.sort((a, b) => {
+  const ak = a.kind === preferKind ? 1 : 0;
+  const bk = b.kind === preferKind ? 1 : 0;
+  if (ak !== bk) return bk - ak;
+  const as = a.skill === prefSkill ? 1 : 0;
+  const bs = b.skill === prefSkill ? 1 : 0;
+  if (as !== bs) return bs - as;
+  return (b.tier || 0) - (a.tier || 0);
+ });
+ return candidates[0];
+}
+function enhanceAllGearSockets() {
+ if (!state.socketInv) state.socketInv = {};
+ let inserted = 0;
+ for (const m of (state.members || [])) {
+  if (!m.equipped) continue;
+  if (!m.gearMeta) m.gearMeta = {};
+  const biz = (m.role === 'business' && m.assignedBusiness) ? BUSINESSES.find(x => x.id === m.assignedBusiness) : null;
+  const bizSpec = biz ? biz.spec : null;
+  for (const sl of FORGE_SLOTS) {
+   const gid = m.equipped[sl]; if (!gid) continue;
+   const g = GEAR_CATALOG.find(x => x.id === gid); if (!g) continue;
+   const maxS = getMaxSocketSlots(g); if (maxS <= 0) continue;
+   const meta = Object.assign({ dur: getGearMaxDur(g), sockets: [] }, m.gearMeta[sl] || {});
+   if (!Array.isArray(meta.sockets)) meta.sockets = [];
+   while (meta.sockets.length < maxS) {
+    const stone = pickBestSocketForMember(m, bizSpec);
+    if (!stone) break;
+    state.socketInv[stone.id] = Math.max(0, (state.socketInv[stone.id] || 0) - 1);
+    meta.sockets.push(stone.id);
+    inserted++;
+   }
+   m.gearMeta[sl] = meta;
+  }
+ }
+ return inserted;
+}
+function getSocketTotals(inst) {
+  let atk = 0, def = 0, hp = 0, bizPct = 0;
+  for (const sid of (inst && inst.sockets) || []) {
+   const s = SOCKET_CATALOG.find(x => x.id === sid);
+   if (!s) continue;
+   atk += s.atk || 0; def += s.def || 0; hp += s.hp || 0; bizPct += s.bizPct || 0;
+  }
+  return { atk, def, hp, bizPct };
+ }
+ function getResourceIdForGear(g) {
+  const t = getGearTierNum(g);
+  if (t >= 4) return 'mithril_bar';
+  if (t >= 2) return 'iron_ingot';
+  return 'scrap_ore';
+ }
+ function getRepairCostForMember(m) {
+  let goldCost = 0, resNeed = { scrap_ore: 0, iron_ingot: 0, mithril_bar: 0 };
+  const eq = (m && m.equipped) || {};
+  for (const sl of GEAR_SLOTS) {
+   const gid = eq[sl]; if (!gid) continue;
+   const g = GEAR_CATALOG.find(x => x.id === gid); if (!g) continue;
+   const maxD = getGearMaxDur(g);
+   const inst = (m.gearMeta && m.gearMeta[sl]) || { dur: maxD };
+   const missingPct = Math.max(0, (maxD - (inst.dur ?? maxD)) / Math.max(1, maxD));
+   if (missingPct <= 0) continue;
+   const rid = getResourceIdForGear(g);
+   resNeed[rid] = (resNeed[rid] || 0) + Math.max(1, Math.ceil(missingPct * 3));
+   goldCost += Math.max(5, Math.ceil((g.price || 60) * 0.25 * missingPct));
+  }
+  return { goldCost, resNeed };
+ }
+ function getRepairAllCost() {
+  let goldCost = 0, resNeed = { scrap_ore: 0, iron_ingot: 0, mithril_bar: 0 };
+  for (const m of (state.members || [])) {
+   const rc = getRepairCostForMember(m);
+   goldCost += rc.goldCost;
+   for (const k of Object.keys(resNeed)) resNeed[k] += rc.resNeed[k] || 0;
+  }
+  return { goldCost, resNeed };
+ }
+ function hasEnoughResources(resNeed) {
+  const inv = state.resourcesInv || {};
+  for (const k of Object.keys(resNeed || {})) {
+   if ((inv[k] || 0) < (resNeed[k] || 0)) return false;
+  }
+  return true;
+ }
+ function consumeResources(resNeed) {
+  if (!state.resourcesInv) state.resourcesInv = { scrap_ore: 0, iron_ingot: 0, mithril_bar: 0 };
+  for (const k of Object.keys(resNeed || {})) {
+   state.resourcesInv[k] = Math.max(0, (state.resourcesInv[k] || 0) - (resNeed[k] || 0));
+  }
+ }
+ function repairMemberGear(m, useGold) {
+  if (!m) return { ok: false, msg: 'No member' };
+  const rc = getRepairCostForMember(m);
+  if (rc.goldCost <= 0) return { ok: false, msg: 'Already at 100% durability' };
+  if (useGold) {
+   if (state.gold < rc.goldCost) return { ok: false, msg: 'Not enough gold' };
+   state.gold -= rc.goldCost;
+  } else {
+   if (!hasEnoughResources(rc.resNeed)) return { ok: false, msg: 'Not enough resources' };
+   consumeResources(rc.resNeed);
+  }
+  if (!m.gearMeta) m.gearMeta = {};
+  for (const sl of GEAR_SLOTS) {
+   const gid = m.equipped && m.equipped[sl]; if (!gid) continue;
+   const g = GEAR_CATALOG.find(x => x.id === gid);
+   m.gearMeta[sl] = Object.assign({ sockets: [] }, m.gearMeta[sl] || {}, { dur: getGearMaxDur(g) });
+  }
+  return { ok: true, cost: useGold ? `${rc.goldCost}g` : 'resources' };
+ }
+ function repairAllGear(useGold) {
+  const rc = getRepairAllCost();
+  if (rc.goldCost <= 0) return { ok: false, msg: 'All gear already at 100%' };
+  if (useGold) {
+   if (state.gold < rc.goldCost) return { ok: false, msg: 'Not enough gold' };
+   state.gold -= rc.goldCost;
+  } else {
+   if (!hasEnoughResources(rc.resNeed)) return { ok: false, msg: 'Not enough resources' };
+   consumeResources(rc.resNeed);
+  }
+  for (const m of (state.members || [])) {
+   if (!m.gearMeta) m.gearMeta = {};
+   for (const sl of GEAR_SLOTS) {
+    const gid = m.equipped && m.equipped[sl]; if (!gid) continue;
+    const g = GEAR_CATALOG.find(x => x.id === gid);
+    m.gearMeta[sl] = Object.assign({ sockets: [] }, m.gearMeta[sl] || {}, { dur: getGearMaxDur(g) });
+   }
+  }
+  return { ok: true, cost: useGold ? `${rc.goldCost}g` : 'resources' };
+ }
+ function degradeMemberDurability(m, amount) {
+  if (!m || !m.equipped) return;
+  if (!m.gearMeta) m.gearMeta = {};
+  for (const sl of GEAR_SLOTS) {
+   const gid = m.equipped[sl]; if (!gid) continue;
+   const g = GEAR_CATALOG.find(x => x.id === gid);
+   const maxD = getGearMaxDur(g);
+   const cur = (m.gearMeta[sl] && typeof m.gearMeta[sl].dur === 'number') ? m.gearMeta[sl].dur : maxD;
+   m.gearMeta[sl] = Object.assign({ sockets: [] }, m.gearMeta[sl] || {}, { dur: Math.max(0, cur - amount) });
+  }
+ }
+ function disassembleGearAt(invIdx) {
+  const gid = state.inventory[invIdx]; if (!gid) return null;
+  const g = GEAR_CATALOG.find(x => x.id === gid);
+  state.inventory.splice(invIdx, 1);
+  if (!state.resourcesInv) state.resourcesInv = { scrap_ore: 0, iron_ingot: 0, mithril_bar: 0 };
+  const t = getGearTierNum(g);
+  const chance = Math.min(0.50, Math.max(0.30, 0.30 + t * 0.04));
+  const rid = getResourceIdForGear(g);
+  let qty = 0;
+  if (Math.random() < chance) {
+   qty = t >= 4 ? 3 : (t >= 2 ? 2 : 1);
+   state.resourcesInv[rid] = (state.resourcesInv[rid] || 0) + qty;
+  }
+  return { gear: g, rid, qty, chance };
+ }
+
  const TREASURE_LOOT = [
  // Early game (Tier 1: Lv 1-15)
  { id: 't_goblin_ear', name: 'Chipped Goblin Ear-Charm', value: 28, band: 'early', color: '#8a9a5b', icon: '🦴' },
@@ -2075,11 +2335,20 @@
  guildName: 'Ironhearth', editingGuildName: false,
  crest: { shape: 'heater', bg: '#5b2d8e', trim: '#c9a44c', icon: 'sword', iconColor: '#e5c675' },
  settings: { volume: 60, sfxEnabled: true, musicEnabled: true, musicVolume: 25, floatingNumbers: true, restockNotify: true },
- upgrades: { autoRestockOwned: false, treasuryRank: 0, bannerOwned: false, trainingOwned: false, autoVaultOwned: false, marketCallsOwned: false },
+ upgrades: { autoRestockOwned: false, treasuryRank: 0, bannerOwned: false, trainingOwned: false, autoVaultOwned: false, marketCallsOwned: false, autoTradeRank: 0, autoRepairOwned: false },
  marketCalls: {},
  activeTab: 'combat', gold: 0, clanXp: 0, vault: 0,
  foodInv: { dried_fish: 6, hearth_bread: 4, salted_steak: 2, honeyed_roast: 0, venison_stew: 0 },
- potionInv: { minor_pot: 3, greater_pot: 1, superior_elixir: 0, vitality_elixir: 0, draught_vigor: 2, stamina_tonic: 0, mana_vial: 2, arcane_elixir: 0 },
+ potionInv: { minor_pot: 3, greater_pot: 1, superior_elixir: 0, vitality_elixir: 0, draught_vigor: 2, stamina_tonic: 0, surge_draught: 0, titan_vigor_elixir: 0, mana_vial: 2, arcane_elixir: 0, astral_phial: 0, archmage_elixir: 0 },
+ resourcesInv: { scrap_ore: 4, iron_ingot: 0, mithril_bar: 0 },
+ socketInv: {},
+ autoRepairEnabled: false,
+ autoRepairUseGold: true,
+ smithyModalTab: 'overview',
+ forgeFilter: 'disassemble',
+ shopSocketKind: 'all',
+ shopSocketTier: 'all',
+ autoDisassembleTier: 'tier0',
  autoFoodPct: 65, autoPotionPct: 30, autoEnPct: 25, autoMpPct: 25,
  selectedSupplyId: { food: 'auto', hp: 'auto', en: 'auto', mp: 'auto' },
  foodCd: 0, hpPotCd: 0, enPotCd: 0, mpPotCd: 0,
@@ -2101,7 +2370,7 @@
  portfolio: { IRON: { shares: 0, avg: 0 }, OAKN: { shares: 0, avg: 0 }, GLDV: { shares: 0, avg: 0 }, MIST: { shares: 0, avg: 0 }, ARCN: { shares: 0, avg: 0 }, HEAR: { shares: 0, avg: 0 }, FANG: { shares: 0, avg: 0 }, SILK: { shares: 0, avg: 0 }, EMBR: { shares: 0, avg: 0 }, CRWN: { shares: 0, avg: 0 }, DRGN: { shares: 0, avg: 0 }, LAUR: { shares: 0, avg: 0 } },
  tradeQty: { IRON: 5, OAKN: 5, GLDV: 5, MIST: 5, ARCN: 5, HEAR: 5, FANG: 5, SILK: 5, EMBR: 5, CRWN: 5, DRGN: 5, LAUR: 5 },
  marketTickCountdown: 20, dividendPayoutCountdown: 1800, dividendCountdown: 1800, newsIdx: 0,
- shopOpen: { upgrades: true, food: true, potions: false, spells: false, gear: false, lifestyle: false },
+ shopOpen: { upgrades: true, food: true, potions: false, spells: false, gear: false, sockets: false, lifestyle: false },
  shopLifestyleSub: 'guild_hall',
  leader: { name: 'Commander', editingName: false, portrait: 'm1', focus: 'combat' },
  leaderOpen: { achievements: true, collection: true },
@@ -2109,7 +2378,9 @@
  lifestyleOwned: ['hall_basic'],
  achievementsClaimed: {},
  stats: { totalGoldEarned: 0, totalMembersHired: 2, totalQuestsCompleted: 0, totalDamageDealt: 0, totalDamageTaken: 0, totalMonstersKilled: 0 },
- invOpen: { gear: true, potions: false, food: false, loot: true },
+ invOpen: { gear: true, equipped: false, sockets: false, potions: false, food: false, loot: true },
+ invEquippedFilter: 'all',
+ invSocketKind: 'all',
  lastTick: Date.now(), lastSavedAt: Date.now(),
  log: ['Guild charter sealed. Ironhearth Guild is ready for command.']
  };
@@ -2146,6 +2417,13 @@
  merged.achievementsClaimed = parsed.achievementsClaimed && typeof parsed.achievementsClaimed === 'object' ? parsed.achievementsClaimed : {};
  merged.stats = Object.assign({ totalGoldEarned: Math.floor((parsed.gold||0)+(parsed.vault||0)), totalMembersHired: Array.isArray(parsed.members)?parsed.members.length:2, totalQuestsCompleted: 0, totalDamageDealt: 0, totalDamageTaken: 0, totalMonstersKilled: 0 }, parsed.stats || {});
  merged.invOpen = Object.assign({}, DEFAULT_STATE.invOpen, parsed.invOpen || {});
+ merged.resourcesInv = Object.assign({ scrap_ore: 0, iron_ingot: 0, mithril_bar: 0 }, parsed.resourcesInv || {});
+ merged.socketInv = Object.assign({}, parsed.socketInv || {});
+ merged.autoRepairEnabled = !!parsed.autoRepairEnabled;
+ merged.autoRepairUseGold = parsed.autoRepairUseGold !== false;
+ merged.smithyModalTab = parsed.smithyModalTab === 'forge' ? 'forge' : 'overview';
+ merged.autoDisassembleTier = parsed.autoDisassembleTier || 'tier0';
+ if (!merged.upgrades.autoTradeRank && merged.upgrades.marketCallsOwned) merged.upgrades.autoTradeRank = 1;
  merged.devView = !!parsed.devView;
  merged.cheatUnlocked = !!parsed.cheatUnlocked;
  merged.passiveQuestOpen = Object.assign({}, DEFAULT_STATE.passiveQuestOpen, parsed.passiveQuestOpen || {});
@@ -2351,6 +2629,7 @@
  const trickles = QUEST_SKILL_TRICKLE[questCat] || [['logistics', 0.08], ['finance', 0.06]];
  for (const id of (memberIds||[])) {
  const m = getMember(id); if (!m) continue;
+ degradeMemberDurability(m, 4);
  ensureProg(m);
  const mult = 1 + getAffinityReduction(m);
  const qGain = Math.floor((baseXp||60)*mult);
@@ -2403,7 +2682,7 @@
  if (m.skillXp[sk] >= need && m.skills[sk] < MAX_SKILL_LV) { m.skillXp[sk] -= need; m.skills[sk] += 1; checkMilestones(m); }
  }
  }
- const guildDrip = totalXpAwarded * 0.015 * getShowcaseXpMult();
+ const guildDrip = totalXpAwarded * 0.0035 * getShowcaseXpMult();
  if (guildDrip > 0) state.clanXp += guildDrip;
  }
 
@@ -3205,11 +3484,11 @@ function getMemberTrainingXpPerSec(m) {
  };
 
  const SPECIAL_BOSS_QUESTS = {
-  Easy: { special: [{ id:'sp_boss_1', name:'Goblin Warlord Siege', diff:'Boss', reqLvl:15, reqMembers:2, durSec:28800, baseGold:45824, baseXp:5200, desc:'An 8-hour boss charter against a fortified goblin warlord.' }] },
-  Moderate: { special: [{ id:'sp_boss_2', name:'Ironclad Dreadnought Hunt', diff:'Boss', reqLvl:35, reqMembers:2, durSec:28800, baseGold:89204, baseXp:12800, desc:'An 8-hour boss charter to dismantle a siege dreadnought.' }] },
-  Hard: { special: [{ id:'sp_boss_3', name:'Abyssal Archon Incursion', diff:'Boss', reqLvl:60, reqMembers:3, durSec:28800, baseGold:151159, baseXp:29500, desc:'An 8-hour boss charter against an abyssal archon.' }] },
-  Elite: { special: [{ id:'sp_boss_4', name:'Cinder Wyrm Matriarch', diff:'Boss', reqLvl:80, reqMembers:3, durSec:28800, baseGold:205903, baseXp:56000, desc:'An 8-hour boss charter to fell a cinder wyrm matriarch.' }] },
-  Grandmaster: { special: [{ id:'sp_boss_5', name:'Sovereign of the Shattered Crown', diff:'Boss', reqLvl:99, reqMembers:3, durSec:28800, baseGold:261713, baseXp:105000, desc:'An 8-hour apex boss charter for guild legends.' }] }
+  Easy: { special: [{ id:'sp_boss_1', name:'Goblin Warlord Siege', diff:'Boss', reqLvl:15, reqMembers:2, durSec:28800, baseGold:22912, baseXp:5200, desc:'An 8-hour boss charter against a fortified goblin warlord.' }] },
+  Moderate: { special: [{ id:'sp_boss_2', name:'Ironclad Dreadnought Hunt', diff:'Boss', reqLvl:35, reqMembers:2, durSec:28800, baseGold:44602, baseXp:12800, desc:'An 8-hour boss charter to dismantle a siege dreadnought.' }] },
+  Hard: { special: [{ id:'sp_boss_3', name:'Abyssal Archon Incursion', diff:'Boss', reqLvl:60, reqMembers:3, durSec:28800, baseGold:75580, baseXp:29500, desc:'An 8-hour boss charter against an abyssal archon.' }] },
+  Elite: { special: [{ id:'sp_boss_4', name:'Cinder Wyrm Matriarch', diff:'Boss', reqLvl:80, reqMembers:3, durSec:28800, baseGold:102952, baseXp:56000, desc:'An 8-hour boss charter to fell a cinder wyrm matriarch.' }] },
+  Grandmaster: { special: [{ id:'sp_boss_5', name:'Sovereign of the Shattered Crown', diff:'Boss', reqLvl:99, reqMembers:3, durSec:28800, baseGold:130857, baseXp:105000, desc:'An 8-hour apex boss charter for guild legends.' }] }
  };
  function getQuestSkillLv(m) { ensureProg(m); return Math.max(1, Number((m.skills && m.skills.questing) || 1)); }
  function getQuestReqMetricLv(m, cat) { return cat === 'special' ? getRepLv(m) : getQuestSkillLv(m); }
@@ -3462,7 +3741,7 @@ function getMemberTrainingXpPerSec(m) {
      <div>Gold Reward: <strong>+${q.rewardGold}g</strong></div>
      <div>Guild XP Reward: <strong>+${q.rewardXp} XP</strong></div>
     </div>
-    <div class="btn-row">${claimed ? '<button class="btn-sm" disabled>Completed</button>' : (ready ? `<button type="button" class="btn-gold btn-sm" data-claim-story="${q.id}" data-action="close-modal">Claim Reward</button>` : `<button type="button" class="btn-purple btn-sm" data-jump-tab="${q.tab}">Go to ${q.tab[0].toUpperCase()+q.tab.slice(1)}</button>`)}<button type="button" class="btn-sm" data-action="close-modal">Close</button></div>`;
+    <div class="btn-row">${claimed ? '<button class="btn-sm" disabled>Completed</button>' : (ready ? `<button type="button" class="btn-gold btn-sm" data-claim-story="${q.id}" data-action="close-modal">Claim Reward</button>` : `<button type="button" class="btn-purple btn-sm" data-jump-tab="${q.tab}">Go to ${q.tab[0].toUpperCase()+q.tab.slice(1)}</button>`)}</div>`;
    document.getElementById('modalOverlay').classList.add('open');
    return;
   }
@@ -3479,7 +3758,7 @@ function getMemberTrainingXpPerSec(m) {
      <div>Gold Reward: <strong>+${q.rewardGold}g</strong></div>
      <div>Guild XP Reward: <strong>+${q.rewardXp} XP</strong></div>
     </div>
-    <div class="btn-row">${q.claimed ? '<button class="btn-sm" disabled>Claimed</button>' : (q.progress >= q.target ? `<button type="button" class="btn-gold btn-sm" data-claim-daily="${q.id}">Claim Reward</button>` : (isActive ? `<button type="button" class="btn-purple btn-sm" data-target-monster="${q.monsterId}">Target in Combat</button>` : `<button type="button" class="btn-gold btn-sm" data-accept-daily="${q.id}">Accept Quest</button>`))}<button type="button" class="btn-sm" data-action="close-modal">Close</button></div>`;
+    <div class="btn-row">${q.claimed ? '<button class="btn-sm" disabled>Claimed</button>' : (q.progress >= q.target ? `<button type="button" class="btn-gold btn-sm" data-claim-daily="${q.id}">Claim Reward</button>` : (isActive ? `<button type="button" class="btn-purple btn-sm" data-target-monster="${q.monsterId}">Target in Combat</button>` : `<button type="button" class="btn-gold btn-sm" data-accept-daily="${q.id}">Accept Quest</button>`))}</div>`;
    document.getElementById('modalOverlay').classList.add('open');
    return;
   }
@@ -3499,7 +3778,7 @@ function getMemberTrainingXpPerSec(m) {
      <div>Primary Questing XP: <strong>+${estXp} XP</strong></div>
      <div style="grid-column:1 / -1;">Minor Skill Trickle: <strong>${trickles}</strong></div>
     </div>
-    <div class="btn-row"><button type="button" class="btn-gold btn-sm" ${state.passiveRuns.some(r=>r.questId===q.id)?'disabled':''} data-start-passive="${q.id}">${state.passiveRuns.some(r=>r.questId===q.id)?'In Progress':'Dispatch Quest'}</button><button type="button" class="btn-sm" data-action="close-modal">Close</button></div>`;
+    <div class="btn-row"><button type="button" class="btn-gold btn-sm" ${state.passiveRuns.some(r=>r.questId===q.id)?'disabled':''} data-start-passive="${q.id}">${state.passiveRuns.some(r=>r.questId===q.id)?'In Progress':'Dispatch Quest'}</button></div>`;
    document.getElementById('modalOverlay').classList.add('open');
   }
  }
@@ -3847,8 +4126,8 @@ function getMemberTrainingXpPerSec(m) {
  if (monDied) {
  const xpMult = (state.upgrades.bannerOwned ? 1.2 : 1.0) * ((state.leader && state.leader.focus==='combat') ? 1.10 : 1.0), gScale = 1 + (guildXpProgress(state.clanXp).lvl - 1) * 0.02;
  const goldGain = Math.floor(mon.gold * gScale * PROGRESSION_GOLD_MULT), xpGain = Math.floor(mon.xp * xpMult * PROGRESSION_XP_MULT);
- state.gold += goldGain; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + goldGain; state.stats.totalMonstersKilled = (state.stats.totalMonstersKilled||0) + 1; } state.clanXp += Math.floor(xpGain * 0.02 * getShowcaseXpMult());
- fighters.forEach(ff => { ff.xp += Math.floor(xpGain / fighters.length); ff.currentEnergy = Math.min(getMemberMaxEn(ff), (ff.currentEnergy ?? getMemberMaxEn(ff)) + getMemberMaxEn(ff) * 0.35); ff.currentMagic = Math.min(getMemberMaxMp(ff), (ff.currentMagic ?? getMemberMaxMp(ff)) + getMemberMaxMp(ff) * 0.35); grantCombatAttackXp(ff, 28); });
+ state.gold += goldGain; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + goldGain; state.stats.totalMonstersKilled = (state.stats.totalMonstersKilled||0) + 1; } state.clanXp += Math.floor(xpGain * 0.005 * getShowcaseXpMult());
+ fighters.forEach(ff => { degradeMemberDurability(ff, 1.5); ff.xp += Math.floor(xpGain / fighters.length); ff.currentEnergy = Math.min(getMemberMaxEn(ff), (ff.currentEnergy ?? getMemberMaxEn(ff)) + getMemberMaxEn(ff) * 0.35); ff.currentMagic = Math.min(getMemberMaxMp(ff), (ff.currentMagic ?? getMemberMaxMp(ff)) + getMemberMaxMp(ff) * 0.35); grantCombatAttackXp(ff, 28); });
  emitCombatFloat('hero', 'Resources restored!', 'is-restore');
  if (!state.sessionTelemetry) state.sessionTelemetry = { kills: 0, gold: 0, xp: 0, loot: 0, startedAt: Date.now() };
  state.sessionTelemetry.kills += 1; state.sessionTelemetry.gold += goldGain; state.sessionTelemetry.xp += xpGain;
@@ -3963,7 +4242,7 @@ function getMemberTrainingXpPerSec(m) {
   const totalXp = actualKills * xpPerKill;
   state.gold += totalGold;
   combatGoldEarned += totalGold;
-  state.clanXp += Math.floor(totalXp * 0.02 * getShowcaseXpMult());
+  state.clanXp += Math.floor(totalXp * 0.005 * getShowcaseXpMult());
   fighters.forEach(ff => {
    ff.xp += Math.floor(totalXp / fighters.length);
    grantCombatAttackXp(ff, actualKills * 12, true);
@@ -4416,8 +4695,8 @@ function getMemberTrainingXpPerSec(m) {
     const xpGain = Math.floor(mon.xp * xpMult * PROGRESSION_XP_MULT);
     state.gold += goldGain;
     if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + goldGain; state.stats.totalMonstersKilled = (state.stats.totalMonstersKilled||0) + 1; }
-    state.clanXp += Math.floor(xpGain * 0.02 * getShowcaseXpMult());
-    fighters.forEach(ff => { ff.xp += Math.floor(xpGain / fighters.length); grantCombatAttackXp(ff, 20, true); });
+    state.clanXp += Math.floor(xpGain * 0.005 * getShowcaseXpMult());
+    fighters.forEach(ff => { degradeMemberDurability(ff, 1.5); ff.xp += Math.floor(xpGain / fighters.length); grantCombatAttackXp(ff, 20, true); });
     if (!state.sessionTelemetry) state.sessionTelemetry = { kills: 0, gold: 0, xp: 0, loot: 0, startedAt: Date.now() };
     state.sessionTelemetry.kills += 1; state.sessionTelemetry.gold += goldGain; state.sessionTelemetry.xp += xpGain;
     if (Math.random() < 0.28) { const tr = rollMonsterTreasure(mon.id); state.treasures.push(tr); state.sessionTelemetry.loot += 1; }
@@ -4445,7 +4724,7 @@ function getMemberTrainingXpPerSec(m) {
  if (m.role === 'resting') { m.currentHp = Math.min(mHp, (m.currentHp ?? 0) + (mHp * 0.06 + 5.5) * dtSec); if (m.injured && m.currentHp >= mHp * 0.5) { m.injured = false; pushLog(`${m.name} has recovered from injuries and is ready for duty.`); showToast(`${m.name} recovered!`); } }
  else if (m.injured) { m.currentHp = Math.min(mHp, (m.currentHp ?? 0) + (mHp * 0.045 + 2.5) * dtSec); if (m.currentHp >= mHp * 0.5) { m.injured = false; pushLog(`${m.name} has recovered from injuries and is ready for duty.`); showToast(`${m.name} recovered!`); } }
  else if (m.role !== 'combat') m.currentHp = Math.min(mHp, (m.currentHp ?? mHp) + 3.5 * dtSec);
- if (m.role === 'training' && !m.injured) { const g = getMemberTrainingXpPerSec(m) * trainBoost * dtSec; m.xp += g; const tSk = getSpecSkillKey(m.spec); grantSkillXp(m, tSk, g * 0.22 * getStyleXpBoost(m, tSk)); }
+ if (m.role === 'training' && !m.injured) { degradeMemberDurability(m, 0.12 * dtSec); const g = getMemberTrainingXpPerSec(m) * trainBoost * dtSec; m.xp += g; const tSk = getSpecSkillKey(m.spec); grantSkillXp(m, tSk, g * 0.22 * getStyleXpBoost(m, tSk)); }
  }
  const nowMs = Date.now();
  for (const bid of Object.keys(state.bizTimers)) { const t = state.bizTimers[bid]; if (t && nowMs >= t.endsAt) { state.businesses[bid] = (state.businesses[bid] || 0) + 1; const bDef = BUSINESSES.find(x => x.id === bid); delete state.bizTimers[bid]; pushLog(`${bDef ? bDef.name : bid} reached Lv. ${state.businesses[bid]}!`); showToast(`${bDef ? bDef.name : bid} build complete!`); playSfx('loot'); } }
@@ -4454,9 +4733,13 @@ function getMemberTrainingXpPerSec(m) {
  state.marketTickCountdown = 20; state.newsIdx = (state.newsIdx + 1) % state.stocks.length;
  state.stocks.forEach(s => { const vol = s.risk === 'High' ? 0.09 : (s.risk === 'Medium' ? 0.05 : 0.025); s.price = Math.max(8, s.price * (1 + (Math.random() * 2 - 1) * vol)); s.high = Math.max(s.high, s.price); s.low = Math.min(s.low, s.price); s.history.push(Number(s.price.toFixed(2))); if (s.history.length > 180) s.history.shift(); });
  if (state.upgrades && state.upgrades.marketCallsOwned && state.marketCalls) {
+  let activeMc = 0;
+  const maxMc = getAutoTradeMaxOrders();
   for (const s of state.stocks) {
+   if (activeMc >= maxMc) break;
    const cfg = state.marketCalls[s.ticker];
    if (!cfg || !cfg.enabled) continue;
+   activeMc++;
    const pos = state.portfolio[s.ticker] || { shares: 0, avg: 0 };
    const qty = Math.max(1, Math.floor(Number(cfg.qty) || Number(state.tradeQty[s.ticker]) || 5));
    const buyAt = Number(cfg.buyBelow) || 0;
@@ -4586,7 +4869,185 @@ function getMemberTrainingXpPerSec(m) {
   document.getElementById('modalBody').innerHTML = `<div class="row-between" style="margin-bottom:10px;"><h2 style="color:var(--gold-bright);">Welcome Back! Offline Report (${formatDuration(r.elapsedSec)})</h2><button type="button" data-action="close-modal">Close</button></div><p class="muted" style="margin-bottom:12px;">${parts.join(' • ')}</p><div class="btn-row"><button type="button" class="btn-gold btn-sm" data-action="dismiss-offline">Dismiss Banner</button><button type="button" class="btn-sm" data-action="open-settings">Back to Settings</button></div>`;
   document.getElementById('modalOverlay').classList.add('open');
  }
- function openSettingsModal() {
+ 
+function getGearSlotRepairCost(m, slot) {
+ const eq = (m && m.equipped) || {};
+ const gid = eq[slot];
+ if (!gid) return { goldCost: 0, resNeed: { scrap_ore: 0, iron_ingot: 0, mithril_bar: 0 }, dur: 0, maxDur: 0, gear: null };
+ const g = GEAR_CATALOG.find(x => x.id === gid);
+ if (!g) return { goldCost: 0, resNeed: { scrap_ore: 0, iron_ingot: 0, mithril_bar: 0 }, dur: 0, maxDur: 0, gear: null };
+ const maxDur = getGearMaxDur(g);
+ const inst = (m.gearMeta && m.gearMeta[slot]) || { dur: maxDur };
+ const dur = typeof inst.dur === 'number' ? inst.dur : maxDur;
+ const missingPct = Math.max(0, (maxDur - dur) / Math.max(1, maxDur));
+ const resNeed = { scrap_ore: 0, iron_ingot: 0, mithril_bar: 0 };
+ if (missingPct <= 0) return { goldCost: 0, resNeed, dur, maxDur, gear: g };
+ const rid = getResourceIdForGear(g);
+ resNeed[rid] = Math.max(1, Math.ceil(missingPct * 3));
+ const goldCost = Math.max(5, Math.ceil((g.price || 60) * 0.25 * missingPct));
+ return { goldCost, resNeed, dur, maxDur, gear: g };
+}
+function repairMemberGearSlot(m, slot, useGold) {
+ if (!m || !slot) return { ok: false, msg: 'No slot' };
+ const sc = getGearSlotRepairCost(m, slot);
+ if (!sc.gear || sc.goldCost <= 0) return { ok: false, msg: 'Already at 100% durability' };
+ if (useGold) {
+  if (state.gold < sc.goldCost) return { ok: false, msg: 'Not enough gold' };
+  state.gold -= sc.goldCost;
+ } else {
+  if (!hasEnoughResources(sc.resNeed)) return { ok: false, msg: 'Not enough resources' };
+  consumeResources(sc.resNeed);
+ }
+ if (!m.gearMeta) m.gearMeta = {};
+ m.gearMeta[slot] = Object.assign({ sockets: [] }, m.gearMeta[slot] || {}, { dur: sc.maxDur });
+ return { ok: true, cost: useGold ? `${sc.goldCost}g` : 'resources', gearName: sc.gear.name };
+}
+function openAutoRepairModal() {
+ if (!(state.upgrades && state.upgrades.autoRepairOwned)) { showToast('Purchase Auto-Repair Charter in Shop first (2,500g).'); return; }
+ const repAll = getRepairAllCost();
+ const curMode = state.autoRepairUseGold ? 'gold' : 'res';
+ if (!state.repairFilter || typeof state.repairFilter !== 'object') state.repairFilter = { query: '', status: 'all' };
+ if (!state.repairOpenMembers || typeof state.repairOpenMembers !== 'object') state.repairOpenMembers = {};
+ if (!state.repairOpenItems || typeof state.repairOpenItems !== 'object') state.repairOpenItems = {};
+ const allMembers = state.members || [];
+ const selCharId = state.repairSelectedMemberId || (allMembers[0] && allMembers[0].id) || '';
+ const selMember = getMember(selCharId) || allMembers[0] || null;
+ const selEqSlots = selMember ? GEAR_SLOTS.filter(sl => selMember.equipped && selMember.equipped[sl]) : [];
+ const selSlot = (selEqSlots.includes(state.repairSelectedSlot) ? state.repairSelectedSlot : selEqSlots[0]) || '';
+ const selSlotCost = (selMember && selSlot) ? getGearSlotRepairCost(selMember, selSlot) : null;
+ const selMemberCost = selMember ? getRepairCostForMember(selMember) : null;
+
+ const q = String(state.repairFilter.query || '').trim().toLowerCase();
+ const stFilter = state.repairFilter.status || 'all';
+ const members = allMembers.filter(m => {
+  const rc = getRepairCostForMember(m);
+  const needsRep = rc.goldCost > 0;
+  if (stFilter === 'damaged' && !needsRep) return false;
+  if (!q) return true;
+  const hay = [m.name, m.spec, m.specialty].concat(
+   GEAR_SLOTS.map(sl => { const g = GEAR_CATALOG.find(x => x.id === (m.equipped && m.equipped[sl])); return g ? g.name : ''; })
+  ).join(' ').toLowerCase();
+  return hay.includes(q);
+ });
+ document.getElementById('modalBody').innerHTML = `
+  <div class="row-between" style="margin-bottom:8px;"><h2 style="color:var(--gold-bright);">Auto-Repair &amp; Gear Maintenance</h2><button type="button" data-action="close-modal">Close</button></div>
+  ${(() => {
+   const pri = (state.autoRepairPrimary === 'res' || state.autoRepairPrimary === 'gold') ? state.autoRepairPrimary : (state.autoRepairUseGold === false ? 'res' : 'gold');
+   const fb = (state.autoRepairFallback === 'gold' || state.autoRepairFallback === 'res' || state.autoRepairFallback === 'none') ? state.autoRepairFallback : (pri === 'gold' ? 'res' : 'gold');
+   const priLbl = pri === 'gold' ? 'Gold' : 'Resources';
+   const fbLbl = fb === 'gold' ? 'Gold' : (fb === 'res' ? 'Resources' : 'None');
+   return `<div class="settings-section">
+    <h3>Auto-Repair Settings</h3>
+    <div class="btn-row">
+     <button type="button" class="btn-sm ${state.autoRepairEnabled?'btn-active-green':'btn-danger'}" data-toggle-auto-repair>${state.autoRepairEnabled?'Auto-Repair: ON':'Auto-Repair: OFF'}</button>
+     <button type="button" class="btn-sm ${state.autoRepairEnabled?'btn-gold':''}" ${state.autoRepairEnabled?'':'disabled'} data-cycle-repair-primary>Primary: ${priLbl}</button>
+     <button type="button" class="btn-sm" data-cycle-repair-fallback>Fallback: ${fbLbl}</button>
+    </div>
+    <div class="muted" style="font-size:11px;">Resources: Scrap Ore <strong>${state.resourcesInv?.scrap_ore||0}</strong> • Iron Ingot <strong>${state.resourcesInv?.iron_ingot||0}</strong> • Mithril Bar <strong>${state.resourcesInv?.mithril_bar||0}</strong></div>
+   </div>`;
+  })()}
+  <div class="settings-section">
+   <h3>Repair All Characters</h3>
+   <div class="btn-row">
+    <button type="button" class="btn-gold btn-sm" data-smithy-repair-all="res" ${repAll.goldCost<=0||!hasEnoughResources(repAll.resNeed)?'disabled':''}>Repair All (Resources)</button>
+    <button type="button" class="btn-sm" data-smithy-repair-all="gold" ${repAll.goldCost<=0||state.gold<repAll.goldCost?'disabled':''}>Repair All (${repAll.goldCost}g)</button>
+   </div>
+  </div>
+  <div class="settings-section">
+   <h3>Quick Repair Selector (Enhance Style)</h3>
+   <div class="btn-row" style="margin-bottom:6px;">
+    <select id="repairCharSelect" style="flex:1;min-width:160px;">
+     ${allMembers.map(m => `<option value="${m.id}" ${selMember && selMember.id===m.id?'selected':''}>${escapeHtml(m.name)} (${getRepairCostForMember(m).goldCost>0?getRepairCostForMember(m).goldCost+'g':'100%'})</option>`).join('')}
+    </select>
+    <select id="repairSlotSelect" style="flex:1;min-width:160px;">
+     ${selEqSlots.length ? selEqSlots.map(sl => {
+      const sc = getGearSlotRepairCost(selMember, sl);
+      const pct = sc.maxDur > 0 ? Math.round((sc.dur / sc.maxDur) * 100) : 100;
+      return `<option value="${sl}" ${selSlot===sl?'selected':''}>${escapeHtml(SLOT_LABELS[sl])}: ${escapeHtml(sc.gear ? sc.gear.name : sl)} (${pct}%)</option>`;
+     }).join('') : '<option value="">No equipped gear</option>'}
+    </select>
+   </div>
+   ${selMember ? `<div class="btn-row">
+    <button type="button" class="btn-gold btn-xs" data-smithy-repair-all="res" ${repAll.goldCost<=0||!hasEnoughResources(repAll.resNeed)?'disabled':''}>Repair All (Res)</button>
+    <button type="button" class="btn-xs" data-repair-member="${selMember.id}" data-repair-mode="gold" ${!selMemberCost||selMemberCost.goldCost<=0||state.gold<selMemberCost.goldCost?'disabled':''}>Repair All (${selMemberCost?selMemberCost.goldCost:0}g)</button>
+    ${selSlot && selSlotCost ? `<button type="button" class="btn-gold btn-xs" data-repair-gear-slot="${selMember.id}" data-gear-slot="${selSlot}" data-repair-mode="res" ${selSlotCost.goldCost<=0||!hasEnoughResources(selSlotCost.resNeed)?'disabled':''}>Repair Item (Res)</button>
+    <button type="button" class="btn-xs" data-repair-gear-slot="${selMember.id}" data-gear-slot="${selSlot}" data-repair-mode="gold" ${selSlotCost.goldCost<=0||state.gold<selSlotCost.goldCost?'disabled':''}>Repair Item (${selSlotCost.goldCost>0?selSlotCost.goldCost+'g':'100%'})</button>` : ''}
+   </div>` : ''}
+  </div>
+  <div class="settings-section">
+   <h3>Character &amp; Gear Accordion</h3>
+   <div class="filter-bar" style="margin-bottom:6px;">
+    <input type="text" id="repairMemberSearch" placeholder="Filter character or gear..." value="${escapeHtml(state.repairFilter.query || '')}" style="flex:1;min-width:150px;" />
+    <button type="button" class="btn-xs ${stFilter==='all'?'btn-gold':''}" data-repair-status-filter="all">All</button>
+    <button type="button" class="btn-xs ${stFilter==='damaged'?'btn-gold':''}" data-repair-status-filter="damaged">Needs Repair</button>
+   </div>
+   <div id="repairAccordionList" style="display:flex;flex-direction:column;gap:6px;">
+    ${members.length ? members.map(m => {
+     const rc = getRepairCostForMember(m);
+     const isOpen = !!state.repairOpenMembers[m.id];
+     const itemsOpen = !!state.repairOpenItems[m.id];
+     const eqSlots = GEAR_SLOTS.filter(sl => m.equipped && m.equipped[sl]);
+     const dmgCount = eqSlots.filter(sl => getGearSlotRepairCost(m, sl).goldCost > 0).length;
+     return `<div class="item-card" style="padding:8px;gap:6px;">
+      <button type="button" class="accordion-header" data-repair-acc-member="${m.id}" style="padding:7px 10px;">
+       <span>${isOpen?'▼':'▶'} ${escapeHtml(m.name)} <span class="muted" style="font-size:11px;font-weight:400;">(${escapeHtml(m.spec||'Melee')})</span></span>
+       <span class="accordion-badge">${rc.goldCost>0 ? `${dmgCount} worn • ${rc.goldCost}g` : '100%'}</span>
+      </button>
+      ${isOpen ? `<div class="accordion-body" style="margin-top:0;display:flex;flex-direction:column;gap:6px;">
+       <div class="btn-row">
+        <button type="button" class="btn-gold btn-xs" data-repair-member="${m.id}" data-repair-mode="res" ${rc.goldCost<=0||!hasEnoughResources(rc.resNeed)?'disabled':''}>Repair All (Resources)</button>
+        <button type="button" class="btn-xs" data-repair-member="${m.id}" data-repair-mode="gold" ${rc.goldCost<=0||state.gold<rc.goldCost?'disabled':''}>Repair All (${rc.goldCost}g)</button>
+        <button type="button" class="btn-xs" data-repair-acc-items="${m.id}">${itemsOpen?'▲':'▼'} Equipped Gear (${eqSlots.length})</button>
+       </div>
+       ${itemsOpen ? `<div style="display:flex;flex-direction:column;gap:4px;padding-left:8px;border-left:2px solid var(--border-subtle);">
+        ${eqSlots.length ? eqSlots.map(sl => {
+         const sc = getGearSlotRepairCost(m, sl);
+         const pct = sc.maxDur > 0 ? Math.round((sc.dur / sc.maxDur) * 100) : 100;
+         return `<div class="row-between" style="background:var(--bg-deep);border:1px solid var(--border-subtle);border-radius:6px;padding:5px 8px;">
+          <div style="min-width:0;flex:1;">
+           <strong style="font-size:11.5px;">${escapeHtml(SLOT_LABELS[sl])}: ${escapeHtml(sc.gear ? sc.gear.name : sl)}</strong>
+           <span class="muted" style="font-size:10.5px;margin-left:6px;">${pct}% dur</span>
+          </div>
+          <div class="btn-row">
+           <button type="button" class="btn-gold btn-xs" data-repair-gear-slot="${m.id}" data-gear-slot="${sl}" data-repair-mode="res" ${sc.goldCost<=0||!hasEnoughResources(sc.resNeed)?'disabled':''}>Res</button>
+           <button type="button" class="btn-xs" data-repair-gear-slot="${m.id}" data-gear-slot="${sl}" data-repair-mode="gold" ${sc.goldCost<=0||state.gold<sc.goldCost?'disabled':''}>${sc.goldCost>0?sc.goldCost+'g':'100%'}</button>
+          </div>
+         </div>`;
+        }).join('') : '<div class="muted" style="font-size:11px;">No equipped gear.</div>'}
+       </div>` : ''}
+      </div>` : ''}
+     </div>`;
+    }).join('') : '<div class="muted" style="font-size:11px;">No matching characters.</div>'}
+   </div>
+  </div>`;
+ document.getElementById('modalOverlay').classList.add('open');
+ const charSel = document.getElementById('repairCharSelect');
+ if (charSel) {
+  charSel.addEventListener('change', (e) => {
+   state.repairSelectedMemberId = e.target.value;
+   state.repairSelectedSlot = '';
+   openAutoRepairModal();
+  });
+ }
+ const slotSel = document.getElementById('repairSlotSelect');
+ if (slotSel) {
+  slotSel.addEventListener('change', (e) => {
+   state.repairSelectedSlot = e.target.value;
+   openAutoRepairModal();
+  });
+ }
+ const searchInp = document.getElementById('repairMemberSearch');
+ if (searchInp) {
+  searchInp.addEventListener('input', (e) => {
+   state.repairFilter.query = e.target.value;
+   openAutoRepairModal();
+   const nextInp = document.getElementById('repairMemberSearch');
+   if (nextInp) { nextInp.focus(); nextInp.setSelectionRange(nextInp.value.length, nextInp.value.length); }
+  });
+ }
+}
+
+function openSettingsModal() {
  const s = state.settings; resetConfirmArmed = false;
  document.getElementById('modalBody').innerHTML = `
  <div class="row-between" style="margin-bottom:10px;"><h2 style="color:var(--gold-bright);">⚙ Guild Settings</h2><button type="button" data-action="close-modal">Close</button></div>
@@ -4676,14 +5137,15 @@ function getMemberTrainingXpPerSec(m) {
  const eq = member.equipped || {};
  const renderSlot = (slot) => {
   const g = GEAR_CATALOG.find(x => x.id === eq[slot]);
-  return `<button type="button" class="slot-box slot-${slot} ${g ? 'filled' : ''} ${selectedSlot === slot ? 'selected' : ''}" data-pick-slot="${slot}" data-slot-ctx="${ctx}" data-member-id="${member.id}"><span class="gear-slot-icon" style="color:var(--muted);">${renderSlotOutlineSvg(slot)}</span><span class="gear-slot-name">${SLOT_LABELS[slot]}</span><span class="gear-slot-item">${g ? g.name : 'Empty'}</span></button>`;
+  const holdAttrs = g ? ` data-hold-gear="${g.id}" data-hold-member="${member.id}" data-hold-ctx="${ctx}"` : '';
+  return `<button type="button" class="slot-box slot-${slot} ${g ? 'filled' : ''} ${selectedSlot === slot ? 'selected' : ''}" data-pick-slot="${slot}" data-slot-ctx="${ctx}" data-member-id="${member.id}"${holdAttrs}><span class="gear-slot-icon" style="color:var(--muted);">${renderSlotOutlineSvg(slot)}</span><span class="gear-slot-name">${SLOT_LABELS[slot]}</span><span class="gear-slot-item">${g ? g.name : 'Empty'}</span></button>`;
  };
  let picker = '';
  if (selectedSlot) {
  const compat = state.inventory.map((id, idx) => ({ g: GEAR_CATALOG.find(x => x.id === id), idx })).filter(x => x.g && x.g.slot === selectedSlot && canEquip(x.g, member));
  picker = `<div class="settings-section" style="margin-top:8px;"><div class="row-between"><strong>${SLOT_LABELS[selectedSlot]} (${member.spec})</strong><div class="btn-row">${eq[selectedSlot] ? `<button type="button" class="btn-xs" data-inspect-gear="${eq[selectedSlot]}" data-inspect-mode="equipped" data-inspect-member="${member.id}" data-slot-ctx="${ctx}">Info</button><button type="button" class="btn-xs" data-unequip-slot="${selectedSlot}" data-member-id="${member.id}" data-slot-ctx="${ctx}">Unequip</button>` : ''}</div></div><div class="btn-row">${compat.length ? compat.map(x => `<button type="button" class="btn-gold btn-xs" data-equip-idx="${x.idx}" data-member-id="${member.id}" data-slot-ctx="${ctx}">Equip ${x.g.name}</button>`).join('') : '<span class="muted">No compatible or skill-unlocked items in Inventory.</span>'}</div></div>`;
  }
- return `<div class="gear-paperdoll-wrap"><div class="gear-paperdoll">${GEAR_SLOTS.map(renderSlot).join('')}</div></div><div class="btn-row" style="margin-top:8px;justify-content:center;"><button type="button" class="btn-gold btn-xs" data-auto-equip="${member.id}" data-slot-ctx="${ctx}">Auto-Equip Best</button></div>${picker}`;
+ return `<div class="gear-paperdoll-wrap"><div class="gear-paperdoll">${GEAR_SLOTS.map(renderSlot).join('')}</div></div><div class="btn-row" style="margin-top:8px;justify-content:center;"><button type="button" class="btn-gold btn-xs" data-auto-equip="${member.id}" data-slot-ctx="${ctx}">Auto-Equip Best</button>${ctx==='combat'?(state.upgrades&&state.upgrades.autoRepairOwned?' <button type="button" class="btn-sm btn-xs" data-open-auto-repair-modal>Auto-Repair</button>':' <button type="button" class="btn-sm btn-xs" disabled title="Buy Auto-Repair Charter in Shop (2,500g)">Auto-Repair (Locked)</button>'):''}</div>${picker}`;
  }
   function openRecruitModal(idx) {
  const r = state.recruitPool[idx]; if (!r) return;
@@ -4968,25 +5430,89 @@ function getMemberTrainingXpPerSec(m) {
  document.getElementById('modalOverlay').classList.add('open');
  }
 
- function openAssignWorkerModal(bizId) {
+ function openSelectBizManagerModal(bizId) {
+ const b = BUSINESSES.find(x => x.id === bizId); if (!b) return;
+ const bizName = getBusinessName(b);
+ const curMgrId = state.bizManagers && state.bizManagers[b.id];
+ const eligible = (state.members || []).filter(m => !m.injured);
+ document.getElementById('modalBody').innerHTML = `
+  <div class="row-between" style="margin-bottom:8px;">
+   <div><h2 style="color:var(--gold-bright);">Select Manager — ${escapeHtml(bizName)}</h2><span class="muted">Specialty: <strong>${escapeHtml(b.spec)}</strong></span></div>
+   <button type="button" id="backToBizMgrBtn">Back</button>
+  </div>
+  <div class="grid-2">
+   ${eligible.length ? eligible.map(m => {
+    const syn = m.specialty === b.spec;
+    const isCur = curMgrId === m.id;
+    const skLv = (m.skills && m.skills[(b.spec||'craft').toLowerCase()]) || 1;
+    const mgrBuffPct = Math.round(((syn ? 0.35 : 0.15) + getRepLv(m) * 0.005) * 100);
+    return `<div class="item-card clickable ${isCur?'active':''}" data-pick-biz-mgr="${m.id}" style="${isCur?'border-color:var(--gold-bright);background:#463225;':''}">
+     <div class="row-between"><strong>${escapeHtml(m.name)}</strong><span class="badge ${isCur?'done':(syn?'synergy':'idle')}">${isCur?'Current':(syn?'Synergy':'General')}</span></div>
+     <div style="display:flex;gap:10px;align-items:center;">
+      ${renderHeroSvg(m).replace('width="92" height="92"','width="48" height="48"')}
+      <div class="muted" style="font-size:11px;text-align:left;">Biz Buff: <strong style="color:var(--gold-bright);">+${mgrBuffPct}%</strong><br/>${escapeHtml(m.spec||'Melee')} • ${escapeHtml(m.specialty||'General')} Lv.${skLv}<br/>Rep Lv.${getRepLv(m)}</div>
+     </div>
+     ${isCur ? `<div class="btn-row"><button type="button" class="btn-sm" id="clearBizMgrModalBtn">Unassign</button></div>` : ''}
+    </div>`;
+   }).join('') : '<span class="muted">No available guild members.</span>'}
+  </div>`;
+ document.getElementById('modalOverlay').classList.add('open');
+ const backBtn = document.getElementById('backToBizMgrBtn');
+ if (backBtn) backBtn.addEventListener('click', () => openBusinessModal(b.id));
+ const clrBtn = document.getElementById('clearBizMgrModalBtn');
+ if (clrBtn) clrBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const prev = getMember(curMgrId);
+  if (prev && prev.assignedBusiness === b.id) { prev.role = 'idle'; prev.assignedBusiness = null; }
+  state.bizManagers[b.id] = null;
+  saveState(); render(); openBusinessModal(b.id);
+ });
+ document.querySelectorAll('[data-pick-biz-mgr]').forEach(card => {
+  card.addEventListener('click', () => {
+   const newMid = card.dataset.pickBizMgr;
+   for (const k of Object.keys(state.bizManagers || {})) {
+    if (state.bizManagers[k] === newMid && k !== b.id) state.bizManagers[k] = null;
+   }
+   const prev = curMgrId ? getMember(curMgrId) : null;
+   if (prev && prev.id !== newMid && prev.assignedBusiness === b.id) { prev.role = 'idle'; prev.assignedBusiness = null; }
+   state.bizManagers[b.id] = newMid;
+   const nm = getMember(newMid);
+   if (nm) {
+    nm.role = 'business';
+    nm.assignedBusiness = b.id;
+    if (!hasCombatFighter()) { state.afkRunning = false; state.interTurnPause = false; cancelCombatAnimations(); }
+   }
+   saveState(); render(); openBusinessModal(b.id);
+  });
+ });
+}
+
+function openAssignWorkerModal(bizId) {
  const b = BUSINESSES.find(x => x.id === bizId); if (!b) return;
  if ((state.businesses[b.id] || 0) <= 0) { showToast('Build this business first before hiring workers.'); return; }
  const bizName = getBusinessName(b);
  const mgrId = state.bizManagers[b.id];
- const assigned = state.members.filter(m => m.role === 'business' && m.assignedBusiness === b.id && m.id !== mgrId);
- const available = state.members.filter(m => !m.injured && m.id !== mgrId && !(m.role === 'business' && m.assignedBusiness === b.id));
+ const assigned = (state.members || []).filter(m => m.role === 'business' && m.assignedBusiness === b.id && m.id !== mgrId);
+ if (assigned.length >= 3) {
+  showToast('Maximum of 3 workers already assigned to this business.');
+  openBusinessModal(b.id);
+  return;
+ }
+ const available = (state.members || []).filter(m => !m.injured && m.id !== mgrId && !(m.role === 'business' && m.assignedBusiness === b.id));
  document.getElementById('modalBody').innerHTML = `
   <div class="row-between" style="margin-bottom:8px;">
-   <div><h2 style="color:var(--gold-bright);">Hire Workers — ${escapeHtml(bizName)}</h2><span class="muted">Assigned: ${assigned.length} • Specialty: <strong>${b.spec}</strong></span></div>
+   <div><h2 style="color:var(--gold-bright);">Hire Workers — ${escapeHtml(bizName)}</h2><span class="muted">Assigned: ${assigned.length}/3 • Specialty: <strong>${escapeHtml(b.spec)}</strong></span></div>
    <button type="button" id="backToBizBtn" data-biz-id="${b.id}">Back</button>
   </div>
   <div class="grid-2">
    ${available.length ? available.map(m => {
     const syn = b.spec === m.specialty;
     const skLv = (m.skills && m.skills[(b.spec||'craft').toLowerCase()]) || 1;
+    const wkBuffPct = Math.round(((syn ? 0.14 : 0.08) + getRepLv(m) * 0.002) * 100);
+    const roleNote = m.role === 'combat' ? ' (Currently Combat)' : (m.role === 'business' && m.assignedBusiness ? ' (Reassign)' : '');
     return `<div class="item-card">
      <div class="row-between"><strong>${escapeHtml(m.name)}</strong><span class="badge ${syn?'synergy':'idle'}">${syn?'Synergy':'General'}</span></div>
-     <div class="muted" style="font-size:11px;">${m.spec} • ${m.specialty} Lv.${skLv} • Rep Lv.${getRepLv(m)}</div>
+     <div class="muted" style="font-size:11px;">Worker Buff: <strong style="color:var(--gold-bright);">+${wkBuffPct}%</strong> • ${escapeHtml(m.spec||'Melee')} • ${escapeHtml(m.specialty||'General')} Lv.${skLv} • Rep Lv.${getRepLv(m)}${roleNote}</div>
      <button type="button" class="btn-gold btn-sm" data-assign-biz-worker="${b.id}" data-member-id="${m.id}">Hire Worker</button>
     </div>`;
    }).join('') : '<span class="muted">No available guild members to hire.</span>'}
@@ -4998,28 +5524,258 @@ function getMemberTrainingXpPerSec(m) {
   btn.addEventListener('click', () => {
    const m = getMember(btn.dataset.memberId);
    if (!m || m.injured) return;
+   const curWorkers = (state.members || []).filter(x => x.role === 'business' && x.assignedBusiness === b.id && x.id !== state.bizManagers[b.id]);
+   if (curWorkers.length >= 3) { showToast('Worker cap (3/3) reached.'); return; }
+   if (state.bizManagers[b.id] === m.id) state.bizManagers[b.id] = null;
+   const prevRole = m.role;
    m.role = 'business';
    m.assignedBusiness = b.id;
+   if (prevRole === 'combat' && !hasCombatFighter()) { state.afkRunning = false; state.interTurnPause = false; cancelCombatAnimations(); }
    if (!state.bizSelectedWorker) state.bizSelectedWorker = {};
    state.bizSelectedWorker[b.id] = m.id;
-   saveState(); render(); openAssignWorkerModal(b.id); showToast(`Hired ${m.name} for ${bizName}.`);
+   saveState(); render(); openBusinessModal(b.id);
+   showToast(`${m.name} assigned as worker at ${bizName}.`);
   });
  });
 }
+function openForgeSocketModal(memberId, slot, slotIdx) {
+ const mm = getMember(memberId); if (!mm || !mm.equipped || !mm.equipped[slot]) return;
+ const gg = GEAR_CATALOG.find(x => x.id === mm.equipped[slot]); if (!gg) return;
+ const maxS = getMaxSocketSlots(gg);
+ const idx = Math.max(0, Math.min(maxS - 1, Number(slotIdx) || 0));
+ if (!mm.gearMeta) mm.gearMeta = {};
+ const meta = Object.assign({ dur: getGearMaxDur(gg), sockets: [] }, mm.gearMeta[slot] || {});
+ const curSid = Array.isArray(meta.sockets) ? meta.sockets[idx] : null;
+ const curStone = curSid ? SOCKET_CATALOG.find(x => x.id === curSid) : null;
+ const biz = (mm.role === 'business' && mm.assignedBusiness) ? BUSINESSES.find(x => x.id === mm.assignedBusiness) : null;
+ const bestStone = pickBestSocketForMember(mm, biz ? biz.spec : null);
+ const filterKind = state.forgeSocketFilter || 'all';
+ const openGems = state.forgeSocketGemsOpen !== false;
+ const openRunes = state.forgeSocketRunesOpen !== false;
+ const inv = state.socketInv || {};
+ const gems = SOCKET_CATALOG.filter(s => s.kind === 'gem' && (inv[s.id] || 0) > 0);
+ const runes = SOCKET_CATALOG.filter(s => s.kind === 'rune' && (inv[s.id] || 0) > 0);
+ const renderStoneList = (list) => list.length
+  ? `<div class="grid-2">${list.map(st => `<div class="item-card" style="padding:8px;"><div class="row-between"><strong>${st.kind==='rune'?'🔮':'💎'} ${escapeHtml(st.name)}</strong><span class="badge idle">x${inv[st.id]}</span></div><span class="muted" style="font-size:11px;">${escapeHtml(st.bonusLabel||'')}</span><button type="button" class="btn-gold btn-xs" data-forge-socket-item="${mm.id}" data-forge-slot="${slot}" data-forge-slot-idx="${idx}" data-socket-id="${st.id}">Equip</button></div>`).join('')}</div>`
+  : '<span class="muted" style="font-size:11px;">None owned in inventory.</span>';
+
+ document.getElementById('modalBody').innerHTML = `
+  <div class="row-between" style="margin-bottom:8px;">
+   <div><h2 style="color:var(--gold-bright);">Socket ${escapeHtml(gg.name)} (Slot ${idx+1}/${maxS})</h2><div class="muted" style="font-size:11px;">${escapeHtml(mm.name)} • ${SLOT_LABELS[slot]}${curStone ? ` • Current: ${escapeHtml(curStone.name)}` : ' • Empty'}</div></div>
+   <button type="button" data-open-biz="smithy">Back</button>
+  </div>
+  <div class="btn-row" style="margin-bottom:10px;">
+   <button type="button" class="btn-gold" style="flex:1;" ${bestStone?'':'disabled'} data-forge-socket-best="${mm.id}" data-forge-slot="${slot}" data-forge-slot-idx="${idx}">Equip Best${bestStone?` (${bestStone.kind==='rune'?'🔮':'💎'} ${escapeHtml(bestStone.name)})`:' (None)'}</button>
+   ${curStone ? `<button type="button" class="btn-sm" data-forge-unequip-socket="${mm.id}" data-forge-slot="${slot}" data-forge-slot-idx="${idx}">Remove Stone</button>` : ''}
+  </div>
+  <div class="filter-bar">
+   <span class="filter-lbl">Filter:</span>
+   ${[['all','All'],['gem','Gemstones'],['rune','Runestones']].map(([k,lbl])=>`<button type="button" class="btn-xs ${filterKind===k?'btn-gold':''}" data-forge-socket-filter="${k}">${lbl}</button>`).join('')}
+  </div>
+  ${(filterKind==='all'||filterKind==='gem') ? `<div class="settings-section">
+   <button type="button" class="accordion-header" data-toggle-forge-sock-acc="gem"><span>${openGems?'▼':'▶'} Gemstones (Business Yield)</span><span class="accordion-badge">${gems.length}</span></button>
+   ${openGems ? `<div class="accordion-body">${renderStoneList(gems)}</div>` : ''}
+  </div>` : ''}
+  ${(filterKind==='all'||filterKind==='rune') ? `<div class="settings-section">
+   <button type="button" class="accordion-header" data-toggle-forge-sock-acc="rune"><span>${openRunes?'▼':'▶'} Runestones (Combat Stats)</span><span class="accordion-badge">${runes.length}</span></button>
+   ${openRunes ? `<div class="accordion-body">${renderStoneList(runes)}</div>` : ''}
+  </div>` : ''}
+ `;
+ document.getElementById('modalOverlay').classList.add('open');
+}
+
 function openBusinessModal(bizId) {
+ if (typeof window !== 'undefined') window.openBusinessModal = openBusinessModal;
  const b = BUSINESSES.find(x => x.id === bizId); if (!b) return;
- if (!state.bizNames) state.bizNames = {};
- if (!state.bizEditingName) state.bizEditingName = {};
+ if (((state.businesses && state.businesses[b.id]) || 0) < 1) { showToast('Purchase this business to Lv. 1 first.'); return; }
+ if (!state.bizNames || typeof state.bizNames !== 'object') state.bizNames = {};
+ if (!state.bizEditingName || typeof state.bizEditingName !== 'object') state.bizEditingName = {};
  const bizName = getBusinessName(b);
  const isEditingName = !!state.bizEditingName[b.id];
- const flavor = FLAVOR_BIZ_TEXT[b.id] || '';
- const lvl = state.businesses[b.id] || 0, timer = state.bizTimers[b.id], isBuilding = !!timer;
- const leftSec = isBuilding ? Math.max(0, Math.ceil((timer.endsAt - Date.now()) / 1000)) : 0, pct = isBuilding ? Math.min(100, Math.max(0, ((Date.now() - timer.startedAt) / Math.max(1, timer.endsAt - timer.startedAt)) * 100)) : 0;
- const cost = getBizUpgradeCost(b, lvl), buildDur = getBizBuildSeconds(b.id, lvl + 1), mgrId = state.bizManagers[b.id];
+ const isSmithy = b.id === 'smithy';
+ const activeSub = (isSmithy && state.smithyModalTab === 'forge') ? 'forge' : 'overview';
+ const lvl = (state.businesses && state.businesses[b.id]) || 0;
+ const timer = state.bizTimers && state.bizTimers[b.id];
+ const isBuilding = !!timer;
+ const leftSec = isBuilding ? Math.max(0, Math.ceil((timer.endsAt - Date.now()) / 1000)) : 0;
+ const pct = isBuilding ? Math.min(100, Math.max(0, ((Date.now() - timer.startedAt) / Math.max(1, timer.endsAt - timer.startedAt)) * 100)) : 0;
+ const cost = getBizUpgradeCost(b, lvl);
+ const buildDur = getBizBuildSeconds(b.id, lvl + 1);
+ const mgrId = state.bizManagers && state.bizManagers[b.id];
  const mgrMember = mgrId ? getMember(mgrId) : null;
- const hiredMembers = state.members.filter(m => m.role === 'business' && m.assignedBusiness === b.id && m.id !== mgrId);
- const selectedWorkerId = (state.bizSelectedWorker && state.bizSelectedWorker[b.id]) || (hiredMembers[0] && hiredMembers[0].id) || '';
- document.getElementById('modalBody').innerHTML = `
+ const hiredMembers = (state.members || []).filter(m => m.role === 'business' && m.assignedBusiness === b.id && m.id !== mgrId);
+ const bd = getBusinessBreakdown(b);
+ const repAll = getRepairAllCost();
+ const unequippedIdx = (state.inventory || []).map((id, i) => ({ id, i, g: GEAR_CATALOG.find(x => x.id === id) })).filter(x => x.g);
+ const tierFilter = state.autoDisassembleTier || 'tier0';
+ const disList = unequippedIdx.filter(x => tierFilter === 'all' || getGearTierKey(x.g) === tierFilter);
+ const ff = state.forgeFilter || 'disassemble';
+
+ const forgeHtml = !isSmithy ? '' : `
+  <div class="filter-bar"><span class="filter-lbl">Forge Filter:</span>${[['disassemble','Disassemble'],['repair','Repair'],['enhance','Enhance']].map(([k,lbl])=>`<button type="button" class="btn-xs ${ff===k?'btn-gold':''}" data-set-forge-filter="${k}">${lbl}</button>`).join('')}</div>
+  ${ff==='repair' ? (() => {
+   if (!state.repairFilter || typeof state.repairFilter !== 'object') state.repairFilter = { query: '', status: 'all' };
+   if (!state.repairOpenMembers || typeof state.repairOpenMembers !== 'object') state.repairOpenMembers = {};
+   if (!state.repairOpenItems || typeof state.repairOpenItems !== 'object') state.repairOpenItems = {};
+   const allM = state.members || [];
+   const selM = getMember(state.repairSelectedMemberId) || allM[0] || null;
+   const selSlots = selM ? GEAR_SLOTS.filter(sl => selM.equipped && selM.equipped[sl]) : [];
+   const selSlot = (selSlots.includes(state.repairSelectedSlot) ? state.repairSelectedSlot : selSlots[0]) || '';
+   const selSlotCost = (selM && selSlot) ? getGearSlotRepairCost(selM, selSlot) : null;
+   const selMCost = selM ? getRepairCostForMember(selM) : null;
+   const q = String(state.repairFilter.query || '').trim().toLowerCase();
+   const stF = state.repairFilter.status || 'all';
+   const listM = allM.filter(m => {
+    const rc = getRepairCostForMember(m);
+    if (stF === 'damaged' && rc.goldCost <= 0) return false;
+    if (!q) return true;
+    const hay = [m.name, m.spec, m.specialty].concat(
+     GEAR_SLOTS.map(sl => { const g = GEAR_CATALOG.find(x => x.id === (m.equipped && m.equipped[sl])); return g ? g.name : ''; })
+    ).join(' ').toLowerCase();
+    return hay.includes(q);
+   });
+   if (!state.repairSectionsOpen || typeof state.repairSectionsOpen !== 'object') {
+    state.repairSectionsOpen = { repair: false, quick: false, roster: true };
+   }
+   const rOpen = !!state.repairSectionsOpen.repair;
+   const qOpen = !!state.repairSectionsOpen.quick;
+   const cOpen = state.repairSectionsOpen.roster !== false;
+   return `<div class="settings-section">
+    <h3>Repair All</h3>
+    <div class="btn-row">
+     <button type="button" class="btn-gold btn-sm" data-smithy-repair-all="res" ${repAll.goldCost<=0||!hasEnoughResources(repAll.resNeed)?'disabled':''}>Repair All (Resources)</button>
+     <button type="button" class="btn-sm" data-smithy-repair-all="gold" ${repAll.goldCost<=0||state.gold<repAll.goldCost?'disabled':''}>Repair All (${repAll.goldCost}g)</button>
+    </div>
+    <div class="muted" style="font-size:11px;margin-top:4px;">Scrap Ore: <strong>${state.resourcesInv?.scrap_ore||0}</strong> • Iron Ingot: <strong>${state.resourcesInv?.iron_ingot||0}</strong> • Mithril Bar: <strong>${state.resourcesInv?.mithril_bar||0}</strong></div>
+   </div>
+   <div class="settings-section">
+    <button type="button" class="accordion-header" data-toggle-repair-sec="quick"><span>${qOpen?'▼':'▶'} Quick Repair</span><span class="accordion-badge">${selM ? escapeHtml(selM.name) : 'None'}</span></button>
+    ${qOpen ? `<div class="accordion-body">
+     <div class="btn-row" style="margin-bottom:6px;">
+      <select id="forgeRepairCharSel" style="flex:1;min-width:150px;">
+       ${allM.map(m => `<option value="${m.id}" ${selM && selM.id===m.id?'selected':''}>${escapeHtml(m.name)} (${getRepairCostForMember(m).goldCost>0?getRepairCostForMember(m).goldCost+'g':'100%'})</option>`).join('')}
+      </select>
+      <select id="forgeRepairSlotSel" style="flex:1;min-width:150px;">
+       ${selSlots.length ? selSlots.map(sl => {
+        const sc = getGearSlotRepairCost(selM, sl);
+        const pct = sc.maxDur > 0 ? Math.round((sc.dur / sc.maxDur) * 100) : 100;
+        return `<option value="${sl}" ${selSlot===sl?'selected':''}>${escapeHtml(SLOT_LABELS[sl])}: ${escapeHtml(sc.gear ? sc.gear.name : sl)} (${pct}%)</option>`;
+       }).join('') : '<option value="">No equipped gear</option>'}
+      </select>
+     </div>
+     ${selM ? `<div class="btn-row">
+      <button type="button" class="btn-gold btn-xs" data-smithy-repair-all="res" ${repAll.goldCost<=0||!hasEnoughResources(repAll.resNeed)?'disabled':''}>Repair All (Res)</button>
+      <button type="button" class="btn-xs" data-repair-member="${selM.id}" data-repair-mode="gold" ${!selMCost||selMCost.goldCost<=0||state.gold<selMCost.goldCost?'disabled':''}>Repair All (${selMCost?selMCost.goldCost:0}g)</button>
+      ${selSlot && selSlotCost ? `<button type="button" class="btn-gold btn-xs" data-repair-gear-slot="${selM.id}" data-gear-slot="${selSlot}" data-repair-mode="res" ${selSlotCost.goldCost<=0||!hasEnoughResources(selSlotCost.resNeed)?'disabled':''}>Repair Item (Res)</button>
+      <button type="button" class="btn-xs" data-repair-gear-slot="${selM.id}" data-gear-slot="${selSlot}" data-repair-mode="gold" ${selSlotCost.goldCost<=0||state.gold<selSlotCost.goldCost?'disabled':''}>Repair Item (${selSlotCost.goldCost>0?selSlotCost.goldCost+'g':'100%'})</button>` : ''}
+     </div>` : ''}
+    </div>` : ''}
+   </div>
+   <div class="settings-section">
+    <button type="button" class="accordion-header" data-toggle-repair-sec="roster"><span>${cOpen?'▼':'▶'} Character &amp; Gear</span><span class="accordion-badge">${listM.length}/${allM.length}</span></button>
+    ${cOpen ? `<div class="accordion-body">
+     <div class="filter-bar" style="margin-bottom:6px;">
+      <input type="text" id="forgeRepairSearch" placeholder="Filter character or gear..." value="${escapeHtml(state.repairFilter.query || '')}" style="flex:1;min-width:140px;" />
+      <button type="button" class="btn-xs ${stF==='all'?'btn-gold':''}" data-repair-status-filter="all">All</button>
+      <button type="button" class="btn-xs ${stF==='damaged'?'btn-gold':''}" data-repair-status-filter="damaged">Needs Repair</button>
+     </div>
+     <div style="display:flex;flex-direction:column;gap:6px;">
+      ${listM.length ? listM.map(m => {
+       const rc = getRepairCostForMember(m);
+       const isOpen = !!state.repairOpenMembers[m.id];
+       const itemsOpen = !!state.repairOpenItems[m.id];
+       const eqSlots = GEAR_SLOTS.filter(sl => m.equipped && m.equipped[sl]);
+       const dmgCount = eqSlots.filter(sl => getGearSlotRepairCost(m, sl).goldCost > 0).length;
+       return `<div class="item-card" style="padding:8px;gap:6px;">
+        <button type="button" class="accordion-header" data-repair-acc-member="${m.id}" style="padding:7px 10px;">
+         <span>${isOpen?'▼':'▶'} ${escapeHtml(m.name)} <span class="muted" style="font-size:11px;font-weight:400;">(${escapeHtml(m.spec||'Melee')})</span></span>
+         <span class="accordion-badge">${rc.goldCost>0 ? `${dmgCount} worn • ${rc.goldCost}g` : '100%'}</span>
+        </button>
+        ${isOpen ? `<div class="accordion-body" style="margin-top:0;display:flex;flex-direction:column;gap:6px;">
+         <div class="btn-row">
+          <button type="button" class="btn-gold btn-xs" data-repair-member="${m.id}" data-repair-mode="res" ${rc.goldCost<=0||!hasEnoughResources(rc.resNeed)?'disabled':''}>Repair All (Resources)</button>
+          <button type="button" class="btn-xs" data-repair-member="${m.id}" data-repair-mode="gold" ${rc.goldCost<=0||state.gold<rc.goldCost?'disabled':''}>Repair All (${rc.goldCost}g)</button>
+          <button type="button" class="btn-xs" data-repair-acc-items="${m.id}">${itemsOpen?'▲':'▼'} Equipped Gear (${eqSlots.length})</button>
+         </div>
+         ${itemsOpen ? `<div style="display:flex;flex-direction:column;gap:4px;padding-left:8px;border-left:2px solid var(--border-subtle);">
+          ${eqSlots.length ? eqSlots.map(sl => {
+           const sc = getGearSlotRepairCost(m, sl);
+           const pct = sc.maxDur > 0 ? Math.round((sc.dur / sc.maxDur) * 100) : 100;
+           return `<div class="row-between" style="background:var(--bg-deep);border:1px solid var(--border-subtle);border-radius:6px;padding:5px 8px;">
+            <div style="min-width:0;flex:1;">
+             <strong style="font-size:11.5px;">${escapeHtml(SLOT_LABELS[sl])}: ${escapeHtml(sc.gear ? sc.gear.name : sl)}</strong>
+             <span class="muted" style="font-size:10.5px;margin-left:6px;">${pct}% dur</span>
+            </div>
+            <div class="btn-row">
+             <button type="button" class="btn-gold btn-xs" data-repair-gear-slot="${m.id}" data-gear-slot="${sl}" data-repair-mode="res" ${sc.goldCost<=0||!hasEnoughResources(sc.resNeed)?'disabled':''}>Res</button>
+             <button type="button" class="btn-xs" data-repair-gear-slot="${m.id}" data-gear-slot="${sl}" data-repair-mode="gold" ${sc.goldCost<=0||state.gold<sc.goldCost?'disabled':''}>${sc.goldCost>0?sc.goldCost+'g':'100%'}</button>
+            </div>
+           </div>`;
+          }).join('') : '<div class="muted" style="font-size:11px;">No equipped gear.</div>'}
+         </div>` : ''}
+        </div>` : ''}
+       </div>`;
+      }).join('') : '<div class="muted" style="font-size:11px;">No matching characters.</div>'}
+     </div>
+    </div>` : ''}
+   </div>`;
+  })() : ''}
+  ${ff==='disassemble' ? (() => {
+   const disOpen = state.forgeDisassembleOpen !== false;
+   const filterLabel = tierFilter === 'all' ? 'All Gear' : tierFilter.toUpperCase() + ' Gear';
+   const disAllLabel = tierFilter === 'all'
+    ? `Disassemble All (${disList.length})`
+    : `Disassemble ${tierFilter.replace(/^tier/i, 'Tier ')} (${disList.length})`;
+   return `<div class="settings-section" style="gap:8px;">
+    <button type="button" class="btn-gold" style="width:100%;" ${disList.length ? '' : 'disabled'} data-disassemble-all-tier="${tierFilter}">${disAllLabel}</button>
+    <button type="button" class="accordion-header" data-toggle-forge-dis-acc><span>${disOpen ? '▼' : '▶'} Disassemble List (${filterLabel})</span><span class="accordion-badge">${disList.length}</span></button>
+    ${disOpen ? `<div class="accordion-body" style="display:flex;flex-direction:column;gap:8px;">
+     <div class="btn-row">
+      ${['all','tier0','tier1','tier2','tier3','tier4'].map(t=>{const active = tierFilter===t; return `<button type="button" class="btn-xs ${active?'btn-gold':''}" aria-pressed="${active?'true':'false'}" data-smithy-tier="${t}">${t==='all'?'All':t.toUpperCase()}</button>`; }).join('')}
+     </div>
+     <div class="grid-2">${disList.length ? disList.map(x=>`<div class="item-card" style="padding:8px;"><div class="row-between"><strong>${escapeHtml(x.g.name)}</strong><span class="badge idle">${x.g.tier}</span></div><button type="button" class="btn-gold btn-xs" data-disassemble-idx="${x.i}">Disassemble</button></div>`).join('') : '<span class="muted">No unequipped gear matches filter.</span>'}</div>
+    </div>` : ''}
+   </div>`;
+  })() : ''}
+  ${ff==='enhance' ? (() => {
+   if (!state.forgeEnhanceOpen || typeof state.forgeEnhanceOpen !== 'object') state.forgeEnhanceOpen = {};
+   return `<div class="settings-section">
+    <div class="row-between"><h3>Enhance &amp; Socket (Chest / Main Hand / Offhand)</h3><button type="button" class="btn-gold btn-xs" data-smithy-enhance-all>Enhance All</button></div>
+    <div class="muted" style="font-size:11px;">Expand a character, then click any stone pill or <strong>+</strong> slot to open the Gemstone/Runestone picker.</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">${(state.members||[]).map(mm=>{
+     const isOpen = state.forgeEnhanceOpen[mm.id] !== false;
+     const eq = mm.equipped || {};
+     const slots = FORGE_SLOTS.filter(sl=>eq[sl]);
+     const bodyHtml = slots.length ? `<div class="grid-2" style="margin-top:8px;">${slots.map(sl=>{
+      const gg = GEAR_CATALOG.find(x=>x.id===eq[sl]); if (!gg) return '';
+      const maxS = getMaxSocketSlots(gg);
+      if (!mm.gearMeta) mm.gearMeta = {};
+      const meta = Object.assign({ dur: getGearMaxDur(gg), sockets: [] }, mm.gearMeta[sl] || {});
+      const curS = Array.isArray(meta.sockets) ? meta.sockets.slice() : [];
+      const pills = Array.from({length:maxS},(_,idx)=>{
+       const sid = curS[idx];
+       const sd = sid ? SOCKET_CATALOG.find(x=>x.id===sid) : null;
+       return renderSocketBox(sd, { interactive: true, attrs: ` data-open-forge-socket-modal="${mm.id}" data-forge-slot="${sl}" data-forge-slot-idx="${idx}"` });
+      }).join(' ');
+      return `<div class="item-card" style="padding:8px;"><div class="row-between"><strong>${escapeHtml(gg.name)}</strong><span class="badge idle">${SLOT_LABELS[sl]}</span></div><div class="btn-row">${pills}</div></div>`;
+     }).join('')}</div>` : '<div class="muted" style="font-size:11px;margin-top:6px;">No Chest / Main Hand / Offhand equipped.</div>';
+     return `<div class="item-card" style="padding:8px;"><button type="button" class="accordion-header" data-toggle-forge-member="${mm.id}"><span>${isOpen?'▼':'▶'} ${escapeHtml(mm.name)} (${escapeHtml(mm.spec||'Melee')})</span><span class="accordion-badge">${slots.length} gear</span></button>${isOpen?bodyHtml:''}</div>`;
+    }).join('')}</div>
+   </div>`;
+  })() : ''}`;
+
+ const eligibleMgrs = (state.members || []).filter(m => !m.injured);
+ const selectedWorkerId = (state.bizSelectedWorker && state.bizSelectedWorker[b.id] && hiredMembers.some(m => m.id === state.bizSelectedWorker[b.id]))
+  ? state.bizSelectedWorker[b.id]
+  : (hiredMembers[0] ? hiredMembers[0].id : '');
+ const selectedWorker = hiredMembers.find(m => m.id === selectedWorkerId) || null;
+ const flavorTxt = FLAVOR_BIZ_TEXT[b.id] || '';
+
+ const modalBody = document.getElementById('modalBody');
+ const modalOverlay = document.getElementById('modalOverlay');
+ if (!modalBody || !modalOverlay) return;
+
+ modalBody.innerHTML = `
  <div class="row-between" style="margin-bottom:8px;">
   <div style="flex:1;min-width:200px;">
    ${isEditingName ? `
@@ -5034,135 +5790,110 @@ function openBusinessModal(bizId) {
      <h2 id="bizNameTitle" class="guild-name-display" style="font-size:20px;" title="Click to rename">${escapeHtml(bizName)} ✎</h2>
      <span class="badge">${lvl > 0 ? 'Lv.' + lvl : 'Unowned'}</span>
     </div>`}
-   <div class="muted" style="margin-top:2px;">${escapeHtml((b.name.split(" ").pop() || b.name))} • ${escapeHtml(b.spec.toLowerCase())} • Income: <strong style="color:var(--gold-bright);">${getBusinessBreakdown(b).totalRate.toFixed(1)} g/s</strong></div>
-   ${flavor ? `<div class="muted" style="font-size:11px;font-style:italic;margin-top:3px;">${escapeHtml(flavor)}</div>` : ''}
+   <div class="muted" style="margin-top:2px;">${escapeHtml(b.name)} • ${escapeHtml(b.spec.toLowerCase())} • Income: <strong style="color:var(--gold-bright);">${bd.totalRate.toFixed(1)} g/s</strong></div>
+   ${flavorTxt ? `<div class="muted" style="font-style:italic;margin-top:2px;">${escapeHtml(flavorTxt)}</div>` : ''}
   </div>
   <button type="button" data-action="close-modal">Close</button>
  </div>
- ${isBuilding ? `<div class="settings-section"><div class="row-between"><strong>${lvl === 0 ? 'Constructing...' : 'Upgrading to Lv.' + (lvl + 1)}</strong><span class="badge">${formatDuration(leftSec)}</span></div><div class="bar-wrap"><div class="fill-xp" style="width:${pct}%"></div></div></div>` : `<div style="margin-bottom:10px;"><button type="button" class="btn-gold btn-sm" ${state.gold<cost?'disabled':''} data-buy-biz="${b.id}" data-reopen-biz="1">${(() => { const bd = getBusinessBreakdown(b); const nextDelta = b.baseRate * PROGRESSION_GOLD_MULT * bd.staffMult * bd.gScale * bd.bannerMult * bd.focusMult; return `${lvl === 0 ? 'Purchase' : 'Upgrade'} (${cost}g • +${nextDelta.toFixed(2)}g/s • ${formatDuration(buildDur)})`; })()}</button></div>`}
- ${(() => { const bd = getBusinessBreakdown(b); return `<div class="settings-section"><h3>Income Breakdown</h3><div class="metrics-grid"><div>Base (${bd.lvl} × ${b.baseRate} × ${PROGRESSION_GOLD_MULT}): <strong>${bd.base.toFixed(1)}g/s</strong></div><div>Manager Boost: <strong>+${Math.round(bd.mgrBoost*100)}%</strong></div><div>Workers Boost: <strong>+${Math.round(bd.workerBoost*100)}%</strong></div><div>Guild Lv. Scale: <strong>×${bd.gScale.toFixed(2)}</strong></div><div>Banner: <strong>×${bd.bannerMult.toFixed(2)}</strong></div><div>Leader Focus: <strong>×${bd.focusMult.toFixed(2)}</strong></div></div></div>`; })()}
+ ${isSmithy ? `<div class="sub-tabs"><button type="button" class="sub-tab-btn ${activeSub==='overview'?'active':''}" data-smithy-tab="overview">Overview</button><button type="button" class="sub-tab-btn ${activeSub==='forge'?'active':''}" data-smithy-tab="forge">Forge</button></div>` : ''}
+ ${activeSub === 'forge' ? forgeHtml : `
+ ${isBuilding ? `<div class="settings-section"><div class="row-between"><strong>${lvl === 0 ? 'Constructing...' : 'Upgrading to Lv.' + (lvl + 1)}</strong><span class="badge">${formatDuration(leftSec)}</span></div><div class="bar-wrap"><div class="fill-xp" style="width:${pct}%"></div></div></div>` : (() => {
+  const isMax = lvl >= MAX_BIZ_LEVEL;
+  const blockedOther = !!isAnyBusinessBuilding();
+  const canAfford = state.gold >= cost;
+  const enabled = !isMax && !blockedOther && canAfford;
+  const lbl = isMax ? 'MAX Level' : `${lvl === 0 ? 'Purchase' : 'Upgrade'} (${cost}g • ${formatDuration(buildDur)})`;
+  const note = blockedOther && !isMax ? '<div class="muted" style="font-size:11px;margin-top:4px;">Another business build is already in progress.</div>' : '';
+  return `<div style="margin-bottom:10px;"><button type="button" class="${enabled?'btn-gold ':''}btn-sm" ${enabled?'':'disabled'} data-buy-biz="${b.id}" data-reopen-biz="1">${lbl}</button>${note}</div>`;
+ })()}`}
  <div class="settings-section">
-  <h3>Manager</h3>
-  <div class="row-between" style="gap:10px;align-items:center;">
-   <button type="button" class="leader-portrait-btn" ${mgrMember ? `data-open-member="${mgrMember.id}" title="View ${escapeHtml(mgrMember.name)} info"` : 'disabled title="No manager hired"'} style="width:58px;height:58px;">
-    ${mgrMember ? renderHeroSvg(mgrMember).replace('width="92" height="92"','width="52" height="52"') : '<span class="muted" style="font-size:10px;">None</span>'}
-   </button>
+  <h3>Income Breakdown</h3>
+  <div class="metrics-grid">
+   <div>Base (${lvl} &times; ${b.baseRate} &times; ${PROGRESSION_GOLD_MULT}): <strong>${bd.base.toFixed(1)}g/s</strong></div>
+   <div>Manager Boost: <strong>+${Math.round(bd.mgrBoost*100)}%</strong></div>
+   <div>Workers Boost: <strong>+${Math.round(bd.workerBoost*100)}%</strong></div>
+   <div>Guild Lv. Scale: <strong>&times;${bd.gScale.toFixed(2)}</strong></div>
+   <div>Banner: <strong>&times;${bd.bannerMult.toFixed(2)}</strong></div>
+   <div>Leader Focus: <strong>&times;${bd.focusMult.toFixed(2)}</strong></div>
+  </div>
+ </div>
+ <div class="settings-section">
+  <div class="row-between"><h3>Manager</h3><button type="button" class="btn-purple btn-sm" id="bizSelectMgrBtn">${mgrMember ? 'Change Manager' : 'Select Manager'}</button></div>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+   <button type="button" id="bizMgrPortraitBtn" style="width:74px;height:74px;padding:2px;border-radius:10px;background:var(--bg-deep);border:1.5px solid var(--gold);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;" ${mgrMember ? `title="Inspect ${escapeHtml(mgrMember.name)}"` : 'disabled title="No manager assigned"'}>${mgrMember ? renderHeroSvg(mgrMember).replace('width="92" height="92"','width="68" height="68"') : '<span class="muted" style="font-size:11px;">None</span>'}</button>
    <div style="flex:1;min-width:190px;">
-    <div class="dropdown-wrap" style="width:100%;">
-     <button type="button" class="btn-sm" id="bizMgrMenuBtn" ${lvl > 0 ? '' : 'disabled'} style="width:100%;display:flex;justify-content:space-between;align-items:center;">
-      <span>${mgrMember ? `${escapeHtml(mgrMember.name)} (${b.spec===mgrMember.specialty?'Synergy':'General'})` : '— Unfilled —'}</span>
-      <span>▼</span>
-     </button>
-     <div class="dropdown-menu" id="bizMgrMenu" style="width:100%;max-height:240px;overflow-y:auto;padding:6px;gap:6px;">
-      <button type="button" class="item-card clickable ${!mgrId?'active':''}" data-pick-biz-mgr="" style="padding:7px;gap:2px;">
-       <div class="row-between"><strong>— Unfilled —</strong><span class="badge ${!mgrId?'done':'idle'}">${!mgrId?'Active':'Select'}</span></div>
-      </button>
-      ${state.members.map(m => {
-       const syn = b.spec === m.specialty;
-       const pctBoost = Math.round(((syn ? 0.35 : 0.15) + getRepLv(m) * 0.005) * 100);
-       const isCur = mgrId === m.id;
-       const dis = !!(m.injured && !isCur);
-       return `<button type="button" class="item-card clickable ${isCur?'active':''}" ${dis?'disabled':''} data-pick-biz-mgr="${m.id}" style="padding:7px;gap:2px;">
-        <div class="row-between"><strong>${escapeHtml(m.name)}</strong><span class="badge ${isCur?'done':syn?'synergy':'idle'}">${isCur?'Active':syn?'Synergy':'General'}</span></div>
-        <span class="muted" style="font-size:10.5px;">+${pctBoost}% boost • Rep Lv.${getRepLv(m)}${dis?' • Injured':''}</span>
-       </button>`;
-      }).join('')}
-     </div>
-    </div>
-    <div class="muted" style="font-size:11px;margin-top:4px;">${lvl === 0 ? 'Build this business first to assign a manager.' : (mgrMember ? `Click portrait to inspect <strong>${escapeHtml(mgrMember.name)}</strong>.` : 'Open the menu to assign a manager card.')}</div>
+    <div style="font-size:14px;font-weight:700;color:var(--gold-bright);">${mgrMember ? escapeHtml(mgrMember.name) : 'Unassigned'}</div>
+    <div class="muted" style="font-size:11px;">${mgrMember ? `Buff: <strong style="color:var(--gold-bright);">+${Math.round(bd.mgrBoost*100)}%</strong> (${mgrMember.specialty === b.spec ? 'Synergy' : (mgrMember.specialty || 'General')}) • Click portrait to inspect.` : 'Open modal to choose a guild member.'}</div>
    </div>
   </div>
  </div>
  <div class="settings-section">
-  <div class="row-between"><h3>Hired Workers (${hiredMembers.length})</h3><button type="button" class="btn-gold btn-xs" id="bizOpenHireWorkerBtn" ${lvl > 0 ? '' : 'disabled'}>Hire Worker</button></div>
-  <div class="dropdown-wrap" style="width:100%;">
-   <button type="button" class="btn-sm" id="bizHiredMenuBtn" style="width:100%;display:flex;justify-content:space-between;align-items:center;" ${hiredMembers.length?'':'disabled'}>
-    <span>${hiredMembers.length ? (() => { const cur = hiredMembers.find(m => m.id === selectedWorkerId) || hiredMembers[0]; return `${escapeHtml(cur.name)} (${cur.spec} • Rep Lv.${getRepLv(cur)})`; })() : 'No hired workers yet'}</span>
-    <span>▼</span>
-   </button>
-   <div class="dropdown-menu" id="bizHiredMenu" style="width:100%;max-height:260px;overflow-y:auto;padding:6px;gap:6px;">
-    ${hiredMembers.map(m => {
-     const syn = b.spec === m.specialty;
-     const skLv = (m.skills && m.skills[(b.spec||'craft').toLowerCase()]) || 1;
-     return `<div class="item-card" style="padding:8px;gap:6px;">
-      <div class="row-between">
-       <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-        <div style="width:36px;height:36px;border-radius:7px;overflow:hidden;background:var(--bg-deep);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${renderHeroSvg(m).replace('width="92" height="92"','width="32" height="32"')}</div>
-        <div style="min-width:0;">
-         <strong style="color:var(--gold-bright);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(m.name)}</strong>
-         <span class="muted" style="font-size:10.5px;">${m.spec} • ${m.specialty} Lv.${skLv} • Rep Lv.${getRepLv(m)}</span>
-        </div>
-       </div>
-       <span class="badge ${syn?'synergy':'idle'}">${syn?'Synergy':'General'}</span>
-      </div>
-      <div class="btn-row">
-       <button type="button" class="btn-xs" data-open-member="${m.id}">Info</button>
-       <button type="button" class="btn-danger btn-xs biz-unassign-worker-btn" data-member-id="${m.id}">Fire</button>
-      </div>
-     </div>`;
-    }).join('')}
+  ${(() => {
+   const wkOpen = !!(state.bizWorkersOpen && state.bizWorkersOpen[b.id]);
+   const wkBody = hiredMembers.length
+    ? `<div class="grid-2">${hiredMembers.map(m => `<div class="item-card" style="padding:8px;"><div class="row-between"><strong>${escapeHtml(m.name)}</strong><span class="badge idle">${escapeHtml(m.spec||'Melee')}</span></div><div class="btn-row"><button type="button" class="btn-xs" data-biz-inspect-wk="${m.id}">Info</button><button type="button" class="btn-xs" data-biz-unassign-wk="${m.id}">Unassign</button></div></div>`).join('')}</div>`
+    : '<div class="muted" style="font-size:11px;">No workers hired yet.</div>';
+   return `<div class="row-between" style="gap:8px;">
+    <button type="button" class="accordion-header" id="bizWorkersAccBtn" style="flex:1;min-width:160px;"><span>${wkOpen?'▼':'▶'} Hired Workers</span><span class="accordion-badge">${hiredMembers.length}/3</span></button>
+    <button type="button" class="btn-gold btn-sm" data-open-assign-worker="${b.id}">Hire Worker</button>
    </div>
-  </div>
- </div>`;
- document.getElementById('modalOverlay').classList.add('open');
- const titleEl = document.getElementById('bizNameTitle');
- if (titleEl) titleEl.addEventListener('click', () => { state.bizEditingName[b.id] = true; openBusinessModal(b.id); });
- const nameInp = document.getElementById('bizNameInput');
- const applyName = () => {
-  const val = nameInp ? nameInp.value.trim() : '';
-  if (val) state.bizNames[b.id] = val;
-  state.bizEditingName[b.id] = false;
-  saveState(); render(); openBusinessModal(b.id); showToast('Business renamed!');
- };
- const cancelName = () => { state.bizEditingName[b.id] = false; openBusinessModal(b.id); };
- if (nameInp) {
-  nameInp.focus(); nameInp.select();
-  nameInp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); applyName(); } else if (ev.key === 'Escape') { ev.preventDefault(); cancelName(); } });
- }
- const applyBtn = document.getElementById('bizNameApplyBtn');
- if (applyBtn) applyBtn.addEventListener('click', applyName);
- const cancelBtn = document.getElementById('bizNameCancelBtn');
- if (cancelBtn) cancelBtn.addEventListener('click', cancelName);
- const mgrBtn = document.getElementById('bizMgrMenuBtn');
- const mgrMenu = document.getElementById('bizMgrMenu');
- if (mgrBtn && mgrMenu) mgrBtn.addEventListener('click', (ev) => { ev.stopPropagation(); mgrMenu.classList.toggle('open'); });
- document.querySelectorAll('[data-pick-biz-mgr]').forEach(btn => btn.addEventListener('click', (ev) => {
-  ev.stopPropagation();
-  if ((state.businesses[b.id] || 0) <= 0) { showToast('Build this business first before assigning a manager.'); return; }
-  const chosenId = btn.dataset.pickBizMgr || '';
-  if (!chosenId) { state.bizManagers[b.id] = null; }
-  else {
-   const m = getMember(chosenId);
-   if (m && !m.injured) {
-    for (const k of Object.keys(state.bizManagers)) if (state.bizManagers[k] === chosenId) state.bizManagers[k] = null;
-    state.bizManagers[b.id] = chosenId;
-    m.role = 'business'; m.assignedBusiness = b.id;
-   }
-  }
-  saveState(); openBusinessModal(b.id); render();
- }));
- const hireBtn = document.getElementById('bizOpenHireWorkerBtn');
- if (hireBtn) hireBtn.addEventListener('click', () => openAssignWorkerModal(b.id));
- const hiredBtn = document.getElementById('bizHiredMenuBtn');
- const hiredMenu = document.getElementById('bizHiredMenu');
- if (hiredBtn && hiredMenu) hiredBtn.addEventListener('click', (ev) => {
-  ev.stopPropagation();
-  hiredMenu.classList.toggle('open');
+   ${wkOpen ? `<div class="accordion-body">${wkBody}</div>` : ''}`;
+  })()}
+ </div>
+ `}
+ `;
+ modalOverlay.classList.add('open');
+ const frChar = document.getElementById('forgeRepairCharSel');
+ if (frChar) frChar.addEventListener('change', (e) => { state.repairSelectedMemberId = e.target.value; state.repairSelectedSlot = ''; openBusinessModal(b.id); });
+ const frSlot = document.getElementById('forgeRepairSlotSel');
+ if (frSlot) frSlot.addEventListener('change', (e) => { state.repairSelectedSlot = e.target.value; openBusinessModal(b.id); });
+ const frSearch = document.getElementById('forgeRepairSearch');
+ if (frSearch) frSearch.addEventListener('input', (e) => {
+  if (!state.repairFilter) state.repairFilter = { query: '', status: 'all' };
+  state.repairFilter.query = e.target.value;
+  openBusinessModal(b.id);
+  const next = document.getElementById('forgeRepairSearch');
+  if (next) { next.focus(); next.setSelectionRange(next.value.length, next.value.length); }
  });
- document.querySelectorAll('.biz-unassign-worker-btn').forEach(btn => {
-  btn.addEventListener('click', (ev) => {
-   ev.stopPropagation();
-   const m = getMember(btn.dataset.memberId);
-   if (!m) return;
-   m.role = 'idle'; m.assignedBusiness = null;
-   if (state.bizSelectedWorker && state.bizSelectedWorker[b.id] === m.id) delete state.bizSelectedWorker[b.id];
-   saveState(); openBusinessModal(b.id); render(); showToast(`Fired ${m.name}.`);
+
+ const bTitle = document.getElementById('bizNameTitle');
+ if (bTitle) bTitle.addEventListener('click', () => { state.bizEditingName[b.id] = true; openBusinessModal(b.id); });
+ const bInp = document.getElementById('bizNameInput');
+ const bApply = document.getElementById('bizNameApplyBtn');
+ const bCancel = document.getElementById('bizNameCancelBtn');
+ const doApply = () => { const v = bInp ? bInp.value.trim() : ''; if (v) state.bizNames[b.id] = v; state.bizEditingName[b.id] = false; saveState(); openBusinessModal(b.id); };
+ const doCancel = () => { state.bizEditingName[b.id] = false; openBusinessModal(b.id); };
+ if (bApply) bApply.addEventListener('click', doApply);
+ if (bCancel) bCancel.addEventListener('click', doCancel);
+ if (bInp) { bInp.focus(); bInp.select(); bInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') doApply(); if (e.key === 'Escape') doCancel(); }); }
+
+ const wkAccBtn = document.getElementById('bizWorkersAccBtn');
+ if (wkAccBtn) wkAccBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (!state.bizWorkersOpen || typeof state.bizWorkersOpen !== 'object') state.bizWorkersOpen = {};
+  state.bizWorkersOpen[b.id] = !state.bizWorkersOpen[b.id];
+  saveState();
+  openBusinessModal(b.id);
+ });
+
+ const selMgrBtn = document.getElementById('bizSelectMgrBtn');
+ if (selMgrBtn) selMgrBtn.addEventListener('click', () => openSelectBizManagerModal(b.id));
+
+ const mgrPortBtn = document.getElementById('bizMgrPortraitBtn');
+ if (mgrPortBtn && mgrMember) mgrPortBtn.addEventListener('click', () => openMemberModal(mgrMember.id));
+
+ document.querySelectorAll('[data-biz-inspect-wk]').forEach(btn => {
+  btn.addEventListener('click', () => openMemberModal(btn.dataset.bizInspectWk));
+ });
+ document.querySelectorAll('[data-biz-unassign-wk]').forEach(btn => {
+  btn.addEventListener('click', () => {
+   const wk = getMember(btn.dataset.bizUnassignWk);
+   if (wk) { wk.role = 'idle'; wk.assignedBusiness = null; }
+   saveState(); render(); openBusinessModal(b.id);
   });
  });
 }
 
- let equipModalInvIdx = null;
- let equipModalUpgradeOnly = false;
  function openEquipGearModal(invIdx, upgradeOnly) {
   const gearId = state.inventory[invIdx];
   const g = GEAR_CATALOG.find(x => x.id === gearId);
@@ -5235,8 +5966,22 @@ function openBusinessModal(bizId) {
    <div>HP: <strong>+${g.hp}</strong> (${fmtD(dHp)})</div>
    <div>Tier / Value: <strong>${g.tier.toUpperCase()} • ${g.price ? g.price + 'g' : sellVal + 'g est.'}</strong></div>
   </div>
+  ${(() => {
+   const maxSock = getMaxSocketSlots(g);
+   if (maxSock <= 0) return '';
+   const eqMember = opts.memberId ? getMember(opts.memberId) : null;
+   const meta = (opts.mode === 'equipped' && eqMember && eqMember.gearMeta && eqMember.gearMeta[g.slot]) ? eqMember.gearMeta[g.slot] : null;
+   const sockets = (meta && Array.isArray(meta.sockets)) ? meta.sockets : [];
+   const pills = [];
+   for (let i = 0; i < maxSock; i++) {
+    const sid = sockets[i];
+    const sDef = sid ? SOCKET_CATALOG.find(x => x.id === sid) : null;
+    pills.push(renderSocketBox(sDef, { interactive: false, emptyHint: 'Empty socket' }));
+   }
+   return `<div class="settings-section" style="margin-bottom:10px;"><h3>Sockets (${sockets.length}/${maxSock})</h3><div class="btn-row">${pills.join('')}</div></div>`;
+  })()}
   ${state.devView ? `<div class="catalyst-box" style="margin-bottom:10px;font-family:ui-monospace,monospace;font-size:11px;"><strong>DEV</strong> id=${escapeHtml(g.id)} • cat=${g.cat} • tier=${g.tier} • questOnly=${g.questOnly} • rareDrop=${g.rareDrop} • color=${g.color}</div>` : ''}
-  <div class="btn-row">${actionHtml}<button type="button" data-action="close-modal">Close</button></div>`;
+  ${actionHtml ? `<div class="btn-row">${actionHtml}</div>` : ''}`;
  document.getElementById('modalOverlay').classList.add('open');
  }
  let openStockModalTicker = null;
@@ -5503,8 +6248,10 @@ function openBusinessModal(bizId) {
  }
  function renderInventory() {
  const sel = getSelectedCombatMember();
- if (!state.invOpen) state.invOpen = { gear: true, potions: false, food: false, loot: true };
+ if (!state.invOpen) state.invOpen = { gear: true, equipped: false, sockets: false, potions: false, food: false, loot: true };
  if (state.invOpen.gear === undefined) state.invOpen.gear = true;
+ if (state.invOpen.equipped === undefined) state.invOpen.equipped = false;
+ if (state.invOpen.sockets === undefined) state.invOpen.sockets = false;
  if (state.invOpen.potions === undefined) state.invOpen.potions = false;
  if (state.invOpen.food === undefined) state.invOpen.food = false;
  if (state.invOpen.loot === undefined) state.invOpen.loot = true;
@@ -5519,15 +6266,38 @@ function openBusinessModal(bizId) {
   else gearMap.get(g.id).qty++;
  });
  const gearItems = Array.from(gearMap.values());
+ const resInv = state.resourcesInv || { scrap_ore: 0, iron_ingot: 0, mithril_bar: 0 };
+ const eqFilter = state.invEquippedFilter || 'all';
+ const equippedRows = [];
+ for (const m of (state.members || [])) {
+  const eq = m.equipped || {};
+  for (const sl of GEAR_SLOTS) {
+   const gid = eq[sl]; if (!gid) continue;
+   const g = GEAR_CATALOG.find(x => x.id === gid); if (!g) continue;
+   if (eqFilter === 'weapons' && g.slot !== 'mainHand') continue;
+   if (eqFilter === 'armour' && g.slot === 'mainHand') continue;
+   if (eqFilter !== 'all' && eqFilter !== 'weapons' && eqFilter !== 'armour' && g.spec !== eqFilter) continue;
+   const meta = (m.gearMeta && m.gearMeta[sl]) || {};
+   const maxD = getGearMaxDur(g);
+   const dur = typeof meta.dur === 'number' ? meta.dur : maxD;
+   equippedRows.push({ member: m, slot: sl, gear: g, dur, maxD, sockets: meta.sockets || [] });
+  }
+ }
+ const sockKind = state.invSocketKind || 'all';
+ const sockInv = state.socketInv || {};
+ const socketEntries = SOCKET_CATALOG.filter(s => (sockKind === 'all' || s.kind === sockKind) && ((sockInv[s.id] || 0) > 0 || !s.questOnly));
+ const totalSocketsOwned = SOCKET_CATALOG.reduce((sum, s) => sum + (sockInv[s.id] || 0), 0);
  const potKind = state.invPotKind || 'hp';
  const pots = POTION_CATALOG.filter(p => (p.kind||'hp') === potKind);
  const lootList = state.treasures || [];
- return `<div class="card"><div class="card-header"><span class="card-title">Inventory</span><div class="btn-row"><button type="button" class="btn-sm" data-action="sell-all">Sell All Unequipped</button><button type="button" class="btn-gold btn-sm" data-action="sell-all-loot">Sell All Loot</button></div></div></div>
+ return `<div class="card"><div class="card-header"><span class="card-title">Inventory</span><div class="btn-row"><button type="button" class="btn-sm" data-action="sell-all">Sell All Unequipped</button><button type="button" class="btn-gold btn-sm" data-action="sell-all-loot">Sell All Loot</button></div></div><div class="metrics-grid">${FORGE_RESOURCES.map(r=>`<div>${r.icon} ${r.name}: <strong>${(resInv[r.id]||0).toLocaleString()}</strong></div>`).join('')}</div></div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="gear"><span>${state.invOpen.gear?'▼':'▶'} Gear</span><span class="accordion-badge">${state.inventory.length}</span></button>${state.invOpen.gear?`<div class="accordion-body">${renderGearFilterBar('inv', invSlot, invStyle, invMat)}<div class="grid-2">${gearItems.map(x=>`<div class="item-card clickable" data-inspect-gear="${x.g.id}" data-inspect-mode="inv" data-inspect-idx="${x.i}"><div class="row-between"><strong>${x.g.name}</strong>${x.g.rareDrop ? '<span class="badge purple">Rare</span>' : (x.qty > 1 ? `<span class="badge">x${x.qty}</span>` : '')}</div><span class="muted">${SLOT_LABELS[x.g.slot]} • ${x.g.spec} • ${TIER_FILTER_LABELS[getGearTierKey(x.g)]} • Req Lv.${x.g.reqLvl}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${!state.members.some(m=>!m.injured&&canEquip(x.g,m))?'disabled':''} data-open-equip-modal="${x.i}">Equip</button><button type="button" class="btn-xs" data-sell-gear="${x.i}">Sell (${Math.max(5,Math.floor((x.g.price||50)*0.55))}g)</button></div></div>`).join('')||'<span class="muted">No gear matches filter.</span>'}</div></div>`:''}</div>
+ <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="equipped"><span>${state.invOpen.equipped?'▼':'▶'} Equipped Gear</span><span class="accordion-badge">${equippedRows.length}</span></button>${state.invOpen.equipped?`<div class="accordion-body"><div class="filter-bar"><span class="filter-lbl">Filter:</span>${[['all','All'],['weapons','Weapons'],['armour','Armour'],['Melee','Melee'],['Ranged','Ranged'],['Magic','Magic'],['Defense','Defense']].map(([k,lbl])=>`<button type="button" class="btn-xs ${eqFilter===k?'btn-gold':''}" data-inv-eq-filter="${k}">${lbl}</button>`).join('')}</div><div class="grid-2">${equippedRows.map(r=>`<div class="item-card clickable" data-inspect-gear="${r.gear.id}" data-inspect-mode="equipped" data-inspect-member="${r.member.id}"><div class="row-between"><strong>${escapeHtml(r.gear.name)}</strong><span class="badge idle">${SLOT_LABELS[r.slot]}</span></div><span class="muted">${escapeHtml(r.member.name)} • ${r.gear.spec} • Dur ${Math.round(r.dur)}/${r.maxD} • Sockets ${r.sockets.length}/${getMaxSocketSlots(r.gear)}</span></div>`).join('')||'<span class="muted">No equipped gear matches filter.</span>'}</div></div>`:''}</div>
+ <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="sockets"><span>${state.invOpen.sockets?'▼':'▶'} Runestones &amp; Gemstones</span><span class="accordion-badge">${totalSocketsOwned}</span></button>${state.invOpen.sockets?`<div class="accordion-body"><div class="filter-bar"><span class="filter-lbl">Type:</span>${[['all','All'],['rune','Runestones'],['gem','Gemstones']].map(([k,lbl])=>`<button type="button" class="btn-xs ${sockKind===k?'btn-gold':''}" data-inv-sock-kind="${k}">${lbl}</button>`).join('')}</div><div class="grid-2">${socketEntries.map(s=>`<div class="item-card"><div class="row-between"><strong>${s.kind==='rune'?'🔮':'💎'} ${escapeHtml(s.name)}</strong><span class="badge">x${sockInv[s.id]||0}</span></div><span class="muted">Tier ${s.tier} • ${s.bonusLabel} • ${s.skill.toUpperCase()}</span></div>`).join('')||'<span class="muted">No runestones or gemstones in inventory.</span>'}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="potions"><span>${state.invOpen.potions?'▼':'▶'} Potions</span><span class="accordion-badge">${totalPotions()}</span></button>${state.invOpen.potions?`<div class="accordion-body"><div class="sub-tabs">${[['hp','Health'],['en','Energy'],['mp','Magic']].map(([k,l])=>`<button type="button" class="sub-tab-btn ${potKind===k?'active':''}" data-inv-pot="${k}">${l}</button>`).join('')}</div><div class="grid-2">${pots.map(p=>`<div class="item-card"><div class="row-between"><strong>${p.name}</strong><span>x${state.potionInv[p.id]||0}</span></div><span class="muted">Restores +${p.heal}</span></div>`).join('')}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="food"><span>${state.invOpen.food?'▼':'▶'} Food</span><span class="accordion-badge">${totalFood()}</span></button>${state.invOpen.food?`<div class="accordion-body grid-2">${FOOD_CATALOG.map(f=>`<div class="item-card"><div class="row-between"><strong>${f.name}</strong><span>x${state.foodInv[f.id]||0}</span></div><span class="muted">Heals +${f.heal} HP</span></div>`).join('')}</div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="loot"><span>${state.invOpen.loot?'▼':'▶'} Loot</span><span class="accordion-badge">${lootList.length}</span></button>${state.invOpen.loot?`<div class="accordion-body grid-2">${lootList.map((t,i)=>`<div class="item-card" style="border-left:3px solid ${t.color||'var(--gold)'};"><div class="row-between"><strong>${t.icon||'🪙'} ${escapeHtml(t.name)}</strong><span class="badge ${t.band==='late'?'purple':(t.band==='mid'?'synergy':'idle')}">${(t.band||'early').toUpperCase()}</span></div><button type="button" class="btn-gold btn-sm" data-sell-treasure="${i}">Sell (${t.value}g)</button></div>`).join('')||'<span class="muted">Empty</span>'}</div>`:''}</div>`;
- }
+}
  function renderShop() {
  const tCost = (()=>{ const r = state.upgrades.treasuryRank || 0; const cap = getVaultCapForRank(r); return Math.max(1500, Math.floor(1500 * Math.pow(1.55, r) + cap * 0.08)); })();
  const sSlot = state.shopSlot || 'all', sStyle = state.shopStyle || 'All', sMat = state.shopMaterial || 'all';
@@ -5544,14 +6314,15 @@ function openBusinessModal(bizId) {
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="food"><span>${state.shopOpen.food?'▼':'▶'} Food Rations</span><span class="accordion-badge">${FOOD_CATALOG.length}</span></button>${state.shopOpen.food?`<div class="accordion-body grid-2">${FOOD_CATALOG.map(f=>`<div class="item-card"><div class="row-between"><strong>${f.name}</strong><span>${f.price}g</span></div><span class="muted">Heals ${f.heal} HP • Own: ${state.foodInv[f.id]||0}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${state.gold<f.price?'disabled':''} data-buy-food="${f.id}" data-qty="1">Buy 1</button><button class="btn-gold btn-xs" ${state.gold<f.price*5?'disabled':''} data-buy-food="${f.id}" data-qty="5">Buy 5</button><button class="btn-gold btn-xs" ${state.gold<f.price*10?'disabled':''} data-buy-food="${f.id}" data-qty="10">Buy 10</button></div></div>`).join('')}</div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="spells"><span>${state.shopOpen.spells?'▼':'▶'} Spells &amp; Tomes</span><span class="accordion-badge">${SPELLS_SHOP.length}</span></button>${state.shopOpen.spells?`<div class="accordion-body grid-2">${SPELLS_SHOP.map(sp=>{ const cnt=(state.spellsBought&&state.spellsBought[sp.id])||0; const maxed=cnt>=MAX_SPELL_RANK; const cost=getSpellCost(sp,cnt); return `<div class=\"item-card\"><div class=\"row-between\"><strong>${sp.name}</strong><span class=\"btn-row\"><span class=\"badge ${maxed?'done':cnt>0?'synergy':'idle'}\">Lv. ${cnt}/${MAX_SPELL_RANK}</span><span>${maxed?'MAX':cost+'g'}</span></span></div><span class=\"muted\">${sp.desc}</span><button type=\"button\" class=\"btn-gold btn-sm\" ${maxed||state.gold<cost?'disabled':''} data-buy-spell=\"${sp.id}\">${maxed?'Maxed':`Buy (${cost}g)`}</button></div>`; }).join('')}</div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="lifestyle"><span>${state.shopOpen.lifestyle?'▼':'▶'} Lifestyle &amp; Collectables</span><span class="accordion-badge">${LIFESTYLE_CATALOG.filter(x=>x.source==='shop').length}</span></button>${state.shopOpen.lifestyle?`<div class="accordion-body"><div class="sub-tabs">${LIFESTYLE_CATS.map(c=>`<button type="button" class="sub-tab-btn ${(state.shopLifestyleSub||'guild_hall')===c.id?'active':''}" data-lifestyle-sub="${c.id}">${c.label}</button>`).join('')}</div><div class="grid-2">${LIFESTYLE_CATALOG.filter(x=>x.cat===(state.shopLifestyleSub||'guild_hall')).map(it=>{ const owned=(state.lifestyleOwned||[]).includes(it.id); const buyable=it.source==='shop'; return `<div class="item-card"><div class="row-between"><strong>${it.icon} ${it.name}</strong><span class="badge ${owned?'done':'idle'}">${owned?'Owned':buyable?it.price+'g':it.source}</span></div><span class="muted">${it.desc}</span><div class="muted" style="font-size:11px;">Showcase Bonus: +${it.xpPct.toFixed(1)}% Guild XP</div>${owned?'<button type="button" class="btn-sm" disabled>Owned</button>':buyable?`<button type="button" class="btn-gold btn-sm" ${state.gold<it.price?'disabled':''} data-buy-lifestyle="${it.id}">Buy (${it.price}g)</button>`:`<button type="button" class="btn-sm" disabled>Earn via ${it.source}</button>`}</div>`; }).join('')}</div></div>`:''}</div>
- <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="upgrades"><span>${state.shopOpen.upgrades?'▼':'▶'} Guild Upgrades</span><span class="accordion-badge">6</span></button>${state.shopOpen.upgrades?`<div class="accordion-body grid-2"><div class="item-card"><div class="row-between"><strong>Quartermaster's Auto-Restock</strong><span>${state.upgrades.autoRestockOwned?'Owned':'1,000g'}</span></div><span class="muted">Automatically buys chosen food &amp; potions when stock runs low (respects your gold reserve).</span>${state.upgrades.autoRestockOwned?`<button type="button" class="btn-sm ${state.autoRestock?'btn-active-green':'btn-danger'}" data-action="toggle-auto-restock">${state.autoRestock?'Active':'Inactive'}</button>`:`<button class="btn-gold btn-sm" ${state.gold<1000?'disabled':''} data-buy-upg="autoRestock">Buy (1,000g)</button>`}</div><div class="item-card"><div class="row-between"><strong>Treasury Expansion</strong><span>Rank ${state.upgrades.treasuryRank||0}/${MAX_TREASURY_RANK}</span></div><span class="muted">${(()=>{ const curRank=state.upgrades.treasuryRank||0, curCap=getVaultCap(); if(curRank>=MAX_TREASURY_RANK) return `Max rank reached (${curCap.toLocaleString()}g cap).`; const nextCap=getVaultCapForRank(curRank+1), gain=Math.max(0,nextCap-curCap); return `Next rank: +15,000g &amp; +10% vault scale (+${gain.toLocaleString()}g &rarr; ${nextCap.toLocaleString()}g cap; current: ${curCap.toLocaleString()}g).`; })()}</span><button class="btn-gold btn-sm" ${(state.upgrades.treasuryRank||0)>=MAX_TREASURY_RANK||state.gold<tCost?'disabled':''} data-buy-upg="treasury">${(state.upgrades.treasuryRank||0)>=MAX_TREASURY_RANK?'Maxed':`Expand (${tCost}g)`}</button></div><div class="item-card"><div class="row-between"><strong>Guild Banner</strong><span>${state.upgrades.bannerOwned?'Owned':'12,500g'}</span></div><span class="muted">Grants +15% business income and +20% combat XP permanently.</span><button class="btn-gold btn-sm" ${state.upgrades.bannerOwned||state.gold<12500?'disabled':''} data-buy-upg="banner">${state.upgrades.bannerOwned?'Owned':'Buy (12,500g)'}</button></div><div class="item-card"><div class="row-between"><strong>Training Grounds</strong><span>${state.upgrades.trainingOwned?'Owned':'18,000g'}</span></div><span class="muted">Boosts passive XP/sec for members assigned to Training by +25%.</span><button class="btn-gold btn-sm" ${state.upgrades.trainingOwned||state.gold<18000?'disabled':''} data-buy-upg="training">${state.upgrades.trainingOwned?'Owned':'Buy (18,000g)'}</button></div><div class="item-card"><div class="row-between"><strong>Vault Auto-Collect</strong><span>${state.upgrades.autoVaultOwned?'Owned':'250,000g'}</span></div><span class="muted">Automatically collects Guild Vault gold into your purse online and offline.</span><button class="btn-gold btn-sm" ${state.upgrades.autoVaultOwned||state.gold<250000?'disabled':''} data-buy-upg="autoVault">${state.upgrades.autoVaultOwned?'Owned':'Buy (250k)'}</button></div><div class="item-card"><div class="row-between"><strong>Market Calls</strong><span>${state.upgrades.marketCallsOwned?'Owned':'300,000g'}</span></div><span class="muted">Set auto-buy and auto-sell target prices for individual stocks on the Guild Exchange.</span><button class="btn-gold btn-sm" ${state.upgrades.marketCallsOwned||state.gold<300000?'disabled':''} data-buy-upg="marketCalls">${state.upgrades.marketCallsOwned?'Owned':'Buy (300k)'}</button></div></div>`:''}</div>`;
+ <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="upgrades"><span>${state.shopOpen.upgrades?'▼':'▶'} Guild Upgrades</span><span class="accordion-badge">7</span></button>${state.shopOpen.upgrades?`<div class="accordion-body grid-2"><div class="item-card"><div class="row-between"><strong>Auto-Repair Charter</strong><span>${state.upgrades.autoRepairOwned?'Owned':'2,500g'}</span></div><span class="muted">Unlocks the Auto-Repair menu &amp; automated gear maintenance for your roster.</span>${state.upgrades.autoRepairOwned?`<button type="button" class="btn-sm ${state.autoRepairEnabled?'btn-active-green':'btn-danger'}" data-toggle-auto-repair>${state.autoRepairEnabled?'Auto-Repair: ON':'Auto-Repair: OFF'}</button>`:`<button type="button" class="btn-gold btn-sm" ${state.gold<2500?'disabled':''} data-buy-upg="autoRepair">Buy (2,500g)</button>`}</div><div class="item-card"><div class="row-between"><strong>Quartermaster's Auto-Restock</strong><span>${state.upgrades.autoRestockOwned?'Owned':'1,000g'}</span></div><span class="muted">Automatically buys chosen food &amp; potions when stock runs low (respects your gold reserve).</span>${state.upgrades.autoRestockOwned?`<button type="button" class="btn-sm ${state.autoRestock?'btn-active-green':'btn-danger'}" data-action="toggle-auto-restock">${state.autoRestock?'Active':'Inactive'}</button>`:`<button class="btn-gold btn-sm" ${state.gold<1000?'disabled':''} data-buy-upg="autoRestock">Buy (1,000g)</button>`}</div><div class="item-card"><div class="row-between"><strong>Treasury Expansion</strong><span>Rank ${state.upgrades.treasuryRank||0}/${MAX_TREASURY_RANK}</span></div><span class="muted">${(()=>{ const curRank=state.upgrades.treasuryRank||0, curCap=getVaultCap(); if(curRank>=MAX_TREASURY_RANK) return `Max rank reached (${curCap.toLocaleString()}g cap).`; const nextCap=getVaultCapForRank(curRank+1), gain=Math.max(0,nextCap-curCap); return `Next rank: +15,000g &amp; +10% vault scale (+${gain.toLocaleString()}g &rarr; ${nextCap.toLocaleString()}g cap; current: ${curCap.toLocaleString()}g).`; })()}</span><button class="btn-gold btn-sm" ${(state.upgrades.treasuryRank||0)>=MAX_TREASURY_RANK||state.gold<tCost?'disabled':''} data-buy-upg="treasury">${(state.upgrades.treasuryRank||0)>=MAX_TREASURY_RANK?'Maxed':`Expand (${tCost}g)`}</button></div><div class="item-card"><div class="row-between"><strong>Guild Banner</strong><span>${state.upgrades.bannerOwned?'Owned':'12,500g'}</span></div><span class="muted">Grants +15% business income and +20% combat XP permanently.</span><button class="btn-gold btn-sm" ${state.upgrades.bannerOwned||state.gold<12500?'disabled':''} data-buy-upg="banner">${state.upgrades.bannerOwned?'Owned':'Buy (12,500g)'}</button></div><div class="item-card"><div class="row-between"><strong>Training Grounds</strong><span>${state.upgrades.trainingOwned?'Owned':'18,000g'}</span></div><span class="muted">Boosts passive XP/sec for members assigned to Training by +25%.</span><button class="btn-gold btn-sm" ${state.upgrades.trainingOwned||state.gold<18000?'disabled':''} data-buy-upg="training">${state.upgrades.trainingOwned?'Owned':'Buy (18,000g)'}</button></div><div class="item-card"><div class="row-between"><strong>Vault Auto-Collect</strong><span>${state.upgrades.autoVaultOwned?'Owned':'250,000g'}</span></div><span class="muted">Automatically collects Guild Vault gold into your purse online and offline.</span><button class="btn-gold btn-sm" ${state.upgrades.autoVaultOwned||state.gold<250000?'disabled':''} data-buy-upg="autoVault">${state.upgrades.autoVaultOwned?'Owned':'Buy (250k)'}</button></div><div class="item-card"><div class="row-between"><strong>Market Calls</strong><span>${state.upgrades.marketCallsOwned?'Owned':'300,000g'}</span></div><span class="muted">Set auto-buy and auto-sell target prices for individual stocks on the Guild Exchange.</span><button class="btn-gold btn-sm" ${state.upgrades.marketCallsOwned||state.gold<300000?'disabled':''} data-buy-upg="marketCalls">${state.upgrades.marketCallsOwned?'Owned':'Buy (300k)'}</button></div></div>`:''}</div>
+ <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="sockets"><span>${state.shopOpen.sockets?'▼':'▶'} Runestones &amp; Gemstones (Tiers 1–4)</span><span class="accordion-badge">T5–6 Quest/Drop</span></button>${state.shopOpen.sockets?`<div class="accordion-body"><div class="filter-bar"><span class="filter-lbl">Type:</span>${[['all','All'],['rune','Runestone'],['gem','Gemstone']].map(([k,lbl])=>`<button type="button" class="btn-xs ${(state.shopSocketKind||'all')===k?'btn-gold':''}" data-shop-socket-kind="${k}">${lbl}</button>`).join('')}<span class="filter-lbl">Tier:</span><select id="shopSocketTierSel">${[['all','All Tiers'],['1','Tier 1'],['2','Tier 2'],['3','Tier 3'],['4','Tier 4']].map(([v,lbl])=>`<option value="${v}" ${(state.shopSocketTier||'all')===v?'selected':''}>${lbl}</option>`).join('')}</select></div><div class="grid-2">${SOCKET_CATALOG.filter(s=>!s.questOnly && s.tier<=4 && ((state.shopSocketKind||'all')==='all'||s.kind===(state.shopSocketKind||'all')) && ((state.shopSocketTier||'all')==='all'||String(s.tier)===(state.shopSocketTier||'all'))).map(s=>`<div class="item-card"><div class="row-between"><strong>${s.kind==='rune'?'🔮':'💎'} ${s.name}</strong><span class="badge">Tier ${s.tier}</span></div><span class="muted">${s.bonusLabel} • ${s.skill.toUpperCase()}</span><button type="button" class="btn-gold btn-xs" ${state.gold<s.price?'disabled':''} data-buy-socket="${s.id}">Buy (${s.price.toLocaleString()}g)</button></div>`).join('')}</div></div>`:''}</div>`;
  }
  function renderLedger() {
  const rate = getBusinessRate(), cap = getVaultCap(), busyBizId = isAnyBusinessBuilding(), guildLvl = guildXpProgress(state.clanXp).lvl;
  const remaining = Math.max(0, cap - state.vault);
  const fullEtaText = remaining <= 0.01 ? 'Full' : (rate > 0 ? formatDuration(Math.ceil(remaining / rate)) : 'No income');
  return `<div class="card"><div class="card-header"><span class="card-title">Guild Vault</span><button class="btn-gold" ${Math.floor(state.vault)<=0?'disabled':''} data-action="collect-vault">Collect ${Math.floor(state.vault)}g</button></div><div class="bar-wrap"><div class="fill-vault" style="width:${Math.min(100,(state.vault/cap)*100)}%"></div></div><div class="muted">${Math.floor(state.vault)} / ${cap}g • +${rate.toFixed(1)}g/s • Est. time to full: ${fullEtaText}</div></div>
- <div class="card"><div class="card-title" style="margin-bottom:8px;">Guild Businesses</div><div class="ledger-grid">${BUSINESSES.map(b => { const lvl = state.businesses[b.id] || 0, req = getBusinessUnlockLevel(b.id), locked = lvl===0 && guildLvl<req, cost = getBizUpgradeCost(b, lvl), timer = state.bizTimers[b.id], isBuilding = !!timer, blocked = !isBuilding && busyBizId && busyBizId!==b.id; const bd = getBusinessBreakdown(b); const staffGold = lvl > 0 ? bd.base * Math.max(0, bd.staffMult - 1) * bd.gScale * bd.bannerMult * bd.focusMult : 0; const nextDelta = b.baseRate * PROGRESSION_GOLD_MULT * bd.staffMult * bd.gScale * bd.bannerMult * bd.focusMult; const nextStaffGold = nextDelta * Math.max(0, bd.staffMult - 1) / Math.max(0.0001, bd.staffMult); const cls = locked ? 'idle' : (lvl > 0 ? 'synergy' : 'idle'); const badgeTxt = locked ? ('Req Guild Lv.' + req) : (lvl > 0 ? ('Lv.' + lvl) : 'Unowned'); const buildBar = isBuilding ? ('<div class="bar-wrap slim"><div class="fill-xp" style="width:' + Math.min(100,Math.max(0,((Date.now()-timer.startedAt)/Math.max(1,timer.endsAt-timer.startedAt))*100)) + '%"></div></div><span class="muted" style="font-size:11px;">Building: ' + formatDuration(Math.max(0,Math.ceil((timer.endsAt-Date.now())/1000))) + '</span>') : ''; const btnLbl = isBuilding ? (lvl===0?'Building...':'Upgrading...') : ((lvl===0?'Purchase':'Upgrade') + ' (' + cost + 'g • +' + nextDelta.toFixed(2) + 'g/s [+' + nextStaffGold.toFixed(2) + 'g/s])'); return '<div class="item-card clickable" data-open-biz="' + b.id + '" style="' + (locked?'opacity:0.6;':'') + '"><div class="row-between"><strong>' + escapeHtml(getBusinessName(b)) + '</strong><span class="badge ' + cls + '">' + badgeTxt + '</span></div><span class="muted">' + b.spec + ' • ' + bd.totalRate.toFixed(2) + 'g/s (+' + staffGold.toFixed(2) + 'g/s)</span>' + buildBar + '<div class="btn-row"><button type="button" class="btn-gold btn-sm" ' + (isBuilding||locked||state.gold<cost||blocked?'disabled':'') + ' data-buy-biz="' + b.id + '">' + btnLbl + '</button></div></div>'; }).join('')}</div></div>`;
+ <div class="card"><div class="card-title" style="margin-bottom:8px;">Guild Businesses</div><div class="ledger-grid">${BUSINESSES.map(b => { const lvl = state.businesses[b.id] || 0, req = getBusinessUnlockLevel(b.id), locked = lvl===0 && guildLvl<req, cost = getBizUpgradeCost(b, lvl), timer = state.bizTimers[b.id], isBuilding = !!timer, blocked = !isBuilding && busyBizId && busyBizId!==b.id; const bd = getBusinessBreakdown(b); const staffGold = lvl > 0 ? bd.base * Math.max(0, bd.staffMult - 1) * bd.gScale * bd.bannerMult * bd.focusMult : 0; const nextDelta = b.baseRate * PROGRESSION_GOLD_MULT * bd.staffMult * bd.gScale * bd.bannerMult * bd.focusMult; const nextStaffGold = nextDelta * Math.max(0, bd.staffMult - 1) / Math.max(0.0001, bd.staffMult); const cls = locked ? 'idle' : (lvl > 0 ? 'synergy' : 'idle'); const badgeTxt = locked ? ('Req Guild Lv.' + req) : (lvl > 0 ? ('Lv.' + lvl) : 'Unowned'); const buildBar = isBuilding ? ('<div class="bar-wrap slim"><div class="fill-xp" style="width:' + Math.min(100,Math.max(0,((Date.now()-timer.startedAt)/Math.max(1,timer.endsAt-timer.startedAt))*100)) + '%"></div></div><span class="muted" style="font-size:11px;">Building: ' + formatDuration(Math.max(0,Math.ceil((timer.endsAt-Date.now())/1000))) + '</span>') : ''; const btnLbl = isBuilding ? (lvl===0?'Building...':'Upgrading...') : ((lvl===0?'Purchase':'Upgrade') + ' (' + cost + 'g • +' + nextDelta.toFixed(2) + 'g/s [+' + nextStaffGold.toFixed(2) + 'g/s])'); const ownedCard = lvl >= 1; return '<div class="item-card' + (ownedCard ? ' clickable' : '') + '"' + (ownedCard ? ' data-open-biz="' + b.id + '"' : '') + ' style="' + (locked?'opacity:0.6;':'') + '"><div class="row-between"><strong>' + escapeHtml(getBusinessName(b)) + '</strong><span class="badge ' + cls + '">' + badgeTxt + '</span></div><span class="muted">' + b.spec + ' • ' + bd.totalRate.toFixed(2) + 'g/s (+' + staffGold.toFixed(2) + 'g/s)</span>' + buildBar + '<div class="btn-row"><button type="button" class="btn-gold btn-sm" ' + (isBuilding||locked||state.gold<cost||blocked?'disabled':'') + ' data-buy-biz="' + b.id + '">' + btnLbl + '</button></div></div>'; }).join('')}</div></div>`;
  }
  function renderExchange() {
  const ps = getPortfolioStats(), news = state.stocks[state.newsIdx % state.stocks.length], fMode = state.stockFilter || 'all', favs = new Set(state.stockFavorites || []);
@@ -5609,7 +6380,7 @@ function openBusinessModal(bizId) {
  const selected = fightersNow.length ? getSelectedCombatMember() : null;
  const mon = MONSTERS.find(x => x.id === state.monsterId) || MONSTERS[0];
  const leadId = fightersNow && fightersNow[0] ? fightersNow[0].id : '';
- const eqSig = fightersNow && fightersNow[0] && fightersNow[0].equipped ? Object.entries(fightersNow[0].equipped).sort().map(x=>x.join(':')).join(',') : '' + ':' + (selected.trainDefensePrimary ? 'def' : 'wpn');
+ const eqSig = (fightersNow && fightersNow[0] && fightersNow[0].equipped ? Object.entries(fightersNow[0].equipped).sort().map(x=>x.join(':')).join(',') : '') + ':' + (selected && selected.trainDefensePrimary ? 'def' : 'wpn');
  const sig = (() => { const aq = state.activeDailyQuestId ? state.dailyQuests.find(q => q.id === state.activeDailyQuestId) : null; const aqKey = aq ? `${aq.id}:${aq.progress}/${aq.target}:${aq.claimed?1:0}` : ''; return `${selected ? selected.id : 'none'}|${mon.id}|${leadId}|${eqSig}|${state.afkRunning?1:0}|${state.turnPhase}|${state.gearOpen?1:0}|${state.combatSlotPicker||''}|${state.suppliesOpen?1:0}|${state.monsterDropdownOpen?1:0}|${state.outOfSupplies?1:0}|${aqKey}|${offlineHtml?1:0}`; })();
  if (existingCard && existingCard.dataset.combatSig === sig) {
  const existingBanner = host.querySelector('.offline-banner');
@@ -5681,6 +6452,297 @@ function openBusinessModal(bizId) {
  saveState();
  }
  document.addEventListener('click', (e) => {
+ const openBizBtn = e.target.closest('[data-open-biz]');
+ if (openBizBtn && !e.target.closest('button[data-buy-biz]')) {
+  const bId = openBizBtn.dataset.openBiz;
+  if (((state.businesses && state.businesses[bId]) || 0) < 1) return;
+  try { openBusinessModal(bId); }
+  catch (err) { pushDevEvent('OPEN_BIZ', err && err.message ? err.message : String(err)); showToast('Could not open business modal.'); }
+  return;
+ }
+  const eqFBtn = e.target.closest('[data-inv-eq-filter]');
+ if (eqFBtn) { state.invEquippedFilter = eqFBtn.dataset.invEqFilter; saveState(); render(); return; }
+ const invSkBtn = e.target.closest('[data-inv-sock-kind]');
+ if (invSkBtn) { state.invSocketKind = invSkBtn.dataset.invSockKind; saveState(); render(); return; }
+  const ffBtn = e.target.closest('[data-set-forge-filter]');
+ if (ffBtn) { state.forgeFilter = ffBtn.dataset.setForgeFilter; saveState(); openBusinessModal('smithy'); return; }
+ const sskBtn = e.target.closest('[data-shop-socket-kind]');
+ if (sskBtn) { state.shopSocketKind = sskBtn.dataset.shopSocketKind; saveState(); render(); return; }
+  const smithyTabBtn = e.target.closest('[data-smithy-tab]');
+ if (smithyTabBtn) { state.smithyModalTab = smithyTabBtn.dataset.smithyTab; saveState(); openBusinessModal('smithy'); return; }
+ const openSockModalBtn = e.target.closest('[data-open-forge-socket-modal]');
+ if (openSockModalBtn) {
+  state.forgeSocketCtx = { memberId: openSockModalBtn.dataset.openForgeSocketModal, slot: openSockModalBtn.dataset.forgeSlot, slotIdx: Number(openSockModalBtn.dataset.forgeSlotIdx) || 0 };
+  openForgeSocketModal(state.forgeSocketCtx.memberId, state.forgeSocketCtx.slot, state.forgeSocketCtx.slotIdx);
+  return;
+ }
+ const sockFilterBtn = e.target.closest('[data-forge-socket-filter]');
+ if (sockFilterBtn && state.forgeSocketCtx) {
+  state.forgeSocketFilter = sockFilterBtn.dataset.forgeSocketFilter || 'all';
+  openForgeSocketModal(state.forgeSocketCtx.memberId, state.forgeSocketCtx.slot, state.forgeSocketCtx.slotIdx);
+  return;
+ }
+ const sockAccBtn = e.target.closest('[data-toggle-forge-sock-acc]');
+ if (sockAccBtn && state.forgeSocketCtx) {
+  const k = sockAccBtn.dataset.toggleForgeSockAcc;
+  if (k === 'gem') state.forgeSocketGemsOpen = state.forgeSocketGemsOpen === false ? true : false;
+  if (k === 'rune') state.forgeSocketRunesOpen = state.forgeSocketRunesOpen === false ? true : false;
+  openForgeSocketModal(state.forgeSocketCtx.memberId, state.forgeSocketCtx.slot, state.forgeSocketCtx.slotIdx);
+  return;
+ }
+ const unequipSockBtn = e.target.closest('[data-forge-unequip-socket]');
+ if (unequipSockBtn) {
+  const mm = getMember(unequipSockBtn.dataset.forgeUnequipSocket);
+  const sl = unequipSockBtn.dataset.forgeSlot;
+  const sIdx = Number(unequipSockBtn.dataset.forgeSlotIdx) || 0;
+  if (mm && mm.gearMeta && mm.gearMeta[sl] && Array.isArray(mm.gearMeta[sl].sockets)) {
+   const prevSid = mm.gearMeta[sl].sockets[sIdx];
+   if (prevSid) {
+    state.socketInv = state.socketInv || {};
+    state.socketInv[prevSid] = (state.socketInv[prevSid] || 0) + 1;
+   }
+   mm.gearMeta[sl].sockets.splice(sIdx, 1);
+   showToast('Removed stone.'); saveState(); render(); openForgeSocketModal(mm.id, sl, sIdx);
+  }
+  return;
+ }
+
+ const smithyTierBtn = e.target.closest('[data-smithy-tier]'); if (smithyTierBtn) { state.autoDisassembleTier = smithyTierBtn.dataset.smithyTier || 'all'; saveState(); openBusinessModal('smithy'); return; }
+ if (e.target.closest('[data-toggle-forge-dis-acc]')) { state.forgeDisassembleOpen = state.forgeDisassembleOpen === false ? true : false; saveState(); openBusinessModal('smithy'); return; }
+ const disAllBtn = e.target.closest('[data-disassemble-all-tier]');
+ if (disAllBtn) {
+  const tf = disAllBtn.dataset.disassembleAllTier || 'all';
+  const idxs = [];
+  (state.inventory || []).forEach((id, i) => { const g = GEAR_CATALOG.find(x => x.id === id); if (g && (tf === 'all' || getGearTierKey(g) === tf)) idxs.push(i); });
+  idxs.sort((a, b) => b - a);
+  let cnt = 0, resTotal = 0;
+  for (const idx of idxs) { const r = disassembleGearAt(idx); if (r) { cnt++; resTotal += r.qty || 0; } }
+  showToast(`Disassembled ${cnt} item(s) (+${resTotal} materials).`); saveState(); render(); openBusinessModal('smithy'); return;
+ }
+ const forgeMemBtn = e.target.closest('[data-toggle-forge-member]');
+ if (forgeMemBtn) {
+  const mid = forgeMemBtn.dataset.toggleForgeMember;
+  if (!state.forgeEnhanceOpen || typeof state.forgeEnhanceOpen !== 'object') state.forgeEnhanceOpen = {};
+  state.forgeEnhanceOpen[mid] = state.forgeEnhanceOpen[mid] === false ? true : false;
+  saveState(); openBusinessModal('smithy'); return;
+ }
+ const forgeCardBtn = e.target.closest('[data-forge-pick-card]');
+ if (forgeCardBtn && !e.target.closest('[data-forge-socket-best], [data-forge-socket-item], [data-forge-slot-idx]')) {
+  const ck = forgeCardBtn.dataset.forgePickCard;
+  state.forgeSelectedCard = state.forgeSelectedCard === ck ? '' : ck;
+  saveState(); openBusinessModal('smithy'); return;
+ }
+ const forgeSlotIdxBtn = e.target.closest('[data-forge-slot-idx]');
+ if (forgeSlotIdxBtn) {
+  state.forgeTargetSlotIdx = Math.max(0, Number(forgeSlotIdxBtn.dataset.forgeSlotIdx) || 0);
+  saveState(); openBusinessModal('smithy'); return;
+ }
+ const forgeBestBtn = e.target.closest('[data-forge-socket-best]');
+ if (forgeBestBtn) {
+  const mm = getMember(forgeBestBtn.dataset.forgeSocketBest);
+  const sl = forgeBestBtn.dataset.forgeSlot;
+  if (mm && mm.equipped && mm.equipped[sl]) {
+   const gg = GEAR_CATALOG.find(x => x.id === mm.equipped[sl]);
+   const biz = (mm.role === 'business' && mm.assignedBusiness) ? BUSINESSES.find(x => x.id === mm.assignedBusiness) : null;
+   const stone = pickBestSocketForMember(mm, biz ? biz.spec : null);
+   if (stone && gg) {
+    if (!mm.gearMeta) mm.gearMeta = {};
+    const meta = Object.assign({ dur: getGearMaxDur(gg), sockets: [] }, mm.gearMeta[sl] || {});
+    const maxS = getMaxSocketSlots(gg);
+    const sIdx = Math.min(maxS - 1, Math.max(0, Number(forgeBestBtn.dataset.forgeSlotIdx ?? state.forgeTargetSlotIdx) || 0));
+    if (!Array.isArray(meta.sockets)) meta.sockets = [];
+    const prevSid = meta.sockets[sIdx];
+    if (prevSid) state.socketInv[prevSid] = (state.socketInv[prevSid] || 0) + 1;
+    state.socketInv[stone.id] = Math.max(0, (state.socketInv[stone.id] || 0) - 1);
+    meta.sockets[sIdx] = stone.id;
+    mm.gearMeta[sl] = meta;
+    showToast(`Socketed ${stone.name}!`); saveState(); render(); openBusinessModal('smithy');
+   }
+  }
+  return;
+ }
+ const forgeItemBtn = e.target.closest('[data-forge-socket-item]');
+ if (forgeItemBtn) {
+  const mm = getMember(forgeItemBtn.dataset.forgeSocketItem);
+  const sl = forgeItemBtn.dataset.forgeSlot;
+  const sid = forgeItemBtn.dataset.socketId;
+  const stone = SOCKET_CATALOG.find(x => x.id === sid);
+  if (mm && mm.equipped && mm.equipped[sl] && stone && (state.socketInv[sid] || 0) > 0) {
+   const gg = GEAR_CATALOG.find(x => x.id === mm.equipped[sl]);
+   if (gg) {
+    if (!mm.gearMeta) mm.gearMeta = {};
+    const meta = Object.assign({ dur: getGearMaxDur(gg), sockets: [] }, mm.gearMeta[sl] || {});
+    const maxS = getMaxSocketSlots(gg);
+    const sIdx = Math.min(maxS - 1, Math.max(0, Number(forgeItemBtn.dataset.forgeSlotIdx ?? state.forgeTargetSlotIdx) || 0));
+    if (!Array.isArray(meta.sockets)) meta.sockets = [];
+    const prevSid = meta.sockets[sIdx];
+    if (prevSid) state.socketInv[prevSid] = (state.socketInv[prevSid] || 0) + 1;
+    state.socketInv[sid] = Math.max(0, (state.socketInv[sid] || 0) - 1);
+    meta.sockets[sIdx] = sid;
+    mm.gearMeta[sl] = meta;
+    showToast(`Socketed ${stone.name}!`); saveState(); render(); openBusinessModal('smithy');
+   }
+  }
+  return;
+ }
+
+ if (e.target.closest('[data-open-auto-repair-modal]')) { if (!(state.upgrades && state.upgrades.autoRepairOwned)) { showToast('Purchase Auto-Repair Charter in Shop first (2,500g).'); return; } openAutoRepairModal(); return; }
+ if (e.target.closest('[data-toggle-auto-repair]')) {
+  if (!state.upgrades.autoRepairOwned) { showToast('Buy Auto-Repair Charter in Shop first.'); return; }
+  state.autoRepairEnabled = !state.autoRepairEnabled; saveState(); openAutoRepairModal(); return;
+ }
+ if (e.target.closest('[data-cycle-repair-primary]')) {
+  if (!state.autoRepairEnabled) { showToast('Enable Auto-Repair first.'); return; }
+  const cur = (state.autoRepairPrimary === 'res' || state.autoRepairPrimary === 'gold') ? state.autoRepairPrimary : (state.autoRepairUseGold === false ? 'res' : 'gold');
+  const next = cur === 'gold' ? 'res' : 'gold';
+  state.autoRepairPrimary = next;
+  state.autoRepairUseGold = next === 'gold';
+  if (state.autoRepairFallback === next) state.autoRepairFallback = cur;
+  saveState(); openAutoRepairModal(); return;
+ }
+ if (e.target.closest('[data-cycle-repair-fallback]')) {
+  const order = ['gold', 'res', 'none'];
+  const cur = (order.includes(state.autoRepairFallback)) ? state.autoRepairFallback : 'res';
+  const next = order[(order.indexOf(cur) + 1) % order.length];
+  state.autoRepairFallback = next;
+  saveState(); openAutoRepairModal(); return;
+ }
+  const repModeBtn = e.target.closest('[data-set-repair-mode]');
+ if (repModeBtn) { state.autoRepairUseGold = repModeBtn.dataset.setRepairMode === 'gold'; saveState(); openAutoRepairModal(); return; }
+ const enhAllBtn = e.target.closest('[data-smithy-enhance-all]');
+ if (enhAllBtn) {
+  const n = enhanceAllGearSockets();
+  saveState(); render(); openBusinessModal('smithy');
+  showToast(n > 0 ? `Enhanced ${n} socket(s) with best matching stones.` : 'No empty sockets or available stones.');
+  return;
+ }
+  const repAllBtn = e.target.closest('[data-smithy-repair-all]');
+ if (repAllBtn) {
+  const res = repairAllGear(repAllBtn.dataset.smithyRepairAll === 'gold');
+  showToast(res.ok ? `Repaired all gear (${res.cost})` : res.msg);
+  saveState(); render(); openAutoRepairModal(); return;
+ }
+  const repSecBtn = e.target.closest('[data-toggle-repair-sec]');
+ if (repSecBtn) {
+  const sec = repSecBtn.dataset.toggleRepairSec;
+  if (!state.repairSectionsOpen || typeof state.repairSectionsOpen !== 'object') state.repairSectionsOpen = { repair: false, quick: false, roster: true };
+  state.repairSectionsOpen[sec] = !state.repairSectionsOpen[sec];
+  saveState();
+  if (document.getElementById('forgeRepairSearch') || state.smithyModalTab === 'forge') openBusinessModal('smithy');
+  else openAutoRepairModal();
+  return;
+ }
+  const repFilterBtn = e.target.closest('[data-repair-status-filter]');
+ if (repFilterBtn) {
+  if (!state.repairFilter) state.repairFilter = { query: '', status: 'all' };
+  state.repairFilter.status = repFilterBtn.dataset.repairStatusFilter;
+  if (document.getElementById('forgeRepairSearch')) openBusinessModal('smithy'); else openAutoRepairModal(); return;
+ }
+ const repAccMem = e.target.closest('[data-repair-acc-member]');
+ if (repAccMem) {
+  const mid = repAccMem.dataset.repairAccMember;
+  if (!state.repairOpenMembers) state.repairOpenMembers = {};
+  state.repairOpenMembers[mid] = !state.repairOpenMembers[mid];
+  if (document.getElementById('forgeRepairSearch')) openBusinessModal('smithy'); else openAutoRepairModal(); return;
+ }
+ const repAccItems = e.target.closest('[data-repair-acc-items]');
+ if (repAccItems) {
+  const mid = repAccItems.dataset.repairAccItems;
+  if (!state.repairOpenItems) state.repairOpenItems = {};
+  state.repairOpenItems[mid] = !state.repairOpenItems[mid];
+  if (document.getElementById('forgeRepairSearch')) openBusinessModal('smithy'); else openAutoRepairModal(); return;
+ }
+ const repSlotBtn = e.target.closest('[data-repair-gear-slot]');
+ if (repSlotBtn) {
+  const m = getMember(repSlotBtn.dataset.repairGearSlot);
+  const sl = repSlotBtn.dataset.gearSlot;
+  const res = repairMemberGearSlot(m, sl, repSlotBtn.dataset.repairMode === 'gold');
+  showToast(res.ok ? `Repaired ${res.gearName || sl} (${res.cost})` : res.msg);
+  saveState(); render(); if (document.getElementById('forgeRepairSearch')) openBusinessModal('smithy'); else openAutoRepairModal(); return;
+ }
+ const repMemBtn = e.target.closest('[data-repair-member]');
+ if (repMemBtn) {
+  const m = getMember(repMemBtn.dataset.repairMember);
+  const res = repairMemberGear(m, repMemBtn.dataset.repairMode === 'gold');
+  showToast(res.ok ? `Repaired ${m.name}'s gear (${res.cost})` : res.msg);
+  saveState(); render(); if (document.getElementById('forgeRepairSearch')) openBusinessModal('smithy'); else openAutoRepairModal(); return;
+ }
+ if (e.target.closest('[data-smithy-disassemble-all]')) {
+  let cnt = 0;
+  for (let i = state.inventory.length - 1; i >= 0; i--) {
+   if (GEAR_CATALOG.some(g => g.id === state.inventory[i])) { if (disassembleGearAt(i)) cnt++; }
+  }
+  showToast(`Disassembled ${cnt} unequipped gear item(s).`); saveState(); render(); openBusinessModal('smithy'); return;
+ }
+ const disIdxBtn = e.target.closest('[data-disassemble-idx]');
+ if (disIdxBtn) {
+  const r = disassembleGearAt(Number(disIdxBtn.dataset.disassembleIdx));
+  if (r) showToast(r.qty > 0 ? `+${r.qty} ${r.rid.replace('_',' ')}` : `No resource roll (${Math.round(r.chance*100)}%)`);
+  saveState(); render(); openBusinessModal('smithy'); return;
+ }
+ const disTierBtn = e.target.closest('[data-set-disassemble-tier]');
+ if (disTierBtn) { state.autoDisassembleTier = disTierBtn.dataset.setDisassembleTier; saveState(); openBusinessModal('smithy'); return; }
+ if (e.target.closest('[data-run-auto-disassemble]')) {
+  const tf = state.autoDisassembleTier || 'tier0';
+  let cnt = 0;
+  for (let i = state.inventory.length - 1; i >= 0; i--) {
+   const g = GEAR_CATALOG.find(x => x.id === state.inventory[i]);
+   if (g && (tf === 'all' || getGearTierKey(g) === tf)) { if (disassembleGearAt(i)) cnt++; }
+  }
+  showToast(`Auto-disassembled ${cnt} item(s).`); saveState(); render(); openBusinessModal('smithy'); return;
+ }
+ const sockBtn = e.target.closest('[data-socket-member]');
+ if (sockBtn) {
+  const m = getMember(sockBtn.dataset.socketMember);
+  const sl = sockBtn.dataset.socketSlot;
+  const sid = sockBtn.dataset.socketId;
+  if (m && FORGE_SLOTS.includes(sl) && (state.socketInv[sid] || 0) > 0) {
+   if (!m.gearMeta) m.gearMeta = {};
+   const g = GEAR_CATALOG.find(x => x.id === m.equipped[sl]);
+   const maxS = getMaxSocketSlots(g);
+   const gm = Object.assign({ dur: getGearMaxDur(g), sockets: [] }, m.gearMeta[sl] || {});
+   if (gm.sockets.length < maxS) {
+    gm.sockets.push(sid);
+    m.gearMeta[sl] = gm;
+    state.socketInv[sid]--;
+    showToast('Socketed stone!'); saveState(); render(); openBusinessModal('smithy');
+   }
+  }
+  return;
+ }
+ const buySockBtn = e.target.closest('[data-buy-socket]');
+ if (buySockBtn) {
+  const sc = SOCKET_CATALOG.find(x => x.id === buySockBtn.dataset.buySocket && !x.questOnly && x.tier <= 4);
+  if (sc && state.gold >= sc.price) {
+   state.gold -= sc.price;
+   state.socketInv[sc.id] = (state.socketInv[sc.id] || 0) + 1;
+   showToast(`Bought ${sc.name}!`); saveState(); render();
+  }
+  return;
+ }
+ if (e.target.closest('[data-buy-auto-repair]')) {
+  if (!state.upgrades.autoRepairOwned && state.gold >= AUTO_REPAIR_UPGRADE_COST) {
+   state.gold -= AUTO_REPAIR_UPGRADE_COST;
+   state.upgrades.autoRepairOwned = true;
+   state.autoRepairEnabled = true;
+   showToast('Auto-Repair Charter unlocked!'); saveState(); render();
+  }
+  return;
+ }
+ const buyAtBtn = e.target.closest('[data-buy-auto-trade]');
+ if (buyAtBtn) {
+  const rank = Number(buyAtBtn.dataset.buyAutoTrade);
+  const tier = AUTO_TRADE_TIERS.find(x => x.rank === rank);
+  const curR = getAutoTradeMaxOrders();
+  if (tier && curR === rank - 1 && state.gold >= tier.cost) {
+   state.gold -= tier.cost;
+   state.upgrades.autoTradeRank = rank;
+   state.upgrades.marketCallsOwned = true;
+   showToast(`${tier.name} active!`); saveState(); render();
+  }
+  return;
+ }
+
  if (!e.target.closest('.dropdown-wrap')) { document.querySelectorAll('.dropdown-menu.open').forEach(x => x.classList.remove('open')); }
  const el = e.target.closest('button, .supply-cell, .stock-info-area, .item-card.clickable, .fighter-card, #modalOverlay'); if (!el) return;
  const action = el.dataset.action || '';
@@ -5703,6 +6765,7 @@ function openBusinessModal(bizId) {
   return;
  }
 if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal(el.dataset.openSkillProg, el.dataset.skillKey); return; }
+ if (el.dataset.openAssignWorker) { openAssignWorkerModal(el.dataset.openAssignWorker); return; }
  if (el.dataset.action === 'close-modal') { if (assignBizReturnToMember && openAssignBizModalId) { const mid = openAssignBizModalId; assignBizReturnToMember = false; openAssignBizModalId = null; openMemberModal(mid); return; } closeModal(); return; }
  if (el.dataset.action === 'open-settings') { openSettingsModal(); return; }
  if (el.dataset.action === 'test-sfx') { playSfx('test'); showToast('Test sound played!'); return; }
@@ -5946,7 +7009,7 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
   if (el.dataset.claimPassive) { const idx = state.passiveRuns.findIndex(r => r.runId === el.dataset.claimPassive); if (idx>=0 && Date.now()>=state.passiveRuns[idx].endsAt) { const res = claimPassiveRunById(idx); if (res) { saveState(); render(); showToast(`Claimed ${res.run.questName} (+${res.run.rewardGold}g)`); } } return; }
  if (el.dataset.autoEquip) { e.stopPropagation(); const m = getMember(el.dataset.autoEquip); if (m) { const cnt = autoEquipMember(m); showToast(cnt ? `Equipped ${cnt} upgrade(s) on ${m.name}.` : `No better gear unlocked for ${m.name}.`); if (el.dataset.slotCtx==='roster') openMemberModal(m.id); else render(); } return; }
  if (el.dataset.pickSlot) { e.stopPropagation(); const ctx=el.dataset.slotCtx, slot=el.dataset.pickSlot; if (ctx==='combat') state.combatSlotPicker = state.combatSlotPicker===slot?null:slot; else state.rosterSlotPicker = state.rosterSlotPicker===slot?null:slot; if (ctx==='roster') openMemberModal(el.dataset.memberId); else render(); return; }
- if (el.dataset.inspectGear) { e.stopPropagation(); openGearInspectModal(el.dataset.inspectGear, { mode: el.dataset.inspectMode || 'shop', invIdx: el.dataset.inspectIdx !== undefined ? +el.dataset.inspectIdx : undefined, memberId: el.dataset.inspectMember, slotCtx: el.dataset.slotCtx }); return; }
+ if (el.dataset.inspectGear) { e.stopPropagation(); openMemberModalId = null; openSkillModalKey = null; openAssignBizModalId = null; openGearInspectModal(el.dataset.inspectGear, { mode: el.dataset.inspectMode || 'shop', invIdx: el.dataset.inspectIdx !== undefined ? +el.dataset.inspectIdx : undefined, memberId: el.dataset.inspectMember, slotCtx: el.dataset.slotCtx }); return; }
   if (el.dataset.openEquipModal !== undefined) { e.stopPropagation(); openEquipGearModal(+el.dataset.openEquipModal, false); return; }
   if (el.dataset.equipFilter) { e.stopPropagation(); if (equipModalInvIdx !== null) openEquipGearModal(equipModalInvIdx, el.dataset.equipFilter === 'upgrade'); return; }
   if (el.dataset.equipIdx !== undefined) { e.stopPropagation(); const m = getMember(el.dataset.memberId), i = +el.dataset.equipIdx, g = GEAR_CATALOG.find(x => x.id === state.inventory[i]); if (m && g && canEquip(g,m)) { if (!m.equipped) m.equipped={}; const prev=m.equipped[g.slot]; if(prev)state.inventory.push(prev); m.equipped[g.slot]=g.id; advanceStoryQuest('sq_3', 1); state.inventory.splice(i,1); showToast(`Equipped ${g.name} on ${m.name}.`); if(el.dataset.slotCtx==='roster')openMemberModal(m.id);else if(el.dataset.slotCtx==='inv_modal'){closeModal();render();}else render(); } return; }
@@ -6041,7 +7104,7 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
   return;
  }
  if (el.dataset.buyGear) { const g=GEAR_CATALOG.find(x=>x.id===el.dataset.buyGear); if(g&&state.gold>=g.price){state.gold-=g.price;state.inventory.push(g.id);render();} return; }
- if (el.dataset.buyUpg) { advanceStoryQuest('sq_11', 1); const t=el.dataset.buyUpg; if(t==='autoRestock'&&!state.upgrades.autoRestockOwned&&state.gold>=1000){state.gold-=1000;state.upgrades.autoRestockOwned=true;state.autoRestock=true;}else if(t==='treasury'){const rank=state.upgrades.treasuryRank||0;if(rank<MAX_TREASURY_RANK){const c=(()=>{ const cap=getVaultCapForRank(rank); return Math.max(1500,Math.floor(1500*Math.pow(1.55,rank)+cap*0.08)); })();if(state.gold>=c){state.gold-=c;state.upgrades.treasuryRank=rank+1;}}}else if(t==='banner'&&!state.upgrades.bannerOwned&&state.gold>=12500){state.gold-=12500;state.upgrades.bannerOwned=true;}else if(t==='training'&&!state.upgrades.trainingOwned&&state.gold>=18000){state.gold-=18000;state.upgrades.trainingOwned=true;}else if(t==='autoVault'&&!state.upgrades.autoVaultOwned&&state.gold>=250000){state.gold-=250000;state.upgrades.autoVaultOwned=true;}else if(t==='marketCalls'&&!state.upgrades.marketCallsOwned&&state.gold>=300000){state.gold-=300000;state.upgrades.marketCallsOwned=true;} render(); return; }
+ if (el.dataset.buyUpg) { advanceStoryQuest('sq_11', 1); const t=el.dataset.buyUpg; if(t==='autoRestock'&&!state.upgrades.autoRestockOwned&&state.gold>=1000){state.gold-=1000;state.upgrades.autoRestockOwned=true;state.autoRestock=true;}else if(t==='treasury'){const rank=state.upgrades.treasuryRank||0;if(rank<MAX_TREASURY_RANK){const c=(()=>{ const cap=getVaultCapForRank(rank); return Math.max(1500,Math.floor(1500*Math.pow(1.55,rank)+cap*0.08)); })();if(state.gold>=c){state.gold-=c;state.upgrades.treasuryRank=rank+1;}}}else if(t==='banner'&&!state.upgrades.bannerOwned&&state.gold>=12500){state.gold-=12500;state.upgrades.bannerOwned=true;}else if(t==='autoRepair'&&!state.upgrades.autoRepairOwned&&state.gold>=AUTO_REPAIR_UPGRADE_COST){state.gold-=AUTO_REPAIR_UPGRADE_COST;state.upgrades.autoRepairOwned=true;state.autoRepairEnabled=true;}else if(t==='training'&&!state.upgrades.trainingOwned&&state.gold>=18000){state.gold-=18000;state.upgrades.trainingOwned=true;}else if(t==='autoVault'&&!state.upgrades.autoVaultOwned&&state.gold>=250000){state.gold-=250000;state.upgrades.autoVaultOwned=true;}else if(t==='marketCalls'&&!state.upgrades.marketCallsOwned&&state.gold>=300000){state.gold-=300000;state.upgrades.marketCallsOwned=true;} render(); return; }
  if (el.dataset.sellGear !== undefined) { const i=+el.dataset.sellGear,g=GEAR_CATALOG.find(x=>x.id===state.inventory[i]); if(g){state.gold+=Math.floor(g.price*0.55);state.inventory.splice(i,1);render();} return; }
  if (el.dataset.sellTreasure !== undefined) { const i=+el.dataset.sellTreasure,t=state.treasures[i]; if(t){state.gold+=t.value;state.treasures.splice(i,1); advanceStoryQuest('sq_4', 1); render();} return; }
  if (el.dataset.action === 'sell-all') { let eAmt=0;state.inventory.forEach(id=>{const g=GEAR_CATALOG.find(x=>x.id===id);if(g)eAmt+=Math.floor(g.price*0.55);});state.inventory=[];state.treasures.forEach(t=>eAmt+=t.value);state.treasures=[];state.gold+=eAmt;render(); return; }
@@ -6199,11 +7262,18 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
   return;
  }
  });
- document.addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.qtyTicker) { state.tradeQty[e.target.dataset.qtyTicker] = Math.max(1, parseInt(e.target.value, 10) || 1); saveState(); } });
+ document.addEventListener('change', (e) => { if (e.target && e.target.id === 'shopSocketTierSel') { state.shopSocketTier = e.target.value; saveState(); render(); return; } if (e.target.dataset && e.target.dataset.qtyTicker) { state.tradeQty[e.target.dataset.qtyTicker] = Math.max(1, parseInt(e.target.value, 10) || 1); saveState(); } });
 document.getElementById('crestBtn').addEventListener('click', openCrestModal);
  document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
  document.getElementById('leaderBtn').addEventListener('click', () => { state.activeTab = 'leader'; state.interTurnPause = false; cancelCombatAnimations(); render(); });
- document.getElementById('tabsBar').addEventListener('click', (e) => { const btn = e.target.closest('.icon-tab-btn'); if (!btn) return; state.activeTab = btn.dataset.tab; state.interTurnPause = false; if (state.activeTab !== 'combat') { cancelCombatAnimations(); } else if (state.afkRunning && !state.outOfSupplies) { cancelCombatAnimations(); scheduleNextRound(350); } render(); });
+ document.getElementById('tabContent').addEventListener('click', (e) => {
+ const card = e.target.closest('[data-open-biz]');
+ if (!card || e.target.closest('button[data-buy-biz]')) return;
+ if (((state.businesses && state.businesses[card.dataset.openBiz]) || 0) < 1) return;
+ e.stopPropagation();
+ openBusinessModal(card.dataset.openBiz);
+});
+document.getElementById('tabsBar').addEventListener('click', (e) => { const btn = e.target.closest('.icon-tab-btn'); if (!btn) return; state.activeTab = btn.dataset.tab; state.interTurnPause = false; if (state.activeTab !== 'combat') { cancelCombatAnimations(); } else if (state.afkRunning && !state.outOfSupplies) { cancelCombatAnimations(); scheduleNextRound(350); } render(); });
  state.members.forEach(m => { const maxHp = getMemberMaxHp(m); if (typeof m.currentHp !== 'number' || m.currentHp <= 0 || (!state.lastSavedAt && m.currentHp < maxHp)) m.currentHp = maxHp; if (typeof m.currentEnergy !== 'number') m.currentEnergy = getMemberMaxEn(m); if (typeof m.currentMagic !== 'number') m.currentMagic = getMemberMaxMp(m); }); ensureDailyQuests(); applyOfflineProgress(); render();
  if (state.offlineReport) {
  const r = state.offlineReport;
@@ -6215,7 +7285,48 @@ document.getElementById('crestBtn').addEventListener('click', openCrestModal);
  if (!combatPaused && !turnBusy && !modalOpen && !state.editingGuildName && !(state.activeTab === 'leader' && state.leader && state.leader.editingName) && !document.querySelector('.dropdown-menu.open')) render();
  else if (modalOpen && openAssignBizModalId && !state.editingGuildName) { /* keep assign business modal open */ }
  else if (modalOpen && openMemberModalId && openSkillModalKey && !state.editingGuildName) refreshSkillProgressionModal(openMemberModalId, openSkillModalKey);
- else if (modalOpen && openMemberModalId && !openSkillModalKey && !state.editingGuildName && !(getMember(openMemberModalId) && getMember(openMemberModalId).editingName)) openMemberModal(openMemberModalId); } catch (e) {} }, 400);
+ else if (modalOpen && openMemberModalId && !openSkillModalKey && !state.editingGuildName && !(getMember(openMemberModalId) && getMember(openMemberModalId).editingName) && !document.querySelector('[data-unequip-slot]')) openMemberModal(openMemberModalId); } catch (e) {} }, 400);
+ (function installGearHoldPress() {
+  let holdTimer = null;
+  let holdFired = false;
+  let holdTarget = null;
+  const clearHold = () => {
+   if (holdTimer !== null) { clearTimeout(holdTimer); holdTimer = null; }
+   holdTarget = null;
+  };
+  document.addEventListener('pointerdown', (e) => {
+   const btn = e.target && e.target.closest ? e.target.closest('[data-hold-gear]') : null;
+   if (!btn) return;
+   holdFired = false;
+   holdTarget = btn;
+   holdTimer = setTimeout(() => {
+    if (!holdTarget || holdTarget !== btn) return;
+    holdFired = true;
+    const gid = btn.dataset.holdGear;
+    const mid = btn.dataset.holdMember;
+    const ctx = btn.dataset.holdCtx;
+    clearHold();
+    if (gid && typeof openGearInspectModal === 'function') {
+     openMemberModalId = null;
+     openSkillModalKey = null;
+     openAssignBizModalId = null;
+     openGearInspectModal(gid, { mode: 'equipped', memberId: mid, slotCtx: ctx });
+    }
+   }, 450);
+  }, true);
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((evName) => {
+   document.addEventListener(evName, () => { clearHold(); }, true);
+  });
+  document.addEventListener('click', (e) => {
+   if (!holdFired) return;
+   const btn = e.target && e.target.closest ? e.target.closest('[data-hold-gear]') : null;
+   if (btn) {
+    e.preventDefault();
+    e.stopPropagation();
+    holdFired = false;
+   }
+  }, true);
+ })();
  } catch (err) {
  document.body.innerHTML = `<div style="padding:24px;color:#f0e4cc;background:#1b1410;font-family:system-ui,sans-serif;"><h2>Ironhearth Guild encountered an error</h2><pre style="color:#d94336;margin-top:8px;">${err && err.message ? err.message : String(err)}</pre></div>`;
  }
