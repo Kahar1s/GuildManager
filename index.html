@@ -4169,7 +4169,9 @@ function getMemberTrainingXpPerSec(m) {
    grossRate += bd.totalRate;
    if (bd.totalRate > 0) {
     const mgr = (state.bizManagers && state.bizManagers[b.id]) ? getMember(state.bizManagers[b.id]) : null;
-    const pct = 0.45 - getBizManagerExpenseReduction(b, mgr);
+    const basePct = 0.26;
+    const red = Math.min(0.04, getBizManagerExpenseReduction(b, mgr) * 0.8);
+    const pct = Math.max(0.22, basePct - red);
     bizUpkeep += bd.totalRate * pct;
    }
   }
@@ -4187,7 +4189,7 @@ function getMemberTrainingXpPerSec(m) {
   const memberCount = Array.isArray(state.members) ? state.members.length : 0;
   const memberMult = 1 + Math.max(0, memberCount - 2) * 0.10;
   const rawClanHr = (650 + 140 * Math.pow(guildLvl, 1.65)) * memberMult;
-  const clanUpkeepCap = grossRate > 0 ? grossRate * 0.34 : (rawClanHr / 3600);
+  const clanUpkeepCap = grossRate > 0 ? grossRate * 0.22 : (rawClanHr / 3600);
   const clanUpkeep = Math.min(rawClanHr / 3600, clanUpkeepCap);
   const vaultOver = Math.max(0, (state.vault || 0) - 10000);
   const vaultFee = typeof getVaultInsuranceFeePerSec === 'function' ? getVaultInsuranceFeePerSec() : ((vaultOver * 0.01) / 3600);
@@ -5054,7 +5056,7 @@ function getMemberTrainingXpPerSec(m) {
   const bizRows = BUSINESSES.filter(b => (state.businesses[b.id] || 0) > 0).map(b => {
    const bd = getBusinessBreakdown(b);
    const mgr = (state.bizManagers && state.bizManagers[b.id]) ? getMember(state.bizManagers[b.id]) : null;
-   const pct = 0.45 - getBizManagerExpenseReduction(b, mgr);
+   const pct = Math.max(0.22, 0.26 - Math.min(0.04, getBizManagerExpenseReduction(b, mgr) * 0.8));
    const upHr = Math.round(bd.totalRate * pct * 3600);
    return `<div class="row-between" style="font-size:12px;padding:3px 0;border-bottom:1px solid var(--border-subtle);"><span>${escapeHtml(getBusinessName(b))} <span class="muted">(Lv.${state.businesses[b.id]})</span></span><span><strong class="pos">+${fmtHr(bd.totalRate)}</strong> / <strong class="neg">-${upHr.toLocaleString()}</strong> g/hr</span></div>`;
   }).join('') || '<div class="muted" style="font-size:12px;">No active businesses yet.</div>';
@@ -5082,7 +5084,7 @@ function getMemberTrainingXpPerSec(m) {
     <div class="muted" style="font-size:11px;">Active combat kills, loot sales, and quest payouts are variable and excluded from the passive hourly rate.</div>
    </div>
    <div class="settings-section"><h3>Vault Expenses (Deducted from Vault) • expenses due in: ${formatDuration(state.expenseCycleSec ?? 60)} • bill: ${getVaultCycleExpenseBill().toLocaleString()}g</h3>
-    <div class="row-between" style="font-size:12px;"><span>Business Upkeep (40–45%)</span><strong class="neg">-${fmtHr(up.bizUpkeep)} g/hr</strong></div>
+    <div class="row-between" style="font-size:12px;"><span>Business Upkeep (22–26%)</span><strong class="neg">-${fmtHr(up.bizUpkeep)} g/hr</strong></div>
     <div class="row-between" style="font-size:12px;"><span>Business Worker &amp; Manager Wages</span><strong class="neg">-${fmtHr(up.bizMemberWages)} g/hr</strong></div>
     <div class="row-between" style="font-size:12px;"><span>Guild Hall Upkeep</span><strong class="neg">-${fmtHr(up.clanUpkeep)} g/hr</strong></div>
     <div class="row-between" style="font-size:12px;"><span title="1% per hour on vault gold held above 10,000g (1.75x during active Auto-Vault transfer)">Vault Fee (1%/hr &gt;10k${(state.upgrades&&state.upgrades.autoVaultOwned&&isAutoVaultTransferring())?' • 1.75x Transfer':''})</span><strong class="neg">-${fmtHr(up.vaultFee)} g/hr</strong></div>
