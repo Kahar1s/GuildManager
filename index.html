@@ -2025,18 +2025,18 @@
  ]
  };
  const DEFAULT_STOCKS = [
- { ticker: 'IRON', name: 'Ironhearth Forgeworks', sector: 'Smithing', risk: 'Low', price: 42, div: 0.015, high: 46, low: 37, mcap: '420,000g', mcapNum: 420000, catalystTag: 'Bullish Order', catalystHeadline: 'Royal Garrison doubled siege-nail & plate orders.', catalystDetail: 'Locked contracts support steady dividends with lower volatility.', desc: 'Supplies armor plates and siege nails to border garrisons.', history: [38, 39, 40, 41, 40, 42, 43, 41, 42] },
- { ticker: 'OAKN', name: 'Oakhaven Timber Co.', sector: 'Materials', risk: 'Low', price: 28, div: 0.018, high: 31, low: 25, mcap: '280,000g', mcapNum: 280000, catalystTag: 'Mill Expansion', catalystHeadline: 'New river sawmills increased oak beam output by 20%.', catalystDetail: 'Strong construction demand from frontier towns sustains margins.', desc: 'Harvests seasoned oak and stone for guild halls and ships.', history: [26, 26.5, 27, 26.8, 27.4, 28, 28.5, 27.8, 28] },
- { ticker: 'GLDV', name: 'Gilded Vault Bank', sector: 'Banking', risk: 'Low', price: 120, div: 0.025, high: 124, low: 112, mcap: '1,150,000g', mcapNum: 1150000, catalystTag: 'Bullion Reserve', catalystHeadline: 'Assay audit confirmed 14% surplus in vault bullion.', catalystDetail: 'Board maintains top-tier dividend payouts for guild holders.', desc: 'Underwrites guild loans and fortified bullion vaults.', history: [115, 116, 118, 117, 119, 120, 119, 121, 120] },
- { ticker: 'MIST', name: 'Mistvale Shipping', sector: 'Maritime', risk: 'Medium', price: 54, div: 0.013, high: 59, low: 47, mcap: '490,000g', mcapNum: 490000, catalystTag: 'Clear Straits', catalystHeadline: 'Calm northern tides lowered cargo insurance rates.', catalystDetail: 'Fleet expansion adds two armored galleys this quarter.', desc: 'Coastal cargo fleets operating out of Mistvale and Frostwatch.', history: [49, 51, 50, 52, 53, 55, 52, 54, 54] },
- { ticker: 'ARCN', name: 'Arcane Conclave', sector: 'Magic', risk: 'High', price: 96, div: 0.009, high: 108, low: 80, mcap: '720,000g', mcapNum: 720000, catalystTag: 'Runic Breakthrough', catalystHeadline: 'New frost-warding glyphs boosted academy licensing fees.', catalystDetail: 'Volatile research cycles paired with steep upside potential.', desc: 'Produces enchanted scrolls, mana vials, and warding runes.', history: [82, 88, 85, 94, 90, 101, 93, 98, 96] },
- { ticker: 'HEAR', name: 'Hearthstone Inns', sector: 'Hospitality', risk: 'Low', price: 36, div: 0.020, high: 39, low: 33, mcap: '360,000g', mcapNum: 360000, catalystTag: 'Festival Season', catalystHeadline: 'Harvest festival bookings filled every tavern to capacity.', catalystDetail: 'Predictable lodging revenue funds reliable quarterly dividends.', desc: 'Network of fortified waystation inns and taverns.', history: [34, 34.5, 35, 35.8, 35.2, 36.4, 36, 35.7, 36] },
- { ticker: 'FANG', name: 'Frost-Fang Arms', sector: 'Contracts', risk: 'Medium', price: 64, div: 0.012, high: 70, low: 54, mcap: '510,000g', mcapNum: 510000, catalystTag: 'Bounty Surge', catalystHeadline: 'Two frontier wyrm lairs opened high-tier royal bounties.', catalystDetail: 'Contract payouts spike during escalated border raids.', desc: 'Contracted monster-slaying companies and arms suppliers.', history: [55, 58, 62, 59, 66, 63, 61, 65, 64] },
- { ticker: 'SILK', name: 'Laurel Silk Guild', sector: 'Trade', risk: 'High', price: 88, div: 0.008, high: 98, low: 72, mcap: '680,000g', mcapNum: 680000, catalystTag: 'Trade Winds', catalystHeadline: 'Southern gale cut saffron and silk voyage times by 4 days.', catalystDetail: 'Faster cargo turnaround boosts margins despite raid risk.', desc: 'High-margin maritime imports across the southern straits.', history: [74, 80, 77, 92, 85, 95, 83, 90, 88] },
- { ticker: 'EMBR', name: 'Emberpeak Mining', sector: 'Mining', risk: 'Medium', price: 48, div: 0.014, high: 53, low: 41, mcap: '460,000g', mcapNum: 460000, catalystTag: 'Deep Vein', catalystHeadline: 'Surveyors struck a rich silver and ember-coal seam.', catalystDetail: 'Higher ore yields offset rising tunnel reinforcement costs.', desc: 'Deep-mountain coal, iron, and precious metal extraction.', history: [43, 44, 46, 45, 47, 49, 46, 47.5, 48] },
- { ticker: 'CRWN', name: 'Crown Treasury Bonds', sector: 'Sovereign', risk: 'Low', price: 105, div: 0.028, high: 107, low: 102, mcap: '2,400,000g', mcapNum: 2400000, catalystTag: 'Royal Guarantee', catalystHeadline: 'Crown reaffirmed fixed bullion coupon payments for 5 years.', catalystDetail: 'Lowest volatility asset on the exchange with highest yield.', desc: 'Sovereign debt instruments backed directly by the Royal Treasury.', history: [103, 103.5, 104, 104.2, 104.6, 105, 104.8, 105.2, 105] },
- { ticker: 'DRGN', name: 'Dragonscale Foundries', sector: 'Heavy Craft', risk: 'High', price: 142, div: 0.011, high: 158, low: 118, mcap: '1,620,000g', mcapNum: 1620000, catalystTag: 'Siege Contract', catalystHeadline: 'Highland keep commissioned tempered scale-plate batches.', catalystDetail: 'High-margin armor runs with sharp swings around delivery windows.', desc: 'Forges heat-treated plate and siege armaments for frontier citadels.', history: [124, 129, 133, 131, 138, 145, 139, 143, 142] },
- { ticker: 'LAUR', name: 'Laurel Charter Trust', sector: 'Clearing', risk: 'Medium', price: 78, div: 0.022, high: 84, low: 70, mcap: '1,340,000g', mcapNum: 1340000, catalystTag: 'Guild Accord', catalystHeadline: 'Inter-city clearing volume rose across Turtle Island routes.', catalystDetail: 'Balanced settlement fees and steady dividend coverage.', desc: 'Settles multi-guild trade ledgers and maritime escrows.', history: [72, 73, 74.5, 75, 76.2, 77.4, 76.8, 77.9, 78] }
+ { ticker: 'IRON', name: 'Ironhearth Forgeworks', sector: 'Smithing', risk: 'Low', price: 42, div: 0.016, high: 46, low: 37, mcap: '420,000g', mcapNum: 420000, catalystTag: 'Bullish Order', catalystHeadline: 'Royal Garrison doubled siege-nail & plate orders.', catalystDetail: 'Locked contracts support steady dividends with lower volatility.', desc: 'Supplies armor plates and siege nails to border garrisons.', history: [38, 39, 40, 41, 40, 42, 43, 41, 42] },
+ { ticker: 'OAKN', name: 'Oakhaven Timber Co.', sector: 'Materials', risk: 'Low', price: 28, div: 0.019, high: 31, low: 25, mcap: '280,000g', mcapNum: 280000, catalystTag: 'Mill Expansion', catalystHeadline: 'New river sawmills increased oak beam output by 20%.', catalystDetail: 'Strong construction demand from frontier towns sustains margins.', desc: 'Harvests seasoned oak and stone for guild halls and ships.', history: [26, 26.5, 27, 26.8, 27.4, 28, 28.5, 27.8, 28] },
+ { ticker: 'GLDV', name: 'Gilded Vault Bank', sector: 'Banking', risk: 'Low', price: 120, div: 0.027, high: 124, low: 112, mcap: '1,150,000g', mcapNum: 1150000, catalystTag: 'Bullion Reserve', catalystHeadline: 'Assay audit confirmed 14% surplus in vault bullion.', catalystDetail: 'Board maintains top-tier dividend payouts for guild holders.', desc: 'Underwrites guild loans and fortified bullion vaults.', history: [115, 116, 118, 117, 119, 120, 119, 121, 120] },
+ { ticker: 'MIST', name: 'Mistvale Shipping', sector: 'Maritime', risk: 'Medium', price: 54, div: 0.011, high: 59, low: 47, mcap: '490,000g', mcapNum: 490000, catalystTag: 'Clear Straits', catalystHeadline: 'Calm northern tides lowered cargo insurance rates.', catalystDetail: 'Fleet expansion adds two armored galleys this quarter.', desc: 'Coastal cargo fleets operating out of Mistvale and Frostwatch.', history: [49, 51, 50, 52, 53, 55, 52, 54, 54] },
+ { ticker: 'ARCN', name: 'Arcane Conclave', sector: 'Magic', risk: 'High', price: 96, div: 0.004, high: 108, low: 80, mcap: '720,000g', mcapNum: 720000, catalystTag: 'Runic Breakthrough', catalystHeadline: 'New frost-warding glyphs boosted academy licensing fees.', catalystDetail: 'Volatile research cycles paired with steep upside potential.', desc: 'Produces enchanted scrolls, mana vials, and warding runes.', history: [82, 88, 85, 94, 90, 101, 93, 98, 96] },
+ { ticker: 'HEAR', name: 'Hearthstone Inns', sector: 'Hospitality', risk: 'Low', price: 36, div: 0.022, high: 39, low: 33, mcap: '360,000g', mcapNum: 360000, catalystTag: 'Festival Season', catalystHeadline: 'Harvest festival bookings filled every tavern to capacity.', catalystDetail: 'Predictable lodging revenue funds reliable quarterly dividends.', desc: 'Network of fortified waystation inns and taverns.', history: [34, 34.5, 35, 35.8, 35.2, 36.4, 36, 35.7, 36] },
+ { ticker: 'FANG', name: 'Frost-Fang Arms', sector: 'Contracts', risk: 'Medium', price: 64, div: 0.008, high: 70, low: 54, mcap: '510,000g', mcapNum: 510000, catalystTag: 'Bounty Surge', catalystHeadline: 'Two frontier wyrm lairs opened high-tier royal bounties.', catalystDetail: 'Contract payouts spike during escalated border raids.', desc: 'Contracted monster-slaying companies and arms suppliers.', history: [55, 58, 62, 59, 66, 63, 61, 65, 64] },
+ { ticker: 'SILK', name: 'Laurel Silk Guild', sector: 'Trade', risk: 'High', price: 88, div: 0.002, high: 98, low: 72, mcap: '680,000g', mcapNum: 680000, catalystTag: 'Trade Winds', catalystHeadline: 'Southern gale cut saffron and silk voyage times by 4 days.', catalystDetail: 'Faster cargo turnaround boosts margins despite raid risk.', desc: 'High-margin maritime imports across the southern straits.', history: [74, 80, 77, 92, 85, 95, 83, 90, 88] },
+ { ticker: 'EMBR', name: 'Emberpeak Mining', sector: 'Mining', risk: 'Medium', price: 48, div: 0.013, high: 53, low: 41, mcap: '460,000g', mcapNum: 460000, catalystTag: 'Deep Vein', catalystHeadline: 'Surveyors struck a rich silver and ember-coal seam.', catalystDetail: 'Higher ore yields offset rising tunnel reinforcement costs.', desc: 'Deep-mountain coal, iron, and precious metal extraction.', history: [43, 44, 46, 45, 47, 49, 46, 47.5, 48] },
+ { ticker: 'CRWN', name: 'Crown Treasury Bonds', sector: 'Sovereign', risk: 'Low', price: 105, div: 0.030, high: 107, low: 102, mcap: '2,400,000g', mcapNum: 2400000, catalystTag: 'Royal Guarantee', catalystHeadline: 'Crown reaffirmed fixed bullion coupon payments for 5 years.', catalystDetail: 'Lowest volatility asset on the exchange with highest yield.', desc: 'Sovereign debt instruments backed directly by the Royal Treasury.', history: [103, 103.5, 104, 104.2, 104.6, 105, 104.8, 105.2, 105] },
+ { ticker: 'DRGN', name: 'Dragonscale Foundries', sector: 'Heavy Craft', risk: 'High', price: 142, div: 0.006, high: 158, low: 118, mcap: '1,620,000g', mcapNum: 1620000, catalystTag: 'Siege Contract', catalystHeadline: 'Highland keep commissioned tempered scale-plate batches.', catalystDetail: 'High-margin armor runs with sharp swings around delivery windows.', desc: 'Forges heat-treated plate and siege armaments for frontier citadels.', history: [124, 129, 133, 131, 138, 145, 139, 143, 142] },
+ { ticker: 'LAUR', name: 'Laurel Charter Trust', sector: 'Clearing', risk: 'Medium', price: 78, div: 0.024, high: 84, low: 70, mcap: '1,340,000g', mcapNum: 1340000, catalystTag: 'Guild Accord', catalystHeadline: 'Inter-city clearing volume rose across Turtle Island routes.', catalystDetail: 'Balanced settlement fees and steady dividend coverage.', desc: 'Settles multi-guild trade ledgers and maritime escrows.', history: [72, 73, 74.5, 75, 76.2, 77.4, 76.8, 77.9, 78] }
  ];
  const XP_TABLE = (() => {
  const table = [0, 0]; let points = 0;
@@ -2100,7 +2100,7 @@
  offlineReport: null, stocks: JSON.parse(JSON.stringify(DEFAULT_STOCKS)),
  portfolio: { IRON: { shares: 0, avg: 0 }, OAKN: { shares: 0, avg: 0 }, GLDV: { shares: 0, avg: 0 }, MIST: { shares: 0, avg: 0 }, ARCN: { shares: 0, avg: 0 }, HEAR: { shares: 0, avg: 0 }, FANG: { shares: 0, avg: 0 }, SILK: { shares: 0, avg: 0 }, EMBR: { shares: 0, avg: 0 }, CRWN: { shares: 0, avg: 0 }, DRGN: { shares: 0, avg: 0 }, LAUR: { shares: 0, avg: 0 } },
  tradeQty: { IRON: 5, OAKN: 5, GLDV: 5, MIST: 5, ARCN: 5, HEAR: 5, FANG: 5, SILK: 5, EMBR: 5, CRWN: 5, DRGN: 5, LAUR: 5 },
- dividendCountdown: 20, newsIdx: 0,
+ marketTickCountdown: 20, dividendPayoutCountdown: 1800, dividendCountdown: 1800, newsIdx: 0,
  shopOpen: { upgrades: true, food: true, potions: false, spells: false, gear: false, lifestyle: false },
  shopLifestyleSub: 'guild_hall',
  leader: { name: 'Commander', editingName: false, portrait: 'm1', focus: 'combat' },
@@ -2156,6 +2156,8 @@
  merged.bizWorkers = Object.assign({}, DEFAULT_STATE.bizWorkers, parsed.bizWorkers || {});
  merged.portfolio = Object.assign({}, DEFAULT_STATE.portfolio, parsed.portfolio || {});
  merged.tradeQty = Object.assign({}, DEFAULT_STATE.tradeQty, parsed.tradeQty || {});
+ merged.marketTickCountdown = Number.isFinite(Number(parsed.marketTickCountdown)) ? Math.max(0, Number(parsed.marketTickCountdown)) : 20;
+ merged.dividendPayoutCountdown = Number.isFinite(Number(parsed.dividendPayoutCountdown)) ? Math.max(0, Number(parsed.dividendPayoutCountdown)) : (Number.isFinite(Number(parsed.dividendCountdown)) ? Math.min(1800, Math.max(0, Number(parsed.dividendCountdown))) : 1800);
  merged.bizTimers = parsed.bizTimers && typeof parsed.bizTimers === 'object' ? parsed.bizTimers : {};
  merged.lastCastSkillId = parsed.lastCastSkillId && typeof parsed.lastCastSkillId === 'object' ? parsed.lastCastSkillId : {};
  merged.passiveRuns = Array.isArray(parsed.passiveRuns) ? parsed.passiveRuns : [];
@@ -3996,6 +3998,24 @@ function getMemberTrainingXpPerSec(m) {
   combatGoldEarned += col;
   if (state.stats) state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + col;
  }
+ let divCycles = 0;
+ let remDivCd = (state.dividendPayoutCountdown ?? 1800) - elapsedSec;
+ while (remDivCd <= 0) { divCycles++; remDivCd += 1800; }
+ state.dividendPayoutCountdown = remDivCd;
+ state.dividendCountdown = remDivCd;
+ let remMktCd = (state.marketTickCountdown ?? 20) - elapsedSec;
+ while (remMktCd <= 0) remMktCd += 20;
+ state.marketTickCountdown = remMktCd;
+ if (divCycles > 0) {
+  const psOff = getPortfolioStats();
+  const divPaid = Math.floor(psOff.divTick) * divCycles;
+  if (divPaid > 0) {
+   state.gold += divPaid;
+   combatGoldEarned += divPaid;
+   if (state.stats) state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + divPaid;
+   pushLog(`Offline Dividends (${divCycles}x 30m): +${divPaid.toLocaleString()}g.`);
+  }
+ }
  const goldDeposited = combatGoldEarned - offlineRestockSpent;
  if (vaultEarned > 0 || goldDeposited !== 0 || offlineRestockSpent > 0 || completedBuilds > 0 || completedQuests > 0 || offlineCombatKills > 0 || offlineTrainingXp > 0) {
   state.offlineReport = { elapsedSec: Math.floor(elapsedSec), vaultEarned, goldEarned: goldDeposited, restockSpent: offlineRestockSpent, completedBuilds, completedQuests, offlineCombatKills, offlineCombatXp, offlineGearDrops, offlineTreasureDrops, offlineTrainingXp };
@@ -4429,10 +4449,9 @@ function getMemberTrainingXpPerSec(m) {
  }
  const nowMs = Date.now();
  for (const bid of Object.keys(state.bizTimers)) { const t = state.bizTimers[bid]; if (t && nowMs >= t.endsAt) { state.businesses[bid] = (state.businesses[bid] || 0) + 1; const bDef = BUSINESSES.find(x => x.id === bid); delete state.bizTimers[bid]; pushLog(`${bDef ? bDef.name : bid} reached Lv. ${state.businesses[bid]}!`); showToast(`${bDef ? bDef.name : bid} build complete!`); playSfx('loot'); } }
- state.dividendCountdown -= dtSec;
- if (state.dividendCountdown <= 0) {
- state.dividendCountdown = 20; state.newsIdx = (state.newsIdx + 1) % state.stocks.length;
- const ps = getPortfolioStats(); if (ps.divTick >= 1) { state.gold += Math.floor(ps.divTick); pushLog(`Dividends paid: +${Math.floor(ps.divTick)}g.`); }
+ state.marketTickCountdown = (state.marketTickCountdown ?? 20) - dtSec;
+ if (state.marketTickCountdown <= 0) {
+ state.marketTickCountdown = 20; state.newsIdx = (state.newsIdx + 1) % state.stocks.length;
  state.stocks.forEach(s => { const vol = s.risk === 'High' ? 0.09 : (s.risk === 'Medium' ? 0.05 : 0.025); s.price = Math.max(8, s.price * (1 + (Math.random() * 2 - 1) * vol)); s.high = Math.max(s.high, s.price); s.low = Math.min(s.low, s.price); s.history.push(Number(s.price.toFixed(2))); if (s.history.length > 180) s.history.shift(); });
  if (state.upgrades && state.upgrades.marketCallsOwned && state.marketCalls) {
   for (const s of state.stocks) {
@@ -4461,6 +4480,18 @@ function getMemberTrainingXpPerSec(m) {
     pushLog(`Market Call auto-sold ${canSell} ${s.ticker} @ ${s.price.toFixed(1)}g.`);
    }
   }
+ }
+ }
+ state.dividendPayoutCountdown = (state.dividendPayoutCountdown ?? 1800) - dtSec;
+ state.dividendCountdown = state.dividendPayoutCountdown;
+ if (state.dividendPayoutCountdown <= 0) {
+ state.dividendPayoutCountdown = 1800; state.dividendCountdown = 1800;
+ const ps = getPortfolioStats();
+ if (ps.divTick >= 1) {
+  const paid = Math.floor(ps.divTick);
+  state.gold += paid;
+  if (state.stats) state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + paid;
+  pushLog(`Dividends paid (30m): +${paid.toLocaleString()}g.`);
  }
  }
  }
@@ -5527,7 +5558,7 @@ function openBusinessModal(bizId) {
  let list = state.stocks.slice();
  if (fMode === 'favorites') list = list.filter(s => favs.has(s.ticker));
  else if (fMode === 'owned') list = list.filter(s => (state.portfolio[s.ticker]?.shares || 0) > 0);
- return `<div class="card"><div class="summary-grid"><div class="stat-tile"><div class="lbl">Portfolio</div><div class="val">${Math.floor(ps.value).toLocaleString()}g</div></div><div class="stat-tile"><div class="lbl">Cost Basis</div><div class="val">${Math.floor(ps.cost).toLocaleString()}g</div></div><div class="stat-tile"><div class="lbl">Unrealized P/L</div><div class="val ${ps.pl>=0?'pos':'neg'}">${ps.pl>=0?'+':''}${Math.floor(ps.pl)}g</div></div><div class="stat-tile"><div class="lbl">Est. Dividend</div><div class="val">${Math.floor(ps.divTick)}g / 20s <span class="muted" style="font-size:11px;font-weight:600;">(Div in ${Math.max(0,Math.ceil(state.dividendCountdown))}s)</span></div></div></div><div class="news-ticker">${(()=>{ const tag=String(news.catalystTag||"").toLowerCase(); const head=String(news.catalystHeadline||"").toLowerCase(); const isDown=/drop|raid|shortage|deficit|delay|storm|loss|bear|hike|slump|strike/.test(tag+" "+head); const expPct=(news.risk==="High"?6.4:(news.risk==="Medium"?3.8:2.1))*(isDown?-1:1); const arrow=isDown?"▼":"▲"; const sign=isDown?"":"+" ; const cls=isDown?"neg":"pos"; return `<span><strong>Dispatch:</strong> ${escapeHtml(news.catalystHeadline)} <span class="${cls}">${arrow} ${sign}${expPct.toFixed(1)}%</span></span>`; })()}<div class="btn-row"><button type="button" class="btn-xs" data-open-stock="${escapeHtml(news.ticker)}">View ${escapeHtml(news.ticker)}</button></div></div><div class="btn-row" style="margin-bottom:6px;"><span class="filter-lbl">Chart:</span>${[['15m',45],['30m',90],['60m',180]].map(([l,n])=>`<button type="button" class="btn-xs ${(state.chartWindow||180)===n?'btn-gold':''}" data-chart-win="${n}">${l}</button>`).join('')}</div><div class="btn-row" style="margin-bottom:10px;">${[['all','All'],['favorites','Favourites'],['owned','Owned']].map(([k,lbl])=>`<button class="btn-sm ${fMode===k?'btn-gold':''}" data-stock-filter="${k}">${lbl}</button>`).join('')}</div><div class="grid-2">${list.map(s=>{ const pos = state.portfolio[s.ticker]||{shares:0,avg:0}, qty = state.tradeQty[s.ticker]||5; return `<div class="item-card"><div class="stock-info-area" data-open-stock="${s.ticker}"><div class="row-between"><strong><button class="btn-xs" data-toggle-fav="${s.ticker}">${favs.has(s.ticker)?'★':'☆'}</button> ${s.ticker} • ${s.name}</strong><span>${s.price.toFixed(2)}g ${(()=>{ const tr=getStockTrendInfo(s,state.chartWindow||180); return `<span class="${tr.cls}">${tr.text}</span>`; })()}</span></div><div class="catalyst-box" style="margin:5px 0;"><span class="badge catalyst">${s.catalystTag}</span> ${s.catalystHeadline}</div><div class="muted">Owned: ${pos.shares}</div><canvas id="spark_${s.ticker}"></canvas></div><div class="btn-row stock-trade-controls"><input class="trade-qty-input" type="number" min="1" value="${qty}" data-qty-ticker="${s.ticker}" /><button class="btn-gold btn-xs" data-trade="buy" data-qty="x" data-ticker="${s.ticker}">Buy X</button><button class="btn-xs" data-trade="sell" data-qty="x" data-ticker="${s.ticker}">Sell X</button><button class="btn-xs" data-open-stock="${s.ticker}">Info</button></div></div>`; }).join('')}</div></div>`;
+ return `<div class="card"><div class="summary-grid"><div class="stat-tile"><div class="lbl">Portfolio</div><div class="val">${Math.floor(ps.value).toLocaleString()}g</div></div><div class="stat-tile"><div class="lbl">Cost Basis</div><div class="val">${Math.floor(ps.cost).toLocaleString()}g</div></div><div class="stat-tile"><div class="lbl">Unrealized P/L</div><div class="val ${ps.pl>=0?'pos':'neg'}">${ps.pl>=0?'+':''}${Math.floor(ps.pl)}g</div></div><div class="stat-tile"><div class="lbl">Est. Dividend</div><div class="val">${Math.floor(ps.divTick).toLocaleString()}g / 30m <span class="muted" style="font-size:11px;font-weight:600;">(Div in ${formatDuration(Math.ceil(state.dividendPayoutCountdown ?? state.dividendCountdown ?? 1800))})</span></div></div></div><div class="news-ticker">${(()=>{ const tag=String(news.catalystTag||"").toLowerCase(); const head=String(news.catalystHeadline||"").toLowerCase(); const isDown=/drop|raid|shortage|deficit|delay|storm|loss|bear|hike|slump|strike/.test(tag+" "+head); const expPct=(news.risk==="High"?6.4:(news.risk==="Medium"?3.8:2.1))*(isDown?-1:1); const arrow=isDown?"▼":"▲"; const sign=isDown?"":"+" ; const cls=isDown?"neg":"pos"; return `<span><strong>Dispatch:</strong> ${escapeHtml(news.catalystHeadline)} <span class="${cls}">${arrow} ${sign}${expPct.toFixed(1)}%</span></span>`; })()}<div class="btn-row"><button type="button" class="btn-xs" data-open-stock="${escapeHtml(news.ticker)}">View ${escapeHtml(news.ticker)}</button></div></div><div class="btn-row" style="margin-bottom:6px;"><span class="filter-lbl">Chart:</span>${[['15m',45],['30m',90],['60m',180]].map(([l,n])=>`<button type="button" class="btn-xs ${(state.chartWindow||180)===n?'btn-gold':''}" data-chart-win="${n}">${l}</button>`).join('')}</div><div class="btn-row" style="margin-bottom:10px;">${[['all','All'],['favorites','Favourites'],['owned','Owned']].map(([k,lbl])=>`<button class="btn-sm ${fMode===k?'btn-gold':''}" data-stock-filter="${k}">${lbl}</button>`).join('')}</div><div class="grid-2">${list.map(s=>{ const pos = state.portfolio[s.ticker]||{shares:0,avg:0}, qty = state.tradeQty[s.ticker]||5; return `<div class="item-card"><div class="stock-info-area" data-open-stock="${s.ticker}"><div class="row-between"><strong><button class="btn-xs" data-toggle-fav="${s.ticker}">${favs.has(s.ticker)?'★':'☆'}</button> ${s.ticker} • ${s.name}</strong><span>${s.price.toFixed(2)}g ${(()=>{ const tr=getStockTrendInfo(s,state.chartWindow||180); return `<span class="${tr.cls}">${tr.text}</span>`; })()}</span></div><div class="catalyst-box" style="margin:5px 0;"><span class="badge catalyst">${s.catalystTag}</span> ${s.catalystHeadline}</div><div class="muted">Owned: ${pos.shares}</div><canvas id="spark_${s.ticker}"></canvas></div><div class="btn-row stock-trade-controls"><input class="trade-qty-input" type="number" min="1" value="${qty}" data-qty-ticker="${s.ticker}" /><button class="btn-gold btn-xs" data-trade="buy" data-qty="x" data-ticker="${s.ticker}">Buy X</button><button class="btn-xs" data-trade="sell" data-qty="x" data-ticker="${s.ticker}">Sell X</button><button class="btn-xs" data-open-stock="${s.ticker}">Info</button></div></div>`; }).join('')}</div></div>`;
  }
  function render() {
  renderHeader();
@@ -5708,7 +5739,7 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
   showToast(`Simulated +${sec/3600}h!`); return;
  }
  if (el.dataset.action === 'dev-market-tick') {
-  state.dividendCountdown = 0; stepSimulation(1);
+  state.marketTickCountdown = 0; stepSimulation(1);
   pushDevEvent('MKT', 'Forced market & dividend tick.');
   saveState(); render(); openSettingsModal(); showToast('Market tick applied!'); return;
  }
