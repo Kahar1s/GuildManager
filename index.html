@@ -3058,7 +3058,6 @@ function getSocketTotals(inst) {
  }
  function openPortraitModal() {
   const cur = (state.leader && state.leader.portrait) || 'm1';
-  document.getElementById('modalBody').innerHTML = `<div class="row-between" style="margin-bottom:8px;"><h2 style="color:var(--gold-bright);">Select Leader Portrait</h2><button type="button" data-action="close-modal">Close</button></div><div class="portrait-grid">${LEADER_PORTRAITS.map(p => `<button type="button" class="portrait-opt ${cur===p.id?'active':''}" data-pick-portrait="${p.id}">${renderLeaderPortraitSvg(p.id, 64)}<span style="font-size:11px;">${p.label}</span></button>`).join('')}</div>`;
   document.getElementById('modalOverlay').classList.add('open');
  }
  function openShowcasePickerModal(slotKey) {
@@ -5775,6 +5774,13 @@ function openBusinessModal(bizId) {
  const modalOverlay = document.getElementById('modalOverlay');
  if (!modalBody || !modalOverlay) return;
 
+  const isMax = lvl >= MAX_BIZ_LEVEL;
+  const blockedOther = !!isAnyBusinessBuilding();
+  const canAfford = state.gold >= cost;
+  const bizBtnEnabled = !isMax && !blockedOther && canAfford;
+  const bizBtnLbl = isMax ? 'MAX Level' : `${lvl === 0 ? 'Purchase' : 'Upgrade'} (${cost}g • ${formatDuration(buildDur)})`;
+  const bizBtnNote = blockedOther && !isMax ? '<div class="muted" style="font-size:11px;margin-top:4px;">Another business build is already in progress.</div>' : '';
+  const bizActionHtml = `<div style="margin-bottom:10px;"><button type="button" class="${bizBtnEnabled?'btn-gold ':''}btn-sm" ${bizBtnEnabled?'':'disabled'} data-buy-biz="${b.id}" data-reopen-biz="1">${bizBtnLbl}</button>${bizBtnNote}</div>`;
  modalBody.innerHTML = `
  <div class="row-between" style="margin-bottom:8px;">
   <div style="flex:1;min-width:200px;">
@@ -5797,15 +5803,7 @@ function openBusinessModal(bizId) {
  </div>
  ${isSmithy ? `<div class="sub-tabs"><button type="button" class="sub-tab-btn ${activeSub==='overview'?'active':''}" data-smithy-tab="overview">Overview</button><button type="button" class="sub-tab-btn ${activeSub==='forge'?'active':''}" data-smithy-tab="forge">Forge</button></div>` : ''}
  ${activeSub === 'forge' ? forgeHtml : `
- ${isBuilding ? `<div class="settings-section"><div class="row-between"><strong>${lvl === 0 ? 'Constructing...' : 'Upgrading to Lv.' + (lvl + 1)}</strong><span class="badge">${formatDuration(leftSec)}</span></div><div class="bar-wrap"><div class="fill-xp" style="width:${pct}%"></div></div></div>` : (() => {
-  const isMax = lvl >= MAX_BIZ_LEVEL;
-  const blockedOther = !!isAnyBusinessBuilding();
-  const canAfford = state.gold >= cost;
-  const enabled = !isMax && !blockedOther && canAfford;
-  const lbl = isMax ? 'MAX Level' : `${lvl === 0 ? 'Purchase' : 'Upgrade'} (${cost}g • ${formatDuration(buildDur)})`;
-  const note = blockedOther && !isMax ? '<div class="muted" style="font-size:11px;margin-top:4px;">Another business build is already in progress.</div>' : '';
-  return `<div style="margin-bottom:10px;"><button type="button" class="${enabled?'btn-gold ':''}btn-sm" ${enabled?'':'disabled'} data-buy-biz="${b.id}" data-reopen-biz="1">${lbl}</button>${note}</div>`;
- })()}`}
+ ${isBuilding ? `<div class="settings-section"><div class="row-between"><strong>${lvl === 0 ? 'Constructing...' : 'Upgrading to Lv.' + (lvl + 1)}</strong><span class="badge">${formatDuration(leftSec)}</span></div><div class="bar-wrap"><div class="fill-xp" style="width:${pct}%"></div></div></div>` : `${bizActionHtml}`}
  <div class="settings-section">
   <h3>Income Breakdown</h3>
   <div class="metrics-grid">
@@ -5910,29 +5908,29 @@ function openBusinessModal(bizId) {
    const dAtk = g.atk - (curGear ? curGear.atk : 0);
    const dDef = g.def - (curGear ? curGear.def : 0);
    const dHp  = g.hp  - (curGear ? curGear.hp  : 0);
-   const fmtD = (n) => (n > 0 ? `<span class="pos">+${n}</span>` : (n < 0 ? `<span class="neg">${n}</span>` : '0'));
+   const fmtD = (n) => (n > 0 ? '<span class="pos">+' + n + '</span>' : (n < 0 ? '<span class="neg">' + n + '</span>' : '0'));
    return { m, curGear, isUpgrade, dAtk, dDef, dHp, fmtD };
   }).filter(r => !equipModalUpgradeOnly || r.isUpgrade);
 
-  document.getElementById('modalBody').innerHTML = `
-   <div class="row-between" style="margin-bottom:8px;">
-    <div><h2 style="color:var(--gold-bright);">Equip ${escapeHtml(g.name)}</h2><div class="muted" style="font-size:11px;">${SLOT_LABELS[g.slot]} • ${g.spec} • ATK+${g.atk} DEF+${g.def} HP+${g.hp} • Req Lv.${g.reqLvl}</div></div>
-    <button type="button" data-action="close-modal">Close</button>
-   </div>
-   <div class="btn-row" style="margin-bottom:10px;">
-    <button type="button" class="btn-sm ${!equipModalUpgradeOnly ? 'btn-gold' : ''}" data-equip-filter="all">All Eligible (${eligible.length})</button>
-    <button type="button" class="btn-sm ${equipModalUpgradeOnly ? 'btn-gold' : ''}" data-equip-filter="upgrade">Upgrades Only</button>
-   </div>
-   <div class="grid-2">
-    ${rows.length ? rows.map(r => `
-     <div class="item-card">
-      <div class="row-between"><strong>${escapeHtml(r.m.name)}</strong><span class="badge ${r.isUpgrade ? 'done' : 'idle'}">${r.isUpgrade ? 'Upgrade' : 'Sidegrade/Lower'}</span></div>
-      <div class="muted" style="font-size:11px;">${r.m.spec} • Current: <strong>${r.curGear ? escapeHtml(r.curGear.name) : 'Empty'}</strong></div>
-      <div class="muted" style="font-size:11px;">ATK ${r.fmtD(r.dAtk)} • DEF ${r.fmtD(r.dDef)} • HP ${r.fmtD(r.dHp)}</div>
-      <button type="button" class="btn-gold btn-xs" data-equip-idx="${invIdx}" data-member-id="${r.m.id}" data-slot-ctx="inv_modal">Equip on ${escapeHtml(r.m.name)}</button>
-     </div>
-    `).join('') : `<span class="muted">${equipModalUpgradeOnly ? 'No guild members would get an upgrade from this gear.' : 'No guild members can wield this gear.'}</span>`}
-   </div>`;
+  var rowsHtml = rows.length ? rows.map(function(r) {
+   return '<div class="item-card">' +
+    '<div class="row-between"><strong>' + escapeHtml(r.m.name) + '</strong><span class="badge ' + (r.isUpgrade ? 'done' : 'idle') + '">' + (r.isUpgrade ? 'Upgrade' : 'Sidegrade/Lower') + '</span></div>' +
+    '<div class="muted" style="font-size:11px;">' + r.m.spec + ' • Current: <strong>' + (r.curGear ? escapeHtml(r.curGear.name) : 'Empty') + '</strong></div>' +
+    '<div class="muted" style="font-size:11px;">ATK ' + r.fmtD(r.dAtk) + ' • DEF ' + r.fmtD(r.dDef) + ' • HP ' + r.fmtD(r.dHp) + '</div>' +
+    '<button type="button" class="btn-gold btn-xs" data-equip-idx="' + invIdx + '" data-member-id="' + r.m.id + '" data-slot-ctx="inv_modal">Equip on ' + escapeHtml(r.m.name) + '</button>' +
+    '</div>';
+  }).join('') : ('<span class="muted">' + (equipModalUpgradeOnly ? 'No guild members would get an upgrade from this gear.' : 'No guild members can wield this gear.') + '</span>');
+
+  document.getElementById('modalBody').innerHTML =
+   '<div class="row-between" style="margin-bottom:8px;">' +
+    '<div><h2 style="color:var(--gold-bright);">Equip ' + escapeHtml(g.name) + '</h2><div class="muted" style="font-size:11px;">' + SLOT_LABELS[g.slot] + ' • ' + g.spec + ' • ATK+' + g.atk + ' DEF+' + g.def + ' HP+' + g.hp + ' • Req Lv.' + g.reqLvl + '</div></div>' +
+    '<button type="button" data-action="close-modal">Close</button>' +
+   '</div>' +
+   '<div class="btn-row" style="margin-bottom:10px;">' +
+    '<button type="button" class="btn-sm ' + (!equipModalUpgradeOnly ? 'btn-gold' : '') + '" data-equip-filter="all">All Eligible (' + eligible.length + ')</button>' +
+    '<button type="button" class="btn-sm ' + (equipModalUpgradeOnly ? 'btn-gold' : '') + '" data-equip-filter="upgrade">Upgrades Only</button>' +
+   '</div>' +
+   '<div class="grid-2">' + rowsHtml + '</div>';
   document.getElementById('modalOverlay').classList.add('open');
  }
 
@@ -5945,7 +5943,7 @@ function openBusinessModal(bizId) {
  const dAtk = g.atk - (curEq ? curEq.atk : 0);
  const dDef = g.def - (curEq ? curEq.def : 0);
  const dHp  = g.hp  - (curEq ? curEq.hp  : 0);
- const fmtD = (n) => (n > 0 ? `<span class="pos">+${n}</span>` : (n < 0 ? `<span class="neg">${n}</span>` : '0'));
+ const fmtD = (n) => (n > 0 ? '<span class="pos">+' + n + '</span>' : (n < 0 ? '<span class="neg">' + n + '</span>' : '0'));
  const sourceBadge = g.rareDrop ? '<span class="badge purple">Rare Drop</span>' : (g.questOnly ? '<span class="badge synergy">Quest / Drop</span>' : '<span class="badge idle">Armory</span>');
  const sellVal = Math.max(4, Math.floor((g.price || (35 * (['tier0','tier1','tier2','tier3','tier4','tier5','tier6'].indexOf(g.tier)+1))) * 0.40));
  const canEq = sel ? canEquip(g, sel) : false;
@@ -6091,7 +6089,7 @@ function openBusinessModal(bizId) {
 
  return `<div class="card">
  ${aqBanner}
- <div class="card-header" style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;"><div style="justify-self:start;"><button type="button" class="btn-gold ${(!state.afkRunning && !state.combatStartedOnce)?'btn-start-glow':''}" data-action="toggle-afk">${state.afkRunning?'Pause Combat':'Start Combat'}</button></div><span class="card-title" style="justify-self:center;text-align:center;">${escapeHtml(MONSTER_ZONE_TITLES[mon.id] || currentTierLabel)}</span><div style="justify-self:end;"></div></div>
+ <div class="card-header" style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;"><div style="justify-self:start;"><button type="button" class="btn-gold ${!state.afkRunning?'btn-start-glow':''}" data-action="toggle-afk">${state.afkRunning?'Pause Combat':'Start Combat'}</button></div><span class="card-title" style="justify-self:center;text-align:center;">${escapeHtml(MONSTER_ZONE_TITLES[mon.id] || currentTierLabel)}</span><div style="justify-self:end;"></div></div>
  ${state.outOfSupplies ? `<div class="oos-banner"><span><strong>Out of supplies!</strong> Battler stopped at 0 HP.</span><div class="btn-row"><button type="button" class="btn-gold btn-sm" data-buy-food="hearth_bread" data-qty="5">Buy 5 Bread</button><button type="button" class="btn-gold btn-sm" data-buy-pot="minor_pot" data-qty="2">Buy 2 Potions</button></div></div>` : ''}
  <div class="arena env-${escapeHtml(mon.id)}" id="combatArena" style="background:${ARENA_BG_COLORS[mon.id] || '#18231a'};">${renderArenaBackdropSvg(mon.id)}<div class="arena-top-floats" id="arenaTopFloats"><div class="arena-float-col hero-col" id="heroFloatCol"></div><div class="arena-float-col center-col" id="centerFloatCol">${animState.proj.icon && (Date.now()-animState.proj.at)<520 ? (animState.proj.kind === 'fire' ? `<div class="fx-fire">🏹 ${animState.proj.icon}</div>` : (animState.proj.kind === 'spell' ? `<div class="fx-spell">✦ ${animState.proj.icon}</div>` : '')) : ''}</div><div class="arena-float-col enemy-col" id="enemyFloatCol"></div></div>
  <div class="duel-stage" id="duelStage">${hasFighter ? fighters.slice(0, 1).map((f) => {
