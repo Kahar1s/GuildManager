@@ -2673,11 +2673,16 @@ function getSocketTotals(inst) {
  function runAutoDisassembleUpToTier() {
   if (getAutoRepairTier() < 2 || !state.autoDisassembleEnabled) return 0;
   if (!Array.isArray(state.inventory) || !state.inventory.length) return 0;
-  const maxNum = GEAR_TIER_TO_NUM[state.autoDisassembleMaxTier || 'tier0'] ?? 0;
+  const maxTier = state.autoDisassembleMaxTier || state.autoDisassembleTier || 'tier0';
+  const maxNum = GEAR_TIER_TO_NUM[maxTier] ?? 0;
+  const incRare = state.autoDisassembleIncludeRareDrops !== undefined ? !!state.autoDisassembleIncludeRareDrops : !!state.autoDisassembleIncludeRares;
+  const incQuest = state.autoDisassembleIncludeQuestGear !== undefined ? !!state.autoDisassembleIncludeQuestGear : !!state.autoDisassembleIncludeRares;
   let cnt = 0;
   for (let i = state.inventory.length - 1; i >= 0; i--) {
    const g = GEAR_CATALOG.find(x => x.id === state.inventory[i]);
-   if (!g || g.questOnly || g.rareDrop) continue;
+   if (!g) continue;
+   if (g.rareDrop && !incRare) continue;
+   if (g.questOnly && !incQuest) continue;
    if (getGearTierNum(g) <= maxNum) {
     disassembleGearAt(i);
     cnt++;
@@ -3758,6 +3763,67 @@ function getSocketTotals(inst) {
   ov.classList.add('open');
  }
  document.addEventListener('click', (e) => {
+  const bAcc = e.target && e.target.closest ? e.target.closest('[data-bulk-acc-toggle]') : null;
+  if (bAcc) {
+   e.preventDefault(); e.stopPropagation();
+   state.bulkDisassembleOpen = !state.bulkDisassembleOpen;
+   saveState();
+   if (typeof openBusinessModal === 'function') openBusinessModal('smithy');
+   return;
+  }
+  const aAcc = e.target && e.target.closest ? e.target.closest('[data-auto-dis-acc]') : null;
+  if (aAcc) {
+   e.preventDefault(); e.stopPropagation();
+   state.autoDisassembleOpen = !state.autoDisassembleOpen;
+   state.autoDisTierMenuOpen = false;
+   saveState();
+   if (typeof openBusinessModal === 'function') openBusinessModal('smithy');
+   return;
+  }
+  const aTog = e.target && e.target.closest ? e.target.closest('[data-auto-dis-toggle]') : null;
+  if (aTog) {
+   e.preventDefault(); e.stopPropagation();
+   state.autoDisassembleEnabled = !state.autoDisassembleEnabled;
+   saveState();
+   showToast(`Auto-Disassemble ${state.autoDisassembleEnabled ? 'ON' : 'OFF'}`);
+   if (typeof openBusinessModal === 'function') openBusinessModal('smithy');
+   return;
+  }
+  const aDd = e.target && e.target.closest ? e.target.closest('[data-auto-dis-tier-dd]') : null;
+  if (aDd) {
+   e.preventDefault(); e.stopPropagation();
+   state.autoDisTierMenuOpen = !state.autoDisTierMenuOpen;
+   if (typeof openBusinessModal === 'function') openBusinessModal('smithy');
+   return;
+  }
+  const aTier = e.target && e.target.closest ? e.target.closest('[data-auto-dis-tier]') : null;
+  if (aTier) {
+   e.preventDefault(); e.stopPropagation();
+   state.autoDisassembleMaxTier = aTier.getAttribute('data-auto-dis-tier');
+   state.autoDisassembleTier = state.autoDisassembleMaxTier;
+   state.autoDisTierMenuOpen = false;
+   saveState();
+   if (typeof openBusinessModal === 'function') openBusinessModal('smithy');
+   return;
+  }
+  const aRare = e.target && e.target.closest ? e.target.closest('[data-auto-dis-rare]') : null;
+  if (aRare) {
+   e.preventDefault(); e.stopPropagation();
+   state.autoDisassembleIncludeRareDrops = !state.autoDisassembleIncludeRareDrops;
+   state.autoDisassembleIncludeRares = state.autoDisassembleIncludeRareDrops || state.autoDisassembleIncludeQuestGear;
+   saveState();
+   if (typeof openBusinessModal === 'function') openBusinessModal('smithy');
+   return;
+  }
+  const aQuest = e.target && e.target.closest ? e.target.closest('[data-auto-dis-quest]') : null;
+  if (aQuest) {
+   e.preventDefault(); e.stopPropagation();
+   state.autoDisassembleIncludeQuestGear = !state.autoDisassembleIncludeQuestGear;
+   state.autoDisassembleIncludeRares = state.autoDisassembleIncludeRareDrops || state.autoDisassembleIncludeQuestGear;
+   saveState();
+   if (typeof openBusinessModal === 'function') openBusinessModal('smithy');
+   return;
+  }
   const smTab = e.target && e.target.closest ? e.target.closest('[data-smithy-tab]') : null;
   if (smTab) {
    e.preventDefault();
@@ -3932,7 +3998,290 @@ function getSocketTotals(inst) {
    }, 190);
   }, true);
  })();
- function saveState() { try { state.schemaVersion = 517; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+
+ (function(){
+  const DIS_COST = typeof AUTO_DISASSEMBLE_UPGRADE_COST === 'number' ? AUTO_DISASSEMBLE_UPGRADE_COST : 15000;
+
+
+  function syncSmithyAutoDisassembleUI() {
+   if (typeof state === 'undefined') return;
+   const ov = document.getElementById('modalOverlay');
+   const mb = document.getElementById('modalBody');
+   if (!ov || !mb || !ov.classList.contains('open')) return;
+   const title = ((mb.querySelector('h2') && mb.querySelector('h2').textContent) || '').trim();
+   if (!/smithery|smithy|forge/i.test(title)) return;
+   mb.querySelectorAll('.accordion-header').forEach(h => {
+    if (/Auto-Repair Settings/i.test(h.textContent || '')) {
+     h.innerHTML = h.innerHTML.replace(/\s*•\s*T\d+/i, '');
+    }
+   });
+  }
+
+  function syncShopUpgrades() {
+   if (typeof state === 'undefined' || state.activeTab !== 'shop') return;
+   const extra = document.getElementById('guildUpgradesShopCard');
+   if (extra) extra.remove();
+   const main = document.getElementById('tabContent');
+   if (!main) return;
+   const tier = (state.upgrades && state.upgrades.autoRepairOwned)
+    ? ((Number(state.autoRepairTier || 0) >= 2) ? 2 : 1)
+    : 0;
+   main.querySelectorAll('.item-card').forEach(card => {
+    if (card.closest && card.closest('#modalOverlay')) return;
+    const title = ((card.querySelector('strong') && card.querySelector('strong').textContent) || '').trim();
+    if (/Mess Hall Restock/i.test(title)) {
+     card.querySelectorAll('button').forEach(b => {
+      const t = (b.textContent || '').trim();
+      if (/^(Active|Inactive|ON|OFF|Toggle)/i.test(t) || b.hasAttribute('data-toggle-auto-restock')) {
+       b.textContent = 'Owned';
+       b.disabled = true;
+       b.classList.remove('btn-active-green', 'btn-danger', 'btn-gold');
+      }
+     });
+    }
+    if (/Quartermaster Repairs/i.test(title)) {
+     card.querySelectorAll('button').forEach(b => {
+      const t = (b.textContent || '').trim();
+      if (/auto-?repair/i.test(t) || b.hasAttribute('data-toggle-auto-repair')) b.remove();
+     });
+     const topBadge = card.querySelector('.row-between .badge, .row-between span:last-child');
+     if (topBadge && tier >= 2) topBadge.textContent = 'Rank 2/2';
+     let upgBtn = card.querySelector('[data-upg-disassemble]');
+     if (tier === 1 && !upgBtn) {
+      upgBtn = document.createElement('button');
+      upgBtn.type = 'button';
+      upgBtn.className = 'btn-gold btn-sm';
+      upgBtn.setAttribute('data-upg-disassemble', '1');
+      upgBtn.style.width = '100%';
+      upgBtn.textContent = `Unlock Tier 2: Auto-Disassemble (${DIS_COST.toLocaleString()}g)`;
+      card.appendChild(upgBtn);
+     } else if (tier >= 2) {
+      if (!upgBtn) {
+       upgBtn = document.createElement('button');
+       upgBtn.type = 'button';
+       upgBtn.className = 'btn-sm';
+       upgBtn.setAttribute('data-upg-disassemble', '1');
+       upgBtn.style.width = '100%';
+       card.appendChild(upgBtn);
+      }
+      upgBtn.textContent = 'Owned';
+      upgBtn.disabled = true;
+      upgBtn.classList.remove('btn-gold');
+     }
+    }
+   });
+  }
+
+  function syncSupplyModalRow() {
+   const ov = document.getElementById('modalOverlay');
+   const mb = document.getElementById('modalBody');
+   if (!ov || !mb || !ov.classList.contains('open')) return;
+   const title = ((mb.querySelector('h2') && mb.querySelector('h2').textContent) || '').trim();
+   if (!/(Food Rations|Health Potions|Energy Potions|Magic Potions|Supply)/i.test(title)) return;
+   // Remove any old top-level row outside settings-section
+   mb.querySelectorAll('.settings-row').forEach(r => {
+    if (r.querySelector('[data-restock-modal-toggle]') && !r.closest('.settings-section')) r.remove();
+   });
+   const sections = Array.from(mb.querySelectorAll('.settings-section'));
+   const apSection = sections.find(s => /auto-purchase controls/i.test(s.textContent || ''));
+   if (!apSection) return;
+   const on = !!(typeof state !== 'undefined' && state.autoRestock);
+   let btn = apSection.querySelector('[data-restock-modal-toggle]');
+   if (!btn) {
+    const h3 = apSection.querySelector('h3');
+    const row = document.createElement('div');
+    row.className = 'settings-row';
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:6px;';
+    row.innerHTML = `<strong>Auto-Restock</strong><button type="button" class="btn-sm ${on ? 'btn-active-green' : 'btn-danger'}" data-restock-modal-toggle="1">${on ? 'ON' : 'OFF'}</button>`;
+    if (h3 && h3.nextSibling) apSection.insertBefore(row, h3.nextSibling);
+    else apSection.prepend(row);
+    btn = row.querySelector('[data-restock-modal-toggle]');
+   } else {
+    btn.className = `btn-sm ${on ? 'btn-active-green' : 'btn-danger'}`;
+    btn.textContent = on ? 'ON' : 'OFF';
+   }
+   btn.onclick = (ev) => {
+    ev.preventDefault(); ev.stopPropagation();
+    state.autoRestock = !state.autoRestock;
+    saveState();
+    btn.className = `btn-sm ${state.autoRestock ? 'btn-active-green' : 'btn-danger'}`;
+    btn.textContent = state.autoRestock ? 'ON' : 'OFF';
+    showToast(`Auto-Restock ${state.autoRestock ? 'ON' : 'OFF'}`);
+   };
+  }
+
+  document.addEventListener('click', (e) => {
+   const disBtn = e.target && e.target.closest ? e.target.closest('[data-upg-disassemble]') : null;
+   if (disBtn) {
+    e.preventDefault(); e.stopPropagation();
+    if ((state.gold || 0) < DIS_COST) { showToast('Not enough gold for Auto-Disassemble.'); return; }
+    state.gold -= DIS_COST;
+    state.upgrades = state.upgrades || {};
+    state.upgrades.autoRepairOwned = true;
+    state.autoRepairTier = 2;
+    state.autoDisassembleEnabled = true;
+    saveState(); renderHeader(); render(); syncShopUpgrades();
+    showToast('Unlocked Tier 2: Auto-Disassemble!');
+    return;
+   }
+   const btn = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
+   if (!btn || btn.closest('#modalOverlay')) return;
+   if (typeof state !== 'undefined' && state.activeTab === 'combat') {
+    const txt = (btn.textContent || '').trim();
+    if (btn.matches('[data-open-auto-repair], [data-action="open-auto-repair"], #autoRepairBtn') || /^auto-?repair/i.test(txt)) {
+     e.preventDefault(); e.stopPropagation();
+     openAutoRepairModal('combat');
+    }
+   }
+  }, true);
+
+  let _syncGuard = false;
+  function syncCombatRestockBar() {
+   if (typeof state === 'undefined' || state.activeTab !== 'combat') return;
+   const main = document.getElementById('tabContent');
+   if (!main) return;
+   const supBar = main.querySelector('.supplies-bar');
+   if (!supBar) return;
+   const owned = !!(state.upgrades && state.upgrades.autoRestockOwned);
+   const on = !!state.autoRestock;
+   let bar = document.getElementById('combatAutoRestockBar');
+   if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'combatAutoRestockBar';
+    bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:7px 10px;margin:8px 0 4px;background:var(--panel-alt);border:1px solid var(--border);border-radius:9px;font-size:12px;';
+    supBar.parentNode.insertBefore(bar, supBar);
+   }
+   const desiredHtml = `<span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;"><strong>Auto-Restock</strong>${owned ? `<button type="button" class="btn-xs ${on ? 'btn-active-green' : 'btn-danger'}" id="combatAutoRestockToggleBtn">${on ? 'ON' : 'OFF'}</button>` : '<span class="badge idle">Locked</span>'}</span><span style="font-size:11px;color:var(--muted);text-decoration:none;">click supply to setup</span>`;
+   if (bar.innerHTML !== desiredHtml) bar.innerHTML = desiredHtml;
+   const tBtn = document.getElementById('combatAutoRestockToggleBtn');
+   if (tBtn && !tBtn.dataset.bound) {
+    tBtn.dataset.bound = '1';
+    tBtn.onclick = (ev) => {
+     ev.preventDefault();
+     ev.stopPropagation();
+     state.autoRestock = !state.autoRestock;
+     saveState();
+     syncCombatRestockBar();
+     showToast(`Auto-Restock ${state.autoRestock ? 'ON' : 'OFF'}`);
+    };
+   }
+  }
+
+  function stripModalRestockToggle() {
+   const mb = document.getElementById('modalBody');
+   if (!mb) return;
+   mb.querySelectorAll('[data-restock-modal-toggle]').forEach(btn => {
+    const row = btn.closest('.settings-row');
+    if (row) row.remove();
+    else btn.remove();
+   });
+  }
+
+  function runSafeSync() {
+   if (_syncGuard) return;
+   _syncGuard = true;
+   try {
+    syncShopUpgrades();
+    stripModalRestockToggle();
+    syncCombatRestockBar();
+    syncSmithyAutoDisassembleUI();
+   } finally {
+    setTimeout(() => { _syncGuard = false; }, 0);
+   }
+  }
+
+  const mo = new MutationObserver((mutations) => {
+   if (_syncGuard) return;
+   const relevant = mutations.some(m => {
+    const t = m.target;
+    if (!t) return false;
+    if (t.id === 'combatAutoRestockBar' || (t.closest && t.closest('#combatAutoRestockBar'))) return false;
+    return t.id === 'tabContent' || t.id === 'modalBody' || t.id === 'modalOverlay' ||
+     (t.closest && (t.closest('#tabContent') || t.closest('#modalBody')));
+   });
+   if (relevant) runSafeSync();
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+   setTimeout(runSafeSync, 0);
+  } else {
+   window.addEventListener('DOMContentLoaded', runSafeSync, { once: true });
+  }
+ })();
+
+ function openSettingsModal() {
+  const ov = document.getElementById('modalOverlay');
+  const mb = document.getElementById('modalBody');
+  if (!ov || !mb) return;
+  const s = (state && state.settings) || { volume: 60, sfxEnabled: true, musicEnabled: true, musicVolume: 25, floatingNumbers: true };
+  mb.innerHTML = `
+   <div class="row-between" style="margin-bottom:10px;">
+    <h2 style="color:var(--gold-bright);">Settings</h2>
+    <button type="button" data-action="close-modal">Close</button>
+   </div>
+   <div class="settings-section">
+    <h3>Audio</h3>
+    <div class="settings-row">
+     <label for="setSfxChk">Sound Effects</label>
+     <input type="checkbox" id="setSfxChk" ${s.sfxEnabled ? 'checked' : ''} />
+    </div>
+    <div class="settings-row">
+     <label for="setMusicChk">Ambient Music</label>
+     <input type="checkbox" id="setMusicChk" ${s.musicEnabled !== false ? 'checked' : ''} />
+    </div>
+    <div class="settings-row">
+     <label for="setVolRng">Master Volume (${s.volume ?? 60}%)</label>
+     <input type="range" id="setVolRng" min="0" max="100" value="${s.volume ?? 60}" style="max-width:180px;" />
+    </div>
+   </div>
+   <div class="settings-section">
+    <h3>Combat &amp; UI</h3>
+    <div class="settings-row">
+     <label for="setFloatChk">Floating Combat Numbers</label>
+     <input type="checkbox" id="setFloatChk" ${s.floatingNumbers !== false ? 'checked' : ''} />
+    </div>
+   </div>
+   <div class="btn-row" style="justify-content:space-between;">
+    <button type="button" class="btn-sm" data-action="open-field-guide">Guild Field Guide</button>
+    <button type="button" class="btn-gold btn-sm" id="setSaveBtn">Save &amp; Close</button>
+   </div>
+  `;
+  ov.classList.add('open');
+  const sfx = document.getElementById('setSfxChk');
+  const mus = document.getElementById('setMusicChk');
+  const vol = document.getElementById('setVolRng');
+  const flt = document.getElementById('setFloatChk');
+  const saveBtn = document.getElementById('setSaveBtn');
+  if (saveBtn) {
+   saveBtn.onclick = () => {
+    state.settings = Object.assign({}, state.settings || {}, {
+     sfxEnabled: !!(sfx && sfx.checked),
+     musicEnabled: !!(mus && mus.checked),
+     volume: vol ? Number(vol.value) : 60,
+     floatingNumbers: !!(flt && flt.checked)
+    });
+    if (typeof updateMusicVolume === 'function') updateMusicVolume();
+    saveState();
+    closeModal();
+    showToast('Settings saved.');
+   };
+  }
+ }
+ if (typeof window !== 'undefined') window.openSettingsModal = openSettingsModal;
+
+
+ (function(){
+  document.addEventListener('click', (e) => {
+   const stBtn = e.target && e.target.closest ? e.target.closest('#settingsBtn, [data-action="open-settings"]') : null;
+   if (stBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+    openSettingsModal();
+   }
+  }, true);
+ })();
+
+ function saveState() { try { state.schemaVersion = 537; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
@@ -6752,7 +7101,33 @@ function grantCombatAttackXp(m, baseXp, silent) {
  }
  }
  }
- function closeModal() { state._smithyModalActive = false; state._smithyTabSwitched = false; resetConfirmArmed = false; removeMemberConfirmArmed = false; removeMemberArmedId = null; openMemberModalId = null; openSkillModalKey = null; openAssignBizModalId = null; assignBizReturnToMember = false; const ov = document.getElementById('modalOverlay'); if (ov) { ov.classList.remove('open'); ov.style.display = ''; ov.style.zIndex = ''; } if (typeof setTutorialScrollLock === 'function') setTutorialScrollLock(false); }
+ function closeModal() {
+ const retSrc = state._forgeRepairSource || (state._repairOpenedFromCombat ? 'combat' : null);
+ state._smithyModalActive = false;
+ state._smithyTabSwitched = false;
+ state._repairPopupFromSmithy = false;
+ state._repairOpenedFromCombat = false;
+ state._forgeRepairSource = null;
+ resetConfirmArmed = false;
+ removeMemberConfirmArmed = false;
+ removeMemberArmedId = null;
+ openMemberModalId = null;
+ openSkillModalKey = null;
+ openAssignBizModalId = null;
+ assignBizReturnToMember = false;
+ const ov = document.getElementById('modalOverlay');
+ if (ov) { ov.classList.remove('open'); ov.style.display = ''; ov.style.zIndex = ''; }
+ if (typeof setTutorialScrollLock === 'function') setTutorialScrollLock(false);
+ if (retSrc === 'combat') {
+  state.activeTab = 'combat';
+  document.querySelectorAll('.icon-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'combat'));
+  if (typeof renderHeader === 'function') renderHeader();
+  if (typeof render === 'function') render();
+ } else if (retSrc === 'business') {
+  state.smithyModalTab = 'overview';
+  if (typeof openBusinessModal === 'function') setTimeout(() => openBusinessModal('smithy'), 10);
+ }
+}
  function openCrestModal() {
  const c = state.crest;
  const icColor = c.iconColor || c.trim || '#e5c675';
@@ -6939,205 +7314,37 @@ function openAutoQuestMembersModal() {
  document.getElementById('modalOverlay').classList.add('open');
 }
 
-function openAutoRepairModal() {
- const _hasSmithy = !!(state.businesses && (state.businesses.smithy || 0) > 0); const _hasAutoRep = !!(state.upgrades && state.upgrades.autoRepairOwned); if (!_hasSmithy && !_hasAutoRep) { showToast('Build Ironhearth Smithery or purchase Auto-Repair Charter in Shop first.'); return; }
- const repAll = getRepairAllCost();
- const curMode = state.autoRepairUseGold ? 'gold' : 'res';
- if (!state.repairFilter || typeof state.repairFilter !== 'object') state.repairFilter = { query: '', status: 'all' };
- if (!state.repairOpenMembers || typeof state.repairOpenMembers !== 'object') state.repairOpenMembers = {};
- if (!state.repairOpenItems || typeof state.repairOpenItems !== 'object') state.repairOpenItems = {};
- const allMembers = state.members || [];
- const selCharId = state.repairSelectedMemberId || (allMembers[0] && allMembers[0].id) || '';
- const selMember = getMember(selCharId) || allMembers[0] || null;
- const selEqSlots = selMember ? GEAR_SLOTS.filter(sl => selMember.equipped && selMember.equipped[sl]) : [];
- const selSlot = (selEqSlots.includes(state.repairSelectedSlot) ? state.repairSelectedSlot : selEqSlots[0]) || '';
- const selSlotCost = (selMember && selSlot) ? getGearSlotRepairCost(selMember, selSlot) : null;
- const selMemberCost = selMember ? getRepairCostForMember(selMember) : null;
-
- const q = String(state.repairFilter.query || '').trim().toLowerCase();
- const stFilter = state.repairFilter.status || 'all';
- const members = allMembers.filter(m => {
-  const rc = getRepairCostForMember(m);
-  const needsRep = rc.goldCost > 0;
-  if (stFilter === 'damaged' && !needsRep) return false;
-  if (!q) return true;
-  const hay = [m.name, m.spec, m.specialty].concat(
-   GEAR_SLOTS.map(sl => { const g = GEAR_CATALOG.find(x => x.id === (m.equipped && m.equipped[sl])); return g ? g.name : ''; })
-  ).join(' ').toLowerCase();
-  return hay.includes(q);
- });
- document.getElementById('modalBody').innerHTML = `
-  <div class="row-between" style="margin-bottom:8px;"><h2 style="color:var(--gold-bright);display:inline-flex;align-items:center;gap:6px;">Auto-Repair &amp; Gear Maintenance <button type="button" class="btn-xs" data-open-info="autorepair" title="How Auto-Repair works" aria-label="How Auto-Repair works" style="width:20px;height:20px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold-bright);border-color:var(--gold);">?</button></h2><button type="button" data-action="close-modal">Close</button></div>
-  ${(() => {
-   const pri = (state.autoRepairPrimary === 'res' || state.autoRepairPrimary === 'gold') ? state.autoRepairPrimary : (state.autoRepairUseGold === false ? 'res' : 'gold');
-   const fb = (state.autoRepairFallback === 'gold' || state.autoRepairFallback === 'res' || state.autoRepairFallback === 'none') ? state.autoRepairFallback : (pri === 'gold' ? 'res' : 'gold');
-   const priLbl = pri === 'gold' ? 'Gold' : 'Resources';
-   const fbLbl = fb === 'gold' ? 'Gold' : (fb === 'res' ? 'Resources' : 'None');
-   return `<div class="settings-section">
-    <h3>Auto-Repair Settings</h3>
-    <div class="btn-row">
-     <button type="button" class="btn-sm ${state.autoRepairEnabled?'btn-active-green':'btn-danger'}" data-toggle-auto-repair>${state.autoRepairEnabled?'Auto-Repair: ON':'Auto-Repair: OFF'}</button>
-     <button type="button" class="btn-sm ${state.autoRepairEnabled?'btn-gold':''}" ${state.autoRepairEnabled?'':'disabled'} data-cycle-repair-primary>Primary: ${priLbl}</button>
-     <button type="button" class="btn-sm" data-cycle-repair-fallback>Fallback: ${fbLbl}</button>
-    </div>
-    <div class="reserve-box" style="margin-top:6px;">
-     <div class="reserve-header"><span>Minimum Gold Reserve</span><span class="reserve-val" id="autoRepairGoldLbl">${Number(state.autoRepairMinGold) || 0}g</span></div>
-     <input type="range" id="autoRepairGoldRange" min="0" max="5000" step="50" value="${Number(state.autoRepairMinGold) || 0}" />
-    </div>
-    <div class="muted" style="font-size:11px;">Triggers only on items at <strong>&le;10% durability</strong> • Resources: ${FORGE_RESOURCES.map(r => `${r.icon} ${r.name} <strong>${state.resourcesInv?.[r.id]||0}</strong>`).join(' • ')}</div>
-   </div>`;
-  })()}
-  <div class="settings-section">
-   <h3>Repair All Characters</h3>
-   <div class="btn-row">
-    <button type="button" class="${repAll.goldCost>0 && getRepairAllPlan().targets.length>0 ? 'btn-gold' : ''} btn-sm" data-smithy-repair-all="res" ${repAll.goldCost<=0?'disabled':''}>Repair All (Resources)</button>
-    <button type="button" class="btn-sm" data-smithy-repair-all="gold" ${repAll.goldCost<=0||state.gold<repAll.goldCost?'disabled':''}>Repair All (${repAll.goldCost}g)</button>
-   </div>
-  </div>
-  <div class="settings-section">
-   <h3>Quick Repair Selector (Enhance Style)</h3>
-   <div class="btn-row" style="margin-bottom:6px;">
-    <select id="repairCharSelect" style="flex:1;min-width:160px;">
-     ${allMembers.map(m => `<option value="${m.id}" ${selMember && selMember.id===m.id?'selected':''}>${escapeHtml(m.name)} (${getRepairCostForMember(m).goldCost>0?getRepairCostForMember(m).goldCost+'g':'100%'})</option>`).join('')}
-    </select>
-    <select id="repairSlotSelect" style="flex:1;min-width:160px;">
-     ${selEqSlots.length ? selEqSlots.map(sl => {
-      const sc = getGearSlotRepairCost(selMember, sl);
-      const pct = sc.maxDur > 0 ? Math.round((sc.dur / sc.maxDur) * 100) : 100;
-      return `<option value="${sl}" ${selSlot===sl?'selected':''}>${escapeHtml(SLOT_LABELS[sl])}: ${escapeHtml(sc.gear ? sc.gear.name : sl)} (${pct}%)</option>`;
-     }).join('') : '<option value="">No equipped gear</option>'}
-    </select>
-   </div>
-   ${selMember ? `<div class="btn-row">
-    <button type="button" class="${repAll.goldCost>0 && getRepairAllPlan().targets.length>0 ? 'btn-gold' : ''} btn-xs" data-smithy-repair-all="res" ${repAll.goldCost<=0?'disabled':''}>Repair All (Res)</button>
-    <button type="button" class="btn-xs" data-repair-member="${selMember.id}" data-repair-mode="gold" ${!selMemberCost||selMemberCost.goldCost<=0||state.gold<selMemberCost.goldCost?'disabled':''}>Repair All (${selMemberCost?selMemberCost.goldCost:0}g)</button>
-    ${selSlot && selSlotCost ? `<button type="button" class="btn-gold btn-xs" data-repair-gear-slot="${selMember.id}" data-gear-slot="${selSlot}" data-repair-mode="res" ${selSlotCost.goldCost<=0||!hasEnoughResources(selSlotCost.resNeed)?'disabled':''}>Repair Item (Res)</button>
-    <button type="button" class="btn-xs" data-repair-gear-slot="${selMember.id}" data-gear-slot="${selSlot}" data-repair-mode="gold" ${selSlotCost.goldCost<=0||state.gold<selSlotCost.goldCost?'disabled':''}>Repair Item (${selSlotCost.goldCost>0?selSlotCost.goldCost+'g':'100%'})</button>` : ''}
-   </div>` : ''}
-  </div>
-  <div class="settings-section">
-   <h3>Character &amp; Gear Accordion</h3>
-   <div class="filter-bar" style="margin-bottom:6px;">
-    <input type="text" id="repairMemberSearch" placeholder="Filter character or gear..." value="${escapeHtml(state.repairFilter.query || '')}" style="flex:1;min-width:150px;" />
-    <button type="button" class="btn-xs ${stFilter==='all'?'btn-gold':''}" data-repair-status-filter="all">All</button>
-    <button type="button" class="btn-xs ${stFilter==='damaged'?'btn-gold':''}" data-repair-status-filter="damaged">Needs Repair</button>
-   </div>
-   <div id="repairAccordionList" style="display:flex;flex-direction:column;gap:6px;">
-    ${members.length ? members.map(m => {
-     const rc = getRepairCostForMember(m);
-     const isOpen = !!state.repairOpenMembers[m.id];
-     const itemsOpen = !!state.repairOpenItems[m.id];
-     const eqSlots = GEAR_SLOTS.filter(sl => m.equipped && m.equipped[sl]);
-     const dmgCount = eqSlots.filter(sl => getGearSlotRepairCost(m, sl).goldCost > 0).length;
-     return `<div class="item-card" style="padding:8px;gap:6px;">
-      <button type="button" class="accordion-header" data-repair-acc-member="${m.id}" style="padding:7px 10px;">
-       <span>${isOpen?'▼':'▶'} ${escapeHtml(m.name)} <span class="muted" style="font-size:11px;font-weight:400;">(${escapeHtml(m.spec||'Melee')})</span></span>
-       <span class="accordion-badge">${rc.goldCost>0 ? `${dmgCount} worn • ${rc.goldCost}g` : '100%'}</span>
-      </button>
-      ${isOpen ? `<div class="accordion-body" style="margin-top:0;display:flex;flex-direction:column;gap:6px;">
-       <div class="btn-row">
-        <button type="button" class="btn-gold btn-xs" data-repair-member="${m.id}" data-repair-mode="res" ${rc.goldCost<=0||!hasEnoughResources(rc.resNeed)?'disabled':''}>Repair All (Resources)</button>
-        <button type="button" class="btn-xs" data-repair-member="${m.id}" data-repair-mode="gold" ${rc.goldCost<=0||state.gold<rc.goldCost?'disabled':''}>Repair All (${rc.goldCost}g)</button>
-        <button type="button" class="btn-xs" data-repair-acc-items="${m.id}">${itemsOpen?'▲':'▼'} Equipped Gear (${eqSlots.length})</button>
-       </div>
-       ${itemsOpen ? `<div style="display:flex;flex-direction:column;gap:4px;padding-left:8px;border-left:2px solid var(--border-subtle);">
-        ${eqSlots.length ? eqSlots.map(sl => {
-         const sc = getGearSlotRepairCost(m, sl);
-         const pct = sc.maxDur > 0 ? Math.round((sc.dur / sc.maxDur) * 100) : 100;
-         return `<div class="row-between" style="background:var(--bg-deep);border:1px solid var(--border-subtle);border-radius:6px;padding:5px 8px;">
-          <div style="min-width:0;flex:1;">
-           <strong style="font-size:11.5px;">${escapeHtml(SLOT_LABELS[sl])}: ${escapeHtml(sc.gear ? sc.gear.name : sl)}</strong>
-           <span class="muted" style="font-size:10.5px;margin-left:6px;">${pct}% dur</span>
-          </div>
-          <div class="btn-row">
-           <button type="button" class="btn-gold btn-xs" data-repair-gear-slot="${m.id}" data-gear-slot="${sl}" data-repair-mode="res" ${sc.goldCost<=0||!hasEnoughResources(sc.resNeed)?'disabled':''}>Res</button>
-           <button type="button" class="btn-xs" data-repair-gear-slot="${m.id}" data-gear-slot="${sl}" data-repair-mode="gold" ${sc.goldCost<=0||state.gold<sc.goldCost?'disabled':''}>${sc.goldCost>0?sc.goldCost+'g':'100%'}</button>
-          </div>
-         </div>`;
-        }).join('') : '<div class="muted" style="font-size:11px;">No equipped gear.</div>'}
-       </div>` : ''}
-      </div>` : ''}
-     </div>`;
-    }).join('') : '<div class="muted" style="font-size:11px;">No matching characters.</div>'}
-   </div>
-  </div>`;
- document.getElementById('modalOverlay').classList.add('open');
- const arRng = document.getElementById('autoRepairGoldRange');
- if (arRng) arRng.addEventListener('input', (ev) => { state.autoRepairMinGold = Math.max(0, +ev.target.value); const lbl = document.getElementById('autoRepairGoldLbl'); if (lbl) lbl.textContent = state.autoRepairMinGold + 'g'; saveState(); });
- const charSel = document.getElementById('repairCharSelect');
- if (charSel) {
-  charSel.addEventListener('change', (e) => {
-   state.repairSelectedMemberId = e.target.value;
-   state.repairSelectedSlot = '';
-   openAutoRepairModal();
-  });
+function openAutoRepairModal(source) {
+ const hasAutoRep = !!(state.upgrades && state.upgrades.autoRepairOwned);
+ const hasSmithy = !!(state.businesses && (state.businesses.smithy || 0) > 0);
+ if (!hasAutoRep && !hasSmithy) {
+  showToast('Purchase Quartermaster Repairs in Shop or build Ironhearth Smithery first.');
+  return;
  }
- const slotSel = document.getElementById('repairSlotSelect');
- if (slotSel) {
-  slotSel.addEventListener('change', (e) => {
-   state.repairSelectedSlot = e.target.value;
-   openAutoRepairModal();
-  });
+ const srcKind = source || (state.activeTab === 'combat' ? 'combat' : 'business');
+ state._forgeRepairSource = srcKind;
+ state._repairOpenedFromCombat = (srcKind === 'combat');
+ state._repairPopupFromSmithy = true;
+ state._smithyModalActive = true;
+ state.smithyModalTab = 'forge';
+ state.forgeFilter = 'repair';
+ if (hasSmithy && typeof openBusinessModal === 'function') {
+  openBusinessModal('smithy');
+ } else {
+  const ov = document.getElementById('modalOverlay');
+  const mb = document.getElementById('modalBody');
+  if (ov && mb) {
+   const repAll = getRepairAllCost();
+   mb.innerHTML = `<div class="row-between" style="margin-bottom:10px;"><div><h2 style="color:var(--gold-bright);">Ironhearth Smithery — Forge Repair</h2><div class="muted" style="font-size:11px;">Build Smithery to unlock full forge tabs; quick repair available below.</div></div><button type="button" data-action="close-modal">Close</button></div><div class="settings-section"><h3>Quick Repair All</h3><div class="btn-row"><button type="button" class="btn-gold btn-sm" id="forgeQuickRepairGoldBtn">Repair All (${repAll.goldCost}g)</button><button type="button" class="btn-sm" id="forgeQuickRepairResBtn">Repair All (Resources)</button></div></div>`;
+   ov.classList.add('open');
+   const gBtn = document.getElementById('forgeQuickRepairGoldBtn');
+   if (gBtn) gBtn.onclick = () => { const r = repairAllGear(true); showToast(r.msg); saveState(); render(); };
+   const rBtn = document.getElementById('forgeQuickRepairResBtn');
+   if (rBtn) rBtn.onclick = () => { openRepairAllResourcePopup(); };
+  }
  }
- const searchInp = document.getElementById('repairMemberSearch');
- if (searchInp) {
-  searchInp.addEventListener('input', (e) => {
-   state.repairFilter.query = e.target.value;
-   openAutoRepairModal();
-   const nextInp = document.getElementById('repairMemberSearch');
-   if (nextInp) { nextInp.focus(); nextInp.setSelectionRange(nextInp.value.length, nextInp.value.length); }
-  });
- }
+ saveState();
 }
-
-function openSettingsModal() {
- const s = state.settings; resetConfirmArmed = false;
- document.getElementById('modalBody').innerHTML = `
- <div class="row-between" style="margin-bottom:10px;"><h2 style="color:var(--gold-bright);display:inline-flex;align-items:center;gap:6px;">⚙ Guild Settings <button type="button" class="btn-xs" data-action="open-field-guide" title="Guild Field Guide &amp; Systems Rundown" aria-label="Guild Field Guide and Systems Rundown" style="width:22px;height:22px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold-bright);border-color:var(--gold);">?</button></h2><button type="button" data-action="close-modal">Close</button></div>
- <div class="settings-section"><h3>Audio</h3><div class="settings-row"><label>Master Volume: <strong id="volLbl">${s.volume}%</strong></label><input type="range" id="volRange" min="0" max="100" value="${s.volume}" /></div><div class="settings-row"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="musicChk" ${s.musicEnabled !== false ? 'checked' : ''} /> Ambient Music (Fantasy Lute)</label><label>Music: <strong id="musicVolLbl">${s.musicVolume ?? 25}%</strong></label><input type="range" id="musicVolRange" min="0" max="100" value="${s.musicVolume ?? 25}" /></div><div class="settings-row"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sfxChk" ${s.sfxEnabled ? 'checked' : ''} /> Sound Effects (SFX)</label><button type="button" class="btn-gold btn-sm" data-action="test-sfx">Test Sound</button></div></div>
- <div class="settings-section"><h3>Gameplay &amp; Display</h3><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;"><input type="checkbox" id="floatChk" ${s.floatingNumbers ? 'checked' : ''} /> Floating Combat Numbers</label><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;"><input type="checkbox" id="restockNotifyChk" ${s.restockNotify ? 'checked' : ''} /> Auto-Restock Notifications</label></div>
- <div class="settings-section"><h3>Developer Tools</h3>${state.cheatUnlocked ? `
-  <div class="btn-row">
-   <button type="button" class="btn-gold btn-sm" data-action="cheat-max-combat">Max Combat Member Lv.</button>
-   <button type="button" class="btn-gold btn-sm" data-action="cheat-10k-gold">+10,000 Gold</button>
-   <button type="button" class="btn-gold btn-sm" data-action="open-item-spawner">Item Spawner</button>
-   <button type="button" class="${state.devView ? 'btn-purple' : ''} btn-sm" data-action="toggle-dev-view">${state.devView ? 'Dev View: ON' : 'Dev View: OFF'}</button>
-   <button type="button" class="btn-sm" data-action="lock-cheats">Lock</button>
-  </div>
-  <div class="btn-row" style="margin-top:6px;">
-   <button type="button" class="btn-sm" data-action="dev-skip-1h">Skip +1h</button>
-   <button type="button" class="btn-sm" data-action="dev-skip-8h">Skip +8h</button>
-   <button type="button" class="btn-sm" data-action="dev-market-tick">Force Market Tick</button>
-   <button type="button" class="btn-sm" data-action="dev-guild-xp">+1,000 Guild XP</button>
-  </div>
-  <div class="btn-row" style="margin-top:6px;">
-   <button type="button" class="btn-sm" data-action="dev-kill-enemy">Kill Enemy</button>
-   <button type="button" class="btn-sm" data-action="dev-toggle-inj">Toggle Injured</button>
-   <button type="button" class="btn-sm" data-action="dev-refill">Refill HP/EN/MP</button>
-   <button type="button" class="btn-sm" data-action="dev-reset-recruits">Reset Recruit CD</button>
-  </div>
-  <div class="btn-row" style="margin-top:6px;">
-   <button type="button" class="btn-sm" data-action="dev-complete-daily">Complete Daily Quest</button>
-   <button type="button" class="btn-sm" data-action="dev-finish-passive">Finish Passive Runs</button>
-   <button type="button" class="btn-sm" data-action="dev-reset-story">Reset Story Quests</button>
-   <button type="button" class="btn-sm" data-action="dev-sim-drops">Sim 1k Drops</button>
-  </div>
-  <div class="btn-row" style="margin-top:6px;">
-   <button type="button" class="btn-sm" data-action="dev-preset-mid">Preset: Mid-Game</button>
-   <button type="button" class="btn-sm" data-action="dev-audit-save">Audit Save</button>
-  </div>
-  <div id="devDiagOut" class="catalyst-box" style="margin-top:6px;font-family:ui-monospace,monospace;font-size:11px;max-height:110px;overflow-y:auto;">Events (${devEvents.length}): ${devEvents.slice(0,5).join(' | ') || 'none'}</div>
- ` : `<div class="btn-row"><input type="password" id="cheatCodeInput" inputmode="numeric" maxlength="4" placeholder="4-digit code" style="width:110px;" /><button type="button" class="btn-gold btn-sm" data-action="unlock-cheats">Unlock</button></div>`}</div>
- <div class="settings-section"><h3>Save Data</h3><div class="btn-row"><button type="button" class="btn-gold btn-sm" data-action="save-now">Save Now</button><button type="button" class="btn-sm" data-action="export-save">Export Save</button><button type="button" class="btn-sm" data-action="import-save">Import Save</button></div><textarea id="saveJsonBox" class="settings-textarea" placeholder="Exported JSON appears here. Paste JSON to import."></textarea></div>
- <div class="settings-section" style="border-color:var(--red);"><h3 style="color:var(--red);">Danger Zone</h3><div class="settings-row"><span class="muted">Clear progress under <code>${SAVE_KEY}</code></span><button type="button" class="btn-danger btn-sm" data-action="reset-save">Reset Save</button></div></div>`;
- document.getElementById('modalOverlay').classList.add('open');
- document.getElementById('volRange').addEventListener('input', (e) => { state.settings.volume = +e.target.value; document.getElementById('volLbl').textContent = e.target.value + '%'; updateMusicVolume(); saveState(); });
- document.getElementById('musicChk').addEventListener('change', (e) => { state.settings.musicEnabled = e.target.checked; if (e.target.checked) startMusicLoop(); updateMusicVolume(); saveState(); });
- document.getElementById('musicVolRange').addEventListener('input', (e) => { state.settings.musicVolume = +e.target.value; document.getElementById('musicVolLbl').textContent = e.target.value + '%'; updateMusicVolume(); saveState(); });
- document.getElementById('sfxChk').addEventListener('change', (e) => { state.settings.sfxEnabled = e.target.checked; saveState(); });
- document.getElementById('floatChk').addEventListener('change', (e) => { state.settings.floatingNumbers = e.target.checked; saveState(); });
- document.getElementById('restockNotifyChk').addEventListener('change', (e) => { state.settings.restockNotify = e.target.checked; saveState(); });
- }
  function openItemSpawnerModal() {
  const catFilter = state.spawnCat || 'all';
  const tierFilter = state.spawnTier || 'all';
@@ -7861,57 +8068,100 @@ function openBusinessModal(bizId) {
    </div>`;
   })() : ''}
   ${ff==='disassemble' ? (() => {
+   if (typeof ensureBulkPolicy === 'function') {
+    ensureBulkPolicy();
+   } else if (!state.bulkDisassemblePolicy || typeof state.bulkDisassemblePolicy !== 'object') {
+    state.bulkDisassemblePolicy = { maxTier: 1, includeRare: false, includeQuest: false };
+   }
+   const pol = (typeof window.__gmBulk !== 'undefined' && window.__gmBulk && typeof window.__gmBulk.getState === 'function')
+    ? (window.__gmBulk.getState().bulkDisassemblePolicy || state.bulkDisassemblePolicy)
+    : state.bulkDisassemblePolicy;
+   if (typeof state.bulkDisassembleOpen !== 'boolean') state.bulkDisassembleOpen = false;
+   if (typeof state.autoDisassembleOpen !== 'boolean') state.autoDisassembleOpen = false;
+   if (typeof state.autoDisassembleMaxTier !== 'string') state.autoDisassembleMaxTier = state.autoDisassembleTier || 'tier0';
+   if (typeof state.autoDisTierMenuOpen !== 'boolean') state.autoDisTierMenuOpen = false;
+   if (state.autoDisassembleIncludeRareDrops === undefined) state.autoDisassembleIncludeRareDrops = !!state.autoDisassembleIncludeRares;
+   if (state.autoDisassembleIncludeQuestGear === undefined) state.autoDisassembleIncludeQuestGear = !!state.autoDisassembleIncludeRares;
+
+   const tierFilter = state.smithyDisassembleTier || 'all';
+   const allInv = Array.isArray(state.inventory) ? state.inventory.map((id, i) => ({ id, i, g: GEAR_CATALOG.find(x => x.id === id) })).filter(x => x.g) : [];
+   const disList = allInv.filter(x => tierFilter === 'all' || getGearTierKey(x.g) === tierFilter);
    const disOpen = !!state.forgeDisassembleOpen;
-   const filterLabel = tierFilter === 'all' ? 'All Gear' : tierFilter.toUpperCase() + ' Gear';
-   const disAllLabel = tierFilter === 'all'
-    ? `Disassemble All (${disList.length})`
-    : `Disassemble ${tierFilter.replace(/^tier/i, 'Tier ')} (${disList.length})`;
-   return `<div class="settings-section" style="gap:8px;">
-    <button type="button" class="${disList.length ? 'btn-gold' : ''}" style="width:100%;" ${disList.length ? '' : 'disabled'} data-disassemble-all-tier="${tierFilter}">${disAllLabel}</button>
-    ${(() => {
-    if (typeof ensureBulkPolicy === 'function') {
-     ensureBulkPolicy();
-    } else if (!state.bulkDisassemblePolicy || typeof state.bulkDisassemblePolicy !== 'object') {
-     state.bulkDisassemblePolicy = { maxTier: 1, includeRare: false, includeQuest: false };
-    }
-    const pol = (typeof window.__gmBulk !== 'undefined' && window.__gmBulk && typeof window.__gmBulk.getState === 'function')
-     ? (window.__gmBulk.getState().bulkDisassemblePolicy || state.bulkDisassemblePolicy)
-     : state.bulkDisassemblePolicy;
-    return `<div class="card" data-smithy-bulk-panel="1" style="margin:0;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--panel-alt);border:1px solid var(--border);">
-     <div class="row-between"><strong>Bulk Disassemble Rules</strong><span class="badge idle">Max Tier ${pol.maxTier}</span></div>
-     <div class="filter-bar" style="margin:0;">
-      <span class="filter-lbl">Max Tier</span>
-      <div class="dropdown-wrap">
-       <button type="button" class="btn-sm" data-toggle-dd="bulkMaxTierDd">Tier ${pol.maxTier} ▼</button>
-       <div class="dropdown-menu" id="bulkMaxTierDd">
-        ${[0,1,2,3,4,5,6].map(t => `<button type="button" class="dropdown-item" data-bulk-max-tier="${t}">Tier ${t}</button>`).join('')}
+   const bulkOpen = !!state.bulkDisassembleOpen;
+   const autoOpen = !!state.autoDisassembleOpen;
+   const autoMaxNum = GEAR_TIER_TO_NUM[state.autoDisassembleMaxTier] ?? 0;
+   const autoEnabled = !!state.autoDisassembleEnabled;
+   const autoRare = !!state.autoDisassembleIncludeRareDrops;
+   const autoQuest = !!state.autoDisassembleIncludeQuestGear;
+   const bmCnt = Array.isArray(state.inventory) ? state.inventory.filter(gid => {
+    const g = GEAR_CATALOG.find(x => x.id === gid);
+    if (!g) return false;
+    if (getGearTierNum(g) > pol.maxTier) return false;
+    if (g.rareDrop && !pol.includeRare) return false;
+    if (g.questOnly && !pol.includeQuest) return false;
+    return true;
+   }).length : 0;
+
+   return `<div class="settings-section" style="display:flex;flex-direction:column;gap:8px;">
+    <button type="button" class="${bmCnt > 0 ? 'btn-gold ' : ''}btn-sm" data-bulk-run-now="1" style="width:100%;" ${bmCnt > 0 ? '' : 'disabled'}>Disassemble Bulk Now (${bmCnt})</button>
+
+    <div class="card" data-smithy-bulk-panel="1" style="margin:0;padding:8px;background:var(--panel-alt);border:1px solid var(--border);">
+     <button type="button" class="accordion-header" data-bulk-acc-toggle="1" aria-expanded="${bulkOpen ? 'true' : 'false'}">
+      <span>${bulkOpen ? '▼' : '▶'} Bulk Disassemble Rules</span>
+      <span class="accordion-badge">Max Tier ${pol.maxTier}</span>
+     </button>
+     ${bulkOpen ? `<div class="accordion-body" style="display:flex;flex-direction:column;gap:8px;">
+      <div class="filter-bar" style="margin:0;">
+       <span class="filter-lbl">Max Tier</span>
+       <div class="dropdown-wrap">
+        <button type="button" class="btn-sm" data-toggle-dd="bulkMaxTierDd">Tier ${pol.maxTier} ▼</button>
+        <div class="dropdown-menu" id="bulkMaxTierDd">
+         ${[0,1,2,3,4,5,6].map(t => `<button type="button" class="dropdown-item" data-bulk-max-tier="${t}">Tier ${t}</button>`).join('')}
+        </div>
        </div>
       </div>
-     </div>
-     <div class="btn-row">
-      <button type="button" class="btn-xs ${pol.includeRare?'btn-active-green':''}" data-bulk-toggle="includeRare">Include Rare Drops: ${pol.includeRare?'ON':'OFF'}</button>
-      <button type="button" class="btn-xs ${pol.includeQuest?'btn-active-green':''}" data-bulk-toggle="includeQuest">Include Quest Gear: ${pol.includeQuest?'ON':'OFF'}</button>
-      ${(() => {
-      const bmCnt = Array.isArray(state.inventory) ? state.inventory.filter(gid => {
-       const g = GEAR_CATALOG.find(x => x.id === gid);
-       if (!g) return false;
-       if (getGearTierNum(g) > pol.maxTier) return false;
-       if (g.rareDrop && !pol.includeRare) return false;
-       if (g.questOnly && !pol.includeQuest) return false;
-       return true;
-      }).length : 0;
-      return `<button type="button" class="${bmCnt > 0 ? 'btn-gold ' : ''}btn-xs" data-bulk-run-now="1" ${bmCnt > 0 ? '' : 'disabled'}>Disassemble Bulk Now (${bmCnt})</button>`;
-     })()}
-     </div>
-    </div>`;
-   })()}
-    <button type="button" class="accordion-header" data-toggle-forge-dis-acc><span>${disOpen ? '▼' : '▶'} Disassemble List (${filterLabel})</span><span class="accordion-badge">${disList.length}</span></button>
-    ${disOpen ? `<div class="accordion-body" style="display:flex;flex-direction:column;gap:8px;">
-     <div class="btn-row">
-      ${['all','tier0','tier1','tier2','tier3','tier4'].map(t=>{const active = tierFilter===t; return `<button type="button" class="btn-xs ${active?'btn-gold':''}" aria-pressed="${active?'true':'false'}" data-smithy-tier="${t}">${t==='all'?'All':t.toUpperCase()}</button>`; }).join('')}
-     </div>
-     <div class="grid-2">${disList.length ? disList.map(x=>`<div class="item-card" style="padding:8px;"><div class="row-between"><strong>${escapeHtml(x.g.name)}</strong><span class="badge idle">${x.g.tier}</span></div><button type="button" class="btn-gold btn-xs" data-disassemble-idx="${x.i}">Disassemble</button></div>`).join('') : '<span class="muted">No unequipped gear matches filter.</span>'}</div>
-    </div>` : ''}
+      <div class="btn-row">
+       <button type="button" class="btn-xs ${pol.includeRare?'btn-active-green':''}" data-bulk-toggle="includeRare">Include Rare Drops: ${pol.includeRare?'ON':'OFF'}</button>
+       <button type="button" class="btn-xs ${pol.includeQuest?'btn-active-green':''}" data-bulk-toggle="includeQuest">Include Quest Gear: ${pol.includeQuest?'ON':'OFF'}</button>
+      </div>
+     </div>` : ''}
+    </div>
+
+    <div class="card" data-auto-disassemble-panel="1" style="margin:0;padding:8px;background:var(--panel-alt);border:1px solid var(--border);">
+     <button type="button" class="accordion-header" data-auto-dis-acc="1" aria-expanded="${autoOpen ? 'true' : 'false'}">
+      <span>${autoOpen ? '▼' : '▶'} Auto-Disassemble Rules</span>
+      <span class="accordion-badge">Max Tier ${autoMaxNum}</span>
+     </button>
+     ${autoOpen ? `<div class="accordion-body" style="display:flex;flex-direction:column;gap:8px;">
+      <div class="btn-row" style="gap:8px;">
+       <strong style="font-size:12px;">Auto-Disassemble</strong>
+       <button type="button" class="btn-xs ${autoEnabled ? 'btn-active-green' : 'btn-danger'}" data-auto-dis-toggle="1">${autoEnabled ? 'ON' : 'OFF'}</button>
+      </div>
+      <div class="filter-bar" style="margin:0;">
+       <span class="filter-lbl">Max Tier</span>
+       <div class="dropdown-wrap">
+        <button type="button" class="btn-sm" data-auto-dis-tier-dd="1">Tier ${autoMaxNum} ▼</button>
+        <div class="dropdown-menu ${state.autoDisTierMenuOpen ? 'open' : ''}">
+         ${['tier0','tier1','tier2','tier3','tier4','tier5','tier6'].map((t, idx) => `<button type="button" class="dropdown-item" data-auto-dis-tier="${t}">Tier ${idx}</button>`).join('')}
+        </div>
+       </div>
+      </div>
+      <div class="btn-row">
+       <button type="button" class="btn-xs ${autoRare ? 'btn-active-green' : ''}" data-auto-dis-rare="1">Include Rare Drops: ${autoRare ? 'ON' : 'OFF'}</button>
+       <button type="button" class="btn-xs ${autoQuest ? 'btn-active-green' : ''}" data-auto-dis-quest="1">Include Quest Gear: ${autoQuest ? 'ON' : 'OFF'}</button>
+      </div>
+     </div>` : ''}
+    </div>
+
+    <div class="card" style="margin:0;padding:8px;background:var(--panel-alt);border:1px solid var(--border);">
+     <button type="button" class="accordion-header" data-toggle-forge-dis-acc><span>${disOpen ? '▼' : '▶'} Disassemble List</span><span class="accordion-badge">${disList.length}</span></button>
+     ${disOpen ? `<div class="accordion-body" style="display:flex;flex-direction:column;gap:8px;">
+      <div class="btn-row">
+       ${['all','tier0','tier1','tier2','tier3','tier4'].map(t=>{const active = tierFilter===t; return `<button type="button" class="btn-xs ${active?'btn-gold':''}" aria-pressed="${active?'true':'false'}" data-smithy-tier="${t}">${t==='all'?'All':t.toUpperCase()}</button>`; }).join('')}
+      </div>
+      <div class="grid-2">${disList.length ? disList.map(x=>`<div class="item-card" style="padding:8px;"><div class="row-between"><strong>${escapeHtml(x.g.name)}</strong><span class="badge idle">${x.g.tier}</span></div><button type="button" class="btn-gold btn-xs" data-disassemble-idx="${x.i}">Disassemble</button></div>`).join('') : '<span class="muted">No unequipped gear matches filter.</span>'}</div>
+     </div>` : ''}
+    </div>
    </div>`;
   })() : ''}
   ${ff==='enhance' ? (() => {
@@ -10200,7 +10450,7 @@ document.getElementById('tabsBar').addEventListener('click', (e) => { const btn 
     `;
    const htmlStr = `
     <button type="button" class="accordion-header" data-toggle-smithy-auto-repair-acc aria-expanded="${isOpen ? 'true' : 'false'}">
-     <span>${isOpen ? '▼' : '▶'} Auto-Repair Settings${arTier>=2?' • T2':''}</span>
+     <span>${isOpen ? '▼' : '▶'} Auto-Repair Settings</span>
      <span class="accordion-badge">${state.autoRepairEnabled ? 'ON' : 'OFF'}</span>
     </button>
     ${isOpen ? `<div class="accordion-body">
