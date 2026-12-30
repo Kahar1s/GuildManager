@@ -3418,6 +3418,140 @@ function getSocketTotals(inst) {
  }
 
 
+
+ function getInfoModalContent(topicKey) {
+  if (topicKey === 'autorepair') {
+   return {
+    title: 'Auto-Repair & Gear Maintenance',
+    sections: [
+     { heading: '10% Durability Gate', bullets: [
+      '<strong>Automatic Trigger:</strong> Background Auto-Repair only repairs equipped items that drop to or below <strong>10% durability</strong>.',
+      '<strong>Minimum Gold Reserve:</strong> Uses its own reserve slider. Gold repairs are skipped if paying would drop your purse below that floor.',
+      '<strong>Primary &amp; Fallback:</strong> Checks your Primary mode (Gold or Resources) first, then falls back if enabled and available.'
+     ]}
+    ]
+   };
+  }
+  if (topicKey === 'supplies') {
+   return {
+    title: 'Auto-Restock & Supplies',
+    sections: [
+     { heading: 'How Auto-Restock Works', bullets: [
+      '<strong>Per-Supply Toggles:</strong> Enable or disable auto-purchasing independently for Food, HP Potions, EN Potions, and MP Potions.',
+      '<strong>Minimum Gold Reserve:</strong> Auto-Restock will never spend gold below your set minimum gold floor.',
+      '<strong>Fallback Selection:</strong> When a selected supply runs out, combat falls back to another available item in the same category.'
+     ]}
+    ]
+   };
+  }
+  if (topicKey === 'exchange') {
+   return {
+    title: 'Guild Exchange (Stocks & Dividends)',
+    sections: [
+     { heading: 'Market Mechanics', bullets: [
+      '<strong>Price Ticks:</strong> Stock prices update every <strong>20 seconds</strong> based on each listing\'s risk and volatility tier.',
+      '<strong>Dividends:</strong> Holdings pay dividends every <strong>30 minutes</strong> directly into your Gold purse (and catch up offline).',
+      '<strong>Auto-Trade Retainers:</strong> Active Stock Ledger slots charge a retainer deducted from your Gold purse.'
+     ]}
+    ]
+   };
+  }
+  return null;
+ }
+ function openInfoModal(topicKey) {
+  const data = getInfoModalContent(topicKey);
+  if (!data) return;
+  const mb = document.getElementById('modalBody');
+  const ov = document.getElementById('modalOverlay');
+  if (!mb || !ov) return;
+  const secs = data.sections.map(s => `<div class="settings-section"><h3>${escapeHtml(s.heading)}</h3><ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.5;color:var(--text);">${s.bullets.map(b => `<li>${b}</li>`).join('')}</ul></div>`).join('');
+  mb.innerHTML = `<div class="row-between" style="margin-bottom:10px;"><h2 style="color:var(--gold-bright);">${escapeHtml(data.title)}</h2><button type="button" data-action="close-modal">Close</button></div>${secs}`;
+  ov.classList.add('open');
+ }
+ document.addEventListener('click', (e) => {
+  const infoBtn = e.target && e.target.closest ? e.target.closest('[data-open-info]') : null;
+  if (infoBtn) {
+   e.preventDefault();
+   e.stopPropagation();
+   openInfoModal(infoBtn.getAttribute('data-open-info'));
+  }
+ }, true);
+
+
+ const FIELD_GUIDE_SECTIONS = [
+  { id: 'tabs', title: 'Tabs & Screens', items: [
+   '<strong>Combat:</strong> Turn-based auto-battle arena, monster tier selector, supply/food/potion bars, combat gear controls, and battle log.',
+   '<strong>Guild Hall Ledger:</strong> Business construction, upgrades, manager/worker assignments, Vault balance, debt repayment, and cashflow inspection.',
+   '<strong>Guild Roster:</strong> Member roles (Combat, Business, Training, Resting, Idle), skills, equipment paperdoll, and timed recruitment board.',
+   '<strong>Inventory:</strong> Gear stash, equipped slots, runestones/gemstones, consumables, loot/treasures, and Smithy/Salvage actions.',
+   '<strong>Quests:</strong> Story quest lines, Daily bounties with rerolls, and timed/passive Guild Quests.',
+   '<strong>Guild Exchange:</strong> Stock listings, sparklines, risk tiers, 30-minute dividends, and Stock Ledger auto-trade slots.',
+   '<strong>Shop:</strong> Guild upgrades, rations, potions, spells, gear, sockets, and lifestyle/showcase items.'
+  ]},
+  { id: 'economy', title: 'Economy, Vault & Offline Rules', items: [
+   '<strong>Gross vs. Net Income:</strong> Businesses feed gross revenue into the Vault every second; expenses are tracked separately in Cashflow.',
+   '<strong>Guild Hall Upkeep:</strong> Starts once at least 2 businesses are built, capped at a flat 12% of gross business rate.',
+   '<strong>Online Vault Cycle:</strong> Deducts business upkeep, business member wages, Guild Hall upkeep, and Vault fees every 60 seconds; shortfalls add to Vault Debt.',
+   '<strong>Offline Clamping:</strong> Capped at 8 hours. Vault and Purse expenses are clamped to offline income so offline play cannot drain your starting purse or create new offline debt.'
+  ]},
+  { id: 'automation', title: 'Automation & Reserves', items: [
+   '<strong>Auto-Repair:</strong> Only repairs equipped items at or below 10% durability during background ticks and respects its own Minimum Gold Reserve slider.',
+   '<strong>Auto-Restock:</strong> Supports per-supply toggles, fallback items, and its own Minimum Gold Reserve slider.',
+   '<strong>Auto-Vault & Auto-Trade:</strong> Optional upgrades for sweeping Vault gold and automating stock orders (subject to retainers).'
+  ]},
+  { id: 'combat_gear', title: 'Combat, Gear & Progression', items: [
+   '<strong>Skills & Synergies:</strong> Combat and business skills level independently; matching specialties and managers reduce upkeep and boost output.',
+   '<strong>Injuries & Recovery:</strong> Falling to 0 HP marks a member Injured and removes them from active roles until they recover.',
+   '<strong>Guild Leader & Showcase:</strong> Portrait, focus bonus, achievements, and 9 showcase slots that grant Guild XP bonuses.'
+  ]}
+ ];
+ function openFieldGuideModal() {
+  const mb = document.getElementById('modalBody');
+  const ov = document.getElementById('modalOverlay');
+  if (!mb || !ov) return;
+  const openMap = state.fieldGuideOpen || { tabs: true, economy: false, automation: false, combat_gear: false };
+  const accordions = FIELD_GUIDE_SECTIONS.map(sec => {
+   const isOpen = !!openMap[sec.id];
+   return `<div class="card" style="margin-bottom:8px;">
+    <button type="button" class="accordion-header" data-guide-acc="${sec.id}" aria-expanded="${isOpen ? 'true' : 'false'}">
+     <span>${isOpen ? '▼' : '▶'} ${escapeHtml(sec.title)}</span>
+     <span class="accordion-badge">${sec.items.length}</span>
+    </button>
+    ${isOpen ? `<div class="accordion-body"><ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--text);">${sec.items.map(it => `<li style="margin-bottom:4px;">${it}</li>`).join('')}</ul></div>` : ''}
+   </div>`;
+  }).join('');
+  mb.innerHTML = `
+   <div class="row-between" style="margin-bottom:10px;">
+    <h2 style="color:var(--gold-bright);">Guild Field Guide</h2>
+    <div class="btn-row">
+     <button type="button" class="btn-sm" data-action="open-settings">← Settings</button>
+     <button type="button" data-action="close-modal">Close</button>
+    </div>
+   </div>
+   <p class="muted" style="margin-bottom:10px;">Categorized rundown of every tab, screen, automation rule, and progression system.</p>
+   ${accordions}
+  `;
+  ov.classList.add('open');
+ }
+ document.addEventListener('click', (e) => {
+  const guideBtn = e.target && e.target.closest ? e.target.closest('[data-action="open-field-guide"]') : null;
+  if (guideBtn) {
+   e.preventDefault();
+   e.stopPropagation();
+   openFieldGuideModal();
+   return;
+  }
+  const accBtn = e.target && e.target.closest ? e.target.closest('[data-guide-acc]') : null;
+  if (accBtn) {
+   e.preventDefault();
+   e.stopPropagation();
+   const key = accBtn.getAttribute('data-guide-acc');
+   if (!state.fieldGuideOpen || typeof state.fieldGuideOpen !== 'object') state.fieldGuideOpen = { tabs: true, economy: false, automation: false, combat_gear: false };
+   state.fieldGuideOpen[key] = !state.fieldGuideOpen[key];
+   openFieldGuideModal();
+  }
+ }, true);
+
  function openMoneyHelpModal() {
   const mb = document.getElementById('modalBody');
   const ov = document.getElementById('modalOverlay');
@@ -3465,7 +3599,7 @@ function getSocketTotals(inst) {
   }
  }, true);
 
- function saveState() { try { state.schemaVersion = 453; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+ function saveState() { try { state.schemaVersion = 456; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
  function pushDevEvent(kind, msg) { devEvents.unshift(`${new Date().toISOString().slice(11,19)} [${kind}] ${msg}`); if (devEvents.length > 50) devEvents.pop(); }
@@ -3674,7 +3808,7 @@ function getMemberTrainingXpPerSec(m) {
  ${state.upgrades && state.upgrades.autoRestockOwned ? (() => {
   const curBuyId = (state.autoBuyItemId && state.autoBuyItemId[kind]) || (cat[0] && cat[0].id);
   const curBuy = cat.find(item => item.id === curBuyId) || cat[0];
-  return `<div class="settings-section"><h3>Auto-Purchase Controls</h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px;"><button type="button" class="supply-icon-hero" data-toggle-autobuy-picker="${kind}" title="Click to choose auto-purchase item">${getSupplyIcon(kind, curBuy ? curBuy.id : null)}</button><div style="flex:1;min-width:190px;"><div style="font-size:14px;font-weight:700;color:var(--gold-bright);">${curBuy ? curBuy.name : 'None'}</div><div class="muted">${curBuy ? `${curBuy.price}g • +${curBuy.heal} ${statLbl}` : ''} • Falls back if low on gold</div><div class="muted" style="font-size:11px;margin-top:2px;">Click the icon to switch which item to auto-buy.</div></div></div>${autoBuyPickerOpen ? `<div class="supply-picker-grid" style="margin-bottom:8px;">${cat.map(item => `<button type="button" class="supply-option-card ${curBuyId === item.id ? 'active' : ''}" data-pick-autobuy-item="${kind}" data-autobuy-item-id="${item.id}"><div class="row-between"><strong>${getSupplyIcon(kind, item.id)} ${item.name}</strong><span>${item.price}g</span></div><span class="muted">+${item.heal} ${statLbl}</span></button>`).join('')}</div>` : ''}<div class="reserve-box" style="margin-top:6px;"><div class="reserve-header"><span>Minimum Gold Reserve</span><span class="reserve-val" id="autoBuyGoldLbl">${Number(state.autoBuyMinGold) || 0}g</span></div><input type="range" id="autoBuyGoldRange" min="0" max="5000" step="50" value="${Number(state.autoBuyMinGold) || 0}" /></div><div class="btn-row" style="margin-top:4px;">${[['food','Food'],['hp','HP Pot'],['en','EN Pot'],['mp','MP Pot']].map(([k,lbl]) => { const on = !!(state.autoBuyEnabled && state.autoBuyEnabled[k]); return `<button type="button" class="btn-sm ${on?'btn-active-green':'btn-danger'}" data-autobuy-toggle-btn="${k}">${lbl}</button>`; }).join('')}</div></div>`;
+  return `<div class="settings-section"><h3 style="display:inline-flex;align-items:center;gap:6px;">Auto-Purchase Controls <button type="button" class="btn-xs" data-open-info="supplies" title="How Auto-Restock works" aria-label="How Auto-Restock works" style="width:18px;height:18px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold-bright);border-color:var(--gold);">?</button></h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px;"><button type="button" class="supply-icon-hero" data-toggle-autobuy-picker="${kind}" title="Click to choose auto-purchase item">${getSupplyIcon(kind, curBuy ? curBuy.id : null)}</button><div style="flex:1;min-width:190px;"><div style="font-size:14px;font-weight:700;color:var(--gold-bright);">${curBuy ? curBuy.name : 'None'}</div><div class="muted">${curBuy ? `${curBuy.price}g • +${curBuy.heal} ${statLbl}` : ''} • Falls back if low on gold</div><div class="muted" style="font-size:11px;margin-top:2px;">Click the icon to switch which item to auto-buy.</div></div></div>${autoBuyPickerOpen ? `<div class="supply-picker-grid" style="margin-bottom:8px;">${cat.map(item => `<button type="button" class="supply-option-card ${curBuyId === item.id ? 'active' : ''}" data-pick-autobuy-item="${kind}" data-autobuy-item-id="${item.id}"><div class="row-between"><strong>${getSupplyIcon(kind, item.id)} ${item.name}</strong><span>${item.price}g</span></div><span class="muted">+${item.heal} ${statLbl}</span></button>`).join('')}</div>` : ''}<div class="reserve-box" style="margin-top:6px;"><div class="reserve-header"><span>Minimum Gold Reserve</span><span class="reserve-val" id="autoBuyGoldLbl">${Number(state.autoBuyMinGold) || 0}g</span></div><input type="range" id="autoBuyGoldRange" min="0" max="5000" step="50" value="${Number(state.autoBuyMinGold) || 0}" /></div><div class="btn-row" style="margin-top:4px;">${[['food','Food'],['hp','HP Pot'],['en','EN Pot'],['mp','MP Pot']].map(([k,lbl]) => { const on = !!(state.autoBuyEnabled && state.autoBuyEnabled[k]); return `<button type="button" class="btn-sm ${on?'btn-active-green':'btn-danger'}" data-autobuy-toggle-btn="${k}">${lbl}</button>`; }).join('')}</div></div>`;
  })() : `<div class="muted" style="font-size:11px;">Purchase <strong>Quartermaster's Auto-Restock</strong> in Shop to unlock gold reserve slider &amp; per-supply toggles.</div>`}
  `;
  document.getElementById('modalOverlay').classList.add('open');
@@ -6356,7 +6490,7 @@ function openAutoRepairModal() {
   return hay.includes(q);
  });
  document.getElementById('modalBody').innerHTML = `
-  <div class="row-between" style="margin-bottom:8px;"><h2 style="color:var(--gold-bright);">Auto-Repair &amp; Gear Maintenance</h2><button type="button" data-action="close-modal">Close</button></div>
+  <div class="row-between" style="margin-bottom:8px;"><h2 style="color:var(--gold-bright);display:inline-flex;align-items:center;gap:6px;">Auto-Repair &amp; Gear Maintenance <button type="button" class="btn-xs" data-open-info="autorepair" title="How Auto-Repair works" aria-label="How Auto-Repair works" style="width:20px;height:20px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold-bright);border-color:var(--gold);">?</button></h2><button type="button" data-action="close-modal">Close</button></div>
   ${(() => {
    const pri = (state.autoRepairPrimary === 'res' || state.autoRepairPrimary === 'gold') ? state.autoRepairPrimary : (state.autoRepairUseGold === false ? 'res' : 'gold');
    const fb = (state.autoRepairFallback === 'gold' || state.autoRepairFallback === 'res' || state.autoRepairFallback === 'none') ? state.autoRepairFallback : (pri === 'gold' ? 'res' : 'gold');
@@ -6482,7 +6616,7 @@ function openAutoRepairModal() {
 function openSettingsModal() {
  const s = state.settings; resetConfirmArmed = false;
  document.getElementById('modalBody').innerHTML = `
- <div class="row-between" style="margin-bottom:10px;"><h2 style="color:var(--gold-bright);">⚙ Guild Settings</h2><button type="button" data-action="close-modal">Close</button></div>
+ <div class="row-between" style="margin-bottom:10px;"><h2 style="color:var(--gold-bright);display:inline-flex;align-items:center;gap:6px;">⚙ Guild Settings <button type="button" class="btn-xs" data-action="open-field-guide" title="Guild Field Guide &amp; Systems Rundown" aria-label="Guild Field Guide and Systems Rundown" style="width:22px;height:22px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold-bright);border-color:var(--gold);">?</button></h2><button type="button" data-action="close-modal">Close</button></div>
  <div class="settings-section"><h3>Audio</h3><div class="settings-row"><label>Master Volume: <strong id="volLbl">${s.volume}%</strong></label><input type="range" id="volRange" min="0" max="100" value="${s.volume}" /></div><div class="settings-row"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="musicChk" ${s.musicEnabled !== false ? 'checked' : ''} /> Ambient Music (Fantasy Lute)</label><label>Music: <strong id="musicVolLbl">${s.musicVolume ?? 25}%</strong></label><input type="range" id="musicVolRange" min="0" max="100" value="${s.musicVolume ?? 25}" /></div><div class="settings-row"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sfxChk" ${s.sfxEnabled ? 'checked' : ''} /> Sound Effects (SFX)</label><button type="button" class="btn-gold btn-sm" data-action="test-sfx">Test Sound</button></div></div>
  <div class="settings-section"><h3>Gameplay &amp; Display</h3><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;"><input type="checkbox" id="floatChk" ${s.floatingNumbers ? 'checked' : ''} /> Floating Combat Numbers</label><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;"><input type="checkbox" id="restockNotifyChk" ${s.restockNotify ? 'checked' : ''} /> Auto-Restock Notifications</label></div>
  <div class="settings-section"><h3>Developer Tools</h3>${state.cheatUnlocked ? `
