@@ -1645,7 +1645,39 @@
   border-radius: 999px;
   padding: 1px 7px;
  }
- </style>
+ 
+ /* Guided Story Tutorial Spotlight */
+ .tut-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 5, 3, 0.78);
+  z-index: 220;
+  pointer-events: auto;
+ }
+ .tut-spotlight {
+  position: fixed;
+  z-index: 230;
+  border-radius: 10px;
+  border: 2px solid var(--gold-bright);
+  box-shadow: 0 0 0 9999px rgba(8, 5, 3, 0.78), 0 0 24px rgba(229, 198, 117, 0.85);
+  pointer-events: none;
+  transition: all 0.18s ease;
+ }
+ .tut-card {
+  position: fixed;
+  z-index: 240;
+  max-width: 390px;
+  width: calc(100% - 24px);
+  background: linear-gradient(180deg, #3a291f 0%, #1f1610 100%);
+  border: 2px solid var(--gold-bright);
+  border-radius: 13px;
+  padding: 14px 16px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
+  font-family: system-ui, -apple-system, sans-serif;
+ }
+ .tut-card h3 { color: var(--gold-bright); font-size: 15px; margin-bottom: 4px; }
+ .tut-card p { color: var(--text); font-size: 12.5px; line-height: 1.45; margin-bottom: 10px; }
+</style>
 </head>
 <body>
  <div class="app">
@@ -2607,7 +2639,7 @@ function getSocketTotals(inst) {
  { id: 'm1', name: 'Bram Ironfoot', gender: 'male', skinTone: 'warm', hairColor: 'chestnut', role: 'combat', assignedBusiness: null, spec: 'Melee', specialty: 'Craft', synergy: 'Melee / Craft', xp: 0, skills: { melee: 3, ranged: 3, magic: 3, defense: 3 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, hp: 135, energy: 100, magic: 65, currentHp: 135, currentEnergy: 100, currentMagic: 65, melee: 3, ranged: 3, atk: 12, def: 3, mag: 3, hospitality: 4, craft: 11, logistics: 5, finance: 4, bizBoost: 0.08, equipped: { mainHand: 'melee_tier0_mainHand' }, injured: false },
  { id: 'm2', name: 'Sera Frostveil', gender: 'female', skinTone: 'ivory', hairColor: 'silver', role: 'idle', assignedBusiness: null, spec: 'Magic', specialty: 'Hospitality', synergy: 'Magic / Hospitality', xp: 0, skills: { melee: 3, ranged: 3, magic: 3, defense: 3 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, hp: 95, energy: 90, magic: 120, currentHp: 95, currentEnergy: 90, currentMagic: 120, melee: 3, ranged: 3, atk: 8, def: 3, mag: 3, hospitality: 13, craft: 5, logistics: 8, finance: 6, bizBoost: 0.12, equipped: { mainHand: 'magic_tier0_mainHand' }, injured: false }
  ],
- recruitPool: [], recruitReadyAt: 0, rosterOpen: { members: true, recruits: true }, stockFilter: 'all', stockFavorites: ['IRON', 'GLDV'], questSubTab: 'active', dailyDate: '', dailyQuests: [], activeDailyQuestId: null, dailyBonusClaimed: false, passiveQuestOpen: { supply: true, scouting: false, trade: false }, passivePoolResetAt: 0, passivePool: null, passiveRuns: [],
+ recruitPool: [], recruitReadyAt: 0, rosterOpen: { members: true, recruits: true }, stockFilter: 'all', stockFavorites: ['IRON', 'GLDV'], questSubTab: 'active', storyLineFilter: 'getting_started', storyAccordionOpen: { getting_started: true, setting_roots: true }, tutorialActive: true, tutorialDismissed: false, dailyDate: '', dailyQuests: [], activeDailyQuestId: null, dailyBonusClaimed: false, passiveQuestOpen: { supply: true, scouting: false, trade: false }, passivePoolResetAt: 0, passivePool: null, passiveRuns: [],
  businesses: Object.fromEntries(BUSINESSES.map(b => [b.id, 0])),
  bizTimers: {},
  bizManagers: Object.fromEntries(BUSINESSES.map(b => [b.id, null])),
@@ -2709,6 +2741,7 @@ function getSocketTotals(inst) {
   }
   if (Array.isArray(sera.affinities)) sera.affinities = sera.affinities.filter(a => a !== 'finance');
  }
+ if (merged && merged.tutorialActive && !merged.tutorialDismissed && !(merged.storyClaimed && merged.storyClaimed.gs_1)) { merged.activeDailyQuestId = null; }
  return merged;
  } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
  }
@@ -3380,7 +3413,7 @@ function getSocketTotals(inst) {
   document.getElementById('modalOverlay').classList.add('open');
  }
 
- function saveState() { try { state.schemaVersion = 381; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+ function saveState() { try { state.schemaVersion = 448; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
  function pushDevEvent(kind, msg) { devEvents.unshift(`${new Date().toISOString().slice(11,19)} [${kind}] ${msg}`); if (devEvents.length > 50) devEvents.pop(); }
@@ -3528,6 +3561,7 @@ function getSocketTotals(inst) {
  for (let i = 0; i < state.inventory.length; i++) { const g = GEAR_CATALOG.find(x => x.id === state.inventory[i]); if (!g || g.slot !== slot || !canEquip(g, m)) continue; const sc = gearScore(g, m); if (sc > bestScore) { bestScore = sc; bestGear = g; bestIdx = i; } }
  if (bestGear && bestIdx >= 0) { if (curGear) state.inventory.push(curGear.id); m.equipped[slot] = bestGear.id; state.inventory.splice(bestIdx, 1); cnt++; }
  }
+ if (cnt > 0 && typeof advanceStoryQuest === 'function') advanceStoryQuest('sq_3', cnt);
  return cnt;
  }
  function getMaxTrainingSlots() { const lvl = guildXpProgress(state.clanXp).lvl; return Math.max(1, Math.min(10, 1 + Math.floor(((lvl - 1) / 119) * 9))); }
@@ -3850,7 +3884,7 @@ function getMemberTrainingXpPerSec(m) {
   const mult = Math.pow(1.36, lv) * (1 + Math.max(0, lv - 1) * 0.06);
   return Math.floor(b.baseCost * mult);
  }
- function getBizBuildSeconds(bizId, nextLvl) { const idx = Math.max(0, BUSINESSES.findIndex(b => b.id === bizId)); return Math.floor(180 * Math.pow(2.15, idx) * Math.pow(1.65, Math.max(0, nextLvl - 1))); }
+ function getBizBuildSeconds(bizId, nextLvl) { if (bizId === 'tavern' && (nextLvl || 1) <= 1) return 30; const idx = Math.max(0, BUSINESSES.findIndex(b => b.id === bizId)); return Math.floor(180 * Math.pow(2.15, idx) * Math.pow(1.65, Math.max(0, nextLvl - 1))); }
  function generateDailyQuests(guildLvl) {
  const scale = guildLevelScale(guildLvl);
  const members = Array.isArray(state.members) && state.members.length ? state.members : [];
@@ -3947,42 +3981,395 @@ function getMemberTrainingXpPerSec(m) {
  return out;
  }
  
- const STORY_QUESTS = [
- { id: 'sq_1', chapter: 'Ch. 1', title: 'Seal the Charter', tab: 'combat', target: 1, rewardGold: 80, rewardXp: 30,
- desc: 'Rename or confirm your guild name in the header to stamp the guild charter.' },
- { id: 'sq_2', chapter: 'Ch. 2', title: 'First Blood', tab: 'combat', target: 1, rewardGold: 110, rewardXp: 40,
- desc: 'Defeat an enemy in Combat to earn gold, XP, and guild reputation.' },
- { id: 'sq_3', chapter: 'Ch. 3', title: 'Armored for Battle', tab: 'inventory', target: 1, rewardGold: 120, rewardXp: 45,
- desc: 'Equip a weapon, armour, or accessory onto a guild member.' },
- { id: 'sq_4', chapter: 'Ch. 4', title: 'Spoils of the Hunt', tab: 'inventory', target: 1, rewardGold: 100, rewardXp: 38,
- desc: 'Sell loot or unequipped gear in Inventory to fund the guild.' },
- { id: 'sq_5', chapter: 'Ch. 5', title: 'Fresh Blades', tab: 'roster', target: 1, rewardGold: 180, rewardXp: 60,
- desc: 'Hire a new recruit from the Recruitment Board on Guild Roster.' },
- { id: 'sq_6', chapter: 'Ch. 6', title: 'Beyond the Walls', tab: 'quests', target: 1, rewardGold: 160, rewardXp: 65,
- desc: 'Dispatch a character on a Guild Quest.' },
- { id: 'sq_7', chapter: 'Ch. 7', title: 'Bricks & Mortar', tab: 'ledger', target: 1, rewardGold: 260, rewardXp: 85,
- desc: 'Purchase or upgrade a business on the Guild Hall Ledger.' },
- { id: 'sq_8', chapter: 'Ch. 8', title: 'Coin in the Vault', tab: 'ledger', target: 1, rewardGold: 140, rewardXp: 50,
- desc: 'Collect accrued gold from the Guild Vault.' },
- { id: 'sq_9', chapter: 'Ch. 9', title: 'Merchant of Ironhearth', tab: 'exchange', target: 1, rewardGold: 240, rewardXp: 80,
- desc: 'Execute a stock trade on the Guild Exchange.' },
- { id: 'sq_10', chapter: 'Ch. 10', title: 'Veteran Vanguard', tab: 'combat', target: 5, rewardGold: 500, rewardXp: 190,
- desc: 'Defeat 5 monsters in Combat to complete the guild orientation.' },
- { id: 'sq_11', chapter: 'Ch. 11', title: 'Guild Quartermaster', tab: 'shop', target: 1, rewardGold: 300, rewardXp: 105,
- desc: 'Purchase any Guild Upgrade from the Shop to strengthen your hall.' },
- { id: 'sq_12', chapter: 'Ch. 12', title: 'Dragon-Slayer Charter', tab: 'combat', target: 15, rewardGold: 950, rewardXp: 330,
- desc: 'Post-orientation milestone: Defeat 15 monsters in Combat to prove Ironhearth\'s martial might.' }
+ const STORY_QUEST_LINES = [
+  { id: 'getting_started', label: 'Getting Started (Tutorial)', desc: 'Guided walkthrough of combat, quest rewards, charter naming, and your first tavern.' },
+  { id: 'setting_roots', label: 'Setting Roots (Early Goals)', desc: 'Early-game milestones for gear, recruitment, dispatch quests, treasury, and trade.' },
+  { id: 'building_renown', label: 'Building Renown (Mid-Game Achievements)', desc: 'Mid-game milestones for expanding businesses, mastering combat tiers, socketing gear, and scaling charters.' },
+  { id: 'golden_guild', label: 'Golden Guild (End-Game Achievements)', desc: 'End-game legacy goals for sovereign wealth, apex hunts, showcase prestige, and guild mastery.' }
  ];
-
+ const STORY_QUESTS = [
+  // Line 1: Getting Started (Guided Tutorial)
+  { id: 'gs_1', line: 'getting_started', step: 1, chapter: 'Tutorial 1', title: 'First Blood', tab: 'combat', target: 1, rewardGold: 95, rewardXp: 35,
+    desc: 'Start combat and defeat your first monster.',
+    tutText: 'Click the glowing Start Combat button to engage your first foe. Once defeated, return to Quests → Story Quests to claim your reward.',
+    tutTarget: 'combat_start' },
+  { id: 'gs_2', line: 'getting_started', step: 2, chapter: 'Tutorial 2', title: 'Claim the Bounty', tab: 'quests', target: 1, rewardGold: 75, rewardXp: 25,
+    desc: 'Open Quests → Story Quests and claim the reward for First Blood.',
+    tutText: 'Head to the Quests tab and claim your First Blood reward so your guild purse has starting coin.',
+    tutTarget: 'tab_quests' },
+  { id: 'gs_3', line: 'getting_started', step: 3, chapter: 'Tutorial 3', title: 'Seal the Charter', tab: 'combat', target: 1, rewardGold: 120, rewardXp: 40,
+    desc: 'Rename or confirm your guild charter in the header (grants enough gold for the Tavern).',
+    tutText: 'Click your guild name in the header and press Apply to seal your charter. This awards +120g so you can afford Hearthstone Tavern.',
+    tutTarget: 'guild_name' },
+  { id: 'gs_4', line: 'getting_started', step: 4, chapter: 'Tutorial 4', title: 'Open the Inn', tab: 'ledger', target: 1, rewardGold: 150, rewardXp: 55,
+    desc: 'Click Purchase on Hearthstone Tavern to start your first Guild business.',
+    tutText: 'Open the Guild Hall Ledger and buy Hearthstone Tavern to establish passive guild income.',
+    tutTarget: 'tab_ledger' },
+  // Line 2: Setting Roots (Early Game Goals)
+  { id: 'sr_1', line: 'setting_roots', step: 1, chapter: 'Roots 1', title: 'Armored for Battle', tab: 'inventory', target: 1, rewardGold: 180, rewardXp: 65,
+    desc: 'Equip a weapon, armour, or accessory onto a guild member.',
+    tutText: null, tutTarget: null },
+  { id: 'sr_2', line: 'setting_roots', step: 2, chapter: 'Roots 2', title: 'Spoils of the Hunt', tab: 'inventory', target: 1, rewardGold: 190, rewardXp: 70,
+    desc: 'Sell loot or unequipped gear in Inventory to fund the guild.',
+    tutText: null, tutTarget: null },
+  { id: 'sr_3', line: 'setting_roots', step: 3, chapter: 'Roots 3', title: 'Fresh Blades', tab: 'roster', target: 1, rewardGold: 260, rewardXp: 90,
+    desc: 'Hire a new recruit from the Recruitment Board on Guild Roster.',
+    tutText: null, tutTarget: null },
+  { id: 'sr_3b', line: 'setting_roots', step: 3.5, chapter: 'Roots 3b', title: 'Assign a Manager to the Tavern', tab: 'ledger', target: 1, rewardGold: 180, rewardXp: 70,
+    desc: 'Assign a manager to Hearthstone Tavern in the Guild Hall Ledger.',
+    tutText: null, tutTarget: null },
+  { id: 'sr_4', line: 'setting_roots', step: 4, chapter: 'Roots 4', title: 'Beyond the Walls', tab: 'quests', target: 1, rewardGold: 280, rewardXp: 100,
+    desc: 'Dispatch a guild member on a passive Guild Quest.',
+    tutText: null, tutTarget: null },
+  { id: 'sr_5', line: 'setting_roots', step: 5, chapter: 'Roots 5', title: 'Coin in the Vault', tab: 'ledger', target: 1, rewardGold: 320, rewardXp: 115,
+    desc: 'Collect accrued gold from the Guild Vault.',
+    tutText: null, tutTarget: null },
+  { id: 'sr_6', line: 'setting_roots', step: 6, chapter: 'Roots 6', title: 'Merchant of Ironhearth', tab: 'exchange', target: 1, rewardGold: 420, rewardXp: 140,
+    desc: 'Execute a stock trade on the Guild Exchange.',
+    tutText: null, tutTarget: null },
+  { id: 'sr_7', line: 'setting_roots', step: 7, chapter: 'Roots 7', title: 'Veteran Vanguard', tab: 'combat', target: 5, rewardGold: 650, rewardXp: 220,
+    desc: 'Defeat 5 monsters in Combat to prove your frontline.',
+    tutText: null, tutTarget: null },
+  { id: 'sr_8', line: 'setting_roots', step: 8, chapter: 'Roots 8', title: 'Guild Quartermaster', tab: 'shop', target: 1, rewardGold: 850, rewardXp: 290,
+    desc: 'Purchase any Guild Upgrade from the Shop.',
+    tutText: null, tutTarget: null },
+  // Line 3: Building Renown (Mid-Game Achievements)
+  { id: 'br_1', line: 'building_renown', step: 1, chapter: 'Renown 1', title: 'Chain of Hearthstones', tab: 'ledger', target: 4, rewardGold: 2200, rewardXp: 130,
+    desc: 'Own or upgrade 4 distinct Guild businesses in the Ledger.',
+    tutText: null, tutTarget: null },
+  { id: 'br_2', line: 'building_renown', step: 2, chapter: 'Renown 2', title: 'Tempered Steel', tab: 'inventory', target: 1, rewardGold: 2800, rewardXp: 165,
+    desc: 'Socket a runestone or gemstone into a piece of gear.',
+    tutText: null, tutTarget: null },
+  { id: 'br_3', line: 'building_renown', step: 3, chapter: 'Renown 3', title: 'Frontier Slayer', tab: 'combat', target: 50, rewardGold: 3600, rewardXp: 210,
+    desc: 'Defeat 50 monsters across combat expeditions.',
+    tutText: null, tutTarget: null },
+  { id: 'br_4', line: 'building_renown', step: 4, chapter: 'Renown 4', title: 'Seasoned Dispatches', tab: 'quests', target: 15, rewardGold: 4500, rewardXp: 260,
+    desc: 'Complete 15 passive Guild Quests.',
+    tutText: null, tutTarget: null },
+  { id: 'br_5', line: 'building_renown', step: 5, chapter: 'Renown 5', title: 'Portfolio Patron', tab: 'exchange', target: 10000, rewardGold: 6200, rewardXp: 350,
+    desc: 'Hold at least 10,000g in stock holdings on the Guild Exchange.',
+    tutText: null, tutTarget: null },
+  { id: 'br_6', line: 'building_renown', step: 6, chapter: 'Renown 6', title: 'Hall of Banners', tab: 'leader', target: 5, rewardGold: 8500, rewardXp: 480,
+    desc: 'Display 5 owned items in your Guild Leader Showcase.',
+    tutText: null, tutTarget: null },
+  // Line 4: Golden Guild (End-Game Achievements)
+  { id: 'gg_1', line: 'golden_guild', step: 1, chapter: 'Golden 1', title: 'Industrial Bastion', tab: 'ledger', target: 10, rewardGold: 25000, rewardXp: 1100,
+    desc: 'Expand your Guild Hall Ledger to 10 distinct businesses.',
+    tutText: null, tutTarget: null },
+  { id: 'gg_2', line: 'golden_guild', step: 2, chapter: 'Golden 2', title: 'Apex Bounty', tab: 'combat', target: 500, rewardGold: 40000, rewardXp: 1750,
+    desc: 'Defeat 500 total monsters across all hunts.',
+    tutText: null, tutTarget: null },
+  { id: 'gg_3', line: 'golden_guild', step: 3, chapter: 'Golden 3', title: 'Grandmaster Ledger', tab: 'quests', target: 100, rewardGold: 65000, rewardXp: 2700,
+    desc: 'Complete 100 total Guild Quests.',
+    tutText: null, tutTarget: null },
+  { id: 'gg_4', line: 'golden_guild', step: 4, chapter: 'Golden 4', title: 'Vault Sovereign', tab: 'exchange', target: 250000, rewardGold: 8500,
+    desc: 'Build a stock portfolio valued at 250,000g or more.',
+    tutText: null, tutTarget: null },
+  { id: 'gg_5', line: 'golden_guild', step: 5, chapter: 'Golden 5', title: 'Crown of Ironhearth', tab: 'leader', target: 9, rewardGold: 175000, rewardXp: 7250,
+    desc: 'Fill all 9 slots of your Guild Leader Showcase.',
+    tutText: null, tutTarget: null }
+ ];
  function ensureStoryState() {
- if (!state.storyProgress || typeof state.storyProgress !== 'object') state.storyProgress = {};
- if (!state.storyClaimed || typeof state.storyClaimed !== 'object') state.storyClaimed = {};
- for (const q of STORY_QUESTS) {
- if (typeof state.storyProgress[q.id] !== 'number') state.storyProgress[q.id] = 0;
- if (typeof state.storyClaimed[q.id] !== 'boolean') state.storyClaimed[q.id] = false;
+  if (!state.storyProgress || typeof state.storyProgress !== 'object') state.storyProgress = {};
+  if (!state.storyClaimed || typeof state.storyClaimed !== 'object') state.storyClaimed = {};
+  if (!state.storyLineFilter) state.storyLineFilter = 'getting_started';
+  if (typeof state.tutorialActive !== 'boolean') state.tutorialActive = true;
+  if (typeof state.tutorialDismissed !== 'boolean') state.tutorialDismissed = false;
+  for (const q of STORY_QUESTS) {
+   if (typeof state.storyProgress[q.id] !== 'number') state.storyProgress[q.id] = 0;
+   if (typeof state.storyClaimed[q.id] !== 'boolean') state.storyClaimed[q.id] = false;
+  }
  }
+ function getActiveTutorialQuest() {
+  ensureStoryState();
+  if (!state.tutorialActive || state.tutorialDismissed) return null;
+  const line = STORY_QUESTS.filter(q => q.line === 'getting_started').sort((a, b) => a.step - b.step);
+  return line.find(q => !state.storyClaimed[q.id]) || null;
  }
+ function getTutorialSpotlightElement(q) {
+  if (!q) return null;
+  if (q.tutTarget === 'combat_start') {
+   return document.querySelector('[data-action="toggle-afk"]') || document.querySelector('[data-action="start-combat"]');
+  }
+  if (q.tutTarget === 'tab_quests') {
+   return document.querySelector('.icon-tab-btn[data-tab="quests"]');
+  }
+  if (q.tutTarget === 'guild_name') {
+   return document.getElementById('guildNameDisplay') || document.getElementById('guildNameSlot');
+  }
+  if (q.tutTarget === 'tab_ledger') {
+   return document.querySelector('.icon-tab-btn[data-tab="ledger"]');
+  }
+  return null;
+ }
+ let tutLastScrolledStepKey = '';
+ function getTutorialCoachStep(q) {
+  if (!q) return null;
+  const prog = Math.min(q.target, state.storyProgress[q.id] || 0);
+  const ready = prog >= q.target;
+  const onQuests = state.activeTab === 'quests';
+  const onStory = onQuests && state.questSubTab === 'story';
+  if (q.id === 'gs_1') {
+   if (ready) {
+    if (!onQuests) return { key: 'gs1_tab_quests', title: 'Open Quests', body: 'Monster defeated! Click the Quests tab to check your quests.', selector: '.icon-tab-btn[data-tab="quests"]', forceTab: null, lockScroll: true };
+    const goblinQ = Array.isArray(state.dailyQuests) ? state.dailyQuests.find(dq => dq && dq.monsterId === 'goblin' && !dq.claimed) : null;
+    const goblinStarted = !!(goblinQ && state.activeDailyQuestId === goblinQ.id);
+    if (!onStory && goblinQ && !goblinStarted) {
+     const gProg = Math.min(goblinQ.target || 5, goblinQ.progress || 0);
+     return {
+      key: 'gs1_daily_goblin',
+      title: 'Start Goblin Daily Quest',
+      body: `Start the Goblin daily quest (${gProg}/${goblinQ.target}), then open Story Quests.`,
+      selector: `[data-accept-daily="${goblinQ.id}"]`,
+      forceTab: null,
+      lockScroll: true
+     };
+    }
+    if (!onStory) return { key: 'gs1_sub_story', title: 'Open Story Quests', body: 'Click the Story Quests tab to claim your tutorial reward.', selector: '[data-quest-subtab="story"]', forceTab: null, lockScroll: true };
+    return { key: 'gs1_claim', title: 'Claim First Blood', body: 'Click Claim Reward on First Blood to receive your starting gold.', selector: '[data-claim-story="gs_1"]', forceTab: null, lockScroll: true };
+   }
+   if (state.afkRunning) {
+    return { key: 'gs1_wait_kill', title: 'Battle in Progress', body: 'Your vanguard is fighting. Hold steady until the monster falls—then we will move to Quests.', selector: '#combatArena', forceTab: 'combat', lockScroll: true };
+   }
+   return { key: 'gs1_start', title: 'Start Combat', body: 'Click Start Combat to engage your first foe.', selector: '[data-action="toggle-afk"]', forceTab: 'combat', lockScroll: true };
+  }
+  if (q.id === 'gs_2') {
+   state.storyProgress.gs_2 = Math.max(state.storyProgress.gs_2 || 0, 1);
+   if (!onQuests) return { key: 'gs2_tab', title: 'Open Quests', body: 'Click the Quests tab to claim your bounty.', selector: '.icon-tab-btn[data-tab="quests"]', forceTab: null, lockScroll: true };
+   if (!onStory) return { key: 'gs2_sub_story', title: 'Open Story Quests', body: 'Click the Story Quests tab.', selector: '[data-quest-subtab="story"]', forceTab: null, lockScroll: true };
+   return { key: 'gs2_claim', title: 'Claim the Bounty', body: 'Click Claim Reward on Claim the Bounty.', selector: '[data-claim-story="gs_2"]', forceTab: null, lockScroll: true };
+  }
+  if (q.id === 'gs_3') {
+   if (ready) {
+    if (!onQuests) return { key: 'gs3_tab', title: 'Open Quests', body: 'Charter sealed! Click Quests to claim your reward.', selector: '.icon-tab-btn[data-tab="quests"]', forceTab: null, lockScroll: true };
+    if (!onStory) return { key: 'gs3_sub_story', title: 'Open Story Quests', body: 'Click the Story Quests tab.', selector: '[data-quest-subtab="story"]', forceTab: null, lockScroll: true };
+    return { key: 'gs3_claim', title: 'Claim Charter Reward', body: 'Click Claim Reward on Seal the Charter.', selector: '[data-claim-story="gs_3"]', forceTab: null, lockScroll: true };
+   }
+   if (state.editingGuildName) {
+    return { key: 'gs3_apply', title: 'Seal the Charter', body: 'Enter a guild name (or keep it) and click Apply.', selector: '.guild-name-edit-row', forceTab: null, lockScroll: true };
+   }
+   return { key: 'gs3_edit', title: 'Rename or Confirm Charter', body: 'Click your guild name in the header to seal your charter.', selector: '#guildNameDisplay', forceTab: null, lockScroll: true };
+  }
+  if (q.id === 'gs_4') {
+   const tavernBuilding = !!(state.bizTimers && state.bizTimers.tavern && Date.now() < state.bizTimers.tavern.endsAt);
+   if (tavernBuilding) {
+    const remSec = Math.max(0, Math.ceil((state.bizTimers.tavern.endsAt - Date.now()) / 1000));
+    return { key: 'gs4_building', title: 'Building Hearthstone Tavern', body: `Construction in progress (${remSec}s left). Swipe the tips above while you wait.`, selector: '[data-buy-biz="tavern"]', forceTab: 'ledger', lockScroll: true };
+   }
+   const tavernBuilt = !!(state.businesses && (state.businesses.tavern || 0) > 0);
+   if (tavernBuilt && (state.storyProgress.gs_4 || 0) < q.target) {
+    state.storyProgress.gs_4 = q.target;
+   }
+   const isGs4Ready = ready || tavernBuilt;
+   if (isGs4Ready) {
+    if (!onQuests) return { key: 'gs4_tab', title: 'Open Quests', body: 'Tavern finished! Open Quests to claim your final tutorial reward.', selector: '.icon-tab-btn[data-tab="quests"]', forceTab: null, lockScroll: true };
+    if (!onStory) return { key: 'gs4_sub_story', title: 'Open Story Quests', body: 'Click the Story Quests tab to claim your reward.', selector: '[data-quest-subtab="story"]', forceTab: null, lockScroll: true };
+    return { key: 'gs4_claim', title: 'Claim Tavern Reward', body: 'Click Claim Reward on Open the Tavern.', selector: '[data-claim-story="gs_4"]', forceTab: null, lockScroll: true };
+   }
+   if (state.activeTab !== 'ledger') return { key: 'gs4_ledger', title: 'Open Guild Hall Ledger', body: 'Click the Guild Hall Ledger tab to purchase Hearthstone Tavern.', selector: '.icon-tab-btn[data-tab="ledger"]', forceTab: null, lockScroll: true };
+   return { key: 'gs4_buy', title: 'Open the Inn', body: 'Click Purchase on Hearthstone Tavern to start your first Guild business.', selector: '[data-buy-biz="tavern"]', forceTab: 'ledger', lockScroll: true };
+  }
+  return null;
+ }
+ let tutPrevElevatedEl = null;
+ let tutPrevElevatedStyle = '';
+ function clearElevatedTarget() {
+  if (tutPrevElevatedEl) {
+   try {
+    tutPrevElevatedEl.style.cssText = tutPrevElevatedStyle;
+   } catch (e) {}
+   tutPrevElevatedEl = null;
+   tutPrevElevatedStyle = '';
+  }
+ }
+ function setTutorialScrollLock(locked) {
+  document.body.style.overflow = locked ? 'hidden' : '';
+  document.documentElement.style.overflow = locked ? 'hidden' : '';
+ }
+ let _tutRendering = false;
+ function renderTutorialSpotlight() {
+  if (_tutRendering) return;
+  _tutRendering = true;
+  try {
+   document.querySelectorAll('.tut-backdrop, .tut-spotlight, .tut-card, #tutBuildTipsPopup').forEach(n => n.remove());
+   clearElevatedTarget();
+   document.querySelectorAll('button').forEach(b => { if (/remove\s*highlight/i.test((b.textContent || '').trim())) b.remove(); });
+   const q = getActiveTutorialQuest();
+   if (!q) { tutLastScrolledStepKey = ''; setTutorialScrollLock(false); return; }
+   const step = getTutorialCoachStep(q);
+   if (!step) { tutLastScrolledStepKey = ''; setTutorialScrollLock(false); return; }
+   if (step.forceTab && state.activeTab !== step.forceTab) {
+    state.activeTab = step.forceTab;
+    if (step.forceSub) state.questSubTab = step.forceSub;
+    render();
+    return;
+   }
+   let targetEl = step.selector ? document.querySelector(step.selector) : null;
+   if (targetEl && (step.key === 'gs4_building' || step.key === 'gs4_buy')) {
+    targetEl = targetEl.closest('.item-card, .card, [data-biz-card="tavern"]') || targetEl.parentElement || targetEl;
+   }
+   if (!targetEl && step.key === 'gs1_sub_story') targetEl = document.querySelector('.sub-tab-btn') || document.querySelector('[data-open-quest-id="gs_1"]');
+   if (!targetEl && step.key === 'gs1_claim') targetEl = document.querySelector('[data-open-quest-id="gs_1"]');
+   if (!targetEl && step.key === 'gs2_claim') targetEl = document.querySelector('[data-open-quest-id="gs_2"]');
+   if (!targetEl && step.key === 'gs3_claim') targetEl = document.querySelector('[data-open-quest-id="gs_3"]');
+   if (!targetEl && step.key === 'gs4_claim') targetEl = document.querySelector('[data-open-quest-id="gs_4"]') || document.querySelector('.icon-tab-btn[data-tab="quests"]');
+   setTutorialScrollLock(true);
+   if (targetEl && tutLastScrolledStepKey !== step.key) {
+    tutLastScrolledStepKey = step.key;
+    document.body.style.overflow = '';
+    document.documentElement.style.overflow = '';
+    try { targetEl.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }); } catch (e) {}
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+   }
+   if (targetEl) {
+    tutPrevElevatedEl = targetEl;
+    tutPrevElevatedStyle = targetEl.style.cssText;
+    const r = targetEl.getBoundingClientRect();
+    const pad = 6;
+    const spot = document.createElement('div');
+    spot.className = 'tut-spotlight';
+    spot.style.left = Math.max(4, r.left - pad) + 'px';
+    spot.style.top = Math.max(4, r.top - pad) + 'px';
+    spot.style.width = Math.max(32, r.width + pad * 2) + 'px';
+    spot.style.height = Math.max(32, r.height + pad * 2) + 'px';
+    spot.style.zIndex = '225';
+    spot.style.boxShadow = '0 0 0 9999px rgba(8, 5, 3, 0.68), 0 0 24px rgba(229, 198, 117, 0.95)';
+    spot.style.pointerEvents = 'none';
+    document.body.appendChild(spot);
+    const compPos = getComputedStyle(targetEl).position;
+    if (compPos === 'static') targetEl.style.position = 'relative';
+    targetEl.style.zIndex = '238';
+    targetEl.style.pointerEvents = 'auto';
+    targetEl.querySelectorAll('input, button').forEach(ctrl => {
+     if (getComputedStyle(ctrl).position === 'static') ctrl.style.position = 'relative';
+     ctrl.style.zIndex = '239';
+     ctrl.style.pointerEvents = 'auto';
+    });
+   } else {
+    const bd = document.createElement('div');
+    bd.className = 'tut-backdrop';
+    bd.style.pointerEvents = 'auto';
+    bd.style.zIndex = '220';
+    bd.style.background = 'rgba(8, 5, 3, 0.68)';
+    document.body.appendChild(bd);
+   }
+   const prog = Math.min(q.target, state.storyProgress[q.id] || 0);
+   const card = document.createElement('div');
+   card.className = 'tut-card';
+   card.style.left = '12px';
+   card.style.right = '12px';
+   card.style.width = 'auto';
+   card.style.maxWidth = '390px';
+   card.style.margin = '0 auto';
+   if (targetEl) {
+    const tr = targetEl.getBoundingClientRect();
+    const vh = window.innerHeight || 800;
+    const spaceBelow = vh - tr.bottom;
+    const spaceAbove = tr.top;
+    if (spaceBelow >= 170) {
+     card.style.top = Math.min(vh - 175, Math.round(tr.bottom + 12)) + 'px';
+     card.style.bottom = 'auto';
+    } else if (spaceAbove >= 170) {
+     card.style.bottom = Math.min(vh - 175, Math.round(vh - tr.top + 12)) + 'px';
+     card.style.top = 'auto';
+    } else {
+     card.style.top = '12px';
+     card.style.bottom = 'auto';
+    }
+   } else {
+    card.style.right = '16px';
+    card.style.bottom = '16px';
+    card.style.left = 'auto';
+   }
+   card.innerHTML = `
+    <div class="row-between" style="margin-bottom:4px;">
+     <span class="badge purple">${escapeHtml(q.chapter)} • ${prog}/${q.target}</span>
+     <button type="button" class="btn-xs" data-tut-skip="1">Skip Tutorial</button>
+    </div>
+    <h3>${escapeHtml(step.title)}</h3>
+    <p>${escapeHtml(step.body)}</p>
+   `;
+   document.body.appendChild(card);
+   const tavernBuildingNow = !!(state.bizTimers && state.bizTimers.tavern && Date.now() < state.bizTimers.tavern.endsAt);
+   if (!tavernBuildingNow) state._tutForceTavernTips = false;
+   if (step.key === 'gs4_building' || (tavernBuildingNow && state.activeTab === 'ledger' && !(state.businesses && state.businesses.tavern > 0))) {
+    const nextStepTips = [
+     { title: 'Next Step 1: Resume Combat', body: 'Once the Tavern finishes and you claim your reward, head back to Combat and start your vanguard again.' },
+     { title: 'Next Step 2: Customize Guild Crest', body: 'Tap your crest in the top-left header to customize its shape, colors, and emblem.' },
+     { title: 'Next Step 3: Expand Your Roster', body: 'Recruit new adventurers on the Guild Roster to cover combat, quests, and business manpower.' },
+     { title: 'Next Step 4: Trade & Dividends', body: 'Watch the Guild Exchange for steady stock dividends and assign synergized managers to businesses to boost passive income.' }
+    ];
+    if (typeof state._tutBuildTipIdx !== 'number') state._tutBuildTipIdx = 0;
+    const tipIdx = ((state._tutBuildTipIdx % nextStepTips.length) + nextStepTips.length) % nextStepTips.length;
+    const curTip = nextStepTips[tipIdx];
 
+    let tavernCard = targetEl || document.querySelector('[data-biz-card="tavern"]');
+    if (!tavernCard) {
+     const cards = Array.from(document.querySelectorAll('.item-card, .card'));
+     tavernCard = cards.find(el => /Hearthstone Tavern/i.test(el.textContent || '')) || null;
+    }
+
+    const tipPopup = document.createElement('div');
+    tipPopup.id = 'tutBuildTipsPopup';
+    tipPopup.style.cssText = 'position:fixed;z-index:260;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:420px;background:linear-gradient(180deg,#3a291f 0%,#231912 100%);border:2px solid var(--gold-bright);border-radius:13px;padding:13px 15px;box-shadow:0 14px 36px rgba(0,0,0,0.92),0 0 18px rgba(229,198,117,0.35);font-family:system-ui,-apple-system,sans-serif;touch-action:pan-y;user-select:none;';
+    tipPopup.innerHTML = `
+     <div class="row-between" style="margin-bottom:6px;flex-wrap:nowrap;align-items:center;">
+      <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+       <span class="badge purple">Next Steps</span>
+       <strong style="color:var(--gold-bright);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(curTip.title)}</strong>
+      </div>
+      <div class="btn-row" style="gap:4px;flex-wrap:nowrap;flex-shrink:0;">
+       <button type="button" class="btn-xs" id="tutTipPrevBtn" aria-label="Previous Tip">‹</button>
+       <span class="muted" style="font-size:11px;font-variant-numeric:tabular-nums;">${tipIdx + 1}/${nextStepTips.length}</span>
+       <button type="button" class="btn-xs" id="tutTipNextBtn" aria-label="Next Tip">›</button>
+      </div>
+     </div>
+     <p style="font-size:12.5px;color:var(--text);line-height:1.4;margin:0 0 8px;">${escapeHtml(curTip.body)}</p>
+     <div style="display:flex;justify-content:center;gap:6px;">
+      ${nextStepTips.map((_, i) => `<span style="width:${i === tipIdx ? '16px' : '6px'};height:6px;border-radius:999px;background:${i === tipIdx ? 'var(--gold-bright)' : 'var(--border)'};transition:all 0.15s ease;"></span>`).join('')}
+     </div>
+    `;
+    document.body.appendChild(tipPopup);
+
+    const vh = window.innerHeight || 800;
+    const pr = tipPopup.getBoundingClientRect();
+    if (tavernCard) {
+     const tr = tavernCard.getBoundingClientRect();
+     const aboveTop = Math.round(tr.top - pr.height - 10);
+     tipPopup.style.top = Math.max(8, aboveTop) + 'px';
+    } else {
+     tipPopup.style.top = Math.round(vh * 0.34) + 'px';
+    }
+
+    const goTip = (delta) => {
+     state._tutBuildTipIdx = (tipIdx + delta + nextStepTips.length) % nextStepTips.length;
+     renderTutorialSpotlight();
+    };
+    const prevBtn = document.getElementById('tutTipPrevBtn');
+    const nextBtn = document.getElementById('tutTipNextBtn');
+    if (prevBtn) prevBtn.onclick = (ev) => { ev.stopPropagation(); goTip(-1); };
+    if (nextBtn) nextBtn.onclick = (ev) => { ev.stopPropagation(); goTip(1); };
+
+    let swipeStartX = null;
+    tipPopup.addEventListener('pointerdown', (ev) => { swipeStartX = ev.clientX; }, { passive: true });
+    tipPopup.addEventListener('pointerup', (ev) => {
+     if (swipeStartX === null) return;
+     const dx = ev.clientX - swipeStartX;
+     swipeStartX = null;
+     if (Math.abs(dx) >= 36) {
+      ev.stopPropagation();
+      goTip(dx < 0 ? 1 : -1);
+     }
+    });
+   }
+  } catch (err) {
+   clearElevatedTarget();
+   setTutorialScrollLock(false);
+  } finally {
+   _tutRendering = false;
+  }
+ }
  function isPassiveDailyQuest(q) { return !!(q && (q.type === 'quest_hours' || q.type === 'dispatch_member_quests' || q.type === 'quest_type_count')); }
  function advanceDailyQuestProgress(mon, fighter, isKill, runInfo) {
  if (!Array.isArray(state.dailyQuests)) return;
@@ -4021,8 +4408,41 @@ function getMemberTrainingXpPerSec(m) {
  }
 }
 
+ const LEGACY_STORY_MAP = {
+  sq_1: ['gs_3'],
+  sq_2: ['gs_1', 'sr_7'],
+  sq_3: ['sr_1'],
+  sq_4: ['sr_2'],
+  sq_5: ['sr_3'],
+  sq_6: ['sr_4'],
+  sq_7: ['gs_4'],
+  sq_8: ['sr_5'],
+  sq_9: ['sr_6'],
+  sq_10: ['sr_7'],
+  sq_11: ['sr_8'],
+  sq_12: ['sr_7']
+ };
  function advanceStoryQuest(qid, amount) {
  ensureStoryState();
+ const mappedIds = LEGACY_STORY_MAP[qid] || [qid];
+ for (const realId of mappedIds) {
+  const q = STORY_QUESTS.find(x => x.id === realId);
+  if (!q || state.storyClaimed[realId]) continue;
+  const cur = state.storyProgress[realId] || 0;
+  if (cur >= q.target) continue;
+  const next = Math.min(q.target, cur + (amount || 1));
+  state.storyProgress[realId] = next;
+  if (realId === 'gs_1' && next >= q.target) {
+   state.storyProgress.gs_2 = Math.max(state.storyProgress.gs_2 || 0, 1);
+  }
+  if (next >= q.target) {
+   showToast(`Story Quest ready to claim: ${q.title}`);
+   pushLog(`Story Quest complete: ${q.title} — claim your reward in Quests > Story Quests.`);
+  }
+ }
+ saveState();
+ }
+ function _unused_advanceStoryQuest_stub(qid, amount) {
  const q = STORY_QUESTS.find(x => x.id === qid);
  if (!q || state.storyClaimed[qid]) return;
  const cur = state.storyProgress[qid] || 0;
@@ -4102,50 +4522,307 @@ function getMemberTrainingXpPerSec(m) {
   }
  }
 
+
+ function showTutorialCongratsPopup() {
+  const body = document.getElementById('modalBody');
+  const overlay = document.getElementById('modalOverlay');
+  if (!body || !overlay) return;
+  body.innerHTML = `
+   <div class="row-between" style="margin-bottom:10px;">
+    <h2 style="color:var(--gold-bright);">Congratulations, Commander!</h2>
+    <button type="button" data-action="close-modal">Close</button>
+   </div>
+   <p style="font-size:14px;margin-bottom:10px;">You have learned the basics and are ready to build your guild.</p>
+   <p class="muted" style="margin-bottom:14px;">Follow the Getting Started storyline, hire some recruits, and start your journey.</p>
+   <div class="btn-row" style="justify-content:center;gap:8px;flex-wrap:wrap;">
+    <button type="button" class="btn-gold btn-sm" id="congratsGoCombatBtn">Go to Combat</button>
+    <button type="button" class="btn-purple btn-sm" data-jump-tab="roster" data-action="close-modal">Go to Guild Roster</button>
+    <button type="button" class="btn-sm" data-tut-open-quests="1" data-action="close-modal">Open Story Quests</button>
+   </div>
+  `;
+  overlay.classList.add('open');
+  overlay.style.display = 'flex';
+  overlay.style.zIndex = '9999';
+  const goCombatBtn = document.getElementById('congratsGoCombatBtn');
+  if (goCombatBtn) {
+   goCombatBtn.onclick = (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    state.activeTab = 'combat';
+    state.tutorialActive = false;
+    state.tutorialDismissed = true;
+    tutLastScrolledStepKey = '';
+    if (typeof closeModal === 'function') {
+     closeModal();
+    } else {
+     overlay.classList.remove('open');
+     overlay.style.display = '';
+     overlay.style.zIndex = '';
+     if (typeof setTutorialScrollLock === 'function') setTutorialScrollLock(false);
+    }
+    saveState();
+    document.querySelectorAll('.icon-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'combat'));
+    if (typeof renderHeader === 'function') renderHeader();
+    if (typeof render === 'function') render();
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+   };
+  }
+ }
+ document.addEventListener('click', (e) => {
+  const openEqBtn = e.target && e.target.closest ? e.target.closest('[data-open-equip-modal]') : null;
+  if (openEqBtn) {
+   e.preventDefault();
+   e.stopPropagation();
+   let idx = Number(openEqBtn.dataset.openEquipModal);
+   const attrGearId = openEqBtn.dataset.gearId || '';
+   let gearId = Array.isArray(state.inventory) ? state.inventory[idx] : null;
+   if (!gearId && attrGearId && Array.isArray(state.inventory)) {
+    idx = state.inventory.indexOf(attrGearId);
+    if (idx >= 0) gearId = state.inventory[idx];
+   }
+   const g = gearId ? GEAR_CATALOG.find(x => x.id === gearId) : (attrGearId ? GEAR_CATALOG.find(x => x.id === attrGearId) : null);
+   if (!g) {
+    if (typeof showToast === 'function') showToast('Gear item not found in inventory.');
+    return;
+   }
+   if (typeof openEquipGearModal === 'function' && idx >= 0) {
+    try { openEquipGearModal(idx, false); } catch (err) {}
+   }
+   const ov = document.getElementById('modalOverlay');
+   const mb = document.getElementById('modalBody');
+   if (ov && mb) {
+    const eligible = (state.members || []).filter(m => !m.injured);
+    const rowsHtml = eligible.map(m => {
+     const ok = typeof canEquip === 'function' ? canEquip(g, m) : true;
+     const curId = m.equipped && m.equipped[g.slot];
+     const curGear = curId ? GEAR_CATALOG.find(x => x.id === curId) : null;
+     return `<div class="item-card"><div class="row-between"><strong>${escapeHtml(m.name)}</strong><span class="badge ${ok ? 'done' : 'idle'}">${ok ? 'Eligible' : 'Locked'}</span></div><div class="muted" style="font-size:11px;">${escapeHtml(m.spec || 'Melee')} • Current: <strong>${curGear ? escapeHtml(curGear.name) : 'Empty'}</strong></div><button type="button" class="btn-gold btn-xs" ${ok ? '' : 'disabled'} data-equip-idx="${idx}" data-member-id="${m.id}" data-slot-ctx="inv_modal">Equip on ${escapeHtml(m.name)}</button></div>`;
+    }).join('');
+    if (!ov.classList.contains('open') || !mb.innerHTML.trim()) {
+     mb.innerHTML = `<div class="row-between" style="margin-bottom:8px;"><div><h2 style="color:var(--gold-bright);">Equip ${escapeHtml(g.name)}</h2><div class="muted" style="font-size:11px;">${SLOT_LABELS[g.slot] || g.slot} • ${g.spec} • Req Lv.${g.reqLvl || 1}</div></div><button type="button" data-action="close-modal">Close</button></div><div class="grid-2">${rowsHtml || '<span class="muted">No guild members available.</span>'}</div>`;
+    }
+    ov.classList.add('open');
+    ov.style.display = 'flex';
+    ov.style.zIndex = '9999';
+   }
+   return;
+  }
+  if (e.target && e.target.closest && e.target.closest('#modalOverlay')) {
+   setTimeout(() => {
+    if (state.bizManagers && state.bizManagers.tavern && !state.storyClaimed.sr_3b) {
+     state.storyProgress.sr_3b = Math.max(state.storyProgress.sr_3b || 0, 1);
+    }
+   }, 120);
+  }
+  const closeModBtn = e.target && e.target.closest ? e.target.closest('#modalOverlay [data-action="close-modal"]') : null;
+  if (closeModBtn) {
+   e.preventDefault();
+   e.stopPropagation();
+   if (typeof closeModal === 'function') closeModal();
+   return;
+  }
+  const equipIdxBtn = e.target && e.target.closest ? e.target.closest('#modalOverlay [data-equip-idx]') : null;
+  if (equipIdxBtn && !equipIdxBtn.disabled) {
+   e.preventDefault();
+   e.stopPropagation();
+   const m = typeof getMember === 'function' ? getMember(equipIdxBtn.dataset.memberId) : null;
+   const i = Number(equipIdxBtn.dataset.equipIdx);
+   const g = Array.isArray(state.inventory) ? GEAR_CATALOG.find(x => x.id === state.inventory[i]) : null;
+   if (m && g && typeof canEquip === 'function' && canEquip(g, m)) {
+    if (!m.equipped) m.equipped = {};
+    const prev = m.equipped[g.slot];
+    if (prev) state.inventory.push(prev);
+    m.equipped[g.slot] = g.id;
+    if (typeof advanceStoryQuest === 'function') advanceStoryQuest('sq_3', 1);
+    state.inventory.splice(i, 1);
+    if (typeof pushLog === 'function') pushLog(`Equipped ${g.name} on ${m.name}.`);
+    if (typeof showToast === 'function') showToast(`Equipped ${g.name} on ${m.name}.`);
+    if (typeof saveState === 'function') saveState();
+    if (typeof renderHeader === 'function') renderHeader();
+    if (typeof render === 'function') render();
+    if (typeof closeModal === 'function') closeModal();
+   }
+   return;
+  }
+  const assignMgrBtn = e.target && e.target.closest ? e.target.closest('[data-assign-mgr], [data-set-biz-mgr], [data-hire-mgr], [data-biz-mgr], [data-mgr-id], [data-pick-mgr], [data-select-mgr]') : null;
+  if (assignMgrBtn) {
+   setTimeout(() => {
+    const hasMgr = !!(state.bizManagers && state.bizManagers.tavern);
+    if (hasMgr && typeof advanceStoryQuest === 'function') advanceStoryQuest('sr_3b', 1);
+   }, 80);
+  }
+  const buyTavBtn = e.target && e.target.closest ? e.target.closest('[data-buy-biz="tavern"]') : null;
+  if (buyTavBtn && state.tutorialActive && !state.tutorialDismissed && !(state.storyClaimed && state.storyClaimed.gs_4)) {
+   state._tutForceTavernTips = true;
+   setTimeout(() => {
+    if (typeof renderTutorialSpotlight === 'function') renderTutorialSpotlight();
+   }, 60);
+   setTimeout(() => {
+    if (typeof renderTutorialSpotlight === 'function') renderTutorialSpotlight();
+   }, 260);
+  }
+  const jumpBtn = e.target && e.target.closest ? e.target.closest('[data-jump-tab]') : null;
+  if (jumpBtn) {
+   const tab = jumpBtn.getAttribute('data-jump-tab');
+   if (tab) {
+    e.preventDefault();
+    e.stopPropagation();
+    state.activeTab = tab;
+    if (typeof closeModal === 'function') {
+     closeModal();
+    } else {
+     const ov = document.getElementById('modalOverlay');
+     if (ov) { ov.classList.remove('open'); ov.style.display = ''; ov.style.zIndex = ''; }
+     if (typeof setTutorialScrollLock === 'function') setTutorialScrollLock(false);
+    }
+    tutLastScrolledStepKey = '';
+    saveState();
+    if (typeof render === 'function') render();
+    document.querySelectorAll('.icon-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    setTimeout(() => { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }, 40);
+    if (typeof renderTutorialSpotlight === 'function') requestAnimationFrame(renderTutorialSpotlight);
+   }
+   return;
+  }
+  const btn = e.target && e.target.closest ? e.target.closest('[data-claim-story]') : null;
+  if (!btn) return;
+  const qid = btn.getAttribute('data-claim-story');
+  if (qid === 'gs_4') {
+   ensureStoryState();
+   if (!state.storyClaimed.gs_4) {
+    state.storyClaimed.gs_4 = true;
+    const q = STORY_QUESTS.find(x => x.id === 'gs_4');
+    if (q) {
+     state.gold = (state.gold || 0) + (q.rewardGold || 0);
+     state.clanXp = (state.clanXp || 0) + (q.rewardXp || 0);
+     if (state.stats) state.stats.totalGoldEarned = (state.stats.totalGoldEarned || 0) + (q.rewardGold || 0);
+    }
+    state.tutorialActive = false;
+    tutLastScrolledStepKey = '';
+    saveState();
+    if (typeof renderHeader === 'function') renderHeader();
+    if (typeof render === 'function') render();
+    if (typeof renderTutorialSpotlight === 'function') renderTutorialSpotlight();
+    showTutorialCongratsPopup();
+   }
+  }
+ }, true);
+
+ function syncAchievementStoryProgress() {
+ ensureStoryState();
+ const ownedBiz = Object.values(state.businesses || {}).filter(v => (v || 0) > 0).length;
+ const scFilled = Object.values(state.showcase || {}).filter(Boolean).length;
+ const pf = typeof getPortfolioStats === 'function' ? getPortfolioStats() : { value: 0 };
+ const kills = (state.stats && state.stats.totalMonstersKilled) || 0;
+ const questsDone = (state.stats && state.stats.totalQuestsCompleted) || 0;
+ const sockedCount = (state.members || []).reduce((acc, m) => {
+  if (!m || !m.gearMeta) return acc;
+  return acc + Object.values(m.gearMeta).reduce((s, meta) => s + ((meta && Array.isArray(meta.sockets)) ? meta.sockets.length : 0), 0);
+ }, 0);
+ state.storyProgress.br_1 = Math.max(state.storyProgress.br_1 || 0, ownedBiz);
+ state.storyProgress.br_2 = Math.max(state.storyProgress.br_2 || 0, sockedCount > 0 ? 1 : 0);
+ state.storyProgress.br_3 = Math.max(state.storyProgress.br_3 || 0, kills);
+ state.storyProgress.br_4 = Math.max(state.storyProgress.br_4 || 0, questsDone);
+ state.storyProgress.br_5 = Math.max(state.storyProgress.br_5 || 0, Math.floor(pf.value || 0));
+ state.storyProgress.br_6 = Math.max(state.storyProgress.br_6 || 0, scFilled);
+ if (state.bizManagers && state.bizManagers.tavern) {
+  state.storyProgress.sr_3b = Math.max(state.storyProgress.sr_3b || 0, 1);
+ }
+ state.storyProgress.gg_1 = Math.max(state.storyProgress.gg_1 || 0, ownedBiz);
+ state.storyProgress.gg_2 = Math.max(state.storyProgress.gg_2 || 0, kills);
+ state.storyProgress.gg_3 = Math.max(state.storyProgress.gg_3 || 0, questsDone);
+ state.storyProgress.gg_4 = Math.max(state.storyProgress.gg_4 || 0, Math.floor(pf.value || 0));
+ state.storyProgress.gg_5 = Math.max(state.storyProgress.gg_5 || 0, scFilled);
+}
  function renderStoryQuests() {
  ensureStoryState();
- const claimedCount = STORY_QUESTS.filter(q => state.storyClaimed[q.id]).length;
- const readyCount = STORY_QUESTS.filter(q => !state.storyClaimed[q.id] && (state.storyProgress[q.id] || 0) >= q.target).length;
- const pct = Math.round((claimedCount / STORY_QUESTS.length) * 100);
- return `
- <div class="daily-bonus-card">
- <div class="row-between">
- <div>
- <strong style="color:var(--gold-bright);">Guild Orientation Campaign (${claimedCount}/${STORY_QUESTS.length})</strong>
- <div class="muted" style="font-size:11px;">Learn Combat, Roster, Guild Quests, Businesses, Vault &amp; Exchange. ${readyCount ? `<strong style="color:var(--green);">${readyCount} reward(s) ready!</strong>` : ''}</div>
- </div>
- <span class="badge ${claimedCount === STORY_QUESTS.length ? 'done' : 'purple'}">${pct}%</span>
- </div>
- <div class="bar-wrap slim" style="margin-top:8px;"><div class="fill-xp" style="width:${pct}%"></div></div>
- </div>
- <div class="grid-2">
- ${STORY_QUESTS.map(q => {
- const prog = Math.min(q.target, state.storyProgress[q.id] || 0);
- const claimed = !!state.storyClaimed[q.id];
- const ready = !claimed && prog >= q.target;
- const barPct = Math.min(100, (prog / q.target) * 100);
- return `
- <div class="item-card clickable" data-open-quest-kind="story" data-open-quest-id="${q.id}">
- <div class="row-between"><strong>${q.chapter}: ${q.title}</strong><span class="badge ${claimed ? 'done' : (ready ? 'synergy' : 'idle')}">${claimed ? 'Claimed' : (ready ? 'Ready' : `${prog}/${q.target}`)}</span></div>
- <span class="muted">${q.desc}</span>
- <div class="muted" style="font-size:11px;">Reward: +${q.rewardGold}g • +${q.rewardXp} Guild XP</div>
- <div class="bar-wrap slim"><div class="fill-xp" style="width:${barPct}%"></div></div>
- <div class="btn-row">
- ${claimed ? '<button type="button" class="btn-sm" disabled>Completed</button>'
- : ready ? `<button type="button" class="btn-gold btn-sm" data-claim-story="${q.id}">Claim Reward</button>`
- : `<button type="button" class="btn-purple btn-xs" data-jump-tab="${q.tab}">Go to ${q.tab[0].toUpperCase()+q.tab.slice(1)}</button>`}
- </div>
- </div>`;
- }).join('')}
- </div>`;
+ syncAchievementStoryProgress();
+ if (!state.storyAccordionOpen || typeof state.storyAccordionOpen !== 'object') {
+  state.storyAccordionOpen = { getting_started: true, setting_roots: false, building_renown: false, golden_guild: false };
  }
-
+ const tutNext = getActiveTutorialQuest();
+ const blocks = STORY_QUEST_LINES.map(lineObj => {
+  const isOpen = state.storyAccordionOpen[lineObj.id] !== false;
+  const lineQuests = STORY_QUESTS.filter(q => q.line === lineObj.id).sort((a, b) => a.step - b.step);
+  const claimedCount = lineQuests.filter(q => state.storyClaimed[q.id]).length;
+  const readyCount = lineQuests.filter(q => !state.storyClaimed[q.id] && (state.storyProgress[q.id] || 0) >= q.target).length;
+  const pct = Math.round((claimedCount / Math.max(1, lineQuests.length)) * 100);
+  const cardsHtml = lineQuests.map(q => {
+   const prog = Math.min(q.target, state.storyProgress[q.id] || 0);
+   const claimed = !!state.storyClaimed[q.id];
+   const ready = !claimed && prog >= q.target;
+   const barPct = Math.min(100, (prog / q.target) * 100);
+   return `
+   <div class="item-card clickable" data-open-quest-kind="story" data-open-quest-id="${q.id}">
+    <div class="row-between"><strong>${q.chapter}: ${q.title}</strong><span class="badge ${claimed ? 'done' : (ready ? 'synergy' : 'idle')}">${claimed ? 'Claimed' : (ready ? 'Ready' : `${prog}/${q.target}`)}</span></div>
+    <span class="muted">${q.desc}</span>
+    <div class="muted" style="font-size:11px;">Reward: +${q.rewardGold}g • +${q.rewardXp} Guild XP</div>
+    <div class="bar-wrap slim"><div class="fill-xp" style="width:${barPct}%"></div></div>
+    <div class="btn-row">
+     ${claimed ? '<button type="button" class="btn-sm" disabled>Completed</button>'
+      : ready ? `<button type="button" class="btn-gold btn-sm" data-claim-story="${q.id}">Claim Reward</button>`
+      : `<button type="button" class="btn-purple btn-xs" data-jump-tab="${q.tab}">Go to ${q.tab[0].toUpperCase()+q.tab.slice(1)}</button>`}
+    </div>
+   </div>`;
+  }).join('');
+  return `
+  <div class="card">
+   <button type="button" class="accordion-header" data-story-acc="${lineObj.id}" aria-expanded="${isOpen ? 'true' : 'false'}">
+    <span>${isOpen ? '▼' : '▶'} ${escapeHtml(lineObj.label)}</span>
+    <span class="accordion-badge">${claimedCount}/${lineQuests.length} (${pct}%)</span>
+   </button>
+   ${isOpen ? `<div class="accordion-body">
+    <div class="daily-bonus-card" style="margin-bottom:8px;">
+     <div class="row-between">
+      <div class="muted" style="font-size:11px;">${escapeHtml(lineObj.desc)} ${readyCount ? `<strong style="color:var(--green);">${readyCount} reward(s) ready!</strong>` : ''}</div>
+      <span class="badge ${claimedCount === lineQuests.length ? 'done' : 'purple'}">${pct}%</span>
+     </div>
+     <div class="bar-wrap slim" style="margin-top:6px;"><div class="fill-xp" style="width:${pct}%"></div></div>
+     ${lineObj.id === 'getting_started' && !state.tutorialDismissed ? `<div class="btn-row" style="margin-top:8px;">
+      <button type="button" class="btn-xs" data-tut-skip="1">Dismiss Spotlight</button>
+     </div>` : ''}
+    </div>
+    <div class="grid-2">${cardsHtml}</div>
+   </div>` : ''}
+  </div>`;
+ });
+ return blocks.join('');
+ }
  const DAILY_REROLL_COST = 5000; function getDailyRerollCost() { return DAILY_REROLL_COST; }
- function ensureDailyQuests() { const today = getTodayStr(); if (state.dailyDate !== today || !Array.isArray(state.dailyQuests) || !state.dailyQuests.length) { state.dailyDate = today; state.dailyQuests = generateDailyQuests(guildXpProgress(state.clanXp).lvl); state.activeDailyQuestId = null; state.dailyBonusClaimed = false; state.dailyRerollsLeft = 1; }
+ function ensureDailyQuests() {
+ const today = getTodayStr();
+ if (state.dailyDate !== today || !Array.isArray(state.dailyQuests) || !state.dailyQuests.length) {
+  state.dailyDate = today;
+  state.dailyQuests = generateDailyQuests(guildXpProgress(state.clanXp).lvl);
+  state.activeDailyQuestId = null;
+  state.dailyBonusClaimed = false;
+  state.dailyRerollsLeft = 1;
+ }
+ const inTutorial = !!(state.tutorialActive && !state.tutorialDismissed && !(state.storyClaimed && state.storyClaimed.gs_4));
+ if (inTutorial && !state.dailyQuests.some(q => q && q.monsterId === 'goblin' && !q.claimed)) {
+  state.dailyQuests[0] = {
+   id: 'dq_goblin_5',
+   type: 'slay',
+   title: 'Slay 5 Goblin Cutthroats',
+   hint: 'Any combat style • Lv.1',
+   monsterId: 'goblin',
+   monsterName: 'Goblin Cutthroat',
+   target: 5,
+   progress: 0,
+   claimed: false,
+   rewardGold: 140,
+   rewardXp: 180
+  };
+ }
+ if (state.dailyQuests.length > 4) {
+  state.dailyQuests = state.dailyQuests.slice(0, 4);
+ }
  if (state.activeDailyQuestId) {
   const curAq = state.dailyQuests.find(q => q.id === state.activeDailyQuestId);
   if (!curAq || curAq.claimed) state.activeDailyQuestId = null;
  }
+
 }
  const BUSINESS_UNLOCK_LEVELS = [1, 6, 13, 21, 29, 37, 45, 53, 61, 69, 77, 85];
  const FLAVOR_BIZ_NAMES = {
@@ -4221,6 +4898,10 @@ function getMemberTrainingXpPerSec(m) {
   return Math.min(0.05, Math.max(0, rawRed));
  }
  function getUpkeepBreakdown() {
+  const innBuilt = !!(state.businesses && (state.businesses.tavern || 0) > 0);
+  if (!innBuilt) {
+   return { grossRate: 0, bizUpkeep: 0, memberWages: 0, bizMemberWages: 0, nonBizMemberWages: 0, clanUpkeep: 0, vaultFee: 0, retainers: 0, vaultExpenses: 0, purseExpenses: 0, totalUpkeep: 0, netBizRate: 0 };
+  }
   let grossRate = 0, bizUpkeep = 0;
   for (const b of BUSINESSES) {
    const bd = getBusinessBreakdown(b);
@@ -4430,7 +5111,20 @@ function getMemberTrainingXpPerSec(m) {
  state.lastCastSkillId[f.id] = chosen.id;
  grantCombatAttackXp(f, 12);
  const dmg = Math.max(2, Math.floor((f.atk * 0.30 + skLv * 1.05 + g.atk * 0.52) * (1 + (chosen.mult - 1) * 0.48) * (0.85 + Math.random() * 0.16)));
- state.monsterHp -= dmg; if (state.stats) state.stats.totalDamageDealt = (state.stats.totalDamageDealt||0) + dmg;
+ if (mon.id === 'goblin' && state.tutorialActive && !state.tutorialDismissed && !(state.storyClaimed && state.storyClaimed.gs_1) && (state.storyProgress && (state.storyProgress.gs_1 || 0) === 0)) {
+  state._tutGoblinHits = (state._tutGoblinHits || 0) + 1;
+  if (state._tutGoblinHits >= 4) {
+   state.monsterHp = 0;
+   state._tutGoblinHits = 0;
+  } else {
+   const minHpNeeded = Math.max(1, Math.ceil(mon.hp * 0.2));
+   state.monsterHp = Math.max(minHpNeeded, state.monsterHp - dmg);
+  }
+ } else {
+  state.monsterHp -= dmg;
+  state._tutGoblinHits = 0;
+ }
+ if (state.stats) state.stats.totalDamageDealt = (state.stats.totalDamageDealt||0) + dmg;
  const atkKind = f.spec === 'Magic' ? 'spell' : (f.spec === 'Ranged' ? 'fire' : 'swing');
  animState.proj = { icon: chosen.icon, kind: atkKind, at: Date.now() };
  animState.monsterFloat = { text: `-${dmg}`, cls: '', at: Date.now() };
@@ -4537,7 +5231,18 @@ function getMemberTrainingXpPerSec(m) {
  state.fightDamageTaken = 0;
  if (Math.random() < 0.32) { const tr = rollMonsterTreasure(mon.id); state.treasures.push(tr); pushLog(`Looted ${tr.name}!`); } rollTieredGearDrop('Combat', mon.id);
  pushLog(`Defeated ${mon.name}! +${goldGain}g, +${xpGain} XP. EN/MP restored.`); advanceStoryQuest('sq_2', 1); advanceStoryQuest('sq_10', 1); advanceStoryQuest('sq_12', 1); playSfx('loot');
- state.monsterHp = mon.hp; state.turnPhase = 'player'; state.activeFighterIdx = 0; state.turnNumber = 1; render(); turnBusy = false; scheduleNextRound(900); return;
+ state.monsterHp = mon.hp; state.turnPhase = 'player'; state.activeFighterIdx = 0; state.turnNumber = 1;
+ if (state.tutorialActive && !state.tutorialDismissed && state.storyProgress.gs_1 >= 1 && !state.storyClaimed.gs_1) {
+  state.afkRunning = false;
+  state.interTurnPause = false;
+  tutLastScrolledStepKey = '';
+  cancelCombatAnimations();
+  render();
+  if (typeof renderTutorialSpotlight === 'function') renderTutorialSpotlight();
+  turnBusy = false;
+  return;
+ }
+ render(); turnBusy = false; scheduleNextRound(900); return;
  }
  tryPlayerBonusAction(f);
  if (state.bonusActionUsed) { render(); if (!(await waitMs(220, epoch))) return; }
@@ -5051,8 +5756,8 @@ function getMemberTrainingXpPerSec(m) {
  if (!document.getElementById('guildNameInput')) {
  slot.innerHTML = `<div class="guild-name-edit-row"><input type="text" id="guildNameInput" class="guild-name-input" maxlength="28" value="${escapeHtml(state.guildName)}" aria-label="Guild Name" /><div class="guild-name-btn-group"><button type="button" class="btn-gold btn-sm" id="guildNameApplyBtn">Apply</button><button type="button" class="btn-sm" id="guildNameCancelBtn">Cancel</button></div></div>`;
  const input = document.getElementById('guildNameInput'), applyBtn = document.getElementById('guildNameApplyBtn'), cancelBtn = document.getElementById('guildNameCancelBtn');
- const doApply = (e) => { if (e) e.stopPropagation(); const val = input.value.trim(); if (val.length > 0) { state.guildName = val; advanceStoryQuest('sq_1', 1); } state.editingGuildName = false; saveState(); renderHeader(); showToast('Guild name updated!'); };
- const doCancel = (e) => { if (e) e.stopPropagation(); state.editingGuildName = false; renderHeader(); };
+ const doApply = (e) => { if (e) e.stopPropagation(); const val = input.value.trim(); if (val.length > 0) { state.guildName = val; advanceStoryQuest('sq_1', 1); } state.editingGuildName = false; tutLastScrolledStepKey = ''; saveState(); renderHeader(); if (typeof renderTutorialSpotlight === 'function') requestAnimationFrame(renderTutorialSpotlight); showToast('Guild name updated!'); };
+ const doCancel = (e) => { if (e) e.stopPropagation(); state.editingGuildName = false; tutLastScrolledStepKey = ''; renderHeader(); if (typeof renderTutorialSpotlight === 'function') requestAnimationFrame(renderTutorialSpotlight); };
  applyBtn.addEventListener('mousedown', (e) => { e.preventDefault(); doApply(e); }); cancelBtn.addEventListener('mousedown', (e) => { e.preventDefault(); doCancel(e); }); applyBtn.addEventListener('click', doApply); cancelBtn.addEventListener('click', doCancel);
  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doApply(e); } else if (e.key === 'Escape') { e.preventDefault(); doCancel(e); } });
  input.focus(); input.select();
@@ -5060,7 +5765,7 @@ function getMemberTrainingXpPerSec(m) {
  } else {
  slot.innerHTML = `<h1 id="guildNameDisplay" class="guild-name-display" title="Click to rename guild">${escapeHtml(state.guildName)}</h1>`;
  const display = document.getElementById('guildNameDisplay');
- if (display) display.addEventListener('click', (e) => { e.stopPropagation(); state.editingGuildName = true; renderHeader(); });
+ if (display) display.addEventListener('click', (e) => { e.stopPropagation(); state.editingGuildName = true; tutLastScrolledStepKey = ''; renderHeader(); if (typeof renderTutorialSpotlight === 'function') requestAnimationFrame(renderTutorialSpotlight); });
  }
  }
  const clanP = guildXpProgress(state.clanXp), netWorth = state.gold + state.vault + getPortfolioStats().value, idleCount = state.members.filter(m => m.role === 'idle').length;
@@ -5321,7 +6026,27 @@ function getMemberTrainingXpPerSec(m) {
  if (m.role === 'training' && !m.injured) { degradeMemberDurability(m, 0.12 * dtSec); const g = getMemberTrainingXpPerSec(m) * trainBoost * dtSec; m.xp += g; const tSk = getSpecSkillKey(m.spec); grantSkillXp(m, tSk, g * 0.22 * getStyleXpBoost(m, tSk)); }
  }
  const nowMs = Date.now();
- for (const bid of Object.keys(state.bizTimers)) { const t = state.bizTimers[bid]; if (t && nowMs >= t.endsAt) { state.businesses[bid] = (state.businesses[bid] || 0) + 1; const bDef = BUSINESSES.find(x => x.id === bid); delete state.bizTimers[bid]; pushLog(`${bDef ? bDef.name : bid} reached Lv. ${state.businesses[bid]}!`); showToast(`${bDef ? bDef.name : bid} build complete!`); playSfx('loot'); } }
+ for (const bid of Object.keys(state.bizTimers)) { const t = state.bizTimers[bid]; if (t && nowMs >= t.endsAt) {
+  state.businesses[bid] = (state.businesses[bid] || 0) + 1;
+  const bDef = BUSINESSES.find(x => x.id === bid);
+  delete state.bizTimers[bid];
+  pushLog(`${bDef ? bDef.name : bid} reached Lv. ${state.businesses[bid]}!`);
+  showToast(`${bDef ? bDef.name : bid} build complete!`);
+  playSfx('loot');
+  if (bid === 'tavern' && state.tutorialActive && !state.tutorialDismissed && !(state.storyClaimed && state.storyClaimed.gs_4)) {
+   ensureStoryState();
+   state.storyProgress.gs_4 = Math.max(state.storyProgress.gs_4 || 0, 1);
+   const ov = document.getElementById('modalOverlay');
+   if (ov) ov.classList.remove('open');
+   state.activeTab = 'quests';
+   state.questSubTab = 'story';
+   tutLastScrolledStepKey = '';
+   saveState();
+   if (typeof renderHeader === 'function') renderHeader();
+   if (typeof render === 'function') render();
+   if (typeof renderTutorialSpotlight === 'function') requestAnimationFrame(renderTutorialSpotlight);
+  }
+ } }
  state.marketTickCountdown = (state.marketTickCountdown ?? 20) - dtSec;
  if (state.marketTickCountdown <= 0) {
  state.marketTickCountdown = 20; state.newsIdx = (state.newsIdx + 1) % state.stocks.length;
@@ -5372,7 +6097,7 @@ function getMemberTrainingXpPerSec(m) {
  }
  }
  }
- function closeModal() { resetConfirmArmed = false; removeMemberConfirmArmed = false; removeMemberArmedId = null; openMemberModalId = null; openSkillModalKey = null; openAssignBizModalId = null; assignBizReturnToMember = false; document.getElementById('modalOverlay').classList.remove('open'); }
+ function closeModal() { resetConfirmArmed = false; removeMemberConfirmArmed = false; removeMemberArmedId = null; openMemberModalId = null; openSkillModalKey = null; openAssignBizModalId = null; assignBizReturnToMember = false; const ov = document.getElementById('modalOverlay'); if (ov) { ov.classList.remove('open'); ov.style.display = ''; ov.style.zIndex = ''; } if (typeof setTutorialScrollLock === 'function') setTutorialScrollLock(false); }
  function openCrestModal() {
  const c = state.crest;
  const icColor = c.iconColor || c.trim || '#e5c675';
@@ -7092,10 +7817,18 @@ function openBusinessModal(bizId) {
    if (g.questOnly && !pol.includeQuest) return false;
    return true;
   }).length : 0;
-  return `<button type="button" class="${matchCount > 0 ? 'btn-gold ' : ''}btn-sm" data-action="disassemble-bulk-gear" title="Disassemble up to Tier ${pol.maxTier} (${matchCount} matching in bag)" ${matchCount > 0 ? '' : 'disabled'}>Disassemble Bulk (${matchCount})</button>`;
+  const smithyOwned = !!(state.businesses && (state.businesses.smithy || 0) > 0);
+  const repairOwned = !!(state.upgrades && state.upgrades.autoRepairOwned);
+  const unlocked = smithyOwned && repairOwned;
+  const disabledAttr = (!unlocked || matchCount <= 0) ? 'disabled' : '';
+  const titleAttr = unlocked
+   ? `Disassemble up to Tier ${pol.maxTier} (${matchCount} matching in bag)`
+   : 'Requires Ironhearth Smithery and Auto-Repair upgrade';
+  const clsAttr = (unlocked && matchCount > 0) ? 'btn-gold btn-sm' : 'btn-sm';
+  return `<button type="button" class="${clsAttr}" data-action="disassemble-bulk-gear" title="${titleAttr}" ${disabledAttr}>Disassemble Bulk (${matchCount})</button>`;
  })()}${(()=>{ const hasGear = hasSellableGear(); return `<button type="button" class="${hasGear?'btn-gold ':''}btn-sm" data-action="sell-all" ${hasGear?'':'disabled'}>Sell All Unequipped</button>`; })()}${(()=>{ const hasLoot = hasSellableLoot(); return `<button type="button" class="${hasLoot?'btn-gold ':''}btn-sm" data-action="sell-all-loot" ${hasLoot?'':'disabled'}>Sell All Loot</button>`; })()}</div></div></div>
  ${(()=>{ const resOpen = !!(state.invOpen && state.invOpen.resources); const totalRes = FORGE_RESOURCES.reduce((s,r)=>s+(resInv[r.id]||0),0); return `<div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="resources"><span>${resOpen?'▼':'▶'} Resources</span><span class="accordion-badge">${totalRes.toLocaleString()}</span></button>${resOpen?`<div class="accordion-body"><div class="res-grid-3">${FORGE_RESOURCES.map(r=>`<div class="item-card" style="padding:7px 8px;gap:3px;"><div class="row-between"><strong style="font-size:11.5px;">${r.icon} ${r.name}</strong><span class="badge ${(resInv[r.id]||0)>0?'done':'idle'}">${(resInv[r.id]||0).toLocaleString()}</span></div><span class="muted" style="font-size:10.5px;">${r.desc}</span></div>`).join('')}</div></div>`:''}</div>`; })()}
- <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="gear"><span>${state.invOpen.gear?'▼':'▶'} Gear</span><span class="accordion-badge">${state.inventory.length}</span></button>${state.invOpen.gear?`<div class="accordion-body">${renderGearFilterBar('inv', invSlot, invStyle, invMat)}<div class="grid-2">${gearItems.map(x=>`<div class="item-card clickable" data-inspect-gear="${x.g.id}" data-inspect-mode="inv" data-inspect-idx="${x.i}"><div class="row-between"><strong>${x.g.name}</strong>${x.g.rareDrop ? '<span class="badge purple">Rare</span>' : (x.qty > 1 ? `<span class="badge">x${x.qty}</span>` : '')}</div><span class="muted">${SLOT_LABELS[x.g.slot]} • ${x.g.spec} • ${TIER_FILTER_LABELS[getGearTierKey(x.g)]} • Req Lv.${x.g.reqLvl}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${!state.members.some(m=>!m.injured&&canEquip(x.g,m))?'disabled':''} data-open-equip-modal="${x.i}">Equip</button><button type="button" class="btn-xs" data-sell-gear="${x.i}">Sell (${Math.max(5,Math.floor((x.g.price||50)*0.55))}g)</button></div></div>`).join('')||'<span class="muted">No gear matches filter.</span>'}</div></div>`:''}</div>
+ <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="gear"><span>${state.invOpen.gear?'▼':'▶'} Gear</span><span class="accordion-badge">${state.inventory.length}</span></button>${state.invOpen.gear?`<div class="accordion-body">${renderGearFilterBar('inv', invSlot, invStyle, invMat)}<div class="grid-2">${gearItems.map(x=>`<div class="item-card clickable" data-inspect-gear="${x.g.id}" data-inspect-mode="inv" data-inspect-idx="${x.i}"><div class="row-between"><strong>${x.g.name}</strong>${x.g.rareDrop ? '<span class="badge purple">Rare</span>' : (x.qty > 1 ? `<span class="badge">x${x.qty}</span>` : '')}</div><span class="muted">${SLOT_LABELS[x.g.slot]} • ${x.g.spec} • ${TIER_FILTER_LABELS[getGearTierKey(x.g)]} • Req Lv.${x.g.reqLvl}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${!state.members.some(m=>!m.injured&&canEquip(x.g,m))?'disabled':''} data-open-equip-modal="${x.i}" data-gear-id="${x.g.id}">Equip</button><button type="button" class="btn-xs" data-sell-gear="${x.i}">Sell (${Math.max(5,Math.floor((x.g.price||50)*0.55))}g)</button></div></div>`).join('')||'<span class="muted">No gear matches filter.</span>'}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="equipped"><span>${state.invOpen.equipped?'▼':'▶'} Equipped Gear</span><span class="accordion-badge">${equippedRows.length}</span></button>${state.invOpen.equipped?`<div class="accordion-body">${(()=>{ const eqOpts = [['all','All'],['weapons','Weapons'],['armour','Armour'],['Melee','Melee'],['Ranged','Ranged'],['Magic','Magic'],['Defense','Defense']];const eqLbl = (eqOpts.find(x=>x[0]===eqFilter)||eqOpts[0])[1];const eqTierOpts = [['all','All Tiers'],['tier0','Tier 0'],['tier1','Tier 1'],['tier2','Tier 2'],['tier3','Tier 3'],['tier4','Tier 4'],['tier5','Tier 5'],['tier6','Tier 6']];const eqTierLbl = (eqTierOpts.find(x=>x[0]===eqTier)||eqTierOpts[0])[1];return `<div class="filter-bar"><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invEqDd">Filter: ${eqLbl} ▼</button><div class="dropdown-menu" id="invEqDd">${eqOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-eq-filter="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invEqTierDd">Tier: ${eqTierLbl} ▼</button><div class="dropdown-menu" id="invEqTierDd">${eqTierOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-eq-tier="${k}">${lbl}</button>`).join('')}</div></div></div>`;})()}<div class="grid-2">${equippedRows.map(r=>`<div class="item-card clickable" data-inspect-gear="${r.gear.id}" data-inspect-mode="equipped" data-inspect-member="${r.member.id}"><div class="row-between"><strong>${escapeHtml(r.gear.name)}</strong><span class="badge idle">${SLOT_LABELS[r.slot]}</span></div><span class="muted">${escapeHtml(r.member.name)} • ${r.gear.spec} • Dur ${Math.round(r.dur)}/${r.maxD} • Sockets ${r.sockets.length}/${getMaxSocketSlots(r.gear)}</span></div>`).join('')||'<span class="muted">No equipped gear matches filter.</span>'}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="sockets"><span>${state.invOpen.sockets?'▼':'▶'} Runestones &amp; Gemstones</span><span class="accordion-badge">${totalSocketsOwned}</span></button>${state.invOpen.sockets?`<div class="accordion-body">${(()=>{ const skKind = state.invSocketKind || 'all';const skSkill = state.invSocketSkill || 'all';const skTier = state.invSocketTier || 'all';const kindOpts = [['all','All Types'],['rune','Runestone'],['gem','Gemstone']];const runeSkills = [['all','All Skills'],['melee','Melee'],['ranged','Ranged'],['magic','Magic'],['defense','Defense']];const gemSkills = [['all','All Skills'],['hospitality','Hospitality'],['craft','Craft'],['logistics','Logistics'],['finance','Finance']];const allSkills = [['all','All Skills'],['melee','Melee'],['ranged','Ranged'],['magic','Magic'],['defense','Defense'],['hospitality','Hospitality'],['craft','Craft'],['logistics','Logistics'],['finance','Finance'],['questing','Questing']];const skillOpts = skKind === 'rune' ? runeSkills : (skKind === 'gem' ? gemSkills : allSkills);const safeSkill = skillOpts.some(x=>x[0]===skSkill) ? skSkill : 'all';const tierOpts = [['all','All Tiers'],['1','Tier 1'],['2','Tier 2'],['3','Tier 3'],['4','Tier 4']];const kindLbl = (kindOpts.find(x=>x[0]===skKind)||kindOpts[0])[1];const skillLbl = (skillOpts.find(x=>x[0]===safeSkill)||skillOpts[0])[1];const tierLbl = (tierOpts.find(x=>x[0]===skTier)||tierOpts[0])[1];return `<div class="filter-bar"><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invSockKindDd">Type: ${kindLbl} ▼</button><div class="dropdown-menu" id="invSockKindDd">${kindOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-sock-kind="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invSockSkillDd">Skill: ${skillLbl} ▼</button><div class="dropdown-menu" id="invSockSkillDd">${skillOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-sock-skill="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invSockTierDd">Tier: ${tierLbl} ▼</button><div class="dropdown-menu" id="invSockTierDd">${tierOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-sock-tier="${k}">${lbl}</button>`).join('')}</div></div></div>`;})()}<div class="grid-2">${socketEntries.map(s=>`<div class="item-card"><div class="row-between"><strong>${s.kind==='rune'?'🔮':'💎'} ${escapeHtml(s.name)}</strong><span class="badge">x${sockInv[s.id]||0}</span></div><span class="muted">Tier ${s.tier} • ${s.bonusLabel} • ${s.skill.toUpperCase()}</span></div>`).join('')||'<span class="muted">No runestones or gemstones in inventory.</span>'}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="potions"><span>${state.invOpen.potions?'▼':'▶'} Potions</span><span class="accordion-badge">${totalPotions()}</span></button>${state.invOpen.potions?`<div class="accordion-body"><div class="sub-tabs">${[['hp','Health'],['en','Energy'],['mp','Magic']].map(([k,l])=>`<button type="button" class="sub-tab-btn ${potKind===k?'active':''}" data-inv-pot="${k}">${l}</button>`).join('')}</div><div class="grid-2">${pots.map(p=>`<div class="item-card"><div class="row-between"><strong>${p.name}</strong><span>x${state.potionInv[p.id]||0}</span></div><span class="muted">Restores +${p.heal}</span></div>`).join('')}</div></div>`:''}</div>
@@ -7271,7 +8004,7 @@ return `
   return;
  }
   const eqFBtn = e.target.closest('[data-inv-eq-filter]');
- if (eqFBtn) { state.invEquippedFilter = eqFBtn.dataset.invEqFilter; document.querySelectorAll('.dropdown-menu.open').forEach(x=>x.classList.remove('open')); saveState(); render(); return; }
+ if (eqFBtn) { state.invEquippedFilter = eqFBtn.dataset.invEqFilter; document.querySelectorAll('.dropdown-menu.open').forEach(x=>x.classList.remove('open')); saveState(); render(); if (typeof renderTutorialSpotlight === 'function') renderTutorialSpotlight(); return; }
  const eqTBtn = e.target.closest('[data-inv-eq-tier]');
  if (eqTBtn) { state.invEquippedTier = eqTBtn.dataset.invEqTier; document.querySelectorAll('.dropdown-menu.open').forEach(x=>x.classList.remove('open')); saveState(); render(); return; }
  const invSkBtn = e.target.closest('[data-inv-sock-kind]');
@@ -7896,12 +8629,25 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
    render();
    return;
   }
-  if (el.dataset.action === 'reset-save') { if (!resetConfirmArmed) { resetConfirmArmed = true; el.textContent = 'Click again to confirm'; return; } localStorage.removeItem(SAVE_KEY); state = JSON.parse(JSON.stringify(DEFAULT_STATE)); state.members.forEach(m => { m.currentHp = getMemberMaxHp(m); m.currentEnergy = getMemberMaxEn(m); m.currentMagic = getMemberMaxMp(m); m.injured = false; }); state.monsterHp = (MONSTERS.find(x => x.id === state.monsterId) || MONSTERS[0]).hp; closeModal(); render(); showToast('Reset.'); return; }
+  if (el.dataset.action === 'reset-save') { if (!resetConfirmArmed) { resetConfirmArmed = true; el.textContent = 'Click again to confirm'; return; } localStorage.removeItem(SAVE_KEY); state = JSON.parse(JSON.stringify(DEFAULT_STATE)); state.storyProgress = {}; state.storyClaimed = {}; state.storyLineFilter = 'getting_started'; state.storyAccordionOpen = { getting_started: true, setting_roots: false, building_renown: false, golden_guild: false }; state.tutorialActive = true; state.tutorialDismissed = false; ensureStoryState(); state.members.forEach(m => { m.currentHp = getMemberMaxHp(m); m.currentEnergy = getMemberMaxEn(m); m.currentMagic = getMemberMaxMp(m); m.injured = false; }); state.monsterHp = (MONSTERS.find(x => x.id === state.monsterId) || MONSTERS[0]).hp; closeModal(); saveState(); render(); renderTutorialSpotlight(); showToast('Reset.'); return; }
  if (el.dataset.acc && el.dataset.key) { state[el.dataset.acc][el.dataset.key] = !state[el.dataset.acc][el.dataset.key]; render(); return; }
- if (el.dataset.questSubtab) { state.questSubTab = el.dataset.questSubtab; render(); return; }
- if (el.dataset.jumpTab) { state.activeTab = el.dataset.jumpTab; render(); return; }
+ if (el.dataset.questSubtab) { state.questSubTab = el.dataset.questSubtab; tutLastScrolledStepKey = ''; render(); if (typeof renderTutorialSpotlight === 'function') requestAnimationFrame(renderTutorialSpotlight); return; }
+ if (el.dataset.jumpTab) {
+ state.activeTab = el.dataset.jumpTab;
+ if (el.closest('#modalOverlay')) {
+  const ov = document.getElementById('modalOverlay');
+  if (ov) ov.classList.remove('open');
+  setTutorialScrollLock(false);
+ }
+ tutLastScrolledStepKey = '';
+ saveState();
+ render();
+ window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+ if (typeof renderTutorialSpotlight === 'function') requestAnimationFrame(renderTutorialSpotlight);
+ return;
+}
  if (el.dataset.openQuestId && el.dataset.openQuestKind && !e.target.closest('button')) { openQuestDetailModal(el.dataset.openQuestKind, el.dataset.openQuestId); return; }
- if (el.dataset.claimStory) { ensureStoryState(); const q = STORY_QUESTS.find(x=>x.id===el.dataset.claimStory); if (q && !state.storyClaimed[q.id] && (state.storyProgress[q.id]||0)>=q.target) { state.storyClaimed[q.id]=true; state.gold+=q.rewardGold; state.clanXp+=Math.floor(q.rewardXp*0.60); showToast(`Claimed ${q.title}: +${q.rewardGold}g!`); render(); } return; }
+ if (el.dataset.claimStory) { ensureStoryState(); const q = STORY_QUESTS.find(x=>x.id===el.dataset.claimStory); if (q && !state.storyClaimed[q.id] && (state.storyProgress[q.id]||0)>=q.target) { state.storyClaimed[q.id]=true; state.gold+=q.rewardGold; state.clanXp+=Math.floor(q.rewardXp*0.60); showToast(`Claimed ${q.title}: +${q.rewardGold}g!`); tutLastScrolledStepKey = ''; render(); if (typeof renderTutorialSpotlight === 'function') requestAnimationFrame(renderTutorialSpotlight); } return; }
  if (el.dataset.crestShape) { state.crest.shape = el.dataset.crestShape; saveState(); renderHeader(); openCrestModal(); return; }
  if (el.dataset.crestBg) { state.crest.bg = el.dataset.crestBg; saveState(); renderHeader(); openCrestModal(); return; }
  if (el.dataset.crestTrim) { state.crest.trim = el.dataset.crestTrim; saveState(); renderHeader(); openCrestModal(); return; }
@@ -7909,7 +8655,7 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
  if (el.dataset.crestIconColor) { state.crest.iconColor = el.dataset.crestIconColor; saveState(); renderHeader(); openCrestModal(); return; }
  if (el.dataset.action === 'toggle-gear') { state.gearOpen = !state.gearOpen; render(); return; }
  if (el.dataset.action === 'toggle-supplies') { state.suppliesOpen = !state.suppliesOpen; render(); return; }
- if (el.dataset.action === 'toggle-afk') { if (!state.afkRunning && !hasCombatFighter()) { state.afkRunning = false; state.interTurnPause = false; cancelCombatAnimations(); openAssignCombatModal(); return; } state.afkRunning = !state.afkRunning; if (!state.afkRunning) { state.interTurnPause = false; animState.hero = {}; animState.monster = { type: null, at: 0 }; cancelCombatAnimations(); render(); return; } state.combatStartedOnce = true; state.outOfSupplies = false; syncMonsterToActiveFighter('Combat resumed'); render(); scheduleNextRound(400); return; }
+ if (el.dataset.action === 'toggle-afk') { if (!state.afkRunning && !hasCombatFighter()) { state.afkRunning = false; state.interTurnPause = false; cancelCombatAnimations(); openAssignCombatModal(); return; } state.afkRunning = !state.afkRunning; if (!state.afkRunning) { state.interTurnPause = false; animState.hero = {}; animState.monster = { type: null, at: 0 }; cancelCombatAnimations(); render(); return; } state.combatStartedOnce = true; state.outOfSupplies = false; syncMonsterToActiveFighter('Combat resumed'); render(); if (typeof renderTutorialSpotlight === 'function') renderTutorialSpotlight(); scheduleNextRound(400); return; }
  if (el.dataset.useSupply) { const type = el.dataset.useSupply, target = getSelectedCombatMember(); if (!target) return; if (type==='food'&&!state.foodCd&&totalFood()>0){const fd=consumeSupplyWithFallback('food');if(fd){target.currentHp=Math.min(getMemberMaxHp(target),(target.currentHp??getMemberMaxHp(target))+fd.heal);state.foodCd=3;state.bonusActionUsed=true;render();}} else if(type==='hp'&&!state.hpPotCd&&totalPotions('hp')>0){const pt=consumeSupplyWithFallback('hp');if(pt){target.currentHp=Math.min(getMemberMaxHp(target),(target.currentHp??getMemberMaxHp(target))+pt.heal);state.hpPotCd=4;state.bonusActionUsed=true;render();}} else if(type==='en'&&!state.enPotCd&&totalPotions('en')>0){const pt=consumeSupplyWithFallback('en');if(pt){target.currentEnergy=Math.min(getMemberMaxEn(target),(target.currentEnergy??getMemberMaxEn(target))+pt.heal);state.enPotCd=4;state.bonusActionUsed=true;render();}} else if(type==='mp'&&!state.mpPotCd&&totalPotions('mp')>0){const pt=consumeSupplyWithFallback('mp');if(pt){target.currentMagic=Math.min(getMemberMaxMp(target),(target.currentMagic??getMemberMaxMp(target))+pt.heal);state.mpPotCd=4;state.bonusActionUsed=true;render();}} return; }
  if (el.dataset.action === 'toggle-monster-dd') { state.monsterDropdownOpen = !state.monsterDropdownOpen; render(); return; }
  if (el.dataset.action === 'dismiss-offline') { state.offlineReport = null; closeModal(); render(); return; }
@@ -7955,7 +8701,7 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
  render();
  return;
 }
- if (el.dataset.acceptDaily) { if (state.activeDailyQuestId) { showToast('Finish or abandon your active daily quest first.'); return; } state.activeDailyQuestId = el.dataset.acceptDaily; const qObj = state.dailyQuests.find(x => x.id === state.activeDailyQuestId); saveState(); render(); showToast(qObj ? `Active quest: ${qObj.title || qObj.monsterName}` : 'Daily quest accepted!'); return; }
+ if (el.dataset.acceptDaily) { if (state.activeDailyQuestId) { showToast('Finish or abandon your active daily quest first.'); return; } state.activeDailyQuestId = el.dataset.acceptDaily; tutLastScrolledStepKey = ''; saveState(); render(); if (typeof renderTutorialSpotlight === 'function') requestAnimationFrame(renderTutorialSpotlight); showToast('Daily quest started!'); return; }
  if (el.dataset.action === 'abandon-daily') { state.activeDailyQuestId = null; saveState(); render(); showToast('Active daily quest abandoned.'); return; }
  if (el.dataset.claimDaily) { const aq = state.dailyQuests.find(q => q.id === el.dataset.claimDaily); if (aq && !aq.claimed && aq.progress >= aq.target) { aq.claimed = true; state.activeDailyQuestId = null; state.gold += aq.rewardGold; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + aq.rewardGold; state.stats.totalQuestsCompleted = (state.stats.totalQuestsCompleted||0) + 1; } state.clanXp += Math.floor(aq.rewardXp * 0.12 * getShowcaseXpMult()); render(); } return; }
  if (el.dataset.action === 'claim-daily-bonus') { if (!state.dailyBonusClaimed && state.dailyQuests.every(q => q.claimed)) { const gScale = guildLevelScale(guildXpProgress(state.clanXp).lvl); state.dailyBonusClaimed = true; state.gold += Math.floor(350*gScale); state.clanXp += Math.floor(180*gScale); render(); } return; }
@@ -8258,7 +9004,65 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
   openGuildLevelModal();
   return;
  }
+ if (e.target.closest('[data-story-acc]')) {
+  e.preventDefault();
+  const lid = e.target.closest('[data-story-acc]').dataset.storyAcc;
+  if (!state.storyAccordionOpen || typeof state.storyAccordionOpen !== 'object') {
+   state.storyAccordionOpen = { getting_started: true, setting_roots: false, building_renown: false, golden_guild: false };
+  }
+  state.storyAccordionOpen[lid] = state.storyAccordionOpen[lid] === false ? true : false;
+  saveState();
+  render();
+  return;
+ }
+ if (e.target.closest('[data-story-line]')) {
+  e.preventDefault();
+  state.storyLineFilter = e.target.closest('[data-story-line]').dataset.storyLine;
+  saveState();
+  render();
+  return;
+ }
+ if (e.target.closest('[data-tut-skip]')) {
+  e.preventDefault();
+  state.tutorialDismissed = true;
+  state.tutorialActive = false;
+  saveState();
+  renderTutorialSpotlight();
+  showToast('Tutorial spotlight dismissed.');
+  return;
+ }
+ if (e.target.closest('[data-tut-restart]')) {
+  e.preventDefault();
+  state.tutorialDismissed = false;
+  state.tutorialActive = true;
+  state.storyLineFilter = 'getting_started';
+  const nextQ = getActiveTutorialQuest();
+  if (nextQ && nextQ.tab) state.activeTab = nextQ.tab;
+  saveState();
+  render();
+  return;
+ }
+ if (e.target.closest('[data-tut-rename]')) {
+  e.preventDefault();
+  state.editingGuildName = true;
+  renderHeader();
+  renderTutorialSpotlight();
+  return;
+ }
+ if (e.target.closest('[data-tut-open-quests]')) {
+  e.preventDefault();
+  state.activeTab = 'quests';
+  state.questSubTab = 'story';
+  state.storyLineFilter = 'getting_started';
+  saveState();
+  render();
+  return;
+ }
  if (el.dataset.action === 'disassemble-bulk-gear') {
+   if (!(state.businesses && (state.businesses.smithy || 0) > 0) || !(state.upgrades && state.upgrades.autoRepairOwned)) {
+    showToast('Requires Ironhearth Smithery and Auto-Repair upgrade.');
+    return;
+   }
    if (!state.bulkDisassemblePolicy || typeof state.bulkDisassemblePolicy !== 'object') {
     state.bulkDisassemblePolicy = {
      maxTier: (typeof GEAR_TIER_TO_NUM !== 'undefined' && state.autoDisassembleTier in GEAR_TIER_TO_NUM) ? GEAR_TIER_TO_NUM[state.autoDisassembleTier] : 1,
@@ -8524,7 +9328,11 @@ document.getElementById('crestBtn').addEventListener('click', openCrestModal);
   if (typeof showToast === 'function') showToast('Could not open business modal.');
  }
 });
-document.getElementById('tabsBar').addEventListener('click', (e) => { const btn = e.target.closest('.icon-tab-btn'); if (!btn) return; state.activeTab = btn.dataset.tab; state.interTurnPause = false; if (state.activeTab !== 'combat') { cancelCombatAnimations(); } else if (state.afkRunning && !state.outOfSupplies) { cancelCombatAnimations(); scheduleNextRound(350); } render(); });
+document.getElementById('tabsBar').addEventListener('click', (e) => { const btn = e.target.closest('.icon-tab-btn'); if (!btn) return; state.activeTab = btn.dataset.tab;
+    if (state.activeTab === 'quests') {
+     state.questSubTab = 'active';
+     tutLastScrolledStepKey = '';
+    } state.interTurnPause = false; tutLastScrolledStepKey = ''; if (state.activeTab !== 'combat') { cancelCombatAnimations(); } else if (state.afkRunning && !state.outOfSupplies) { cancelCombatAnimations(); scheduleNextRound(350); } render(); if (typeof renderTutorialSpotlight === 'function') renderTutorialSpotlight(); });
  state.members.forEach(m => { const maxHp = getMemberMaxHp(m); if (typeof m.currentHp !== 'number' || m.currentHp <= 0 || (!state.lastSavedAt && m.currentHp < maxHp)) m.currentHp = maxHp; if (typeof m.currentEnergy !== 'number') m.currentEnergy = getMemberMaxEn(m); if (typeof m.currentMagic !== 'number') m.currentMagic = getMemberMaxMp(m); }); ensureDailyQuests(); applyOfflineProgress(); render();
  if (state.offlineReport) {
  const r = state.offlineReport;
@@ -8581,6 +9389,7 @@ document.getElementById('tabsBar').addEventListener('click', (e) => { const btn 
  } catch (err) {
  document.body.innerHTML = `<div style="padding:24px;color:#f0e4cc;background:#1b1410;font-family:system-ui,sans-serif;"><h2>Ironhearth Guild encountered an error</h2><pre style="color:#d94336;margin-top:8px;">${err && err.message ? err.message : String(err)}</pre></div>`;
  }
+  if (typeof renderTutorialSpotlight === 'function') renderTutorialSpotlight();
  })();
 
  function triggerBtnTapPress(btn) {
