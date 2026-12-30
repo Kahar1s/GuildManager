@@ -1361,6 +1361,10 @@
  gap: 8px;
  font-size: 12px;
  }
+ .dev-cmd-group { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+ .dev-cmd-label { font-size:10.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.4px; }
+ .dev-cmd-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(138px, 1fr)); gap:8px; }
+ .dev-cmd-grid button { min-height:36px; width:100%; text-align:center; }
  .settings-textarea {
  width: 100%;
  min-height: 70px;
@@ -2899,7 +2903,7 @@ function getSocketTotals(inst) {
  const DEFAULT_STATE = {
  guildName: 'Ironhearth', editingGuildName: false,
  crest: { shape: 'heater', bg: '#5b2d8e', trim: '#c9a44c', icon: 'sword', iconColor: '#e5c675' },
- settings: { volume: 60, sfxEnabled: true, musicEnabled: true, musicVolume: 25, floatingNumbers: true, restockNotify: true },
+ settings: { volume: 60, sfxEnabled: true, musicEnabled: true, musicVolume: 25, floatingNumbers: true, restockNotify: true, killDropNotify: true },
  upgrades: { autoRestockOwned: false, treasuryRank: 0, bannerOwned: false, trainingOwned: false, autoVaultOwned: false, marketCallsOwned: false, autoTradeRank: 0, autoRepairOwned: false, autoCharterOwned: false },
  autoVaultState: { lastTriggerAt: 0 },
  marketCalls: {},
@@ -3750,6 +3754,60 @@ function getSocketTotals(inst) {
     ]
    };
   }
+  if (topicKey === 'combat') {
+   return {
+    title: 'Combat & Injury Guide',
+    sections: [
+     { heading: 'Current Combat Rules', bullets: [
+      '<strong>Injury &amp; Replacement:</strong> Injured fighters move to <strong>Resting</strong> with a live recovery timer, and the highest-level Training member steps into Combat.',
+      '<strong>Drop Popups:</strong> Kill notifications display <em>enemy slain: x g, drop(s)</em> when enabled in Settings.'
+     ]}
+    ]
+   };
+  }
+  if (topicKey === 'businesses') {
+   return {
+    title: 'Businesses & Economy Guide',
+    sections: [
+     { heading: 'Current Economy Rules', bullets: [
+      '<strong>Vault &amp; Debt:</strong> Gross business income fills the Vault; 60-second expense cycles track shortfalls as Vault Debt.',
+      '<strong>Offline Clamp:</strong> Capped at 8 hours with expenses clamped to offline income.'
+     ]}
+    ]
+   };
+  }
+  if (topicKey === 'members') {
+   return {
+    title: 'Guild Members Guide',
+    sections: [
+     { heading: 'Roster &amp; Recovery', bullets: [
+      '<strong>Skills &amp; Roles:</strong> Balance Combat, Business, Training, and Resting assignments for synergy and bench replacements.',
+      '<strong>Timers:</strong> Injured members show recovery timers on their Roster cards and detail modals.'
+     ]}
+    ]
+   };
+  }
+  if (topicKey === 'quests') {
+   return {
+    title: 'Quests Guide',
+    sections: [
+     { heading: 'Quest Tracks', bullets: [
+      '<strong>Story, Daily &amp; Guild Quests:</strong> Complete tutorial steps to unlock full roster/ledger freedom, then run Daily bounties and timed Guild charters.'
+     ]}
+    ]
+   };
+  }
+  if (topicKey === 'shop') {
+   return {
+    title: 'Shop &amp; Showcase Guide',
+    sections: [
+     { heading: 'Upgrades &amp; Collectibles', bullets: [
+      '<strong>Guild Upgrades:</strong> Unlock Auto-Restock, Quartermaster Repairs (with optional Auto-Disassemble), Stock Ledgers, and Vault automation.',
+      '<strong>Showcase:</strong> Display owned Lifestyle items for Guild XP bonuses.'
+     ]}
+    ]
+   };
+  }
   return null;
  }
  function openInfoModal(topicKey) {
@@ -3844,30 +3902,40 @@ function getSocketTotals(inst) {
 
 
  const FIELD_GUIDE_SECTIONS = [
-  { id: 'tabs', title: 'Tabs & Screens', items: [
-   '<strong>Combat:</strong> Turn-based auto-battle arena, monster tier selector, supply/food/potion bars, combat gear controls, and battle log.',
-   '<strong>Guild Hall Ledger:</strong> Business construction, upgrades, manager/worker assignments, Vault balance, debt repayment, and cashflow inspection.',
-   '<strong>Guild Roster:</strong> Member roles (Combat, Business, Training, Resting, Idle), skills, equipment paperdoll, and timed recruitment board.',
-   '<strong>Inventory:</strong> Gear stash, equipped slots, runestones/gemstones, consumables, loot/treasures, and Smithy/Salvage actions.',
-   '<strong>Quests:</strong> Story quest lines, Daily bounties with rerolls, and timed/passive Guild Quests.',
-   '<strong>Guild Exchange:</strong> Stock listings, sparklines, risk tiers, 30-minute dividends, and Stock Ledger auto-trade slots.',
-   '<strong>Shop:</strong> Guild upgrades, rations, potions, spells, gear, sockets, and lifestyle/showcase items.'
+  { id: 'combat', title: 'Combat & Injuries', items: [
+   '<strong>Auto-Battles &amp; Speed:</strong> Toggle 1x/2x combat speed, switch monster tiers as your fighters level up, and watch skill chips, floating numbers, and the battle log.',
+   '<strong>Rations &amp; Potions:</strong> Equip food, HP, EN, and MP potions with automatic fallback to available stock when your chosen item runs out.',
+   '<strong>Kill Drop Popups:</strong> When enabled in Settings, notifications show <em>enemy slain: x g, drop(s)</em> (or <em>no drops</em>) for active and background hunts.',
+   '<strong>Injuries, Resting &amp; Replacements:</strong> Dropping to 0 HP marks a fighter Injured, moves them to <strong>Resting</strong> with a live recovery timer, clears manager duties, and promotes your highest-level non-injured Training member into Combat.'
   ]},
-  { id: 'economy', title: 'Economy, Vault & Offline Rules', items: [
-   '<strong>Gross vs. Net Income:</strong> Businesses feed gross revenue into the Vault every second; expenses are tracked separately in Cashflow.',
-   '<strong>Guild Hall Upkeep:</strong> Starts once at least 2 businesses are built, capped at a flat 12% of gross business rate.',
-   '<strong>Online Vault Cycle:</strong> Deducts business upkeep, business member wages, Guild Hall upkeep, and Vault fees every 60 seconds; shortfalls add to Vault Debt.',
-   '<strong>Offline Clamping:</strong> Capped at 8 hours. Vault and Purse expenses are clamped to offline income so offline play cannot drain your starting purse or create new offline debt.'
+  { id: 'businesses', title: 'Businesses, Vault & Cashflow', items: [
+   '<strong>Building &amp; Upgrades:</strong> Construct and upgrade Guild businesses (up to Lv.10) with timed builds and assign managers/workers for synergy bonuses.',
+   '<strong>Vault &amp; 60s Expense Cycle:</strong> Gross business income fills the Vault every second; upkeep, wages, Guild Hall upkeep (2+ businesses, capped at 12%), and vault fees settle on the cycle.',
+   '<strong>Offline Progress (Up to 8h):</strong> Away earnings are credited on return, and offline expenses are clamped to what you earned offline so your starting gold purse is protected.'
   ]},
-  { id: 'automation', title: 'Automation & Reserves', items: [
-   '<strong>Auto-Repair:</strong> Only repairs equipped items at or below 10% durability during background ticks and respects its own Minimum Gold Reserve slider.',
-   '<strong>Auto-Restock:</strong> Supports per-supply toggles, fallback items, and its own Minimum Gold Reserve slider.',
-   '<strong>Auto-Vault & Auto-Trade:</strong> Optional upgrades for sweeping Vault gold and automating stock orders (subject to retainers).'
+  { id: 'members', title: 'Guild Members & Roster', items: [
+   '<strong>Roles &amp; Skills:</strong> Balance members across Combat, Business, Training, Resting, and Idle; combat skills (up to Lv.99) and business specialties progress independently.',
+   '<strong>Training Bench:</strong> Trainees earn bench XP during hunts and act as your automatic backup if an active fighter gets injured.',
+   '<strong>Recovery Timers:</strong> Injured members show remaining recovery time on their Roster cards and detail modals—or you can pay for Tavern healing to return them sooner.',
+   '<strong>Recruitment:</strong> Check the Recruitment Board on a timer to hire new adventurers as your Guild Level climbs.'
   ]},
-  { id: 'combat_gear', title: 'Combat, Gear & Progression', items: [
-   '<strong>Skills & Synergies:</strong> Combat and business skills level independently; matching specialties and managers reduce upkeep and boost output.',
-   '<strong>Injuries & Recovery:</strong> Falling to 0 HP marks a member Injured and removes them from active roles until they recover.',
-   '<strong>Guild Leader & Showcase:</strong> Portrait, focus bonus, achievements, and 9 showcase slots that grant Guild XP bonuses.'
+  { id: 'inventory_forge', title: 'Inventory, Gear & Smithy', items: [
+   '<strong>Equipment &amp; Durability:</strong> Use the paperdoll to equip weapons, armor, and accessories; durability wears down in battle and quests.',
+   '<strong>Auto-Repair &amp; Salvage:</strong> Quartermaster Auto-Repair only repairs equipped items at or below <strong>10% durability</strong>; Tier 2 Auto-Disassemble salvages unwanted low-tier gear into materials.',
+   '<strong>Sockets:</strong> Socket runestones for combat stats or gemstones for business yield on eligible gear.'
+  ]},
+  { id: 'quests', title: 'Quests (Story, Daily & Guild)', items: [
+   '<strong>Story Line:</strong> Follow the Getting Started spotlight for early guidance, then work through Setting Roots, Building Renown, and Golden Guild milestones.',
+   '<strong>Daily Bounties:</strong> Complete rotating combat and dispatch goals before midnight (with reroll support).',
+   '<strong>Passive Guild Quests:</strong> Dispatch parties on timed Supply, Scouting, Trade, Combat, and Boss charters within matching level bands.'
+  ]},
+  { id: 'exchange', title: 'Guild Exchange', items: [
+   '<strong>Stocks &amp; Dividends:</strong> Prices update every 20 seconds across risk tiers; shares pay dividends every 30 minutes (including offline catch-up).',
+   '<strong>Stock Ledgers:</strong> Optional ledger upgrades can automate trades for a retainer fee.'
+  ]},
+  { id: 'shop_leader', title: 'Shop & Guild Leader', items: [
+   '<strong>Shop Upgrades &amp; Supplies:</strong> Buy rations, potions, spells, gear, sockets, Guild Upgrades (Auto-Restock, Quartermaster Repairs, Vault &amp; Ledger automation), and collectibles.',
+   '<strong>Leader &amp; Showcase:</strong> Customize your portrait, choose a Leader Focus bonus, claim achievements, and display owned items in the 9-slot Showcase for extra Guild XP.'
   ]}
  ];
  function openFieldGuideModal() {
@@ -4213,25 +4281,35 @@ function getSocketTotals(inst) {
   const ov = document.getElementById('modalOverlay');
   const mb = document.getElementById('modalBody');
   if (!ov || !mb) return;
-  const s = (state && state.settings) || { volume: 60, sfxEnabled: true, musicEnabled: true, musicVolume: 25, floatingNumbers: true };
+  const s = (state && state.settings) || { volume: 60, sfxEnabled: true, musicEnabled: true, musicVolume: 25, floatingNumbers: true, restockNotify: true, killDropNotify: true };
+  const mVol = s.musicVolume ?? 25;
+  const curSaveJson = (() => {
+   try { return JSON.stringify(state); } catch (e) { return ''; }
+  })();
+  const tutDone = !!(state.storyClaimed && state.storyClaimed.gs_4);
+
   mb.innerHTML = `
    <div class="row-between" style="margin-bottom:10px;">
     <h2 style="color:var(--gold-bright);">Settings</h2>
-    <button type="button" data-action="close-modal">Close</button>
+    <button type="button" class="btn-gold btn-sm" id="setSaveBtn">Save &amp; Close</button>
    </div>
    <div class="settings-section">
     <h3>Audio</h3>
     <div class="settings-row">
      <label for="setSfxChk">Sound Effects</label>
-     <input type="checkbox" id="setSfxChk" ${s.sfxEnabled ? 'checked' : ''} />
+     <input type="checkbox" id="setSfxChk" ${s.sfxEnabled !== false ? 'checked' : ''} />
     </div>
     <div class="settings-row">
      <label for="setMusicChk">Ambient Music</label>
      <input type="checkbox" id="setMusicChk" ${s.musicEnabled !== false ? 'checked' : ''} />
     </div>
     <div class="settings-row">
-     <label for="setVolRng">Master Volume (${s.volume ?? 60}%)</label>
+     <label for="setVolRng">Master Volume (<span id="setVolLbl">${s.volume ?? 60}</span>%)</label>
      <input type="range" id="setVolRng" min="0" max="100" value="${s.volume ?? 60}" style="max-width:180px;" />
+    </div>
+    <div class="settings-row">
+     <label for="setMusicVolRng">Music Volume (<span id="setMusicVolLbl">${mVol}</span>%)</label>
+     <input type="range" id="setMusicVolRng" min="0" max="100" value="${mVol}" style="max-width:180px;" />
     </div>
    </div>
    <div class="settings-section">
@@ -4240,17 +4318,310 @@ function getSocketTotals(inst) {
      <label for="setFloatChk">Floating Combat Numbers</label>
      <input type="checkbox" id="setFloatChk" ${s.floatingNumbers !== false ? 'checked' : ''} />
     </div>
+    <div class="settings-row">
+     <label for="setRestockNotifyChk">Auto-Restock Notifications</label>
+     <input type="checkbox" id="setRestockNotifyChk" ${s.restockNotify !== false ? 'checked' : ''} />
+    </div>
+    <div class="settings-row">
+     <label for="setKillDropNotifyChk">Kill Drop Notifications</label>
+     <input type="checkbox" id="setKillDropNotifyChk" ${s.killDropNotify !== false ? 'checked' : ''} />
+    </div>
+    ${!tutDone ? `<div class="settings-row">
+     <span>Tutorial Spotlight</span>
+     <button type="button" class="btn-sm" id="setDismissTutBtn" ${state.tutorialDismissed || !state.tutorialActive ? 'disabled' : ''}>${state.tutorialDismissed || !state.tutorialActive ? 'Dismissed' : 'Dismiss Spotlight'}</button>
+    </div>` : ''}
    </div>
-   <div class="btn-row" style="justify-content:space-between;">
-    <button type="button" class="btn-sm" data-action="open-field-guide">Guild Field Guide</button>
-    <button type="button" class="btn-gold btn-sm" id="setSaveBtn">Save &amp; Close</button>
+   <div class="settings-section">
+    <h3>Guild Guide</h3>
+    <div class="btn-row">
+     <button type="button" class="btn-gold btn-sm" data-action="open-field-guide">Guild Field Guide</button>
+    </div>
    </div>
+   <div class="settings-section">
+    <button type="button" class="accordion-header" data-dev-acc="root" aria-expanded="${state.devAccordionOpen ? 'true' : 'false'}">
+     <span>${state.devAccordionOpen ? '▼' : '▶'} Dev Commands</span>
+     <span class="accordion-badge">3 Groups</span>
+    </button>
+    ${state.devAccordionOpen ? `<div class="accordion-body" style="display:flex;flex-direction:column;gap:8px;">
+     <div class="settings-row">
+      <label for="setDevViewChk">Dev View</label>
+      <input type="checkbox" id="setDevViewChk" ${state.devView ? 'checked' : ''} />
+     </div>
+     <div class="card" style="margin:0;padding:8px;">
+      <button type="button" class="accordion-header" data-dev-acc="economy" aria-expanded="${(state.devSubOpen && state.devSubOpen.economy) ? 'true' : 'false'}">
+       <span>${(state.devSubOpen && state.devSubOpen.economy) ? '▼' : '▶'} Currency &amp; Guild XP</span>
+       <span class="accordion-badge">5</span>
+      </button>
+      ${(state.devSubOpen && state.devSubOpen.economy) ? `<div class="accordion-body"><div class="dev-cmd-grid">
+       <button type="button" class="btn-sm" id="devAddGoldBtn">+10,000g</button>
+       <button type="button" class="btn-sm" id="devAddGoldBigBtn">+100,000g</button>
+       <button type="button" class="btn-sm" id="devAddGoldMegaBtn">+1,000,000g</button>
+       <button type="button" class="btn-sm" id="devAddGuildXpBtn">+1,000 Guild XP</button>
+       <button type="button" class="btn-sm" id="devMaxGuildLvlBtn">Guild Lv. 120</button>
+      </div></div>` : ''}
+     </div>
+     <div class="card" style="margin:0;padding:8px;">
+      <button type="button" class="accordion-header" data-dev-acc="roster" aria-expanded="${(state.devSubOpen && state.devSubOpen.roster) ? 'true' : 'false'}">
+       <span>${(state.devSubOpen && state.devSubOpen.roster) ? '▼' : '▶'} Members &amp; Gear</span>
+       <span class="accordion-badge">6</span>
+      </button>
+      ${(state.devSubOpen && state.devSubOpen.roster) ? `<div class="accordion-body"><div class="dev-cmd-grid">
+       <button type="button" class="btn-sm" id="devLevelUpMembersBtn">+5 Skill Lvs</button>
+       <button type="button" class="btn-sm" id="devHealAllBtn">Heal &amp; Rest All</button>
+       <button type="button" class="btn-sm" id="devAddResBtn">+50 Resources</button>
+       <button type="button" class="btn-sm" id="devAddSocketsBtn">+10 Sockets</button>
+       <button type="button" class="btn-sm" id="devAddGearBtn">+Tier 4 Gear Set</button>
+       <button type="button" class="btn-sm" id="devAddLootBtn">+5 Treasures</button>
+      </div></div>` : ''}
+     </div>
+     <div class="card" style="margin:0;padding:8px;">
+      <button type="button" class="accordion-header" data-dev-acc="world" aria-expanded="${(state.devSubOpen && state.devSubOpen.world) ? 'true' : 'false'}">
+       <span>${(state.devSubOpen && state.devSubOpen.world) ? '▼' : '▶'} Quests, Time &amp; Vault</span>
+       <span class="accordion-badge">6</span>
+      </button>
+      ${(state.devSubOpen && state.devSubOpen.world) ? `<div class="accordion-body"><div class="dev-cmd-grid">
+       <button type="button" class="btn-sm" id="devCompleteQuestsBtn">Complete Dailies</button>
+       <button type="button" class="btn-sm" id="devFinishBuildsBtn">Finish Builds</button>
+       <button type="button" class="btn-sm" id="devJump1hBtn">+1hr Jump</button>
+       <button type="button" class="btn-sm" id="devJump8hBtn">+8hr Jump</button>
+       <button type="button" class="btn-sm" id="devClearDebtBtn">Clear Vault Debt</button>
+       <button type="button" class="btn-sm" id="devFillVaultBtn">Fill Vault</button>
+      </div></div>` : ''}
+     </div>
+    </div>` : ''}
+   </div>
+   <div class="settings-section">
+    <h3>Save Data</h3>
+    <div class="btn-row" style="margin-bottom:6px;">
+     <button type="button" class="btn-sm" id="setExportBtn">Export Save</button>
+     <button type="button" class="btn-sm" id="setImportBtn">Import Save</button>
+     <button type="button" class="btn-danger btn-sm" id="setResetBtn">Reset Save</button>
+    </div>
+    <textarea id="setSaveArea" class="settings-textarea" placeholder="Paste save JSON here to import, or click Export Save...">${escapeHtml(curSaveJson)}</textarea>
+   </div>
+
   `;
   ov.classList.add('open');
+
   const sfx = document.getElementById('setSfxChk');
   const mus = document.getElementById('setMusicChk');
   const vol = document.getElementById('setVolRng');
+  const mVolRng = document.getElementById('setMusicVolRng');
   const flt = document.getElementById('setFloatChk');
+  const rNotify = document.getElementById('setRestockNotifyChk');
+  const kdNotify = document.getElementById('setKillDropNotifyChk');
+  const devChk = document.getElementById('setDevViewChk');
+
+  if (vol) vol.addEventListener('input', () => {
+   const lbl = document.getElementById('setVolLbl');
+   if (lbl) lbl.textContent = String(vol.value);
+  });
+  if (mVolRng) mVolRng.addEventListener('input', () => {
+   const lbl = document.getElementById('setMusicVolLbl');
+   if (lbl) lbl.textContent = String(mVolRng.value);
+  });
+
+  const tutBtn = document.getElementById('setDismissTutBtn');
+  if (tutBtn) tutBtn.onclick = () => {
+   state.tutorialDismissed = true;
+   state.tutorialActive = false;
+   saveState();
+   if (typeof renderTutorialSpotlight === 'function') renderTutorialSpotlight();
+   showToast('Tutorial spotlight dismissed.');
+   openSettingsModal();
+  };
+
+  if (devChk) devChk.addEventListener('change', () => {
+   state.devView = !!devChk.checked;
+   saveState();
+   showToast(`Dev View ${state.devView ? 'ON' : 'OFF'}`);
+  });
+  const devGold = (amt) => {
+   state.gold = (Number(state.gold) || 0) + amt;
+   if (state.stats) state.stats.totalGoldEarned = (state.stats.totalGoldEarned || 0) + amt;
+   saveState();
+   if (typeof renderHeader === 'function') renderHeader();
+   showToast(`Added +${amt.toLocaleString()}g`);
+  };
+  const dG1 = document.getElementById('devAddGoldBtn'); if (dG1) dG1.onclick = () => devGold(10000);
+  const dG2 = document.getElementById('devAddGoldBigBtn'); if (dG2) dG2.onclick = () => devGold(100000);
+  const dXp = document.getElementById('devAddGuildXpBtn'); if (dXp) dXp.onclick = () => {
+   state.clanXp = (Number(state.clanXp) || 0) + 1000;
+   saveState();
+   if (typeof renderHeader === 'function') renderHeader();
+   showToast('Added +1,000 Guild XP');
+  };
+  const dHeal = document.getElementById('devHealAllBtn'); if (dHeal) dHeal.onclick = () => {
+   (state.members || []).forEach(m => {
+    if (!m) return;
+    m.injured = false;
+    m.currentHp = typeof getMemberMaxHp === 'function' ? getMemberMaxHp(m) : (m.hp || 100);
+    m.currentEnergy = typeof getMemberMaxEn === 'function' ? getMemberMaxEn(m) : (m.energy || 100);
+    m.currentMagic = typeof getMemberMaxMp === 'function' ? getMemberMaxMp(m) : (m.magic || 100);
+   });
+   saveState();
+   if (typeof render === 'function') render();
+   showToast('All members healed & rested.');
+  };
+  const dRes = document.getElementById('devAddResBtn'); if (dRes) dRes.onclick = () => {
+   if (!state.resourcesInv) state.resourcesInv = {};
+   (FORGE_RESOURCES || []).forEach(r => { state.resourcesInv[r.id] = (state.resourcesInv[r.id] || 0) + 50; });
+   saveState();
+   showToast('Added +50 of all forge resources.');
+  };
+  const dGMega = document.getElementById('devAddGoldMegaBtn'); if (dGMega) dGMega.onclick = () => devGold(1000000);
+  const dMaxGuild = document.getElementById('devMaxGuildLvlBtn'); if (dMaxGuild) dMaxGuild.onclick = () => {
+   state.clanXp = GUILD_XP_TABLE[MAX_GUILD_LEVEL] || state.clanXp;
+   saveState();
+   if (typeof renderHeader === 'function') renderHeader();
+   showToast(`Guild Level set to ${MAX_GUILD_LEVEL}.`);
+  };
+  const dLvlMembers = document.getElementById('devLevelUpMembersBtn'); if (dLvlMembers) dLvlMembers.onclick = () => {
+   (state.members || []).forEach(m => {
+    if (!m) return;
+    ensureProg(m);
+    for (const k of ALL_SKILLS) m.skills[k] = Math.min(MAX_SKILL_LV, (m.skills[k] || 1) + 5);
+    m.melee = m.skills.melee; m.ranged = m.skills.ranged; m.mag = m.skills.magic; m.def = m.skills.defense;
+    m.currentHp = getMemberMaxHp(m); m.currentEnergy = getMemberMaxEn(m); m.currentMagic = getMemberMaxMp(m);
+   });
+   saveState();
+   if (typeof render === 'function') render();
+   showToast('All members gained +5 skill levels.');
+  };
+  const dSocks = document.getElementById('devAddSocketsBtn'); if (dSocks) dSocks.onclick = () => {
+   if (!state.socketInv) state.socketInv = {};
+   (SOCKET_CATALOG || []).forEach(s => { state.socketInv[s.id] = (state.socketInv[s.id] || 0) + 10; });
+   saveState();
+   showToast('Added +10 of all runestones & gemstones.');
+  };
+  const dGear = document.getElementById('devAddGearBtn'); if (dGear) dGear.onclick = () => {
+   if (!Array.isArray(state.inventory)) state.inventory = [];
+   const setIds = ['melee_tier4_mainHand','defense_tier4_offhand','melee_tier4_chest','melee_tier4_helm','melee_tier4_legs','melee_tier4_boots','melee_tier4_gloves','cape_tier4'];
+   setIds.forEach(id => { if (GEAR_CATALOG.some(g => g.id === id)) state.inventory.push(id); });
+   saveState();
+   if (typeof render === 'function') render();
+   showToast('Added Tier 4 gear set to inventory.');
+  };
+  const dLoot = document.getElementById('devAddLootBtn'); if (dLoot) dLoot.onclick = () => {
+   if (!Array.isArray(state.treasures)) state.treasures = [];
+   for (let i = 0; i < 5; i++) state.treasures.push(rollMonsterTreasure(state.monsterId || 'goblin'));
+   saveState();
+   if (typeof render === 'function') render();
+   showToast('Added +5 treasures.');
+  };
+  const dQuests = document.getElementById('devCompleteQuestsBtn'); if (dQuests) dQuests.onclick = () => {
+   (state.dailyQuests || []).forEach(q => { if (q && !q.claimed) q.progress = q.target; });
+   saveState();
+   if (typeof render === 'function') render();
+   showToast('Daily quests marked ready to claim.');
+  };
+  const dBuilds = document.getElementById('devFinishBuildsBtn'); if (dBuilds) dBuilds.onclick = () => {
+   const now = Date.now();
+   Object.keys(state.bizTimers || {}).forEach(bid => {
+    const t = state.bizTimers[bid];
+    if (t && now < t.endsAt) {
+     state.businesses[bid] = t.targetLvl || ((state.businesses[bid] || 0) + 1);
+     delete state.bizTimers[bid];
+    }
+   });
+   saveState();
+   if (typeof renderHeader === 'function') renderHeader();
+   if (typeof render === 'function') render();
+   showToast('Completed active business builds.');
+  };
+  const devJumpHours = (hours) => {
+   const sec = Math.max(1, Math.floor(hours * 3600));
+   const ms = sec * 1000;
+   const now = Date.now();
+   state.lastTick = Math.max(0, (Number(state.lastTick) || now) - ms);
+   state.lastSavedAt = Math.max(0, (Number(state.lastSavedAt) || now) - ms);
+   if (state.stats) state.stats.activePlaySec = (Number(state.stats.activePlaySec) || 0) + sec;
+   Object.keys(state.bizTimers || {}).forEach(bid => {
+    const t = state.bizTimers[bid];
+    if (t && typeof t.endsAt === 'number') t.endsAt -= ms;
+   });
+   (state.passiveRuns || []).forEach(r => {
+    if (r && typeof r.endsAt === 'number') r.endsAt -= ms;
+   });
+   const bizRate = typeof getBusinessRate === 'function' ? getBusinessRate() : 0;
+   const bizEarned = bizRate * sec;
+   if (bizEarned > 0) {
+    const cap = typeof getVaultCap === 'function' ? getVaultCap() : Infinity;
+    state.vault = Math.min(cap, (Number(state.vault) || 0) + bizEarned);
+   }
+   state.marketTickCountdown = Math.max(0, (Number(state.marketTickCountdown) || 20) - sec);
+   state.dividendPayoutCountdown = Math.max(0, (Number(state.dividendPayoutCountdown) || 1800) - sec);
+   state.dividendCountdown = state.dividendPayoutCountdown;
+   if (typeof awardBizXp === 'function' && Array.isArray(BUSINESSES)) {
+    BUSINESSES.forEach(b => { if ((state.businesses && state.businesses[b.id]) > 0) awardBizXp(b, sec); });
+   }
+   saveState();
+   if (typeof renderHeader === 'function') renderHeader();
+   if (typeof render === 'function') render();
+   showToast(`Jumped forward ${hours}h.`);
+  };
+  const dJ1 = document.getElementById('devJump1hBtn'); if (dJ1) dJ1.onclick = () => devJumpHours(1);
+  const dJ8 = document.getElementById('devJump8hBtn'); if (dJ8) dJ8.onclick = () => devJumpHours(8);
+  const dDebt = document.getElementById('devClearDebtBtn'); if (dDebt) dDebt.onclick = () => {
+   state.vaultDebt = 0;
+   state.pendingVaultExpenses = 0;
+   saveState();
+   if (typeof renderHeader === 'function') renderHeader();
+   showToast('Vault debt cleared.');
+  };
+  const dVault = document.getElementById('devFillVaultBtn'); if (dVault) dVault.onclick = () => {
+   state.vault = getVaultCap();
+   saveState();
+   if (typeof renderHeader === 'function') renderHeader();
+   showToast('Vault filled to capacity.');
+  };
+
+  const expBtn = document.getElementById('setExportBtn');
+  if (expBtn) expBtn.onclick = () => {
+   const ta = document.getElementById('setSaveArea');
+   try {
+    const raw = JSON.stringify(state);
+    if (ta) { ta.value = raw; ta.select(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(raw).catch(() => {});
+    showToast('Save JSON exported.');
+   } catch (e) { showToast('Could not export save.'); }
+  };
+
+  const impBtn = document.getElementById('setImportBtn');
+  if (impBtn) impBtn.onclick = () => {
+   const ta = document.getElementById('setSaveArea');
+   if (!ta || !ta.value.trim()) { showToast('Paste save JSON first.'); return; }
+   try {
+    const parsed = JSON.parse(ta.value.trim());
+    if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
+    localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
+    state = loadState();
+    saveState();
+    closeModal();
+    if (typeof renderHeader === 'function') renderHeader();
+    if (typeof render === 'function') render();
+    showToast('Save imported.');
+   } catch (e) { showToast('Invalid save JSON.'); }
+  };
+
+  const rstBtn = document.getElementById('setResetBtn');
+  if (rstBtn) rstBtn.onclick = () => {
+   if (!resetConfirmArmed) {
+    resetConfirmArmed = true;
+    rstBtn.textContent = 'Click Again to Reset';
+    setTimeout(() => { resetConfirmArmed = false; if (rstBtn) rstBtn.textContent = 'Reset Save'; }, 4000);
+    return;
+   }
+   resetConfirmArmed = false;
+   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+   state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+   saveState();
+   closeModal();
+   if (typeof renderHeader === 'function') renderHeader();
+   if (typeof render === 'function') render();
+   showToast('Save reset to defaults.');
+  };
+
   const saveBtn = document.getElementById('setSaveBtn');
   if (saveBtn) {
    saveBtn.onclick = () => {
@@ -4258,9 +4629,13 @@ function getSocketTotals(inst) {
      sfxEnabled: !!(sfx && sfx.checked),
      musicEnabled: !!(mus && mus.checked),
      volume: vol ? Number(vol.value) : 60,
-     floatingNumbers: !!(flt && flt.checked)
+     musicVolume: mVolRng ? Number(mVolRng.value) : 25,
+     floatingNumbers: !!(flt && flt.checked),
+     restockNotify: !!(rNotify && rNotify.checked),
+     killDropNotify: !!(kdNotify && kdNotify.checked)
     });
     if (typeof updateMusicVolume === 'function') updateMusicVolume();
+    if (state.settings.musicEnabled && typeof startMusicLoop === 'function') startMusicLoop();
     saveState();
     closeModal();
     showToast('Settings saved.');
@@ -4268,6 +4643,110 @@ function getSocketTotals(inst) {
   }
  }
  if (typeof window !== 'undefined') window.openSettingsModal = openSettingsModal;
+ document.addEventListener('click', (e) => {
+  const devAcc = e.target && e.target.closest ? e.target.closest('[data-dev-acc]') : null;
+  if (!devAcc) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const key = devAcc.getAttribute('data-dev-acc');
+  if (key === 'root') {
+   state.devAccordionOpen = !state.devAccordionOpen;
+  } else {
+   if (!state.devSubOpen || typeof state.devSubOpen !== 'object') state.devSubOpen = { economy: false, roster: false, world: false };
+   state.devSubOpen[key] = !state.devSubOpen[key];
+  }
+  openSettingsModal();
+ }, true);
+
+ (function(){
+  function injectRecoveryTimers() {
+   if (typeof state === 'undefined' || !Array.isArray(state.members)) return;
+   const now = Date.now();
+   let changed = false;
+   const injuredMembers = state.members.filter(m => {
+    if (!m || !m.injured) return false;
+    if (typeof m.injuryRecoveryEndsAt === 'number' && m.injuryRecoveryEndsAt > 0) {
+     const mHp = typeof getMemberMaxHp === 'function' ? getMemberMaxHp(m) : (m.hp || 100);
+     const totalSec = Math.max(1, Number(m.injuryRecoveryTotalSec) || 900);
+     const startHp = Math.max(0, Number(m.injuryStartHp) || 0);
+     if (now < m.injuryRecoveryEndsAt) {
+      const remSec = (m.injuryRecoveryEndsAt - now) / 1000;
+      const pct = Math.max(0, Math.min(1, 1 - remSec / totalSec));
+      m.currentHp = Math.max(Number(m.currentHp) || 0, Math.min(mHp, startHp + (mHp - startHp) * pct));
+      if (m.role !== 'resting') { m.role = 'resting'; changed = true; }
+      return true;
+     }
+     m.injured = false; m.injuryRecoveryTotalSec = 0; m.injuryRecoveryEndsAt = 0; m.injuryStartHp = 0;
+     m.currentHp = mHp;
+     if (m.role === 'resting') m.role = 'idle';
+     changed = true;
+     return false;
+    }
+    return true;
+   });
+   if (changed) { saveState(); if (typeof render === 'function') render(); }
+   if (!injuredMembers.length) {
+    document.querySelectorAll('.injury-recovery-timer').forEach(n => n.remove());
+    return;
+   }
+   // Member modal
+   const mb = document.getElementById('modalBody');
+   const ov = document.getElementById('modalOverlay');
+   if (ov && mb && ov.classList.contains('open')) {
+    const title = (mb.querySelector('h2') && mb.querySelector('h2').textContent) || '';
+    const m = injuredMembers.find(x => title.includes(x.name));
+    if (m) {
+     const rem = getMemberRecoveryRemainingSec(m);
+     const mHp = typeof getMemberMaxHp === 'function' ? getMemberMaxHp(m) : (m.hp || 100);
+     const curHp = Math.min(mHp, Math.max(0, Number(m.currentHp) || 0));
+     const pct = Math.round((curHp / Math.max(1, mHp)) * 100);
+     let box = mb.querySelector('.injury-recovery-timer');
+     if (!box) {
+      box = document.createElement('div');
+      box.className = 'settings-section injury-recovery-timer';
+      box.style.marginTop = '8px';
+      mb.appendChild(box);
+     }
+     box.innerHTML = `<h3>Recovery Timer</h3><div class="settings-row"><span>Locked in Resting</span><strong style="color:var(--gold-bright);">${formatDuration(rem)}</strong></div><div class="settings-row"><span>HP Recovery</span><strong>${Math.floor(curHp)}/${Math.floor(mHp)} (${pct}%)</strong></div>`;
+     mb.querySelectorAll('[data-set-role]').forEach(btn => {
+      if (btn.dataset.setRole !== 'resting') btn.disabled = true;
+     });
+    }
+   }
+   // Roster cards
+   if (state.activeTab === 'roster') {
+    const main = document.getElementById('tabContent');
+    if (main) {
+     main.querySelectorAll('.item-card').forEach(card => {
+      const txt = card.textContent || '';
+      const m = injuredMembers.find(x => txt.includes(x.name));
+      if (!m) return;
+      const rem = getMemberRecoveryRemainingSec(m);
+      const mHp = typeof getMemberMaxHp === 'function' ? getMemberMaxHp(m) : (m.hp || 100);
+      const curHp = Math.min(mHp, Math.max(0, Number(m.currentHp) || 0));
+      let badge = card.querySelector('.injury-recovery-timer');
+      if (!badge) {
+       badge = document.createElement('div');
+       badge.className = 'muted injury-recovery-timer';
+       badge.style.cssText = 'font-size:11px;color:var(--gold-bright);font-weight:700;';
+       card.appendChild(badge);
+      }
+      badge.textContent = `Resting (Locked) • ${formatDuration(rem)} • HP ${Math.floor(curHp)}/${Math.floor(mHp)}`;
+      card.querySelectorAll('[data-set-role]').forEach(btn => {
+       if (btn.dataset.setRole !== 'resting') btn.disabled = true;
+      });
+     });
+    }
+   }
+  }
+  setInterval(injectRecoveryTimers, 1000);
+  const mo = new MutationObserver((muts) => {
+   const isSelf = muts.every(m => m.target && m.target.classList && m.target.classList.contains('injury-recovery-timer'));
+   if (!isSelf) requestAnimationFrame(injectRecoveryTimers);
+  });
+  if (document.body) mo.observe(document.body, { childList: true, subtree: true });
+ })();
+
 
 
  (function(){
@@ -4281,7 +4760,74 @@ function getSocketTotals(inst) {
   }, true);
  })();
 
- function saveState() { try { state.schemaVersion = 537; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+ (function(){
+  let _lastDotState = null;
+  let _syncingDot = false;
+
+  function getInjuryFingerprint() {
+   if (typeof state === 'undefined' || !Array.isArray(state.members)) return '';
+   return state.members
+    .filter(m => m && m.injured)
+    .map(m => `${m.id}:${Number(m.injuryRecoveryTotalSec) || 900}`)
+    .sort()
+    .join('|');
+  }
+
+  function ackRosterInjuryAlert() {
+   if (typeof state === 'undefined') return;
+   const fp = getInjuryFingerprint();
+   if (!state.seenInjuryAlerts || typeof state.seenInjuryAlerts !== 'object') state.seenInjuryAlerts = {};
+   state.seenInjuryAlerts.roster = fp;
+  }
+
+  function syncRosterInjuryDot() {
+   if (_syncingDot || typeof state === 'undefined') return;
+   _syncingDot = true;
+   try {
+    const fp = getInjuryFingerprint();
+    if (!state.seenInjuryAlerts || typeof state.seenInjuryAlerts !== 'object') state.seenInjuryAlerts = {};
+    if (state.activeTab === 'roster') {
+     state.seenInjuryAlerts.roster = fp;
+    }
+    const seenFp = state.seenInjuryAlerts.roster || '';
+    const hasUnseenInjury = !!(fp && fp !== seenFp && state.activeTab !== 'roster');
+    const btn = document.querySelector('.icon-tab-btn[data-tab="roster"]');
+    if (!btn) return;
+    let dot = btn.querySelector('.tab-alert-dot');
+    if (hasUnseenInjury) {
+     if (!dot) {
+      dot = document.createElement('span');
+      dot.className = 'tab-alert-dot';
+      btn.appendChild(dot);
+     }
+     _lastDotState = true;
+    } else {
+     if (dot) dot.remove();
+     _lastDotState = false;
+    }
+   } finally {
+    _syncingDot = false;
+   }
+  }
+
+  document.addEventListener('click', (e) => {
+   const tabBtn = e.target && e.target.closest ? e.target.closest('.icon-tab-btn[data-tab]') : null;
+   if (!tabBtn) return;
+   if (tabBtn.dataset.tab === 'roster') {
+    ackRosterInjuryAlert();
+   }
+   requestAnimationFrame(syncRosterInjuryDot);
+  }, true);
+
+  setInterval(syncRosterInjuryDot, 1200);
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+   requestAnimationFrame(syncRosterInjuryDot);
+  } else {
+   window.addEventListener('DOMContentLoaded', () => requestAnimationFrame(syncRosterInjuryDot), { once: true });
+  }
+ })();
+
+ function saveState() { try { state.schemaVersion = 554; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
@@ -4521,6 +5067,59 @@ function getMemberTrainingXpPerSec(m) {
  function getMaxCombatSlots() { return 1; }
  function getMaxPassiveSlots() { const lvl = guildXpProgress(state.clanXp).lvl; let slots = 1; for (const tier of PASSIVE_SLOT_UNLOCKS) if (lvl >= tier.lvl) slots = tier.slots; return slots; }
  function getNextPassiveSlotLevel() { const lvl = guildXpProgress(state.clanXp).lvl; for (const tier of PASSIVE_SLOT_UNLOCKS) if (lvl < tier.lvl) return tier.lvl; return null; }
+ function getMemberRecoveryRemainingSec(m) {
+  if (!m || !m.injured) return 0;
+  const now = Date.now();
+  if (typeof m.injuryRecoveryEndsAt === 'number' && m.injuryRecoveryEndsAt > now) {
+   return Math.max(1, Math.ceil((m.injuryRecoveryEndsAt - now) / 1000));
+  }
+  if (typeof m.injuryRecoveryEndsAt === 'number' && m.injuryRecoveryEndsAt > 0 && now >= m.injuryRecoveryEndsAt) {
+   return 0;
+  }
+  const mHp = typeof getMemberMaxHp === 'function' ? getMemberMaxHp(m) : (m.hp || 100);
+  const targetHp = mHp * 0.5;
+  const curHp = Math.max(0, Number(m.currentHp ?? 0));
+  const rate = (m.role === 'resting' ? (mHp * 0.06 + 5.5) : (mHp * 0.045 + 2.5));
+  if (curHp >= targetHp || rate <= 0) return 0;
+  return Math.max(1, Math.ceil((targetHp - curHp) / rate));
+ }
+ function injureMemberAndReplace(target, reason) {
+  if (!target) return null;
+  const wasCombat = target.role === 'combat' || state.selectedCombatMemberId === target.id;
+  const now = Date.now();
+  target.injured = true;
+  target.currentHp = 0;
+  target.role = 'resting';
+  target.assignedBusiness = null;
+  target.injuryStartHp = 0;
+  target.injuryRecoveryTotalSec = 900;
+  target.injuryRecoveryEndsAt = now + 900 * 1000;
+  if (state.bizManagers) {
+   for (const bid of Object.keys(state.bizManagers)) {
+    if (state.bizManagers[bid] === target.id) state.bizManagers[bid] = null;
+   }
+  }
+  let replacement = null;
+  if (wasCombat && Array.isArray(state.members)) {
+   const trainees = state.members
+    .filter(m => m && m.id !== target.id && !m.injured && m.role === 'training')
+    .sort((a, b) => (getCombatLv(b) - getCombatLv(a)) || ((b.xp || 0) - (a.xp || 0)));
+   if (trainees.length) {
+    replacement = trainees[0];
+    replacement.role = 'combat';
+    replacement.assignedBusiness = null;
+    const rMaxHp = typeof getMemberMaxHp === 'function' ? getMemberMaxHp(replacement) : (replacement.hp || 100);
+    if ((replacement.currentHp ?? 0) <= 0) replacement.currentHp = rMaxHp;
+    state.selectedCombatMemberId = replacement.id;
+    pushLog(`${target.name} is Resting; ${replacement.name} (Lv.${getCombatLv(replacement)}, highest trainee) stepped into Combat!`);
+   }
+  }
+  if (!replacement) {
+   pushLog(`${target.name} ${reason || 'fell to 0 HP'}, is Injured, and is now Resting.`);
+  }
+  return replacement;
+ }
+
  function getActiveFighters() { const list = state.members.filter(m => m.role === 'combat' && !m.injured); return list.length ? list.slice(0, getMaxCombatSlots()) : []; }
  function hasCombatFighter() { return getActiveFighters().length > 0; }
  function getHighestActiveFighterLevel() { const active = getSelectedCombatMember() || getActiveFighters()[0]; return active ? getCombatLv(active) : 1; }
@@ -6137,9 +6736,7 @@ function grantCombatAttackXp(m, baseXp, silent) {
  if (state.stats) state.stats.totalDamageTaken = (state.stats.totalDamageTaken||0) + rawDmg;
  pushLog(`${mon.name} hit ${target.name} for ${rawDmg} dmg.`);
  if (target.currentHp <= 0) {
- target.injured = true; target.role = 'idle';
- for (const bid of Object.keys(state.bizManagers)) if (state.bizManagers[bid] === target.id) state.bizManagers[bid] = null;
- pushLog(`${target.name} fell to 0 HP and is Injured! Forced to Idle.`);
+ injureMemberAndReplace(target, 'fell to 0 HP');
  return { kind: 'injured', dmg: rawDmg };
  }
  return { kind: 'hit', dmg: rawDmg };
@@ -6217,7 +6814,14 @@ function grantCombatAttackXp(m, baseXp, silent) {
  state.sessionTelemetry.kills += 1; state.sessionTelemetry.gold += goldGain; state.sessionTelemetry.xp += xpGain;
  advanceDailyQuestProgress(mon, f, true, null);
  state.fightDamageTaken = 0;
- if (Math.random() < 0.32) { const tr = rollMonsterTreasure(mon.id); state.treasures.push(tr); pushLog(`Looted ${tr.name}!`); } rollTieredGearDrop('Combat', mon.id);
+ const _killDrops = [];
+ if (Math.random() < 0.32) { const tr = rollMonsterTreasure(mon.id); state.treasures.push(tr); _killDrops.push(tr.name); pushLog(`Looted ${tr.name}!`); }
+ const _gearDrop = rollTieredGearDrop('Combat', mon.id);
+ if (_gearDrop && _gearDrop.name) _killDrops.push(_gearDrop.name);
+ if (state.settings && state.settings.killDropNotify !== false) {
+  const _dropText = _killDrops.length ? _killDrops.join(', ') : 'no drops';
+  showToast(`${mon.name} slain: ${goldGain}g, ${_dropText}`);
+ }
  pushLog(`Defeated ${mon.name}! +${goldGain}g, +${xpGain} XP. EN/MP restored.`); advanceStoryQuest('sq_2', 1); advanceStoryQuest('sq_10', 1); advanceStoryQuest('sq_12', 1); playSfx('loot');
  state.monsterHp = mon.hp; state.turnPhase = 'player'; state.activeFighterIdx = 0; state.turnNumber = 1;
  if (state.tutorialActive && !state.tutorialDismissed && state.storyProgress.gs_1 >= 1 && !state.storyClaimed.gs_1) {
@@ -6283,7 +6887,22 @@ function grantCombatAttackXp(m, baseXp, silent) {
  const restResMult = m.role === 'resting' ? 1.8 : 1.0;
  m.currentEnergy = Math.min(mEn, (m.currentEnergy ?? mEn) + 3.0 * restResMult * elapsedSec);
  m.currentMagic = Math.min(mMp, (m.currentMagic ?? mMp) + 2.4 * restResMult * elapsedSec);
- if (m.role === 'resting') { m.currentHp = Math.min(mHp, (m.currentHp ?? 0) + (mHp * 0.06 + 5.5) * elapsedSec); if (m.injured && m.currentHp >= mHp * 0.5) m.injured = false; }
+ if (m.injured && typeof m.injuryRecoveryEndsAt === 'number' && m.injuryRecoveryEndsAt > 0) {
+   const nowOff = Date.now();
+   const totalSec = Math.max(1, Number(m.injuryRecoveryTotalSec) || 900);
+   const startHp = Math.max(0, Number(m.injuryStartHp) || 0);
+   if (nowOff < m.injuryRecoveryEndsAt) {
+    const remSec = (m.injuryRecoveryEndsAt - nowOff) / 1000;
+    const pct = Math.max(0, Math.min(1, 1 - remSec / totalSec));
+    const targetHp = startHp + (mHp - startHp) * pct;
+    m.currentHp = Math.max(Number(m.currentHp) || 0, Math.min(mHp, targetHp));
+    m.role = 'resting';
+   } else {
+    m.injured = false; m.injuryRecoveryTotalSec = 0; m.injuryRecoveryEndsAt = 0; m.injuryStartHp = 0;
+    m.currentHp = mHp;
+    if (m.role === 'resting') m.role = 'idle';
+   }
+  } else if (m.role === 'resting') { m.currentHp = Math.min(mHp, (m.currentHp ?? 0) + (mHp * 0.06 + 5.5) * elapsedSec); }
  else if (m.injured) { m.currentHp = Math.min(mHp, (m.currentHp ?? 0) + (mHp * 0.045 + 2.5) * elapsedSec); if (m.currentHp >= mHp * 0.5) m.injured = false; }
  else if (m.role !== 'combat') m.currentHp = Math.min(mHp, (m.currentHp ?? mHp) + 3.5 * elapsedSec);
  }
@@ -6932,8 +7551,14 @@ function grantCombatAttackXp(m, baseXp, silent) {
     fighters.forEach(ff => { degradeMemberDurability(ff, 1.5); ff.xp += Math.floor(xpGain / fighters.length); grantCombatAttackXp(ff, 20, true); });
     if (!state.sessionTelemetry) state.sessionTelemetry = { kills: 0, gold: 0, xp: 0, loot: 0, startedAt: Date.now() };
     state.sessionTelemetry.kills += 1; state.sessionTelemetry.gold += goldGain; state.sessionTelemetry.xp += xpGain;
-    if (Math.random() < 0.28) { const tr = rollMonsterTreasure(mon.id); state.treasures.push(tr); state.sessionTelemetry.loot += 1; }
-    rollTieredGearDrop('Background Combat', mon.id);
+    const _bgDrops = [];
+    if (Math.random() < 0.28) { const tr = rollMonsterTreasure(mon.id); state.treasures.push(tr); state.sessionTelemetry.loot += 1; _bgDrops.push(tr.name); }
+    const _bgGear = rollTieredGearDrop('Background Combat', mon.id);
+    if (_bgGear && _bgGear.name) _bgDrops.push(_bgGear.name);
+    if (state.settings && state.settings.killDropNotify !== false) {
+     const _dropText = _bgDrops.length ? _bgDrops.join(', ') : 'no drops';
+     showToast(`${mon.name} slain: ${goldGain}g, ${_dropText}`);
+    }
     advanceDailyQuestProgress(mon, f, true, null);
     advanceStoryQuest('sq_2', 1); advanceStoryQuest('sq_10', 1); advanceStoryQuest('sq_12', 1);
     if (Math.random() < 0.35) consumeSupplyWithFallback('food');
@@ -7024,7 +7649,24 @@ function grantCombatAttackXp(m, baseXp, silent) {
  for (const m of state.members) {
  const mEn = getMemberMaxEn(m), mMp = getMemberMaxMp(m), mHp = getMemberMaxHp(m);
  if (m.role !== 'combat') { const restResMult = m.role === 'resting' ? 1.8 : 1.0; m.currentEnergy = Math.min(mEn, (m.currentEnergy ?? mEn) + 3.0 * restResMult * dtSec); m.currentMagic = Math.min(mMp, (m.currentMagic ?? mMp) + 2.4 * restResMult * dtSec); }
- if (m.role === 'resting') { m.currentHp = Math.min(mHp, (m.currentHp ?? 0) + (mHp * 0.06 + 5.5) * dtSec); if (m.injured && m.currentHp >= mHp * 0.5) { m.injured = false; pushLog(`${m.name} has recovered from injuries and is ready for duty.`); showToast(`${m.name} recovered!`); } }
+ if (m.injured && typeof m.injuryRecoveryEndsAt === 'number' && m.injuryRecoveryEndsAt > 0) {
+   const nowOn = Date.now();
+   const totalSec = Math.max(1, Number(m.injuryRecoveryTotalSec) || 900);
+   const startHp = Math.max(0, Number(m.injuryStartHp) || 0);
+   if (nowOn < m.injuryRecoveryEndsAt) {
+    const remSec = (m.injuryRecoveryEndsAt - nowOn) / 1000;
+    const pct = Math.max(0, Math.min(1, 1 - remSec / totalSec));
+    const targetHp = startHp + (mHp - startHp) * pct;
+    m.currentHp = Math.max(Number(m.currentHp) || 0, Math.min(mHp, targetHp));
+    m.role = 'resting';
+   } else {
+    m.injured = false; m.injuryRecoveryTotalSec = 0; m.injuryRecoveryEndsAt = 0; m.injuryStartHp = 0;
+    m.currentHp = mHp;
+    if (m.role === 'resting') m.role = 'idle';
+    pushLog(`${m.name} has recovered from injuries and is ready for duty.`);
+    showToast(`${m.name} recovered!`);
+   }
+  } else if (m.role === 'resting') { m.currentHp = Math.min(mHp, (m.currentHp ?? 0) + (mHp * 0.06 + 5.5) * dtSec); }
  else if (m.injured) { m.currentHp = Math.min(mHp, (m.currentHp ?? 0) + (mHp * 0.045 + 2.5) * dtSec); if (m.currentHp >= mHp * 0.5) { m.injured = false; pushLog(`${m.name} has recovered from injuries and is ready for duty.`); showToast(`${m.name} recovered!`); } }
  else if (m.role !== 'combat') m.currentHp = Math.min(mHp, (m.currentHp ?? mHp) + 3.5 * dtSec);
  if (m.role === 'training' && !m.injured) { degradeMemberDurability(m, 0.12 * dtSec); const g = getMemberTrainingXpPerSec(m) * trainBoost * dtSec; m.xp += g; const tSk = getSpecSkillKey(m.spec); grantSkillXp(m, tSk, g * 0.08 * getStyleXpBoost(m, tSk), true); }
@@ -7666,7 +8308,7 @@ function openAutoRepairModal(source) {
  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">${renderHeroSvg(m)}<div style="flex:1;min-width:200px;"><div class="res-label"><span>Combat Lv. ${getCombatLv(m)}/99</span><span>${getCombatXpPct(m).toFixed(1)}%</span></div><div class="bar-wrap slim"><div class="fill-xp" style="width:${getCombatXpPct(m)}%"></div></div><div class="res-label"><span>Rep Lv. ${getRepLv(m)}/99</span><span>${getRepXpPct(m).toFixed(1)}%</span></div><div class="bar-wrap slim"><div class="fill-rep" style="width:${getRepXpPct(m)}%"></div></div><div class="res-label"><span>Health</span><span>${Math.floor(m.currentHp??mHp)}/${mHp}</span></div><div class="bar-wrap slim"><div class="fill-hp" style="width:${((m.currentHp??mHp)/mHp)*100}%"></div></div><div class="res-label"><span>Energy</span><span>${Math.floor(m.currentEnergy??mEn)}/${mEn}</span></div><div class="bar-wrap slim"><div class="fill-en" style="width:${((m.currentEnergy??mEn)/mEn)*100}%"></div></div><div class="res-label"><span>Magic</span><span>${Math.floor(m.currentMagic??mMp)}/${mMp}</span></div><div class="bar-wrap slim"><div class="fill-mp" style="width:${((m.currentMagic??mMp)/mMp)*100}%"></div></div></div></div>
  <div class="settings-section"><h3>Appearance</h3><div class="settings-row"><span class="muted">Skin</span><div class="swatch-row">${SKIN_TONES.map(sk=>`<button type="button" class="swatch ${app.skin.id===sk.id?'active':''}" style="background:${sk.hex}" title="${sk.label}" data-set-skin="${m.id}" data-skin-id="${sk.id}"></button>`).join('')}</div></div><div class="settings-row"><span class="muted">Hair</span><div class="swatch-row">${HAIR_COLORS.map(hc=>`<button type="button" class="swatch ${app.hair.id===hc.id?'active':''}" style="background:${hc.base}" title="${hc.label}" data-set-hair="${m.id}" data-hair-id="${hc.id}"></button>`).join('')}</div></div></div>
  ${m.injured ? `<div class="settings-section" style="border-color:var(--gold);"><div class="row-between"><div><strong style="color:var(--gold-bright);">Injured — Recovering</strong><div class="muted" style="font-size:11px;">Rest at the Tavern to recover immediately.</div></div><button type="button" class="btn-gold btn-sm" data-tavern-heal="${m.id}">Rest in Tavern (${Math.max(15, 60 - ((state.businesses&&state.businesses.tavern)||0)*5)}g)</button></div></div>` : ''}
- <div class="settings-section"><h3>Assign Duty</h3><div class="btn-row">${['idle','resting','combat','training','quest'].map(r => `<button type="button" class="btn-sm ${m.role===r?'btn-gold':''}" ${m.injured && r!=='idle' && r!=='resting'?'disabled':''} data-set-role="${r}" data-member-id="${m.id}" data-reopen="1">${r[0].toUpperCase()+r.slice(1)}</button>`).join('')}<button type="button" class="btn-sm ${m.role==='business'?'btn-gold':''}" ${m.injured?'disabled':''} data-open-assign-biz="${m.id}">Business</button></div></div>
+ <div class="settings-section"><h3>Assign Duty</h3><div class="btn-row">${['idle','resting','combat','training','quest'].map(r => `<button type="button" class="btn-sm ${m.role===r?'btn-gold':''}" ${m.injured && r!=='resting'?'disabled':''} data-set-role="${r}" data-member-id="${m.id}" data-reopen="1">${r[0].toUpperCase()+r.slice(1)}</button>`).join('')}<button type="button" class="btn-sm ${m.role==='business'?'btn-gold':''}" ${m.injured?'disabled':''} data-open-assign-biz="${m.id}">Business</button></div></div>
  <div class="metrics-grid" style="margin-bottom:8px;">
   <div>ATK (${m.spec} Lv.${getSpecSkillLv(m)}): <strong>${m.atk + getSpecSkillLv(m)*3 + g.atk}</strong></div>
   <div>DEF (Skill Lv.${sk.defense}): <strong>${sk.defense + g.def}</strong></div>
@@ -8593,7 +9235,7 @@ function openBusinessModal(bizId) {
  const questCap = getMaxPassiveSlots();
  const trainRate = getMemberTrainingXpPerSec(m) * (state.upgrades.trainingOwned ? 1.25 : 1.0);
  return `<div class="muted">Role: ${escapeHtml(formatMemberRoleDetail(m))}${m.injured?' • <span class="neg">Injured</span>':''}${m.role==='training'?` • <strong style="color:var(--gold-bright);">+${trainRate.toFixed(1)} XP/s</strong>`:''}</div><div class="btn-row">${['combat','training','quest','business','resting','idle'].map(r=>{
-  const dis = (m.injured && r!=='idle' && r!=='resting') || (r==='training' && m.role!=='training' && trainCount>=trainCap) || (r==='quest' && m.role!=='quest' && questCount>=questCap);
+  const dis = (m.injured && r!=='resting') || (r==='training' && m.role!=='training' && trainCount>=trainCap) || (r==='quest' && m.role!=='quest' && questCount>=questCap);
   return `<button type="button" class="btn-xs ${m.role===r?'btn-gold':''}" ${dis?'disabled':''} data-set-role="${r}" data-member-id="${m.id}">${r[0].toUpperCase()+r.slice(1)}</button>`;
  }).join('')}</div>`;
 })()}</div>`).join('') : '<span class="muted">No guild members match this assignment filter.</span>'}</div></div>`:''}</div>
@@ -8836,7 +9478,12 @@ return `
  const hasReadyStory = STORY_QUESTS.some(q => !state.storyClaimed[q.id] && (state.storyProgress[q.id] || 0) >= q.target);
  const hasFinishedBuild = Object.keys(state.bizTimers || {}).some(bid => { const t = state.bizTimers[bid]; return t && nowAlerts >= t.endsAt; });
  const hasFullVault = getVaultCap() > 0 && state.vault >= getVaultCap() - 0.5;
- const hasInjuredMember = Array.isArray(state.members) && state.members.some(m => !!m.injured);
+ const injuredFp = Array.isArray(state.members)
+  ? state.members.filter(m => m && m.injured).map(m => `${m.id}:${Number(m.injuryRecoveryTotalSec) || 900}`).sort().join('|')
+  : '';
+ if (!state.seenInjuryAlerts || typeof state.seenInjuryAlerts !== 'object') state.seenInjuryAlerts = {};
+ if (state.activeTab === 'roster') state.seenInjuryAlerts.roster = injuredFp;
+ const hasInjuredMember = !!(injuredFp && injuredFp !== (state.seenInjuryAlerts.roster || '') && state.activeTab !== 'roster');
  const tabAlerts = {
   quests: !!(hasCompletedPassive || hasReadyDaily || hasReadyStory),
   ledger: !!(hasFinishedBuild || hasFullVault),
@@ -9486,9 +10133,8 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
  if (el.dataset.action === 'dev-toggle-inj') {
   const f = getSelectedCombatMember() || state.members[0];
   if (f) {
-   f.injured = !f.injured;
-   if (f.injured) { f.currentHp = 0; f.role = 'idle'; for (const bid of Object.keys(state.bizManagers)) if (state.bizManagers[bid] === f.id) state.bizManagers[bid] = null; }
-   else f.currentHp = getMemberMaxHp(f);
+   if (!f.injured) { injureMemberAndReplace(f, 'was marked injured by dev command'); }
+   else { f.injured = false; f.injuryRecoveryEndsAt = 0; f.currentHp = getMemberMaxHp(f); if (f.role === 'resting') f.role = 'idle'; }
    pushDevEvent('INJ', `${f.name} injured=${f.injured}.`);
    saveState(); render(); openSettingsModal(); showToast(`${f.name} injured=${f.injured}`);
   }
