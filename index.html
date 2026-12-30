@@ -1777,6 +1777,18 @@
  ];
  const RECRUIT_INTERVAL_MS = 7 * 60 * 1000;
  const PROGRESSION_GOLD_MULT = 0.25;
+ const COMBAT_GOLD_BASE_MULT = 1.35;
+ function getCombatGoldTierMult(mon) {
+  const lv = (mon && mon.level) || 1;
+  if (lv >= 86) return 2.8;
+  if (lv >= 72) return 2.3;
+  if (lv >= 50) return 1.85;
+  if (lv >= 22) return 1.45;
+  return 1.15;
+ }
+ function getCombatKillGold(mon, gScale) {
+  return Math.max(1, Math.floor((mon ? mon.gold : 16) * (gScale || 1) * PROGRESSION_GOLD_MULT * COMBAT_GOLD_BASE_MULT * getCombatGoldTierMult(mon)));
+ }
  const PROGRESSION_XP_MULT = 0.40;
  const GEAR_SLOTS = ['mainHand', 'offhand', 'cape', 'chest', 'helm', 'legs', 'boots', 'gloves', 'necklace', 'ring'];
  const SLOT_LABELS = { mainHand: 'Main Hand', offhand: 'Offhand', cape: 'Cape', chest: 'Chest', helm: 'Helm', legs: 'Legs', boots: 'Boots', gloves: 'Gloves', necklace: 'Necklace', ring: 'Ring' };
@@ -2107,25 +2119,25 @@
  ];
  const MONSTERS = MONSTER_TIERS.flatMap(t => t.monsters);
  const FOOD_CATALOG = [
- { id: 'dried_fish', name: 'Dried Fish', heal: 25, price: 14 },
- { id: 'hearth_bread', name: 'Hearth Bread', heal: 45, price: 28 },
- { id: 'salted_steak', name: 'Salted Steak', heal: 90, price: 62 },
- { id: 'honeyed_roast', name: 'Honeyed Roast', heal: 165, price: 118 },
- { id: 'venison_stew', name: 'Spiced Venison Stew', heal: 290, price: 210 }
+ { id: 'dried_fish', name: 'Dried Fish', heal: 25, price: 9 },
+ { id: 'hearth_bread', name: 'Hearth Bread', heal: 45, price: 18 },
+ { id: 'salted_steak', name: 'Salted Steak', heal: 90, price: 40 },
+ { id: 'honeyed_roast', name: 'Honeyed Roast', heal: 165, price: 77 },
+ { id: 'venison_stew', name: 'Spiced Venison Stew', heal: 290, price: 136 }
  ];
  const POTION_CATALOG = [
- { id: 'minor_pot', name: 'Minor Potion', heal: 140, price: 128, kind: 'hp' },
- { id: 'greater_pot', name: 'Greater Potion', heal: 320, price: 245, kind: 'hp' },
- { id: 'superior_elixir', name: 'Superior Elixir', heal: 560, price: 410, kind: 'hp' },
- { id: 'vitality_elixir', name: 'Elixir of Vitality', heal: 920, price: 660, kind: 'hp' },
- { id: 'draught_vigor', name: 'Draught of Vigor', heal: 45, price: 68, kind: 'en' },
- { id: 'stamina_tonic', name: 'Stamina Tonic', heal: 95, price: 145, kind: 'en' },
- { id: 'surge_draught', name: 'Surge Draught', heal: 175, price: 270, kind: 'en' },
- { id: 'titan_vigor_elixir', name: 'Titan Vigor Elixir', heal: 310, price: 490, kind: 'en' },
- { id: 'mana_vial', name: 'Mana Vial', heal: 45, price: 68, kind: 'mp' },
- { id: 'arcane_elixir', name: 'Arcane Elixir', heal: 95, price: 145, kind: 'mp' },
- { id: 'astral_phial', name: 'Astral Phial', heal: 175, price: 270, kind: 'mp' },
- { id: 'archmage_elixir', name: 'Archmage Elixir', heal: 310, price: 490, kind: 'mp' }
+ { id: 'minor_pot', name: 'Minor Potion', heal: 140, price: 70, kind: 'hp' },
+ { id: 'greater_pot', name: 'Greater Potion', heal: 320, price: 122, kind: 'hp' },
+ { id: 'superior_elixir', name: 'Superior Elixir', heal: 560, price: 184, kind: 'hp' },
+ { id: 'vitality_elixir', name: 'Elixir of Vitality', heal: 920, price: 297, kind: 'hp' },
+ { id: 'draught_vigor', name: 'Draught of Vigor', heal: 45, price: 41, kind: 'en' },
+ { id: 'stamina_tonic', name: 'Stamina Tonic', heal: 95, price: 80, kind: 'en' },
+ { id: 'surge_draught', name: 'Surge Draught', heal: 175, price: 135, kind: 'en' },
+ { id: 'titan_vigor_elixir', name: 'Titan Vigor Elixir', heal: 310, price: 220, kind: 'en' },
+ { id: 'mana_vial', name: 'Mana Vial', heal: 45, price: 41, kind: 'mp' },
+ { id: 'arcane_elixir', name: 'Arcane Elixir', heal: 95, price: 80, kind: 'mp' },
+ { id: 'astral_phial', name: 'Astral Phial', heal: 175, price: 135, kind: 'mp' },
+ { id: 'archmage_elixir', name: 'Archmage Elixir', heal: 310, price: 220, kind: 'mp' }
  ];
 
  const FORGE_SLOTS = ['chest', 'mainHand', 'offhand'];
@@ -2633,7 +2645,7 @@ function getSocketTotals(inst) {
  autoFoodPct: 65, autoPotionPct: 30, autoEnPct: 25, autoMpPct: 25,
  selectedSupplyId: { food: 'auto', hp: 'auto', en: 'auto', mp: 'auto' },
  foodCd: 0, hpPotCd: 0, enPotCd: 0, mpPotCd: 0,
- autoRestock: false, autoBuyMinGold: 500, autoBuyEnabled: { food: true, hp: false, en: false, mp: false }, autoBuyItemId: { food: 'dried_fish', hp: 'minor_pot', en: 'draught_vigor', mp: 'mana_vial' },
+ autoRestock: false, autoBuyMinGold: 500, autoBuyEnabled: { food: true, hp: false, en: false, mp: false }, autoBuyItemId: { food: 'dried_fish', hp: 'minor_pot', en: 'draught_vigor', mp: 'mana_vial' }, autoBuyQty: { food: 5, hp: 3, en: 2, mp: 2 },
  afkRunning: false, combatStartedOnce: false, outOfSupplies: false, combatSpeed: 1, turnNumber: 1, fightDamageTaken: 0, bgCombatAccum: 0, dailyRerollsLeft: 1, sessionTelemetry: { kills: 0, gold: 0, xp: 0, loot: 0, startedAt: Date.now() }, turnPhase: 'player', interTurnPause: false, bonusActionUsed: false, activeFighterIdx: 0, lastCastSkillId: {}, selectedCombatMemberId: 'm1',
  gearOpen: false, suppliesOpen: false, combatSlotPicker: null, rosterSlotPicker: null, monsterDropdownOpen: false, monsterId: 'goblin', monsterHp: 75,
  inventory: ['melee_tier2_mainHand', 'magic_tier2_chest', 'cape_tier0'],
@@ -2681,7 +2693,7 @@ function getSocketTotals(inst) {
  merged.autoVaultState = Object.assign({ lastTriggerAt: 0 }, parsed.autoVaultState || {});
  merged.marketCalls = parsed.marketCalls && typeof parsed.marketCalls === 'object' ? parsed.marketCalls : {};
  merged.autoBuyMinGold = Number.isFinite(Number(parsed.autoBuyMinGold)) ? Math.max(0, Number(parsed.autoBuyMinGold)) : 500;
- merged.autoBuyEnabled = Object.assign({ food: true, hp: false, en: false, mp: false }, parsed.autoBuyEnabled || {}); merged.autoBuyItemId = Object.assign({ food: 'dried_fish', hp: 'minor_pot', en: 'draught_vigor', mp: 'mana_vial' }, parsed.autoBuyItemId || {});
+ merged.autoBuyEnabled = Object.assign({ food: true, hp: false, en: false, mp: false }, parsed.autoBuyEnabled || {}); merged.autoBuyItemId = Object.assign({ food: 'dried_fish', hp: 'minor_pot', en: 'draught_vigor', mp: 'mana_vial' }, parsed.autoBuyItemId || {}); merged.autoBuyQty = Object.assign({ food: 5, hp: 3, en: 2, mp: 2 }, parsed.autoBuyQty || {});
  merged.foodInv = Object.assign({}, DEFAULT_STATE.foodInv, parsed.foodInv || {});
  merged.selectedSupplyId = Object.assign({ food: 'auto', hp: 'auto', en: 'auto', mp: 'auto' }, parsed.selectedSupplyId || {});
  merged.potionInv = Object.assign({}, DEFAULT_STATE.potionInv, parsed.potionInv || {});
@@ -3599,7 +3611,7 @@ function getSocketTotals(inst) {
   }
  }, true);
 
- function saveState() { try { state.schemaVersion = 461; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+ function saveState() { try { state.schemaVersion = 464; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
  function pushDevEvent(kind, msg) { devEvents.unshift(`${new Date().toISOString().slice(11,19)} [${kind}] ${msg}`); if (devEvents.length > 50) devEvents.pop(); }
@@ -3808,12 +3820,14 @@ function getMemberTrainingXpPerSec(m) {
  ${state.upgrades && state.upgrades.autoRestockOwned ? (() => {
   const curBuyId = (state.autoBuyItemId && state.autoBuyItemId[kind]) || (cat[0] && cat[0].id);
   const curBuy = cat.find(item => item.id === curBuyId) || cat[0];
-  return `<div class="settings-section"><h3 style="display:inline-flex;align-items:center;gap:6px;">Auto-Purchase Controls <button type="button" class="btn-xs" data-open-info="supplies" title="How Auto-Restock works" aria-label="How Auto-Restock works" style="width:18px;height:18px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold-bright);border-color:var(--gold);">?</button></h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px;"><button type="button" class="supply-icon-hero" data-toggle-autobuy-picker="${kind}" title="Click to choose auto-purchase item">${getSupplyIcon(kind, curBuy ? curBuy.id : null)}</button><div style="flex:1;min-width:190px;"><div style="font-size:14px;font-weight:700;color:var(--gold-bright);">${curBuy ? curBuy.name : 'None'}</div><div class="muted">${curBuy ? `${curBuy.price}g • +${curBuy.heal} ${statLbl}` : ''} • Falls back if low on gold</div><div class="muted" style="font-size:11px;margin-top:2px;">Click the icon to switch which item to auto-buy.</div></div></div>${autoBuyPickerOpen ? `<div class="supply-picker-grid" style="margin-bottom:8px;">${cat.map(item => `<button type="button" class="supply-option-card ${curBuyId === item.id ? 'active' : ''}" data-pick-autobuy-item="${kind}" data-autobuy-item-id="${item.id}"><div class="row-between"><strong>${getSupplyIcon(kind, item.id)} ${item.name}</strong><span>${item.price}g</span></div><span class="muted">+${item.heal} ${statLbl}</span></button>`).join('')}</div>` : ''}<div class="reserve-box" style="margin-top:6px;"><div class="reserve-header"><span>Minimum Gold Reserve</span><span class="reserve-val" id="autoBuyGoldLbl">${Number(state.autoBuyMinGold) || 0}g</span></div><input type="range" id="autoBuyGoldRange" min="0" max="5000" step="50" value="${Number(state.autoBuyMinGold) || 0}" /></div><div class="btn-row" style="margin-top:4px;">${[['food','Food'],['hp','HP Pot'],['en','EN Pot'],['mp','MP Pot']].map(([k,lbl]) => { const on = !!(state.autoBuyEnabled && state.autoBuyEnabled[k]); return `<button type="button" class="btn-sm ${on?'btn-active-green':'btn-danger'}" data-autobuy-toggle-btn="${k}">${lbl}</button>`; }).join('')}</div></div>`;
+  return `<div class="settings-section"><h3 style="display:inline-flex;align-items:center;gap:6px;">Auto-Purchase Controls <button type="button" class="btn-xs" data-open-info="supplies" title="How Auto-Restock works" aria-label="How Auto-Restock works" style="width:18px;height:18px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold-bright);border-color:var(--gold);">?</button></h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px;"><button type="button" class="supply-icon-hero" data-toggle-autobuy-picker="${kind}" title="Click to choose auto-purchase item">${getSupplyIcon(kind, curBuy ? curBuy.id : null)}</button><div style="flex:1;min-width:190px;"><div style="font-size:14px;font-weight:700;color:var(--gold-bright);">${curBuy ? curBuy.name : 'None'}</div><div class="muted">${curBuy ? `${curBuy.price}g • +${curBuy.heal} ${statLbl}` : ''} • Falls back if low on gold</div><div class="muted" style="font-size:11px;margin-top:2px;">Click the icon to switch which item to auto-buy.</div></div></div>${autoBuyPickerOpen ? `<div class="supply-picker-grid" style="margin-bottom:8px;">${cat.map(item => `<button type="button" class="supply-option-card ${curBuyId === item.id ? 'active' : ''}" data-pick-autobuy-item="${kind}" data-autobuy-item-id="${item.id}"><div class="row-between"><strong>${getSupplyIcon(kind, item.id)} ${item.name}</strong><span>${item.price}g</span></div><span class="muted">+${item.heal} ${statLbl}</span></button>`).join('')}</div>` : ''}<div class="settings-row" style="margin-top:6px;"><label for="autoBuyQtyInput"><strong>Auto-Purchase Quantity</strong></label><input type="number" id="autoBuyQtyInput" min="1" max="50" step="1" style="width:74px;text-align:center;" value="${Math.max(1, Math.min(50, Number((state.autoBuyQty && state.autoBuyQty[kind]) || (kind==='food'?5:(kind==='hp'?3:2))) || (kind==='food'?5:(kind==='hp'?3:2))))}" /></div><div class="reserve-box" style="margin-top:6px;"><div class="reserve-header"><span>Minimum Gold Reserve</span><span class="reserve-val" id="autoBuyGoldLbl">${Number(state.autoBuyMinGold) || 0}g</span></div><input type="range" id="autoBuyGoldRange" min="0" max="5000" step="50" value="${Number(state.autoBuyMinGold) || 0}" /></div><div class="btn-row" style="margin-top:4px;">${[['food','Food'],['hp','HP Pot'],['en','EN Pot'],['mp','MP Pot']].map(([k,lbl]) => { const on = !!(state.autoBuyEnabled && state.autoBuyEnabled[k]); return `<button type="button" class="btn-sm ${on?'btn-active-green':'btn-danger'}" data-autobuy-toggle-btn="${k}">${lbl}</button>`; }).join('')}</div></div>`;
  })() : `<div class="muted" style="font-size:11px;">Purchase <strong>Quartermaster's Auto-Restock</strong> in Shop to unlock gold reserve slider &amp; per-supply toggles.</div>`}
  `;
  document.getElementById('modalOverlay').classList.add('open');
  const rng = document.getElementById('autoBuyGoldRange');
  if (rng) rng.addEventListener('input', (e) => { state.autoBuyMinGold = Math.max(0, +e.target.value); const lbl = document.getElementById('autoBuyGoldLbl'); if (lbl) lbl.textContent = state.autoBuyMinGold + 'g'; saveState(); });
+ const qInp = document.getElementById('autoBuyQtyInput');
+ if (qInp) qInp.addEventListener('change', (e) => { if (!state.autoBuyQty) state.autoBuyQty = { food: 5, hp: 3, en: 2, mp: 2 }; const v = Math.max(1, Math.min(50, Math.floor(Number(e.target.value) || 1))); state.autoBuyQty[kind] = v; e.target.value = v; saveState(); });
  document.querySelectorAll('[data-autobuy-toggle]').forEach(chk => chk.addEventListener('change', (e) => { const k = e.target.dataset.autobuyToggle; if (!state.autoBuyEnabled) state.autoBuyEnabled = { food: true, hp: false, en: false, mp: false }; state.autoBuyEnabled[k] = e.target.checked; saveState(); }));
  }
   function formatMemberRoleDetail(m) {
@@ -5456,7 +5470,7 @@ function grantCombatAttackXp(m, baseXp, silent) {
  clearSpriteAnims(pEl, eEl);
  if (monDied) {
  const xpMult = (state.upgrades.bannerOwned ? 1.2 : 1.0) * ((state.leader && state.leader.focus==='combat') ? 1.10 : 1.0), gScale = 1 + (guildXpProgress(state.clanXp).lvl - 1) * 0.02;
- const goldGain = Math.floor(mon.gold * gScale * PROGRESSION_GOLD_MULT), xpGain = Math.floor(mon.xp * xpMult * PROGRESSION_XP_MULT);
+ const goldGain = getCombatKillGold(mon, gScale), xpGain = Math.floor(mon.xp * xpMult * PROGRESSION_XP_MULT);
  state.gold += goldGain; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + goldGain; state.stats.totalMonstersKilled = (state.stats.totalMonstersKilled||0) + 1; } state.clanXp += Math.floor(xpGain * 0.005 * getShowcaseXpMult());
  fighters.forEach(ff => { degradeMemberDurability(ff, 1.5); ff.xp += xpGain; ff.currentEnergy = Math.min(getMemberMaxEn(ff), (ff.currentEnergy ?? getMemberMaxEn(ff)) + getMemberMaxEn(ff) * 0.35); ff.currentMagic = Math.min(getMemberMaxMp(ff), (ff.currentMagic ?? getMemberMaxMp(ff)) + getMemberMaxMp(ff) * 0.35); grantCombatAttackXp(ff, 28); applyTrainingBenchXp(ff, xpGain, xpMult, gScale, false); });
  emitCombatFloat('hero', 'Resources restored!', 'is-restore');
@@ -5584,7 +5598,7 @@ function grantCombatAttackXp(m, baseXp, silent) {
  const foodAvailable = totalFood();
  if (foodAvailable > 0) {
   const xpMult = (state.upgrades.bannerOwned ? 1.2 : 1.0) * ((state.leader && state.leader.focus==='combat') ? 1.10 : 1.0), gScale = 1 + (guildXpProgress(state.clanXp).lvl - 1) * 0.02;
-  const goldPerKill = Math.floor(mon.gold * gScale * PROGRESSION_GOLD_MULT);
+  const goldPerKill = getCombatKillGold(mon, gScale);
   const xpPerKill = Math.floor(mon.xp * xpMult * PROGRESSION_XP_MULT);
   const foodNeeded = Math.min(foodAvailable, desiredFood);
   const actualKills = Math.max(1, Math.min(estKills, Math.floor(foodNeeded / 0.35) || estKills));
@@ -6120,8 +6134,9 @@ function grantCombatAttackXp(m, baseXp, silent) {
   document.getElementById('modalOverlay').classList.add('open');
  }
  function pickAffordableAutoBuyItem(kind, cat, reserveGold) {
- const chosenId = state.autoBuyItemId && state.autoBuyItemId[kind];
- const qty = kind === 'food' ? 5 : 2;
+  const chosenId = state.autoBuyItemId && state.autoBuyItemId[kind];
+  const defQ = kind === 'food' ? 5 : (kind === 'hp' ? 3 : 2);
+  const qty = Math.max(1, Math.min(50, Number((state.autoBuyQty && state.autoBuyQty[kind]) || defQ) || defQ));
  const preferred = cat.find(x => x.id === chosenId) || cat[0];
  if (!preferred) return null;
  if (state.gold - preferred.price * qty >= reserveGold) return preferred;
@@ -6158,7 +6173,7 @@ function grantCombatAttackXp(m, baseXp, silent) {
     const f = fighters[0];
     const xpMult = (state.upgrades.bannerOwned ? 1.2 : 1.0) * ((state.leader && state.leader.focus==='combat') ? 1.10 : 1.0);
     const gScale = 1 + (guildXpProgress(state.clanXp).lvl - 1) * 0.02;
-    const goldGain = Math.floor(mon.gold * gScale * PROGRESSION_GOLD_MULT);
+    const goldGain = getCombatKillGold(mon, gScale);
     const xpGain = Math.floor(mon.xp * xpMult * PROGRESSION_XP_MULT);
     state.gold += goldGain;
     if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + goldGain; state.stats.totalMonstersKilled = (state.stats.totalMonstersKilled||0) + 1; }
