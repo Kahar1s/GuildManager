@@ -3599,7 +3599,7 @@ function getSocketTotals(inst) {
   }
  }, true);
 
- function saveState() { try { state.schemaVersion = 456; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+ function saveState() { try { state.schemaVersion = 458; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
  function pushDevEvent(kind, msg) { devEvents.unshift(`${new Date().toISOString().slice(11,19)} [${kind}] ${msg}`); if (devEvents.length > 50) devEvents.pop(); }
@@ -3754,11 +3754,11 @@ function getSocketTotals(inst) {
  function getTrainingGuildScale() {
  const lvl = guildXpProgress(state.clanXp).lvl;
  const l = Math.max(1, lvl || 1);
- return 1.35 * (1 + (l - 1) * 0.16 + Math.pow(l - 1, 1.35) * 0.03);
+ return 0.18 * (1 + (l - 1) * 0.03);
 }
 function getMemberTrainingXpPerSec(m) {
  const mLvl = getCombatLv(m), eligible = MONSTERS.filter(x => x.level <= mLvl), topMon = eligible.length ? eligible[eligible.length - 1] : MONSTERS[0];
- return ((topMon.xp * PROGRESSION_XP_MULT * 0.60) / 7) * getTrainingGuildScale();
+ return ((topMon.xp * PROGRESSION_XP_MULT * 0.08) / 60) * getTrainingGuildScale();
 }
  function getSupplyCatalog(kind) { return kind === 'food' ? FOOD_CATALOG : POTION_CATALOG.filter(p => (p.kind || 'hp') === kind); }
  function getSupplyInv(kind) { return kind === 'food' ? state.foodInv : state.potionInv; }
@@ -3870,7 +3870,39 @@ function getMemberTrainingXpPerSec(m) {
   const oh = m.equipped && m.equipped.offhand ? GEAR_CATALOG.find(x => x.id === m.equipped.offhand) : null;
   return isDefensiveOffhand(oh);
  }
- function grantCombatAttackXp(m, baseXp, silent) {
+  function getTraineeTierXpCap(m, xpMult, gScale) {
+  const mLvl = getCombatLv(m);
+  const eligible = MONSTERS.filter(x => x.level <= mLvl);
+  const topMon = eligible.length ? eligible[eligible.length - 1] : MONSTERS[0];
+  const ownKillXp = Math.floor(topMon.xp * (xpMult || 1) * PROGRESSION_XP_MULT);
+  return Math.max(1, Math.floor(ownKillXp * 0.30));
+ }
+ function applyTrainingBenchXp(activeFighter, xpGain, xpMult, gScale, silent) {
+  if (!activeFighter || !Array.isArray(state.members)) return;
+  const baseBenchXp = Math.floor((xpGain || 0) * 0.30);
+  if (baseBenchXp <= 0) return;
+  const defPrimary = isDefenseTrainingPrimary(activeFighter);
+  const activeWeaponKey = getWeaponCombatSkillKey(activeFighter);
+  const trainBoost = (state.upgrades && state.upgrades.trainingOwned) ? 1.25 : 1.0;
+  for (const t of state.members) {
+   if (!t || t.role !== 'training' || t.injured || t.id === activeFighter.id) continue;
+   const cap = getTraineeTierXpCap(t, xpMult, gScale);
+   const grantedXp = Math.min(baseBenchXp, cap);
+   t.xp = (t.xp || 0) + grantedXp;
+   const tWeaponKey = getWeaponCombatSkillKey(t);
+   const wBoost = getStyleXpBoost(t, tWeaponKey);
+   const dBoost = getDefenseXpBoost(t);
+   const ratio = defPrimary ? { def: 1.0, wpn: 0.25 } : { def: 0.25, wpn: 1.0 };
+   const skillBudget = Math.max(1, grantedXp * 0.35 * trainBoost);
+   grantSkillXp(t, 'defense', Math.max(1, skillBudget * ratio.def) * dBoost, true);
+   grantSkillXp(t, tWeaponKey, Math.max(1, skillBudget * ratio.wpn) * wBoost, true);
+   if (!silent) {
+    const modeLbl = defPrimary ? 'Defense-led' : `${activeWeaponKey.toUpperCase()}-led`;
+    pushLog(`${t.name} (Training, ${modeLbl}) gained +${grantedXp} XP (30% bench, tier-capped).`);
+   }
+  }
+ }
+function grantCombatAttackXp(m, baseXp, silent) {
   if (!m) return;
   const wKey = getWeaponCombatSkillKey(m);
   const wBoost = getStyleXpBoost(m, wKey);
@@ -5410,7 +5442,7 @@ function getMemberTrainingXpPerSec(m) {
  const xpMult = (state.upgrades.bannerOwned ? 1.2 : 1.0) * ((state.leader && state.leader.focus==='combat') ? 1.10 : 1.0), gScale = 1 + (guildXpProgress(state.clanXp).lvl - 1) * 0.02;
  const goldGain = Math.floor(mon.gold * gScale * PROGRESSION_GOLD_MULT), xpGain = Math.floor(mon.xp * xpMult * PROGRESSION_XP_MULT);
  state.gold += goldGain; if (state.stats) { state.stats.totalGoldEarned = (state.stats.totalGoldEarned||0) + goldGain; state.stats.totalMonstersKilled = (state.stats.totalMonstersKilled||0) + 1; } state.clanXp += Math.floor(xpGain * 0.005 * getShowcaseXpMult());
- fighters.forEach(ff => { degradeMemberDurability(ff, 1.5); ff.xp += Math.floor(xpGain / fighters.length); ff.currentEnergy = Math.min(getMemberMaxEn(ff), (ff.currentEnergy ?? getMemberMaxEn(ff)) + getMemberMaxEn(ff) * 0.35); ff.currentMagic = Math.min(getMemberMaxMp(ff), (ff.currentMagic ?? getMemberMaxMp(ff)) + getMemberMaxMp(ff) * 0.35); grantCombatAttackXp(ff, 28); });
+ fighters.forEach(ff => { degradeMemberDurability(ff, 1.5); ff.xp += xpGain; ff.currentEnergy = Math.min(getMemberMaxEn(ff), (ff.currentEnergy ?? getMemberMaxEn(ff)) + getMemberMaxEn(ff) * 0.35); ff.currentMagic = Math.min(getMemberMaxMp(ff), (ff.currentMagic ?? getMemberMaxMp(ff)) + getMemberMaxMp(ff) * 0.35); grantCombatAttackXp(ff, 28); applyTrainingBenchXp(ff, xpGain, xpMult, gScale, false); });
  emitCombatFloat('hero', 'Resources restored!', 'is-restore');
  if (!state.sessionTelemetry) state.sessionTelemetry = { kills: 0, gold: 0, xp: 0, loot: 0, startedAt: Date.now() };
  state.sessionTelemetry.kills += 1; state.sessionTelemetry.gold += goldGain; state.sessionTelemetry.xp += xpGain;
@@ -5554,8 +5586,9 @@ function getMemberTrainingXpPerSec(m) {
   state.clanXp += Math.floor(totalXp * 0.005 * getShowcaseXpMult());
   fighters.forEach(ff => {
    degradeMemberDurability(ff, actualKills * 1.5);
-   ff.xp += Math.floor(totalXp / fighters.length);
+   ff.xp += totalXp;
    grantCombatAttackXp(ff, actualKills * 12, true);
+   applyTrainingBenchXp(ff, totalXp, xpMult, gScale, true);
   });
   const trChance = mon.level <= 15 ? 0.42 : (mon.level <= 40 ? 0.36 : 0.30);
   for (let k = 0; k < actualKills; k++) {
@@ -5576,7 +5609,7 @@ function getMemberTrainingXpPerSec(m) {
   if (m.role === 'training' && !m.injured) {
    const g = getMemberTrainingXpPerSec(m) * trainBoostOff * elapsedSec;
    m.xp += g;
-   const otSk = getSpecSkillKey(m.spec); grantSkillXp(m, otSk, g * 0.22 * getStyleXpBoost(m, otSk), true);
+   const otSk = getSpecSkillKey(m.spec); grantSkillXp(m, otSk, g * 0.08 * getStyleXpBoost(m, otSk), true);
    offlineTrainingXp += Math.floor(g);
   }
  }
@@ -6201,7 +6234,7 @@ function getMemberTrainingXpPerSec(m) {
  if (m.role === 'resting') { m.currentHp = Math.min(mHp, (m.currentHp ?? 0) + (mHp * 0.06 + 5.5) * dtSec); if (m.injured && m.currentHp >= mHp * 0.5) { m.injured = false; pushLog(`${m.name} has recovered from injuries and is ready for duty.`); showToast(`${m.name} recovered!`); } }
  else if (m.injured) { m.currentHp = Math.min(mHp, (m.currentHp ?? 0) + (mHp * 0.045 + 2.5) * dtSec); if (m.currentHp >= mHp * 0.5) { m.injured = false; pushLog(`${m.name} has recovered from injuries and is ready for duty.`); showToast(`${m.name} recovered!`); } }
  else if (m.role !== 'combat') m.currentHp = Math.min(mHp, (m.currentHp ?? mHp) + 3.5 * dtSec);
- if (m.role === 'training' && !m.injured) { degradeMemberDurability(m, 0.12 * dtSec); const g = getMemberTrainingXpPerSec(m) * trainBoost * dtSec; m.xp += g; const tSk = getSpecSkillKey(m.spec); grantSkillXp(m, tSk, g * 0.22 * getStyleXpBoost(m, tSk)); }
+ if (m.role === 'training' && !m.injured) { degradeMemberDurability(m, 0.12 * dtSec); const g = getMemberTrainingXpPerSec(m) * trainBoost * dtSec; m.xp += g; const tSk = getSpecSkillKey(m.spec); grantSkillXp(m, tSk, g * 0.08 * getStyleXpBoost(m, tSk), true); }
  }
  const nowMs = Date.now();
  for (const bid of Object.keys(state.bizTimers)) { const t = state.bizTimers[bid]; if (t && nowMs >= t.endsAt) {
