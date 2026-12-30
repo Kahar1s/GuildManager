@@ -343,13 +343,30 @@
  align-items: center;
  background: var(--panel);
  border: 1px solid var(--border);
+ border-bottom-width: 2.5px;
  border-radius: 9px;
  padding: 9px 12px;
  font-size: 13px;
  font-weight: 700;
  color: var(--gold-bright);
  text-align: left;
+ transition: transform 0.11s ease, border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
  }
+ @keyframes accPressPulse {
+ 0% { transform: translateY(0) scale(1); background: var(--panel); border-color: var(--border); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); }
+ 45% { transform: translateY(2.5px) scale(0.988); background: linear-gradient(180deg, #563d2b, #281b12); border-color: var(--gold-bright); box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.72), 0 0 14px rgba(229, 198, 117, 0.35); }
+ 100% { transform: translateY(0) scale(1); background: var(--panel); border-color: var(--border); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); }
+ }
+ @keyframes accBodyReveal {
+ 0% { opacity: 1; transform: translateY(-4px); }
+ 100% { opacity: 1; transform: translateY(0); }
+ }
+ .accordion-header:active:not(:disabled),
+ .accordion-header.acc-pressed {
+ animation: accPressPulse 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+ border-color: var(--gold-bright);
+ }
+ .accordion-body { margin-top: 8px; animation: none !important; transform: none !important; }
  .accordion-badge {
  font-size: 11px;
  color: var(--muted);
@@ -358,7 +375,7 @@
  padding: 2px 7px;
  border-radius: 999px;
  }
- .accordion-body { margin-top: 8px; }
+ .accordion-body { margin-top: 8px; animation: none !important; transform: none !important; }
 
  /* Resource Bars */
  .res-label {
@@ -1646,6 +1663,9 @@
   padding: 1px 7px;
  }
  
+ .accordion-header, .accordion-header.acc-pressed {
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease !important;
+ }
  /* Guided Story Tutorial Spotlight */
  .tut-backdrop {
   position: fixed;
@@ -1677,6 +1697,79 @@
  }
  .tut-card h3 { color: var(--gold-bright); font-size: 15px; margin-bottom: 4px; }
  .tut-card p { color: var(--text); font-size: 12.5px; line-height: 1.45; margin-bottom: 10px; }
+
+  /* v517 single-shot tactile accordions (no observer replay, no multi-pulse) */
+ @keyframes accBodyFade {
+  0% { opacity: 0.55; }
+  100% { opacity: 1; }
+ }
+ .accordion-header,
+ [data-acc],
+ [data-guide-acc],
+ [data-story-acc],
+ .monster-dd-header {
+  position: relative;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease !important;
+ }
+ .accordion-header:active:not(:disabled),
+ [data-acc]:active:not(:disabled),
+ [data-guide-acc]:active:not(:disabled),
+ [data-story-acc]:active:not(:disabled),
+ .monster-dd-header:active:not(:disabled) {
+  transform: translateY(2px) scale(0.99);
+  background: linear-gradient(180deg, #563d2b, #281b12);
+  border-color: var(--gold-bright) !important;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.72), 0 0 12px rgba(229, 198, 117, 0.3) !important;
+ }
+ .accordion-header.acc-pressed,
+ [data-acc].acc-pressed,
+ [data-guide-acc].acc-pressed,
+ [data-story-acc].acc-pressed,
+ .monster-dd-header.acc-pressed {
+  animation: accPressPulse 180ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards !important;
+  border-color: var(--gold-bright) !important;
+ }
+ .accordion-body,
+ .monster-dd-panel {
+  margin-top: 8px;
+  transform: none !important;
+  animation: accBodyFade 140ms ease-out 1 forwards;
+ }
+ .accordion-body.acc-settled,
+ .monster-dd-panel.acc-settled {
+  animation: none !important;
+ }
+ .accordion-header,
+ [data-acc],
+ [data-guide-acc],
+ [data-story-acc],
+ .monster-dd-header {
+  position: relative;
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease !important;
+ }
+ .accordion-header:active:not(:disabled),
+ .accordion-header.acc-pressed,
+ [data-acc]:active:not(:disabled),
+ [data-acc].acc-pressed,
+ [data-guide-acc]:active:not(:disabled),
+ [data-guide-acc].acc-pressed,
+ [data-story-acc]:active:not(:disabled),
+ [data-story-acc].acc-pressed,
+ .monster-dd-header:active:not(:disabled),
+ .monster-dd-header.acc-pressed {
+  animation: accPressPulse 180ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards !important;
+  border-color: var(--gold-bright) !important;
+ }
+ .accordion-body,
+ .monster-dd-panel {
+  margin-top: 8px;
+  transform: none !important;
+  animation: accBodyFade 150ms ease-out 1 forwards;
+ }
+ .accordion-body.acc-settled,
+ .monster-dd-panel.acc-settled {
+  animation: none !important;
+ }
 </style>
 </head>
 <body>
@@ -1978,80 +2071,80 @@
  {"id": "magic_tier4_gloves", "name": "Enchanted Cuffs", "slot": "gloves", "cat": "armours", "spec": "Magic", "tier": "tier4", "color": "#4ea8de", "atk": 12, "def": 10, "hp": 0, "price": 37235, "reqLvl": 50, "questOnly": false, "rareDrop": false, "desc": "Armory-grade magic cuffs of the Mithril tier."},
  {"id": "magic_tier4_necklace", "name": "Enchanted Mana Amulet", "slot": "necklace", "cat": "armours", "spec": "Magic", "tier": "tier4", "color": "#4ea8de", "atk": 12, "def": 10, "hp": 41, "price": 43114, "reqLvl": 50, "questOnly": false, "rareDrop": false, "desc": "Armory-grade magic mana amulet of the Mithril tier."},
  {"id": "magic_tier4_ring", "name": "Enchanted Arcane Ring", "slot": "ring", "cat": "armours", "spec": "Magic", "tier": "tier4", "color": "#4ea8de", "atk": 12, "def": 10, "hp": 41, "price": 43114, "reqLvl": 50, "questOnly": false, "rareDrop": false, "desc": "Armory-grade magic arcane ring of the Mithril tier."},
- {"id": "cape_tier5", "name": "Runite War Cape", "slot": "cape", "cat": "armours", "spec": "All", "tier": "tier5", "color": "#2dd4bf", "atk": 4, "def": 24, "hp": 73, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Rare quest/boss cloak woven for Runite-tier expeditions."},
- {"id": "melee_tier5_mainHand", "name": "Runite Sword", "slot": "mainHand", "cat": "weapons", "spec": "Melee", "tier": "tier5", "color": "#2dd4bf", "atk": 73, "def": 15, "hp": 0, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged melee sword of the Runite tier."},
- {"id": "melee_tier5_offhand", "name": "Runite Buckler", "slot": "offhand", "cat": "armours", "spec": "Melee", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 49, "hp": 61, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged melee buckler of the Runite tier."},
- {"id": "melee_tier5_chest", "name": "Runite Cuirass", "slot": "chest", "cat": "armours", "spec": "Melee", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 61, "hp": 98, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged melee cuirass of the Runite tier."},
- {"id": "melee_tier5_helm", "name": "Runite Helm", "slot": "helm", "cat": "armours", "spec": "Melee", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 37, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged melee helm of the Runite tier."},
- {"id": "melee_tier5_legs", "name": "Runite Greaves", "slot": "legs", "cat": "armours", "spec": "Melee", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 61, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged melee greaves of the Runite tier."},
- {"id": "melee_tier5_boots", "name": "Runite Sabatons", "slot": "boots", "cat": "armours", "spec": "Melee", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 37, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged melee sabatons of the Runite tier."},
- {"id": "melee_tier5_gloves", "name": "Runite Gauntlets", "slot": "gloves", "cat": "armours", "spec": "Melee", "tier": "tier5", "color": "#2dd4bf", "atk": 18, "def": 15, "hp": 0, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged melee gauntlets of the Runite tier."},
- {"id": "melee_tier5_necklace", "name": "Runite Torc", "slot": "necklace", "cat": "armours", "spec": "Melee", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 15, "hp": 61, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged melee torc of the Runite tier."},
- {"id": "melee_tier5_ring", "name": "Runite Signet", "slot": "ring", "cat": "armours", "spec": "Melee", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 15, "hp": 61, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged melee signet of the Runite tier."},
- {"id": "defense_tier5_mainHand", "name": "Runite Warhammer", "slot": "mainHand", "cat": "weapons", "spec": "Defense", "tier": "tier5", "color": "#2dd4bf", "atk": 37, "def": 15, "hp": 0, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged defense warhammer of the Runite tier."},
- {"id": "defense_tier5_offhand", "name": "Runite Shield", "slot": "offhand", "cat": "armours", "spec": "Defense", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 85, "hp": 61, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged defense shield of the Runite tier."},
- {"id": "defense_tier5_chest", "name": "Runite Bulwark", "slot": "chest", "cat": "armours", "spec": "Defense", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 98, "hp": 171, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged defense bulwark of the Runite tier."},
- {"id": "defense_tier5_helm", "name": "Runite Barbute", "slot": "helm", "cat": "armours", "spec": "Defense", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 37, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged defense barbute of the Runite tier."},
- {"id": "defense_tier5_legs", "name": "Runite Tassets", "slot": "legs", "cat": "armours", "spec": "Defense", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 61, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged defense tassets of the Runite tier."},
- {"id": "defense_tier5_boots", "name": "Runite Ward Boots", "slot": "boots", "cat": "armours", "spec": "Defense", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 37, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged defense ward boots of the Runite tier."},
- {"id": "defense_tier5_gloves", "name": "Runite Bracers", "slot": "gloves", "cat": "armours", "spec": "Defense", "tier": "tier5", "color": "#2dd4bf", "atk": 18, "def": 15, "hp": 0, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged defense bracers of the Runite tier."},
- {"id": "defense_tier5_necklace", "name": "Runite Aegis", "slot": "necklace", "cat": "armours", "spec": "Defense", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 15, "hp": 61, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged defense aegis of the Runite tier."},
- {"id": "defense_tier5_ring", "name": "Runite Bastion Band", "slot": "ring", "cat": "armours", "spec": "Defense", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 15, "hp": 61, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged defense bastion band of the Runite tier."},
- {"id": "ranged_tier5_mainHand", "name": "Gale Longbow", "slot": "mainHand", "cat": "weapons", "spec": "Ranged", "tier": "tier5", "color": "#2dd4bf", "atk": 73, "def": 15, "hp": 0, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged ranged longbow of the Runite tier."},
- {"id": "ranged_tier5_offhand", "name": "Dragonhide Quiver", "slot": "offhand", "cat": "armours", "spec": "Ranged", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 49, "hp": 61, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged ranged quiver of the Runite tier."},
- {"id": "ranged_tier5_chest", "name": "Dragonhide Jerkin", "slot": "chest", "cat": "armours", "spec": "Ranged", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 61, "hp": 98, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged ranged jerkin of the Runite tier."},
- {"id": "ranged_tier5_helm", "name": "Dragonhide Hood", "slot": "helm", "cat": "armours", "spec": "Ranged", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 37, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged ranged hood of the Runite tier."},
- {"id": "ranged_tier5_legs", "name": "Dragonhide Hose", "slot": "legs", "cat": "armours", "spec": "Ranged", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 61, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged ranged hose of the Runite tier."},
- {"id": "ranged_tier5_boots", "name": "Dragonhide Striders", "slot": "boots", "cat": "armours", "spec": "Ranged", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 37, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged ranged striders of the Runite tier."},
- {"id": "ranged_tier5_gloves", "name": "Dragonhide Bracers", "slot": "gloves", "cat": "armours", "spec": "Ranged", "tier": "tier5", "color": "#2dd4bf", "atk": 18, "def": 15, "hp": 0, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged ranged bracers of the Runite tier."},
- {"id": "ranged_tier5_necklace", "name": "Dragonhide Feather Charm", "slot": "necklace", "cat": "armours", "spec": "Ranged", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 15, "hp": 61, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged ranged feather charm of the Runite tier."},
- {"id": "ranged_tier5_ring", "name": "Dragonhide Hawk Ring", "slot": "ring", "cat": "armours", "spec": "Ranged", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 15, "hp": 61, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged ranged hawk ring of the Runite tier."},
- {"id": "magic_tier5_mainHand", "name": "Eldritch Staff", "slot": "mainHand", "cat": "weapons", "spec": "Magic", "tier": "tier5", "color": "#2dd4bf", "atk": 73, "def": 15, "hp": 0, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged magic staff of the Runite tier."},
- {"id": "magic_tier5_offhand", "name": "Elder Grimoire", "slot": "offhand", "cat": "armours", "spec": "Magic", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 49, "hp": 61, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged magic grimoire of the Runite tier."},
- {"id": "magic_tier5_chest", "name": "Runic Vestments", "slot": "chest", "cat": "armours", "spec": "Magic", "tier": "tier5", "color": "#2dd4bf", "atk": 18, "def": 61, "hp": 98, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged magic vestments of the Runite tier."},
- {"id": "magic_tier5_helm", "name": "Runic Circlet", "slot": "helm", "cat": "armours", "spec": "Magic", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 37, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged magic circlet of the Runite tier."},
- {"id": "magic_tier5_legs", "name": "Runic Leggings", "slot": "legs", "cat": "armours", "spec": "Magic", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 61, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged magic leggings of the Runite tier."},
- {"id": "magic_tier5_boots", "name": "Runic Slippers", "slot": "boots", "cat": "armours", "spec": "Magic", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 37, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged magic slippers of the Runite tier."},
- {"id": "magic_tier5_gloves", "name": "Runic Cuffs", "slot": "gloves", "cat": "armours", "spec": "Magic", "tier": "tier5", "color": "#2dd4bf", "atk": 18, "def": 15, "hp": 0, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged magic cuffs of the Runite tier."},
- {"id": "magic_tier5_necklace", "name": "Runic Mana Amulet", "slot": "necklace", "cat": "armours", "spec": "Magic", "tier": "tier5", "color": "#2dd4bf", "atk": 18, "def": 15, "hp": 61, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged magic mana amulet of the Runite tier."},
- {"id": "magic_tier5_ring", "name": "Runic Arcane Ring", "slot": "ring", "cat": "armours", "spec": "Magic", "tier": "tier5", "color": "#2dd4bf", "atk": 18, "def": 15, "hp": 61, "price": 0, "reqLvl": 70, "questOnly": true, "rareDrop": false, "desc": "Quest-forged magic arcane ring of the Runite tier."},
- {"id": "cape_tier6", "name": "Dragonfire Cape", "slot": "cape", "cat": "armours", "spec": "All", "tier": "tier6", "color": "#d94336", "atk": 5, "def": 35, "hp": 105, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Rare quest/boss cloak woven for Dragon-tier expeditions."},
- {"id": "melee_tier6_mainHand", "name": "Dragon Sword", "slot": "mainHand", "cat": "weapons", "spec": "Melee", "tier": "tier6", "color": "#d94336", "atk": 105, "def": 21, "hp": 0, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged melee sword of the Dragon tier."},
- {"id": "melee_tier6_offhand", "name": "Dragon Buckler", "slot": "offhand", "cat": "armours", "spec": "Melee", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 70, "hp": 88, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged melee buckler of the Dragon tier."},
- {"id": "melee_tier6_chest", "name": "Dragon Cuirass", "slot": "chest", "cat": "armours", "spec": "Melee", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 88, "hp": 140, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged melee cuirass of the Dragon tier."},
- {"id": "melee_tier6_helm", "name": "Dragon Helm", "slot": "helm", "cat": "armours", "spec": "Melee", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 52, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged melee helm of the Dragon tier."},
- {"id": "melee_tier6_legs", "name": "Dragon Greaves", "slot": "legs", "cat": "armours", "spec": "Melee", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 88, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged melee greaves of the Dragon tier."},
- {"id": "melee_tier6_boots", "name": "Dragon Sabatons", "slot": "boots", "cat": "armours", "spec": "Melee", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 52, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged melee sabatons of the Dragon tier."},
- {"id": "melee_tier6_gloves", "name": "Dragon Gauntlets", "slot": "gloves", "cat": "armours", "spec": "Melee", "tier": "tier6", "color": "#d94336", "atk": 26, "def": 21, "hp": 0, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged melee gauntlets of the Dragon tier."},
- {"id": "melee_tier6_necklace", "name": "Dragon Torc", "slot": "necklace", "cat": "armours", "spec": "Melee", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 21, "hp": 88, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged melee torc of the Dragon tier."},
- {"id": "melee_tier6_ring", "name": "Dragon Signet", "slot": "ring", "cat": "armours", "spec": "Melee", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 21, "hp": 88, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged melee signet of the Dragon tier."},
- {"id": "defense_tier6_mainHand", "name": "Dragon Warhammer", "slot": "mainHand", "cat": "weapons", "spec": "Defense", "tier": "tier6", "color": "#d94336", "atk": 52, "def": 21, "hp": 0, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged defense warhammer of the Dragon tier."},
- {"id": "defense_tier6_offhand", "name": "Dragon Shield", "slot": "offhand", "cat": "armours", "spec": "Defense", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 122, "hp": 88, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged defense shield of the Dragon tier."},
- {"id": "defense_tier6_chest", "name": "Dragon Bulwark", "slot": "chest", "cat": "armours", "spec": "Defense", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 140, "hp": 245, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged defense bulwark of the Dragon tier."},
- {"id": "defense_tier6_helm", "name": "Dragon Barbute", "slot": "helm", "cat": "armours", "spec": "Defense", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 52, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged defense barbute of the Dragon tier."},
- {"id": "defense_tier6_legs", "name": "Dragon Tassets", "slot": "legs", "cat": "armours", "spec": "Defense", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 88, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged defense tassets of the Dragon tier."},
- {"id": "defense_tier6_boots", "name": "Dragon Ward Boots", "slot": "boots", "cat": "armours", "spec": "Defense", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 52, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged defense ward boots of the Dragon tier."},
- {"id": "defense_tier6_gloves", "name": "Dragon Bracers", "slot": "gloves", "cat": "armours", "spec": "Defense", "tier": "tier6", "color": "#d94336", "atk": 26, "def": 21, "hp": 0, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged defense bracers of the Dragon tier."},
- {"id": "defense_tier6_necklace", "name": "Dragon Aegis", "slot": "necklace", "cat": "armours", "spec": "Defense", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 21, "hp": 88, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged defense aegis of the Dragon tier."},
- {"id": "defense_tier6_ring", "name": "Dragon Bastion Band", "slot": "ring", "cat": "armours", "spec": "Defense", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 21, "hp": 88, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged defense bastion band of the Dragon tier."},
- {"id": "ranged_tier6_mainHand", "name": "Wyrm-String Bow", "slot": "mainHand", "cat": "weapons", "spec": "Ranged", "tier": "tier6", "color": "#d94336", "atk": 105, "def": 21, "hp": 0, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged ranged longbow of the Dragon tier."},
- {"id": "ranged_tier6_offhand", "name": "Wyrmhide Quiver", "slot": "offhand", "cat": "armours", "spec": "Ranged", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 70, "hp": 88, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged ranged quiver of the Dragon tier."},
- {"id": "ranged_tier6_chest", "name": "Wyrmhide Jerkin", "slot": "chest", "cat": "armours", "spec": "Ranged", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 88, "hp": 140, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged ranged jerkin of the Dragon tier."},
- {"id": "ranged_tier6_helm", "name": "Wyrmhide Hood", "slot": "helm", "cat": "armours", "spec": "Ranged", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 52, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged ranged hood of the Dragon tier."},
- {"id": "ranged_tier6_legs", "name": "Wyrmhide Hose", "slot": "legs", "cat": "armours", "spec": "Ranged", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 88, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged ranged hose of the Dragon tier."},
- {"id": "ranged_tier6_boots", "name": "Wyrmhide Striders", "slot": "boots", "cat": "armours", "spec": "Ranged", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 52, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged ranged striders of the Dragon tier."},
- {"id": "ranged_tier6_gloves", "name": "Wyrmhide Bracers", "slot": "gloves", "cat": "armours", "spec": "Ranged", "tier": "tier6", "color": "#d94336", "atk": 26, "def": 21, "hp": 0, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged ranged bracers of the Dragon tier."},
- {"id": "ranged_tier6_necklace", "name": "Wyrmhide Feather Charm", "slot": "necklace", "cat": "armours", "spec": "Ranged", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 21, "hp": 88, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged ranged feather charm of the Dragon tier."},
- {"id": "ranged_tier6_ring", "name": "Wyrmhide Hawk Ring", "slot": "ring", "cat": "armours", "spec": "Ranged", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 21, "hp": 88, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged ranged hawk ring of the Dragon tier."},
- {"id": "magic_tier6_mainHand", "name": "Sovereign Staff", "slot": "mainHand", "cat": "weapons", "spec": "Magic", "tier": "tier6", "color": "#d94336", "atk": 105, "def": 21, "hp": 0, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged magic staff of the Dragon tier."},
- {"id": "magic_tier6_offhand", "name": "Sovereign Grimoire", "slot": "offhand", "cat": "armours", "spec": "Magic", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 70, "hp": 88, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged magic grimoire of the Dragon tier."},
- {"id": "magic_tier6_chest", "name": "Crystal Vestments", "slot": "chest", "cat": "armours", "spec": "Magic", "tier": "tier6", "color": "#d94336", "atk": 26, "def": 88, "hp": 140, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged magic vestments of the Dragon tier."},
- {"id": "magic_tier6_helm", "name": "Crystal Circlet", "slot": "helm", "cat": "armours", "spec": "Magic", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 52, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged magic circlet of the Dragon tier."},
- {"id": "magic_tier6_legs", "name": "Crystal Leggings", "slot": "legs", "cat": "armours", "spec": "Magic", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 88, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged magic leggings of the Dragon tier."},
- {"id": "magic_tier6_boots", "name": "Crystal Slippers", "slot": "boots", "cat": "armours", "spec": "Magic", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 52, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged magic slippers of the Dragon tier."},
- {"id": "magic_tier6_gloves", "name": "Crystal Cuffs", "slot": "gloves", "cat": "armours", "spec": "Magic", "tier": "tier6", "color": "#d94336", "atk": 26, "def": 21, "hp": 0, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged magic cuffs of the Dragon tier."},
- {"id": "magic_tier6_necklace", "name": "Crystal Mana Amulet", "slot": "necklace", "cat": "armours", "spec": "Magic", "tier": "tier6", "color": "#d94336", "atk": 26, "def": 21, "hp": 88, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged magic mana amulet of the Dragon tier."},
- {"id": "magic_tier6_ring", "name": "Crystal Arcane Ring", "slot": "ring", "cat": "armours", "spec": "Magic", "tier": "tier6", "color": "#d94336", "atk": 26, "def": 21, "hp": 88, "price": 0, "reqLvl": 85, "questOnly": true, "rareDrop": false, "desc": "Quest-forged magic arcane ring of the Dragon tier."},
+ {"id": "cape_tier5", "name": "Runite War Cape", "slot": "cape", "cat": "armours", "spec": "All", "tier": "tier5", "color": "#2dd4bf", "atk": 4, "def": 24, "hp": 73, "price": 427500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Rare quest/boss cloak woven for Runite-tier expeditions."},
+ {"id": "melee_tier5_mainHand", "name": "Runite Sword", "slot": "mainHand", "cat": "weapons", "spec": "Melee", "tier": "tier5", "color": "#2dd4bf", "atk": 73, "def": 15, "hp": 0, "price": 557500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged melee sword of the Runite tier."},
+ {"id": "melee_tier5_offhand", "name": "Runite Buckler", "slot": "offhand", "cat": "armours", "spec": "Melee", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 49, "hp": 61, "price": 346000, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged melee buckler of the Runite tier."},
+ {"id": "melee_tier5_chest", "name": "Runite Cuirass", "slot": "chest", "cat": "armours", "spec": "Melee", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 61, "hp": 98, "price": 468500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged melee cuirass of the Runite tier."},
+ {"id": "melee_tier5_helm", "name": "Runite Helm", "slot": "helm", "cat": "armours", "spec": "Melee", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 37, "price": 329500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged melee helm of the Runite tier."},
+ {"id": "melee_tier5_legs", "name": "Runite Greaves", "slot": "legs", "cat": "armours", "spec": "Melee", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 61, "price": 329500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged melee greaves of the Runite tier."},
+ {"id": "melee_tier5_boots", "name": "Runite Sabatons", "slot": "boots", "cat": "armours", "spec": "Melee", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 37, "price": 313000, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged melee sabatons of the Runite tier."},
+ {"id": "melee_tier5_gloves", "name": "Runite Gauntlets", "slot": "gloves", "cat": "armours", "spec": "Melee", "tier": "tier5", "color": "#2dd4bf", "atk": 18, "def": 15, "hp": 0, "price": 313000, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged melee gauntlets of the Runite tier."},
+ {"id": "melee_tier5_necklace", "name": "Runite Torc", "slot": "necklace", "cat": "armours", "spec": "Melee", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 15, "hp": 61, "price": 362500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged melee torc of the Runite tier."},
+ {"id": "melee_tier5_ring", "name": "Runite Signet", "slot": "ring", "cat": "armours", "spec": "Melee", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 15, "hp": 61, "price": 362500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged melee signet of the Runite tier."},
+ {"id": "defense_tier5_mainHand", "name": "Runite Warhammer", "slot": "mainHand", "cat": "weapons", "spec": "Defense", "tier": "tier5", "color": "#2dd4bf", "atk": 37, "def": 15, "hp": 0, "price": 557500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged defense warhammer of the Runite tier."},
+ {"id": "defense_tier5_offhand", "name": "Runite Shield", "slot": "offhand", "cat": "armours", "spec": "Defense", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 85, "hp": 61, "price": 346000, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged defense shield of the Runite tier."},
+ {"id": "defense_tier5_chest", "name": "Runite Bulwark", "slot": "chest", "cat": "armours", "spec": "Defense", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 98, "hp": 171, "price": 468500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged defense bulwark of the Runite tier."},
+ {"id": "defense_tier5_helm", "name": "Runite Barbute", "slot": "helm", "cat": "armours", "spec": "Defense", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 37, "price": 329500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged defense barbute of the Runite tier."},
+ {"id": "defense_tier5_legs", "name": "Runite Tassets", "slot": "legs", "cat": "armours", "spec": "Defense", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 61, "price": 329500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged defense tassets of the Runite tier."},
+ {"id": "defense_tier5_boots", "name": "Runite Ward Boots", "slot": "boots", "cat": "armours", "spec": "Defense", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 37, "price": 313000, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged defense ward boots of the Runite tier."},
+ {"id": "defense_tier5_gloves", "name": "Runite Bracers", "slot": "gloves", "cat": "armours", "spec": "Defense", "tier": "tier5", "color": "#2dd4bf", "atk": 18, "def": 15, "hp": 0, "price": 313000, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged defense bracers of the Runite tier."},
+ {"id": "defense_tier5_necklace", "name": "Runite Aegis", "slot": "necklace", "cat": "armours", "spec": "Defense", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 15, "hp": 61, "price": 362500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged defense aegis of the Runite tier."},
+ {"id": "defense_tier5_ring", "name": "Runite Bastion Band", "slot": "ring", "cat": "armours", "spec": "Defense", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 15, "hp": 61, "price": 362500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged defense bastion band of the Runite tier."},
+ {"id": "ranged_tier5_mainHand", "name": "Gale Longbow", "slot": "mainHand", "cat": "weapons", "spec": "Ranged", "tier": "tier5", "color": "#2dd4bf", "atk": 73, "def": 15, "hp": 0, "price": 557500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged ranged longbow of the Runite tier."},
+ {"id": "ranged_tier5_offhand", "name": "Dragonhide Quiver", "slot": "offhand", "cat": "armours", "spec": "Ranged", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 49, "hp": 61, "price": 346000, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged ranged quiver of the Runite tier."},
+ {"id": "ranged_tier5_chest", "name": "Dragonhide Jerkin", "slot": "chest", "cat": "armours", "spec": "Ranged", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 61, "hp": 98, "price": 468500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged ranged jerkin of the Runite tier."},
+ {"id": "ranged_tier5_helm", "name": "Dragonhide Hood", "slot": "helm", "cat": "armours", "spec": "Ranged", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 37, "price": 329500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged ranged hood of the Runite tier."},
+ {"id": "ranged_tier5_legs", "name": "Dragonhide Hose", "slot": "legs", "cat": "armours", "spec": "Ranged", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 61, "price": 329500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged ranged hose of the Runite tier."},
+ {"id": "ranged_tier5_boots", "name": "Dragonhide Striders", "slot": "boots", "cat": "armours", "spec": "Ranged", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 37, "price": 313000, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged ranged striders of the Runite tier."},
+ {"id": "ranged_tier5_gloves", "name": "Dragonhide Bracers", "slot": "gloves", "cat": "armours", "spec": "Ranged", "tier": "tier5", "color": "#2dd4bf", "atk": 18, "def": 15, "hp": 0, "price": 313000, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged ranged bracers of the Runite tier."},
+ {"id": "ranged_tier5_necklace", "name": "Dragonhide Feather Charm", "slot": "necklace", "cat": "armours", "spec": "Ranged", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 15, "hp": 61, "price": 362500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged ranged feather charm of the Runite tier."},
+ {"id": "ranged_tier5_ring", "name": "Dragonhide Hawk Ring", "slot": "ring", "cat": "armours", "spec": "Ranged", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 15, "hp": 61, "price": 362500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged ranged hawk ring of the Runite tier."},
+ {"id": "magic_tier5_mainHand", "name": "Eldritch Staff", "slot": "mainHand", "cat": "weapons", "spec": "Magic", "tier": "tier5", "color": "#2dd4bf", "atk": 73, "def": 15, "hp": 0, "price": 557500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged magic staff of the Runite tier."},
+ {"id": "magic_tier5_offhand", "name": "Elder Grimoire", "slot": "offhand", "cat": "armours", "spec": "Magic", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 49, "hp": 61, "price": 346000, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged magic grimoire of the Runite tier."},
+ {"id": "magic_tier5_chest", "name": "Runic Vestments", "slot": "chest", "cat": "armours", "spec": "Magic", "tier": "tier5", "color": "#2dd4bf", "atk": 18, "def": 61, "hp": 98, "price": 468500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged magic vestments of the Runite tier."},
+ {"id": "magic_tier5_helm", "name": "Runic Circlet", "slot": "helm", "cat": "armours", "spec": "Magic", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 37, "price": 329500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged magic circlet of the Runite tier."},
+ {"id": "magic_tier5_legs", "name": "Runic Leggings", "slot": "legs", "cat": "armours", "spec": "Magic", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 61, "price": 329500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged magic leggings of the Runite tier."},
+ {"id": "magic_tier5_boots", "name": "Runic Slippers", "slot": "boots", "cat": "armours", "spec": "Magic", "tier": "tier5", "color": "#2dd4bf", "atk": 0, "def": 30, "hp": 37, "price": 313000, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged magic slippers of the Runite tier."},
+ {"id": "magic_tier5_gloves", "name": "Runic Cuffs", "slot": "gloves", "cat": "armours", "spec": "Magic", "tier": "tier5", "color": "#2dd4bf", "atk": 18, "def": 15, "hp": 0, "price": 313000, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged magic cuffs of the Runite tier."},
+ {"id": "magic_tier5_necklace", "name": "Runic Mana Amulet", "slot": "necklace", "cat": "armours", "spec": "Magic", "tier": "tier5", "color": "#2dd4bf", "atk": 18, "def": 15, "hp": 61, "price": 362500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged magic mana amulet of the Runite tier."},
+ {"id": "magic_tier5_ring", "name": "Runic Arcane Ring", "slot": "ring", "cat": "armours", "spec": "Magic", "tier": "tier5", "color": "#2dd4bf", "atk": 18, "def": 15, "hp": 61, "price": 362500, "reqLvl": 70, "questOnly": false, "rareDrop": false, "desc": "Quest-forged magic arcane ring of the Runite tier."},
+ {"id": "cape_tier6", "name": "Dragonfire Cape", "slot": "cape", "cat": "armours", "spec": "All", "tier": "tier6", "color": "#d94336", "atk": 5, "def": 35, "hp": 105, "price": 3165000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Rare quest/boss cloak woven for Dragon-tier expeditions."},
+ {"id": "melee_tier6_mainHand", "name": "Dragon Sword", "slot": "mainHand", "cat": "weapons", "spec": "Melee", "tier": "tier6", "color": "#d94336", "atk": 105, "def": 21, "hp": 0, "price": 4125000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged melee sword of the Dragon tier."},
+ {"id": "melee_tier6_offhand", "name": "Dragon Buckler", "slot": "offhand", "cat": "armours", "spec": "Melee", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 70, "hp": 88, "price": 2560000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged melee buckler of the Dragon tier."},
+ {"id": "melee_tier6_chest", "name": "Dragon Cuirass", "slot": "chest", "cat": "armours", "spec": "Melee", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 88, "hp": 140, "price": 3465000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged melee cuirass of the Dragon tier."},
+ {"id": "melee_tier6_helm", "name": "Dragon Helm", "slot": "helm", "cat": "armours", "spec": "Melee", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 52, "price": 2440000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged melee helm of the Dragon tier."},
+ {"id": "melee_tier6_legs", "name": "Dragon Greaves", "slot": "legs", "cat": "armours", "spec": "Melee", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 88, "price": 2440000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged melee greaves of the Dragon tier."},
+ {"id": "melee_tier6_boots", "name": "Dragon Sabatons", "slot": "boots", "cat": "armours", "spec": "Melee", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 52, "price": 2315000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged melee sabatons of the Dragon tier."},
+ {"id": "melee_tier6_gloves", "name": "Dragon Gauntlets", "slot": "gloves", "cat": "armours", "spec": "Melee", "tier": "tier6", "color": "#d94336", "atk": 26, "def": 21, "hp": 0, "price": 2315000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged melee gauntlets of the Dragon tier."},
+ {"id": "melee_tier6_necklace", "name": "Dragon Torc", "slot": "necklace", "cat": "armours", "spec": "Melee", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 21, "hp": 88, "price": 2685000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged melee torc of the Dragon tier."},
+ {"id": "melee_tier6_ring", "name": "Dragon Signet", "slot": "ring", "cat": "armours", "spec": "Melee", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 21, "hp": 88, "price": 2685000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged melee signet of the Dragon tier."},
+ {"id": "defense_tier6_mainHand", "name": "Dragon Warhammer", "slot": "mainHand", "cat": "weapons", "spec": "Defense", "tier": "tier6", "color": "#d94336", "atk": 52, "def": 21, "hp": 0, "price": 4125000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged defense warhammer of the Dragon tier."},
+ {"id": "defense_tier6_offhand", "name": "Dragon Shield", "slot": "offhand", "cat": "armours", "spec": "Defense", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 122, "hp": 88, "price": 2560000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged defense shield of the Dragon tier."},
+ {"id": "defense_tier6_chest", "name": "Dragon Bulwark", "slot": "chest", "cat": "armours", "spec": "Defense", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 140, "hp": 245, "price": 3465000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged defense bulwark of the Dragon tier."},
+ {"id": "defense_tier6_helm", "name": "Dragon Barbute", "slot": "helm", "cat": "armours", "spec": "Defense", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 52, "price": 2440000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged defense barbute of the Dragon tier."},
+ {"id": "defense_tier6_legs", "name": "Dragon Tassets", "slot": "legs", "cat": "armours", "spec": "Defense", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 88, "price": 2440000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged defense tassets of the Dragon tier."},
+ {"id": "defense_tier6_boots", "name": "Dragon Ward Boots", "slot": "boots", "cat": "armours", "spec": "Defense", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 52, "price": 2315000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged defense ward boots of the Dragon tier."},
+ {"id": "defense_tier6_gloves", "name": "Dragon Bracers", "slot": "gloves", "cat": "armours", "spec": "Defense", "tier": "tier6", "color": "#d94336", "atk": 26, "def": 21, "hp": 0, "price": 2315000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged defense bracers of the Dragon tier."},
+ {"id": "defense_tier6_necklace", "name": "Dragon Aegis", "slot": "necklace", "cat": "armours", "spec": "Defense", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 21, "hp": 88, "price": 2685000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged defense aegis of the Dragon tier."},
+ {"id": "defense_tier6_ring", "name": "Dragon Bastion Band", "slot": "ring", "cat": "armours", "spec": "Defense", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 21, "hp": 88, "price": 2685000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged defense bastion band of the Dragon tier."},
+ {"id": "ranged_tier6_mainHand", "name": "Wyrm-String Bow", "slot": "mainHand", "cat": "weapons", "spec": "Ranged", "tier": "tier6", "color": "#d94336", "atk": 105, "def": 21, "hp": 0, "price": 4125000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged ranged longbow of the Dragon tier."},
+ {"id": "ranged_tier6_offhand", "name": "Wyrmhide Quiver", "slot": "offhand", "cat": "armours", "spec": "Ranged", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 70, "hp": 88, "price": 2560000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged ranged quiver of the Dragon tier."},
+ {"id": "ranged_tier6_chest", "name": "Wyrmhide Jerkin", "slot": "chest", "cat": "armours", "spec": "Ranged", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 88, "hp": 140, "price": 3465000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged ranged jerkin of the Dragon tier."},
+ {"id": "ranged_tier6_helm", "name": "Wyrmhide Hood", "slot": "helm", "cat": "armours", "spec": "Ranged", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 52, "price": 2440000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged ranged hood of the Dragon tier."},
+ {"id": "ranged_tier6_legs", "name": "Wyrmhide Hose", "slot": "legs", "cat": "armours", "spec": "Ranged", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 88, "price": 2440000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged ranged hose of the Dragon tier."},
+ {"id": "ranged_tier6_boots", "name": "Wyrmhide Striders", "slot": "boots", "cat": "armours", "spec": "Ranged", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 52, "price": 2315000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged ranged striders of the Dragon tier."},
+ {"id": "ranged_tier6_gloves", "name": "Wyrmhide Bracers", "slot": "gloves", "cat": "armours", "spec": "Ranged", "tier": "tier6", "color": "#d94336", "atk": 26, "def": 21, "hp": 0, "price": 2315000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged ranged bracers of the Dragon tier."},
+ {"id": "ranged_tier6_necklace", "name": "Wyrmhide Feather Charm", "slot": "necklace", "cat": "armours", "spec": "Ranged", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 21, "hp": 88, "price": 2685000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged ranged feather charm of the Dragon tier."},
+ {"id": "ranged_tier6_ring", "name": "Wyrmhide Hawk Ring", "slot": "ring", "cat": "armours", "spec": "Ranged", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 21, "hp": 88, "price": 2685000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged ranged hawk ring of the Dragon tier."},
+ {"id": "magic_tier6_mainHand", "name": "Sovereign Staff", "slot": "mainHand", "cat": "weapons", "spec": "Magic", "tier": "tier6", "color": "#d94336", "atk": 105, "def": 21, "hp": 0, "price": 4125000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged magic staff of the Dragon tier."},
+ {"id": "magic_tier6_offhand", "name": "Sovereign Grimoire", "slot": "offhand", "cat": "armours", "spec": "Magic", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 70, "hp": 88, "price": 2560000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged magic grimoire of the Dragon tier."},
+ {"id": "magic_tier6_chest", "name": "Crystal Vestments", "slot": "chest", "cat": "armours", "spec": "Magic", "tier": "tier6", "color": "#d94336", "atk": 26, "def": 88, "hp": 140, "price": 3465000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged magic vestments of the Dragon tier."},
+ {"id": "magic_tier6_helm", "name": "Crystal Circlet", "slot": "helm", "cat": "armours", "spec": "Magic", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 52, "price": 2440000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged magic circlet of the Dragon tier."},
+ {"id": "magic_tier6_legs", "name": "Crystal Leggings", "slot": "legs", "cat": "armours", "spec": "Magic", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 88, "price": 2440000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged magic leggings of the Dragon tier."},
+ {"id": "magic_tier6_boots", "name": "Crystal Slippers", "slot": "boots", "cat": "armours", "spec": "Magic", "tier": "tier6", "color": "#d94336", "atk": 0, "def": 44, "hp": 52, "price": 2315000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged magic slippers of the Dragon tier."},
+ {"id": "magic_tier6_gloves", "name": "Crystal Cuffs", "slot": "gloves", "cat": "armours", "spec": "Magic", "tier": "tier6", "color": "#d94336", "atk": 26, "def": 21, "hp": 0, "price": 2315000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged magic cuffs of the Dragon tier."},
+ {"id": "magic_tier6_necklace", "name": "Crystal Mana Amulet", "slot": "necklace", "cat": "armours", "spec": "Magic", "tier": "tier6", "color": "#d94336", "atk": 26, "def": 21, "hp": 88, "price": 2685000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged magic mana amulet of the Dragon tier."},
+ {"id": "magic_tier6_ring", "name": "Crystal Arcane Ring", "slot": "ring", "cat": "armours", "spec": "Magic", "tier": "tier6", "color": "#d94336", "atk": 26, "def": 21, "hp": 88, "price": 2685000, "reqLvl": 85, "questOnly": false, "rareDrop": false, "desc": "Quest-forged magic arcane ring of the Dragon tier."},
  {"id": "rare_t0_sword", "name": "Cinder-Nick Dirk", "slot": "mainHand", "cat": "weapons", "spec": "Melee", "tier": "tier0", "color": "#a0522d", "atk": 4, "def": 1, "hp": 4, "price": 0, "reqLvl": 1, "questOnly": true, "rareDrop": true, "desc": "Rare quest/goblin drop with a notched edge that still bites cleanly."},
  {"id": "rare_t0_cape", "name": "Briar-Pinned Shawl", "slot": "cape", "cat": "armours", "spec": "All", "tier": "tier0", "color": "#4a6b48", "atk": 1, "def": 3, "hp": 10, "price": 0, "reqLvl": 1, "questOnly": true, "rareDrop": true, "desc": "Rare drop caught on ancient roots; adds a small ward boost."},
  {"id": "rare_t1_sword", "name": "Veridian Oathblade", "slot": "mainHand", "cat": "weapons", "spec": "Melee", "tier": "tier1", "color": "#2f855a", "atk": 8, "def": 2, "hp": 10, "price": 0, "reqLvl": 5, "questOnly": true, "rareDrop": true, "desc": "Rare drop bearing tarnished verdigris runes and balanced reach."},
@@ -2142,7 +2235,7 @@
 
  const FORGE_SLOTS = ['chest', 'mainHand', 'offhand'];
  const FORGE_RESOURCES = [
-  { id: 'scrap_ore', name: 'Scrap Ore', icon: '🪨', desc: 'Tier 0–1 metal salvage' },
+  { id: 'scrap_bronze', name: 'Scrap Bronze', icon: '🪨', desc: 'Tier 0–1 metal salvage' },
   { id: 'iron_ingot', name: 'Iron Ingot', icon: '⛓', desc: 'Tier 2–3 metal salvage' },
   { id: 'mithril_bar', name: 'Mithril Bar', icon: '💠', desc: 'Tier 4+ metal salvage' },
   { id: 'raw_cloth', name: 'Raw Cloth', icon: '🧵', desc: 'Linen & wool scraps' },
@@ -2153,52 +2246,56 @@
   { id: 'dragon_scale', name: 'Dragon Scale', icon: '🐉', desc: 'Apex wyrm salvage' }
  ];
  const RUNESTONE_CATALOG = [
-  // Melee
-  { id: 'rune_t1_might', name: 'Minor Might Rune', kind: 'rune', tier: 1, skill: 'melee', bonusLabel: '+1 Melee Eff.', atk: 1, def: 0, hp: 0, price: 650, questOnly: false },
-  { id: 'rune_t2_might', name: 'Tempered Might Rune', kind: 'rune', tier: 2, skill: 'melee', bonusLabel: '+2 ATK, +6 HP', atk: 2, def: 0, hp: 6, price: 2500, questOnly: false },
-  { id: 'rune_t3_might', name: 'Warlord Might Rune', kind: 'rune', tier: 3, skill: 'melee', bonusLabel: '+3 ATK, +12 HP', atk: 3, def: 0, hp: 12, price: 9800, questOnly: false },
-  { id: 'rune_t4_might', name: 'Champion Might Rune', kind: 'rune', tier: 4, skill: 'melee', bonusLabel: '+5 ATK, +18 HP', atk: 5, def: 0, hp: 18, price: 37000, questOnly: false },
-  { id: 'rune_t5_runite', name: 'Runite War Rune', kind: 'rune', tier: 5, skill: 'melee', bonusLabel: '+4 ATK, +2 DEF', atk: 4, def: 2, hp: 20, price: 0, questOnly: true },
-  // Defense
-  { id: 'rune_t1_ward', name: 'Minor Aegis Rune', kind: 'rune', tier: 1, skill: 'defense', bonusLabel: '+1 DEF, +5 HP', atk: 0, def: 1, hp: 5, price: 680, questOnly: false },
-  { id: 'rune_t2_ward', name: 'Aegis Rune', kind: 'rune', tier: 2, skill: 'defense', bonusLabel: '+1 DEF, +8 HP', atk: 0, def: 1, hp: 8, price: 2400, questOnly: false },
-  { id: 'rune_t3_ward', name: 'Bastion Rune', kind: 'rune', tier: 3, skill: 'defense', bonusLabel: '+2 DEF, +16 HP', atk: 0, def: 2, hp: 16, price: 9600, questOnly: false },
-  { id: 'rune_t4_ward', name: 'Citadel Aegis Rune', kind: 'rune', tier: 4, skill: 'defense', bonusLabel: '+4 DEF, +26 HP', atk: 0, def: 4, hp: 26, price: 36500, questOnly: false },
-  { id: 'rune_t6_wyrm', name: 'Sovereign Wyrm Rune', kind: 'rune', tier: 6, skill: 'defense', bonusLabel: '+6 ATK, +4 DEF, +35 HP', atk: 6, def: 4, hp: 35, price: 0, questOnly: true },
-  // Ranged
-  { id: 'rune_t1_gale', name: 'Minor Swiftness Rune', kind: 'rune', tier: 1, skill: 'ranged', bonusLabel: '+1 ATK, +4 HP', atk: 1, def: 0, hp: 4, price: 660, questOnly: false },
-  { id: 'rune_t2_gale', name: 'Hawk-Eye Rune', kind: 'rune', tier: 2, skill: 'ranged', bonusLabel: '+1 ATK, +8 HP', atk: 1, def: 0, hp: 8, price: 2450, questOnly: false },
-  { id: 'rune_t3_gale', name: 'Swiftness Rune', kind: 'rune', tier: 3, skill: 'ranged', bonusLabel: '+2 ATK, +12 HP', atk: 2, def: 0, hp: 12, price: 9500, questOnly: false },
-  { id: 'rune_t4_gale', name: 'Tempest Volley Rune', kind: 'rune', tier: 4, skill: 'ranged', bonusLabel: '+4 ATK, +18 HP', atk: 4, def: 0, hp: 18, price: 36800, questOnly: false },
-  // Magic
-  { id: 'rune_t1_arcana', name: 'Minor Arcana Rune', kind: 'rune', tier: 1, skill: 'magic', bonusLabel: '+1 ATK, +4 HP', atk: 1, def: 0, hp: 4, price: 670, questOnly: false },
-  { id: 'rune_t2_arcana', name: 'Glyphweave Rune', kind: 'rune', tier: 2, skill: 'magic', bonusLabel: '+2 ATK, +6 HP', atk: 2, def: 0, hp: 6, price: 2550, questOnly: false },
-  { id: 'rune_t3_arcana', name: 'Astral Sigil Rune', kind: 'rune', tier: 3, skill: 'magic', bonusLabel: '+2 ATK, +1 DEF, +10 HP', atk: 2, def: 1, hp: 10, price: 9700, questOnly: false },
-  { id: 'rune_t4_arcana', name: 'Arcane Sigil Rune', kind: 'rune', tier: 4, skill: 'magic', bonusLabel: '+3 ATK, +1 DEF', atk: 3, def: 1, hp: 0, price: 36000, questOnly: false }
+  {"id": "rune_t1_melee", "name": "Minor Might Rune", "kind": "rune", "tier": 1, "skill": "melee", "bonusLabel": "+1 Melee Eff.", "atk": 1, "def": 0, "hp": 0, "price": 650, "questOnly": false},
+  {"id": "rune_t2_melee", "name": "Tempered Might Rune", "kind": "rune", "tier": 2, "skill": "melee", "bonusLabel": "+2 Melee Eff., +6 HP", "atk": 2, "def": 0, "hp": 6, "price": 2450, "questOnly": false},
+  {"id": "rune_t3_melee", "name": "Warlord Might Rune", "kind": "rune", "tier": 3, "skill": "melee", "bonusLabel": "+3 Melee Eff., +12 HP", "atk": 3, "def": 0, "hp": 12, "price": 9400, "questOnly": false},
+  {"id": "rune_t4_melee", "name": "Champion Might Rune", "kind": "rune", "tier": 4, "skill": "melee", "bonusLabel": "+5 Melee Eff., +18 HP", "atk": 5, "def": 1, "hp": 18, "price": 35750, "questOnly": false},
+  {"id": "rune_t5_melee", "name": "Runite Might Rune", "kind": "rune", "tier": 5, "skill": "melee", "bonusLabel": "+8 Melee Eff., +30 HP", "atk": 8, "def": 2, "hp": 30, "price": 286000, "questOnly": false},
+  {"id": "rune_t6_melee", "name": "Sovereign Might Rune", "kind": "rune", "tier": 6, "skill": "melee", "bonusLabel": "+13 Melee Eff., +48 HP", "atk": 13, "def": 4, "hp": 48, "price": 2340000, "questOnly": false},
+  {"id": "rune_t1_defense", "name": "Minor Aegis Rune", "kind": "rune", "tier": 1, "skill": "defense", "bonusLabel": "+1 DEF, +5 HP", "atk": 0, "def": 1, "hp": 5, "price": 700, "questOnly": false},
+  {"id": "rune_t2_defense", "name": "Tempered Aegis Rune", "kind": "rune", "tier": 2, "skill": "defense", "bonusLabel": "+2 DEF, +10 HP", "atk": 0, "def": 2, "hp": 10, "price": 2600, "questOnly": false},
+  {"id": "rune_t3_defense", "name": "Warlord Aegis Rune", "kind": "rune", "tier": 3, "skill": "defense", "bonusLabel": "+1 DEF, +18 HP", "atk": 1, "def": 3, "hp": 18, "price": 9850, "questOnly": false},
+  {"id": "rune_t4_defense", "name": "Champion Aegis Rune", "kind": "rune", "tier": 4, "skill": "defense", "bonusLabel": "+2 DEF, +28 HP", "atk": 2, "def": 5, "hp": 28, "price": 37400, "questOnly": false},
+  {"id": "rune_t5_defense", "name": "Runite Aegis Rune", "kind": "rune", "tier": 5, "skill": "defense", "bonusLabel": "+4 DEF, +42 HP", "atk": 4, "def": 8, "hp": 42, "price": 299200, "questOnly": false},
+  {"id": "rune_t6_defense", "name": "Sovereign Aegis Rune", "kind": "rune", "tier": 6, "skill": "defense", "bonusLabel": "+6 DEF, +65 HP", "atk": 6, "def": 12, "hp": 65, "price": 2448000, "questOnly": false},
+  {"id": "rune_t1_ranged", "name": "Minor Swiftness Rune", "kind": "rune", "tier": 1, "skill": "ranged", "bonusLabel": "+1 Ranged Eff., +4 HP", "atk": 1, "def": 0, "hp": 4, "price": 650, "questOnly": false},
+  {"id": "rune_t2_ranged", "name": "Tempered Swiftness Rune", "kind": "rune", "tier": 2, "skill": "ranged", "bonusLabel": "+2 Ranged Eff., +8 HP", "atk": 2, "def": 0, "hp": 8, "price": 2500, "questOnly": false},
+  {"id": "rune_t3_ranged", "name": "Warlord Swiftness Rune", "kind": "rune", "tier": 3, "skill": "ranged", "bonusLabel": "+4 Ranged Eff., +14 HP", "atk": 4, "def": 0, "hp": 14, "price": 9550, "questOnly": false},
+  {"id": "rune_t4_ranged", "name": "Champion Swiftness Rune", "kind": "rune", "tier": 4, "skill": "ranged", "bonusLabel": "+6 Ranged Eff., +20 HP", "atk": 6, "def": 1, "hp": 20, "price": 36300, "questOnly": false},
+  {"id": "rune_t5_ranged", "name": "Runite Swiftness Rune", "kind": "rune", "tier": 5, "skill": "ranged", "bonusLabel": "+9 Ranged Eff., +32 HP", "atk": 9, "def": 2, "hp": 32, "price": 290400, "questOnly": false},
+  {"id": "rune_t6_ranged", "name": "Sovereign Swiftness Rune", "kind": "rune", "tier": 6, "skill": "ranged", "bonusLabel": "+14 Ranged Eff., +50 HP", "atk": 14, "def": 3, "hp": 50, "price": 2376000, "questOnly": false},
+  {"id": "rune_t1_magic", "name": "Minor Arcana Rune", "kind": "rune", "tier": 1, "skill": "magic", "bonusLabel": "+1 Magic Eff., +4 HP", "atk": 1, "def": 0, "hp": 4, "price": 650, "questOnly": false},
+  {"id": "rune_t2_magic", "name": "Tempered Arcana Rune", "kind": "rune", "tier": 2, "skill": "magic", "bonusLabel": "+2 Magic Eff., +8 HP", "atk": 2, "def": 0, "hp": 8, "price": 2550, "questOnly": false},
+  {"id": "rune_t3_magic", "name": "Warlord Arcana Rune", "kind": "rune", "tier": 3, "skill": "magic", "bonusLabel": "+4 Magic Eff., +12 HP", "atk": 4, "def": 1, "hp": 12, "price": 9700, "questOnly": false},
+  {"id": "rune_t4_magic", "name": "Champion Arcana Rune", "kind": "rune", "tier": 4, "skill": "magic", "bonusLabel": "+6 Magic Eff., +20 HP", "atk": 6, "def": 2, "hp": 20, "price": 36850, "questOnly": false},
+  {"id": "rune_t5_magic", "name": "Runite Arcana Rune", "kind": "rune", "tier": 5, "skill": "magic", "bonusLabel": "+10 Magic Eff., +34 HP", "atk": 10, "def": 3, "hp": 34, "price": 294800, "questOnly": false},
+  {"id": "rune_t6_magic", "name": "Sovereign Arcana Rune", "kind": "rune", "tier": 6, "skill": "magic", "bonusLabel": "+15 Magic Eff., +52 HP", "atk": 15, "def": 5, "hp": 52, "price": 2412000, "questOnly": false}
  ];
  const GEMSTONE_CATALOG = [
-  // Hospitality
-  { id: 'gem_t1_amber', name: 'Hearth Amber', kind: 'gem', tier: 1, skill: 'hospitality', bonusLabel: '+1% Biz Yield', bizPct: 1, price: 700, questOnly: false },
-  { id: 'gem_t2_amber', name: 'Banquet Amber', kind: 'gem', tier: 2, skill: 'hospitality', bonusLabel: '+1.5% Biz Yield', bizPct: 1.5, price: 2650, questOnly: false },
-  { id: 'gem_t3_amber', name: 'Guildhall Amber', kind: 'gem', tier: 3, skill: 'hospitality', bonusLabel: '+2.2% Biz Yield', bizPct: 2.2, price: 10600, questOnly: false },
-  { id: 'gem_t4_amber', name: 'Royal Hearth Amber', kind: 'gem', tier: 4, skill: 'hospitality', bonusLabel: '+3% Biz Yield', bizPct: 3, price: 39500, questOnly: false },
-  { id: 'gem_t6_diamond', name: 'Sovereign Crown Gem', kind: 'gem', tier: 6, skill: 'hospitality', bonusLabel: '+5% Biz Yield', bizPct: 5, price: 0, questOnly: true },
-  // Craft
-  { id: 'gem_t1_jade', name: 'Chip Jade', kind: 'gem', tier: 1, skill: 'craft', bonusLabel: '+0.8% Biz Yield', bizPct: 0.8, price: 690, questOnly: false },
-  { id: 'gem_t2_jade', name: 'Artisan Jade', kind: 'gem', tier: 2, skill: 'craft', bonusLabel: '+1.5% Biz Yield', bizPct: 1.5, price: 2600, questOnly: false },
-  { id: 'gem_t3_jade', name: 'Masterwork Jade', kind: 'gem', tier: 3, skill: 'craft', bonusLabel: '+2.1% Biz Yield', bizPct: 2.1, price: 10400, questOnly: false },
-  { id: 'gem_t4_jade', name: 'Anvilheart Jade', kind: 'gem', tier: 4, skill: 'craft', bonusLabel: '+2.8% Biz Yield', bizPct: 2.8, price: 39200, questOnly: false },
-  // Logistics
-  { id: 'gem_t1_topaz', name: 'Trail Topaz', kind: 'gem', tier: 1, skill: 'logistics', bonusLabel: '+0.9% Biz Yield', bizPct: 0.9, price: 710, questOnly: false },
-  { id: 'gem_t2_topaz', name: 'Wayfarer Topaz', kind: 'gem', tier: 2, skill: 'logistics', bonusLabel: '+1.4% Biz Yield', bizPct: 1.4, price: 2620, questOnly: false },
-  { id: 'gem_t3_topaz', name: 'Caravan Topaz', kind: 'gem', tier: 3, skill: 'logistics', bonusLabel: '+2% Biz Yield', bizPct: 2, price: 10500, questOnly: false },
-  { id: 'gem_t4_topaz', name: 'Imperial Topaz', kind: 'gem', tier: 4, skill: 'logistics', bonusLabel: '+2.7% Biz Yield', bizPct: 2.7, price: 39100, questOnly: false },
-  // Finance
-  { id: 'gem_t1_sapphire', name: 'Ledger Sapphire', kind: 'gem', tier: 1, skill: 'finance', bonusLabel: '+1% Biz Yield', bizPct: 1, price: 720, questOnly: false },
-  { id: 'gem_t2_sapphire', name: 'Assay Sapphire', kind: 'gem', tier: 2, skill: 'finance', bonusLabel: '+1.6% Biz Yield', bizPct: 1.6, price: 2680, questOnly: false },
-  { id: 'gem_t3_sapphire', name: 'Charter Sapphire', kind: 'gem', tier: 3, skill: 'finance', bonusLabel: '+2.2% Biz Yield', bizPct: 2.2, price: 10700, questOnly: false },
-  { id: 'gem_t4_sapphire', name: 'Vault Sapphire', kind: 'gem', tier: 4, skill: 'finance', bonusLabel: '+2.5% Biz Yield', bizPct: 2.5, price: 39000, questOnly: false },
-  { id: 'gem_t5_emerald', name: 'Charter Emerald', kind: 'gem', tier: 5, skill: 'finance', bonusLabel: '+3.5% Biz Yield', bizPct: 3.5, price: 0, questOnly: true }
+  {"id": "gem_t1_hospitality", "name": "Minor Amber Gem", "kind": "gem", "tier": 1, "skill": "hospitality", "bonusLabel": "+1.0% Biz Yield", "bizPct": 1.0, "price": 700, "questOnly": false},
+  {"id": "gem_t2_hospitality", "name": "Tempered Amber Gem", "kind": "gem", "tier": 2, "skill": "hospitality", "bonusLabel": "+1.6% Biz Yield", "bizPct": 1.6, "price": 2650, "questOnly": false},
+  {"id": "gem_t3_hospitality", "name": "Warlord Amber Gem", "kind": "gem", "tier": 3, "skill": "hospitality", "bonusLabel": "+2.3% Biz Yield", "bizPct": 2.3, "price": 10150, "questOnly": false},
+  {"id": "gem_t4_hospitality", "name": "Champion Amber Gem", "kind": "gem", "tier": 4, "skill": "hospitality", "bonusLabel": "+3.2% Biz Yield", "bizPct": 3.2, "price": 38500, "questOnly": false},
+  {"id": "gem_t5_hospitality", "name": "Runite Amber Gem", "kind": "gem", "tier": 5, "skill": "hospitality", "bonusLabel": "+4.4% Biz Yield", "bizPct": 4.4, "price": 308000, "questOnly": false},
+  {"id": "gem_t6_hospitality", "name": "Sovereign Amber Gem", "kind": "gem", "tier": 6, "skill": "hospitality", "bonusLabel": "+6.0% Biz Yield", "bizPct": 6.0, "price": 2520000, "questOnly": false},
+  {"id": "gem_t1_craft", "name": "Minor Jade Gem", "kind": "gem", "tier": 1, "skill": "craft", "bonusLabel": "+0.9% Biz Yield", "bizPct": 0.9, "price": 700, "questOnly": false},
+  {"id": "gem_t2_craft", "name": "Tempered Jade Gem", "kind": "gem", "tier": 2, "skill": "craft", "bonusLabel": "+1.5% Biz Yield", "bizPct": 1.5, "price": 2600, "questOnly": false},
+  {"id": "gem_t3_craft", "name": "Warlord Jade Gem", "kind": "gem", "tier": 3, "skill": "craft", "bonusLabel": "+2.2% Biz Yield", "bizPct": 2.2, "price": 10000, "questOnly": false},
+  {"id": "gem_t4_craft", "name": "Champion Jade Gem", "kind": "gem", "tier": 4, "skill": "craft", "bonusLabel": "+3.0% Biz Yield", "bizPct": 3.0, "price": 37950, "questOnly": false},
+  {"id": "gem_t5_craft", "name": "Runite Jade Gem", "kind": "gem", "tier": 5, "skill": "craft", "bonusLabel": "+4.2% Biz Yield", "bizPct": 4.2, "price": 303600, "questOnly": false},
+  {"id": "gem_t6_craft", "name": "Sovereign Jade Gem", "kind": "gem", "tier": 6, "skill": "craft", "bonusLabel": "+5.8% Biz Yield", "bizPct": 5.8, "price": 2484000, "questOnly": false},
+  {"id": "gem_t1_logistics", "name": "Minor Topaz Gem", "kind": "gem", "tier": 1, "skill": "logistics", "bonusLabel": "+0.95% Biz Yield", "bizPct": 0.95, "price": 700, "questOnly": false},
+  {"id": "gem_t2_logistics", "name": "Tempered Topaz Gem", "kind": "gem", "tier": 2, "skill": "logistics", "bonusLabel": "+1.55% Biz Yield", "bizPct": 1.55, "price": 2700, "questOnly": false},
+  {"id": "gem_t3_logistics", "name": "Warlord Topaz Gem", "kind": "gem", "tier": 3, "skill": "logistics", "bonusLabel": "+2.25% Biz Yield", "bizPct": 2.25, "price": 10300, "questOnly": false},
+  {"id": "gem_t4_logistics", "name": "Champion Topaz Gem", "kind": "gem", "tier": 4, "skill": "logistics", "bonusLabel": "+3.1% Biz Yield", "bizPct": 3.1, "price": 39050, "questOnly": false},
+  {"id": "gem_t5_logistics", "name": "Runite Topaz Gem", "kind": "gem", "tier": 5, "skill": "logistics", "bonusLabel": "+4.3% Biz Yield", "bizPct": 4.3, "price": 312400, "questOnly": false},
+  {"id": "gem_t6_logistics", "name": "Sovereign Topaz Gem", "kind": "gem", "tier": 6, "skill": "logistics", "bonusLabel": "+5.9% Biz Yield", "bizPct": 5.9, "price": 2556000, "questOnly": false},
+  {"id": "gem_t1_finance", "name": "Minor Sapphire Gem", "kind": "gem", "tier": 1, "skill": "finance", "bonusLabel": "+1.05% Biz Yield", "bizPct": 1.05, "price": 700, "questOnly": false},
+  {"id": "gem_t2_finance", "name": "Tempered Sapphire Gem", "kind": "gem", "tier": 2, "skill": "finance", "bonusLabel": "+1.65% Biz Yield", "bizPct": 1.65, "price": 2750, "questOnly": false},
+  {"id": "gem_t3_finance", "name": "Warlord Sapphire Gem", "kind": "gem", "tier": 3, "skill": "finance", "bonusLabel": "+2.35% Biz Yield", "bizPct": 2.35, "price": 10450, "questOnly": false},
+  {"id": "gem_t4_finance", "name": "Champion Sapphire Gem", "kind": "gem", "tier": 4, "skill": "finance", "bonusLabel": "+3.3% Biz Yield", "bizPct": 3.3, "price": 39600, "questOnly": false},
+  {"id": "gem_t5_finance", "name": "Runite Sapphire Gem", "kind": "gem", "tier": 5, "skill": "finance", "bonusLabel": "+4.5% Biz Yield", "bizPct": 4.5, "price": 316800, "questOnly": false},
+  {"id": "gem_t6_finance", "name": "Sovereign Sapphire Gem", "kind": "gem", "tier": 6, "skill": "finance", "bonusLabel": "+6.2% Biz Yield", "bizPct": 6.2, "price": 2592000, "questOnly": false}
  ];
  const SOCKET_CATALOG = RUNESTONE_CATALOG.concat(GEMSTONE_CATALOG);
  const AUTO_TRADE_TIERS = [
@@ -2207,6 +2304,7 @@
   { rank: 3, name: 'Stock Ledger III (3 Slots)', cost: 1000000, maxOrders: 3 }
  ];
  const AUTO_REPAIR_UPGRADE_COST = 2500;
+ const AUTO_DISASSEMBLE_UPGRADE_COST = 15000;
  const QUEST_LEDGER_COST = 250000;
  const CHARTER_DIFF_RATE_HR = { Easy: 45, Medium: 95, Hard: 180, Master: 320, Grandmaster: 520, Boss: 680 };
  function getQuestLedgerRetainerPerSec() {
@@ -2241,6 +2339,7 @@
 function getMaxSocketSlots(g) {
   if (!g || !FORGE_SLOTS.includes(g.slot)) return 0;
   const t = getGearTierNum(g);
+  if (t <= 0) return 0;
   if (t >= 5) return 3;
   if (t >= 2) return 2;
   return 1;
@@ -2268,6 +2367,16 @@ function getMaxSocketSlots(g) {
   const r = Math.max(0, Math.min(3, Number((state.upgrades && state.upgrades.autoTradeRank) || (state.upgrades && state.upgrades.marketCallsOwned ? 1 : 0)) || 0));
   return r;
  }
+ 
+ function getSocketRequiredTier(stone) { return Math.max(1, Number(stone && stone.tier) || 1); }
+ function canSocketStoneOnGear(stone, gear) {
+  if (!stone || !gear) return false;
+  const gTier = getGearTierNum(gear);
+  const sTier = getSocketRequiredTier(stone);
+  const reqGearTier = Math.max(0, sTier - 1);
+  return gTier >= reqGearTier;
+ }
+
  function pickBestSocketForMember(m, bizSpec) {
  const inv = state.socketInv || {};
  const isBiz = (m && m.role === 'business') || !!bizSpec;
@@ -2302,6 +2411,7 @@ function enhanceAllGearSockets() {
    if (!Array.isArray(meta.sockets)) meta.sockets = [];
    while (meta.sockets.length < maxS) {
     const stone = pickBestSocketForMember(m, bizSpec);
+    if (stone && !canSocketStoneOnGear(stone, g)) break;
     if (!stone) break;
     state.socketInv[stone.id] = Math.max(0, (state.socketInv[stone.id] || 0) - 1);
     meta.sockets.push(stone.id);
@@ -2322,15 +2432,31 @@ function getSocketTotals(inst) {
   return { atk, def, hp, bizPct };
  }
  function getResourceIdForGear(g) {
+  if (!g) return 'scrap_bronze';
   const t = getGearTierNum(g);
-  if (t >= 6) return 'dragon_scale';
-  if (t >= 5) return 'runite_shard';
-  if (t >= 4) return 'mithril_bar';
-  if (t >= 2) return 'iron_ingot';
-  return 'scrap_ore';
+  const name = String(g.name || '').toLowerCase();
+  const spec = g.spec || 'All';
+  const slot = g.slot || '';
+  if (t >= 6 || name.includes('dragon') || name.includes('wyrm')) return 'dragon_scale';
+  if (t >= 5 || name.includes('runite') || name.includes('runic') || name.includes('eldritch')) return 'runite_shard';
+  if (spec === 'Magic' && (slot === 'mainHand' || slot === 'offhand' || name.includes('staff') || name.includes('grimoire') || name.includes('spire'))) {
+   return 'arcane_dust';
+  }
+  if (spec === 'Magic' && (slot === 'chest' || slot === 'helm' || slot === 'legs' || slot === 'boots' || slot === 'gloves' || name.includes('cloth') || name.includes('wool') || name.includes('linen') || name.includes('silk') || name.includes('vestments'))) {
+   return 'raw_cloth';
+  }
+  if (spec === 'Ranged' && (slot === 'mainHand' || name.includes('bow'))) {
+   return 'timber_plank';
+  }
+  if (spec === 'Ranged' || name.includes('leather') || name.includes('quiver') || name.includes('jerkin') || name.includes('hood') || name.includes('hose') || name.includes('striders')) {
+   return 'cured_leather';
+  }
+  if (t >= 4 || name.includes('mithril') || name.includes('moonsteel') || name.includes('astral')) return 'mithril_bar';
+  if (t >= 2 || name.includes('iron') || name.includes('steel') || name.includes('barrow')) return 'iron_ingot';
+  return 'scrap_bronze';
  }
  function getRepairCostForMember(m) {
-  let goldCost = 0, resNeed = { scrap_ore: 0, iron_ingot: 0, mithril_bar: 0 };
+  let goldCost = 0, resNeed = { scrap_bronze: 0, iron_ingot: 0, mithril_bar: 0, raw_cloth: 0, cured_leather: 0, timber_plank: 0, arcane_dust: 0, runite_shard: 0, dragon_scale: 0 };
   const eq = (m && m.equipped) || {};
   for (const sl of GEAR_SLOTS) {
    const gid = eq[sl]; if (!gid) continue;
@@ -2346,7 +2472,7 @@ function getSocketTotals(inst) {
   return { goldCost, resNeed };
  }
  function getRepairAllCost() {
-  let goldCost = 0, resNeed = { scrap_ore: 0, iron_ingot: 0, mithril_bar: 0 };
+  let goldCost = 0, resNeed = { scrap_bronze: 0, iron_ingot: 0, mithril_bar: 0, raw_cloth: 0, cured_leather: 0, timber_plank: 0, arcane_dust: 0, runite_shard: 0, dragon_scale: 0 };
   for (const m of (state.members || [])) {
    const rc = getRepairCostForMember(m);
    goldCost += rc.goldCost;
@@ -2362,7 +2488,7 @@ function getSocketTotals(inst) {
   return true;
  }
  function consumeResources(resNeed) {
-  if (!state.resourcesInv) state.resourcesInv = { scrap_ore: 0, iron_ingot: 0, mithril_bar: 0 };
+  if (!state.resourcesInv) state.resourcesInv = { scrap_bronze: 0, iron_ingot: 0, mithril_bar: 0 };
   for (const k of Object.keys(resNeed || {})) {
    state.resourcesInv[k] = Math.max(0, (state.resourcesInv[k] || 0) - (resNeed[k] || 0));
   }
@@ -2406,6 +2532,127 @@ function getSocketTotals(inst) {
   }
   return { ok: true, cost: useGold ? `${rc.goldCost}g` : 'resources' };
  }
+ function getRepairAllPlan() {
+  const totalNeed = {};
+  for (const r of FORGE_RESOURCES) totalNeed[r.id] = 0;
+  const inv = Object.assign({}, state.resourcesInv || {});
+  const targets = [];
+  let totalDamaged = 0;
+  for (const m of (state.members || [])) {
+   if (!m || !m.equipped) continue;
+   for (const sl of GEAR_SLOTS) {
+    const gid = m.equipped[sl];
+    if (!gid) continue;
+    const sc = getGearSlotRepairCost(m, sl);
+    if (!sc || !sc.gear || sc.goldCost <= 0) continue;
+    totalDamaged++;
+    const need = sc.resNeed || {};
+    for (const k of Object.keys(need)) {
+     if ((need[k] || 0) > 0) totalNeed[k] = (totalNeed[k] || 0) + need[k];
+    }
+    let canAfford = true;
+    for (const k of Object.keys(need)) {
+     if ((need[k] || 0) > (inv[k] || 0)) { canAfford = false; break; }
+    }
+    if (canAfford) {
+     for (const k of Object.keys(need)) {
+      if ((need[k] || 0) > 0) inv[k] = Math.max(0, (inv[k] || 0) - need[k]);
+     }
+     targets.push({ m, sl, sc });
+    }
+   }
+  }
+  const hasAll = totalDamaged > 0 && targets.length === totalDamaged;
+  return { totalNeed, targets, totalDamaged, hasAll };
+ }
+ function executeRepairAllResourcesPartial() {
+  const plan = getRepairAllPlan();
+  if (plan.totalDamaged <= 0) return { ok: false, msg: 'All gear already at 100%' };
+  if (!plan.targets.length) return { ok: false, msg: 'Not enough resources for any gear' };
+  let repaired = 0;
+  const spent = {};
+  for (const t of plan.targets) {
+   const res = repairMemberGearSlot(t.m, t.sl, false);
+   if (res && res.ok) {
+    repaired++;
+    for (const [k, v] of Object.entries(t.sc.resNeed || {})) {
+     if (v > 0) spent[k] = (spent[k] || 0) + v;
+    }
+   }
+  }
+  const parts = Object.entries(spent).map(([k, v]) => {
+   const fr = FORGE_RESOURCES.find(x => x.id === k);
+   return `${fr ? fr.name : k} ${v}`;
+  });
+  return {
+   ok: repaired > 0,
+   repaired,
+   totalDamaged: plan.totalDamaged,
+   msg: repaired > 0 ? `Repaired ${repaired}/${plan.totalDamaged} items (${parts.join(', ')})` : 'Not enough resources'
+  };
+ }
+ function openRepairAllResourcePopup() {
+  const fromSmithy = !!(state._repairPopupFromSmithy || document.getElementById('forgeRepairSearch') || state.smithyModalTab === 'forge');
+  const plan = getRepairAllPlan();
+  const resInv = state.resourcesInv || {};
+  const needRows = FORGE_RESOURCES.filter(r => (plan.totalNeed[r.id] || 0) > 0);
+  const confirmLabel = plan.hasAll ? 'Repair All' : 'Repair All Available';
+  const mb = document.getElementById('modalBody');
+  const ov = document.getElementById('modalOverlay');
+  if (!mb || !ov) return;
+  const returnToRepair = () => {
+   const hasAutoRep = !!(state.upgrades && state.upgrades.autoRepairOwned);
+   state._repairPopupFromSmithy = false;
+   if (fromSmithy && typeof openBusinessModal === 'function') {
+    state._smithyModalActive = true;
+    state.smithyModalTab = 'forge';
+    state.forgeFilter = 'repair';
+    openBusinessModal('smithy');
+   } else if (hasAutoRep && typeof openAutoRepairModal === 'function') {
+    openAutoRepairModal();
+   } else if (typeof closeModal === 'function') {
+    closeModal();
+   }
+  };
+  mb.innerHTML = `
+   <div class="row-between" style="margin-bottom:10px;">
+    <div>
+     <h2 style="color:var(--gold-bright);">Repair All (Resources)</h2>
+     <div class="muted" style="font-size:11px;">${plan.targets.length}/${plan.totalDamaged} damaged items can be repaired with current stock.</div>
+    </div>
+   </div>
+   <div class="settings-section">
+    <h3>Required Resources</h3>
+    ${needRows.length ? `<div class="res-grid-3">${needRows.map(r => {
+     const need = plan.totalNeed[r.id] || 0;
+     const have = resInv[r.id] || 0;
+     const ok = have >= need;
+     return `<div class="item-card" style="padding:7px 8px;gap:3px;">
+      <div class="row-between"><strong style="font-size:11.5px;">${r.icon} ${escapeHtml(r.name)}</strong><span class="badge ${ok ? 'done' : 'injured'}">${have}/${need}</span></div>
+      <span class="muted" style="font-size:10.5px;">${ok ? 'Sufficient' : `Short ${need - have}`}</span>
+     </div>`;
+    }).join('')}</div>` : '<div class="muted">No damaged gear requires resources.</div>'}
+   </div>
+   <div class="btn-row" style="justify-content:flex-end;">
+    <button type="button" class="btn-sm" id="cancelRepairAllResBtn">Cancel</button>
+    <button type="button" class="${plan.targets.length > 0 ? 'btn-gold' : ''} btn-sm" id="confirmRepairAllResBtn" ${plan.targets.length <= 0 ? 'disabled' : ''}>${confirmLabel}</button>
+   </div>
+  `;
+  ov.classList.add('open');
+
+  const cancelBtn = document.getElementById('cancelRepairAllResBtn');
+  if (cancelBtn) cancelBtn.onclick = returnToRepair;
+  const cBtn = document.getElementById('confirmRepairAllResBtn');
+  if (cBtn) {
+   cBtn.onclick = () => {
+    const res = executeRepairAllResourcesPartial();
+    showToast(res.msg);
+    saveState();
+    render();
+    returnToRepair();
+   };
+  }
+ }
  function degradeMemberDurability(m, amount) {
   if (!m || !m.equipped) return;
   if (!m.gearMeta) m.gearMeta = {};
@@ -2417,11 +2664,32 @@ function getSocketTotals(inst) {
    m.gearMeta[sl] = Object.assign({ sockets: [] }, m.gearMeta[sl] || {}, { dur: Math.max(0, cur - amount) });
   }
  }
+
+ function getAutoRepairTier() {
+  if (!(state.upgrades && state.upgrades.autoRepairOwned)) return 0;
+  const t = Number(state.autoRepairTier || 0);
+  return t >= 2 ? 2 : 1;
+ }
+ function runAutoDisassembleUpToTier() {
+  if (getAutoRepairTier() < 2 || !state.autoDisassembleEnabled) return 0;
+  if (!Array.isArray(state.inventory) || !state.inventory.length) return 0;
+  const maxNum = GEAR_TIER_TO_NUM[state.autoDisassembleMaxTier || 'tier0'] ?? 0;
+  let cnt = 0;
+  for (let i = state.inventory.length - 1; i >= 0; i--) {
+   const g = GEAR_CATALOG.find(x => x.id === state.inventory[i]);
+   if (!g || g.questOnly || g.rareDrop) continue;
+   if (getGearTierNum(g) <= maxNum) {
+    disassembleGearAt(i);
+    cnt++;
+   }
+  }
+  return cnt;
+ }
  function disassembleGearAt(invIdx) {
   const gid = state.inventory[invIdx]; if (!gid) return null;
   const g = GEAR_CATALOG.find(x => x.id === gid);
   state.inventory.splice(invIdx, 1);
-  if (!state.resourcesInv) state.resourcesInv = { scrap_ore: 0, iron_ingot: 0, mithril_bar: 0 };
+  if (!state.resourcesInv) state.resourcesInv = { scrap_bronze: 0, iron_ingot: 0, mithril_bar: 0 };
   const t = getGearTierNum(g);
   const chance = Math.min(0.75, Math.max(0.65, 0.65 + t * 0.02));
   const rid = getResourceIdForGear(g);
@@ -2633,9 +2901,9 @@ function getSocketTotals(inst) {
  activeTab: 'combat', gold: 0, clanXp: 0, vault: 0, vaultDebt: 0, pendingVaultExpenses: 0, expenseCycleSec: 60, wageCycleSec: 3600, pendingPurseWages: 0,
  foodInv: { dried_fish: 6, hearth_bread: 4, salted_steak: 2, honeyed_roast: 0, venison_stew: 0 },
  potionInv: { minor_pot: 3, greater_pot: 1, superior_elixir: 0, vitality_elixir: 0, draught_vigor: 2, stamina_tonic: 0, surge_draught: 0, titan_vigor_elixir: 0, mana_vial: 2, arcane_elixir: 0, astral_phial: 0, archmage_elixir: 0 },
- resourcesInv: { scrap_ore: 4, iron_ingot: 0, mithril_bar: 0, raw_cloth: 0, cured_leather: 0, timber_plank: 0, arcane_dust: 0, runite_shard: 0, dragon_scale: 0 },
+ resourcesInv: { scrap_bronze: 4, iron_ingot: 0, mithril_bar: 0, raw_cloth: 0, cured_leather: 0, timber_plank: 0, arcane_dust: 0, runite_shard: 0, dragon_scale: 0 },
  socketInv: {},
- autoRepairEnabled: false, autoRepairMinGold: 500, autoCharterEnabled: true,
+ autoRepairEnabled: false, autoRepairTier: 0, autoRepairMinGold: 500, autoDisassembleEnabled: false, autoDisassembleMaxTier: 'tier0', autoCharterEnabled: true,
  autoRepairUseGold: true,
  smithyModalTab: 'overview',
  forgeFilter: 'disassemble',
@@ -2716,8 +2984,12 @@ function getSocketTotals(inst) {
  merged.achievementsClaimed = parsed.achievementsClaimed && typeof parsed.achievementsClaimed === 'object' ? parsed.achievementsClaimed : {};
  merged.stats = Object.assign({ startedAt: parsed.lastSavedAt || Date.now(), activePlaySec: 0, totalGoldEarned: Math.floor((parsed.gold||0)+(parsed.vault||0)), totalMembersHired: Array.isArray(parsed.members)?parsed.members.length:2, totalQuestsCompleted: 0, totalDamageDealt: 0, totalDamageTaken: 0, totalMonstersKilled: 0 }, parsed.stats || {});
  merged.invOpen = Object.assign({}, DEFAULT_STATE.invOpen, parsed.invOpen || {});
- merged.resourcesInv = Object.assign({ scrap_ore: 0, iron_ingot: 0, mithril_bar: 0, raw_cloth: 0, cured_leather: 0, timber_plank: 0, arcane_dust: 0, runite_shard: 0, dragon_scale: 0 }, parsed.resourcesInv || {});
+ merged.resourcesInv = Object.assign({ scrap_bronze: 0, iron_ingot: 0, mithril_bar: 0, raw_cloth: 0, cured_leather: 0, timber_plank: 0, arcane_dust: 0, runite_shard: 0, dragon_scale: 0 }, parsed.resourcesInv || {});
  merged.socketInv = Object.assign({}, parsed.socketInv || {});
+ for (const _k of Object.keys(merged.socketInv)) {
+  const _s = SOCKET_CATALOG.find(x => x.id === _k);
+  if (!_s || (Number(_s.tier) || 0) < 1) delete merged.socketInv[_k];
+ }
  merged.autoRepairEnabled = !!parsed.autoRepairEnabled;
  merged.autoRepairMinGold = Number.isFinite(Number(parsed.autoRepairMinGold)) ? Math.max(0, Number(parsed.autoRepairMinGold)) : 500;
  merged.autoRepairUseGold = parsed.autoRepairUseGold !== false;
@@ -2779,14 +3051,16 @@ function getSocketTotals(inst) {
  Magic: { label: 'Magic', icon: '🪄' },
  Defense: { label: 'Defense', icon: '🛡' }
  };
- const TIER_FILTERS = ['all', 'tier0', 'tier1', 'tier2', 'tier3', 'tier4'];
+ const TIER_FILTERS = ['all', 'tier0', 'tier1', 'tier2', 'tier3', 'tier4', 'tier5', 'tier6'];
  const TIER_FILTER_LABELS = {
  all: 'All',
  tier0: 'Tier 0',
  tier1: 'Tier 1',
  tier2: 'Tier 2',
  tier3: 'Tier 3',
- tier4: 'Tier 4'
+ tier4: 'Tier 4',
+ tier5: 'Tier 5',
+ tier6: 'Tier 6'
  };
  const GEAR_TIER_TO_NUM = {
  tier0: 0, starter: 0,
@@ -3182,51 +3456,51 @@ function getSocketTotals(inst) {
  const LIFESTYLE_CATALOG = [
   // Guild Halls (steep late-game gold sinks, strongest XP boost)
   { id: 'hall_basic', name: 'Timber Charter Hall', cat: 'guild_hall', icon: '🏚', xpPct: 1.125, price: 0, source: 'starter', desc: 'A sturdy wooden hall for a fledgling guild.' },
-  { id: 'hall_stone', name: 'Stone Keep Hall', cat: 'guild_hall', icon: '🏰', xpPct: 1.875, price: 18500, source: 'shop', desc: 'Fortified masonry with banner-lined great room.' },
-  { id: 'hall_manor', name: 'Baronial Guild Manor', cat: 'guild_hall', icon: '🏯', xpPct: 2.7, price: 68000, source: 'shop', desc: 'Courtyards, armory wings, and council chambers.' },
-  { id: 'hall_gilded', name: 'Gilded Citadel Hall', cat: 'guild_hall', icon: '🏛', xpPct: 3.6, price: 225000, source: 'shop', desc: 'Grand vaulted hall inlaid with brass & marble.' },
-  { id: 'hall_astral', name: 'Sanctum of the Anvils', cat: 'guild_hall', icon: '⛩', xpPct: 4.65, price: 620000, source: 'shop', desc: 'Runic arches humming with ancient guild prestige.' },
-  { id: 'hall_sovereign', name: 'Sovereign Spire', cat: 'guild_hall', icon: '👑', xpPct: 6.0, price: 1450000, source: 'shop', desc: 'Towering royal seat visible across the realm.' },
+  { id: 'hall_stone', name: 'Stone Keep Hall', cat: 'guild_hall', icon: '🏰', xpPct: 3.281, price: 43500, source: 'shop', desc: 'Fortified masonry with banner-lined great room.' },
+  { id: 'hall_manor', name: 'Baronial Guild Manor', cat: 'guild_hall', icon: '🏯', xpPct: 4.725, price: 160000, source: 'shop', desc: 'Courtyards, armory wings, and council chambers.' },
+  { id: 'hall_gilded', name: 'Gilded Citadel Hall', cat: 'guild_hall', icon: '🏛', xpPct: 6.3, price: 714000, source: 'shop', desc: 'Grand vaulted hall inlaid with brass & marble.' },
+  { id: 'hall_astral', name: 'Sanctum of the Anvils', cat: 'guild_hall', icon: '⛩', xpPct: 8.138, price: 2404000, source: 'shop', desc: 'Runic arches humming with ancient guild prestige.' },
+  { id: 'hall_sovereign', name: 'Sovereign Spire', cat: 'guild_hall', icon: '👑', xpPct: 10.5, price: 5622500, source: 'shop', desc: 'Towering royal seat visible across the realm.' },
 
   // Transport (multi-tier courier to mythical mounts)
-  { id: 'tr_mule', name: 'Pack Mule & Cart', cat: 'transport', icon: 'Cart', xpPct: 0.4, price: 4200, source: 'shop', desc: 'Reliable courier cart for guild errands.' },
-  { id: 'tr_horse', name: 'Armored Warhorse', cat: 'transport', icon: '🐎', xpPct: 0.7, price: 24000, source: 'shop', desc: 'Swift steed barded in guild colors.' },
-  { id: 'tr_wagon', name: 'Ironclad Supply Wagon', cat: 'transport', icon: '🛡️', xpPct: 1.05, price: 78000, source: 'shop', desc: 'Reinforced convoy rig built for contested roads.' },
-  { id: 'tr_carriage', name: 'Royal Gilded Carriage', cat: 'transport', icon: '⚜️', price: 240000, xpPct: 1.5, source: 'shop', desc: 'Velvet-lined carriage fit for nobles.' },
-  { id: 'tr_drake', name: 'Ashen Wyvern Mount', cat: 'transport', icon: '🐉', xpPct: 2.0, price: 580000, source: 'shop', desc: 'Tamed ridge-drake reserved for high commanders.' },
-  { id: 'tr_griffin', name: 'Sky-Crest Griffin', cat: 'transport', icon: '🦅', xpPct: 2.6, price: 1200000, source: 'shop', desc: 'Legendary winged mount for the guild leader.' },
+  { id: 'tr_mule', name: 'Pack Mule & Cart', cat: 'transport', icon: 'Cart', xpPct: 0.64, price: 9000, source: 'shop', desc: 'Reliable courier cart for guild errands.' },
+  { id: 'tr_horse', name: 'Armored Warhorse', cat: 'transport', icon: '🐎', xpPct: 1.12, price: 50500, source: 'shop', desc: 'Swift steed barded in guild colors.' },
+  { id: 'tr_wagon', name: 'Ironclad Supply Wagon', cat: 'transport', icon: '🛡️', xpPct: 1.68, price: 164000, source: 'shop', desc: 'Reinforced convoy rig built for contested roads.' },
+  { id: 'tr_carriage', name: 'Royal Gilded Carriage', cat: 'transport', icon: '⚜️', price: 680500, xpPct: 2.4, source: 'shop', desc: 'Velvet-lined carriage fit for nobles.' },
+  { id: 'tr_drake', name: 'Ashen Wyvern Mount', cat: 'transport', icon: '🐉', xpPct: 3.2, price: 2009500, source: 'shop', desc: 'Tamed ridge-drake reserved for high commanders.' },
+  { id: 'tr_griffin', name: 'Sky-Crest Griffin', cat: 'transport', icon: '🦅', xpPct: 4.16, price: 4158000, source: 'shop', desc: 'Legendary winged mount for the guild leader.' },
 
   // Weapons (shop tiers + combat/achievement relics)
-  { id: 'wpn_ceremonial', name: 'Iron Ceremonial Blade', cat: 'weapon', icon: '🗡', xpPct: 0.3, price: 6500, source: 'shop', desc: 'Polished display sword hung above the hearth.' },
-  { id: 'wpn_halberd', name: 'Garrison Halberd', cat: 'weapon', icon: '🪓', xpPct: 0.55, price: 32000, source: 'shop', desc: 'Long-hafted polearm of seasoned guild wardens.' },
-  { id: 'wpn_runeblade', name: 'Runeforged Bastard Sword', cat: 'weapon', icon: '⚔', xpPct: 0.9, price: 115000, source: 'shop', desc: 'Etched steel blade tempered over dragon-coal.' },
-  { id: 'wpn_scepter', name: 'Sovereign Dawn Scepter', cat: 'weapon', icon: '🪄', xpPct: 1.35, price: 360000, source: 'shop', desc: 'Crowned rod symbolizing authority over the realm.' },
+  { id: 'wpn_ceremonial', name: 'Iron Ceremonial Blade', cat: 'weapon', icon: '🗡', xpPct: 0.435, price: 11500, source: 'shop', desc: 'Polished display sword hung above the hearth.' },
+  { id: 'wpn_halberd', name: 'Garrison Halberd', cat: 'weapon', icon: '🪓', xpPct: 0.797, price: 56000, source: 'shop', desc: 'Long-hafted polearm of seasoned guild wardens.' },
+  { id: 'wpn_runeblade', name: 'Runeforged Bastard Sword', cat: 'weapon', icon: '⚔', xpPct: 1.305, price: 271500, source: 'shop', desc: 'Etched steel blade tempered over dragon-coal.' },
+  { id: 'wpn_scepter', name: 'Sovereign Dawn Scepter', cat: 'weapon', icon: '🪄', xpPct: 1.958, price: 1039500, source: 'shop', desc: 'Crowned rod symbolizing authority over the realm.' },
   { id: 'wpn_dragonfang', name: 'Dragon-Fang Greatsword', cat: 'weapon', icon: '🔱', xpPct: 1.8, price: 0, source: 'achievement', desc: 'Earned from combat mastery achievements.' },
 
   // Armour Sets (shop tiers + achievement aegis)
-  { id: 'arm_parade', name: 'Squire Parade Mail', cat: 'armour_set', icon: '🛡', xpPct: 0.3, price: 8000, source: 'shop', desc: 'Clean display harness on a wooden stand.' },
-  { id: 'arm_warden', name: 'Ironhearth Warden Plate', cat: 'armour_set', icon: '🪖', xpPct: 0.6, price: 38000, source: 'shop', desc: 'Fluted steel harness engraved with guild knots.' },
-  { id: 'arm_mithril', name: 'Mithril Brigandine', cat: 'armour_set', icon: '⛓', xpPct: 0.95, price: 135000, source: 'shop', desc: 'Featherweight silvered links with gold pauldrons.' },
-  { id: 'arm_imperial', name: 'Imperial Oath Regalia', cat: 'armour_set', icon: '👑', xpPct: 1.45, price: 420000, source: 'shop', desc: 'Ceremonial mantle and plate of high marshals.' },
+  { id: 'arm_parade', name: 'Squire Parade Mail', cat: 'armour_set', icon: '🛡', xpPct: 0.45, price: 15000, source: 'shop', desc: 'Clean display harness on a wooden stand.' },
+  { id: 'arm_warden', name: 'Ironhearth Warden Plate', cat: 'armour_set', icon: '🪖', xpPct: 0.9, price: 70500, source: 'shop', desc: 'Fluted steel harness engraved with guild knots.' },
+  { id: 'arm_mithril', name: 'Mithril Brigandine', cat: 'armour_set', icon: '⛓', xpPct: 1.425, price: 337000, source: 'shop', desc: 'Featherweight silvered links with gold pauldrons.' },
+  { id: 'arm_imperial', name: 'Imperial Oath Regalia', cat: 'armour_set', icon: '👑', xpPct: 2.175, price: 1282000, source: 'shop', desc: 'Ceremonial mantle and plate of high marshals.' },
   { id: 'arm_sovereign', name: 'Aegis of Ironhearth', cat: 'armour_set', icon: '⚜', xpPct: 1.9, price: 0, source: 'achievement', desc: 'Earned from guild achievement milestones.' },
 
   // Small Collectibles (unique per showcase slot; broad wealth ladder)
-  { id: 'sm_coin', name: 'First Charter Coin', cat: 'small', icon: '🪙', xpPct: 0.15, price: 2500, source: 'shop', desc: 'Framed copper coin from the guild founding.' },
-  { id: 'sm_seal', name: 'Waxed Council Seal', cat: 'small', icon: '🔏', xpPct: 0.25, price: 7500, source: 'shop', desc: 'Stamped brass matrix from early trade pacts.' },
-  { id: 'sm_chalice', name: 'Silver Hearth Chalice', cat: 'small', icon: '🏆', xpPct: 0.35, price: 19000, source: 'shop', desc: 'Engraved goblet shared at feast nights.' },
-  { id: 'sm_hour', name: 'Brass Guild Hourglass', cat: 'small', icon: '⏳', xpPct: 0.45, price: 44000, source: 'shop', desc: 'Precision sand-glass tracking charter shifts.' },
-  { id: 'sm_quill', name: 'Phoenix-Quill Inkwell', cat: 'small', icon: '🖋', xpPct: 0.6, price: 96000, source: 'shop', desc: 'Gilded stand for signing royal writs.' },
-  { id: 'sm_medallion', name: 'Vaultmaster Medallion', cat: 'small', icon: '🏅', xpPct: 0.75, price: 210000, source: 'shop', desc: 'Heavy bullion medal struck for treasury milestones.' },
-  { id: 'sm_orb', name: 'Star-Crystallized Prism', cat: 'small', icon: '🔮', xpPct: 0.95, price: 460000, source: 'shop', desc: 'Refracting relic kept in a velvet plinth.' },
+  { id: 'sm_coin', name: 'First Charter Coin', cat: 'small', icon: '🪙', xpPct: 0.188, price: 3500, source: 'shop', desc: 'Framed copper coin from the guild founding.' },
+  { id: 'sm_seal', name: 'Waxed Council Seal', cat: 'small', icon: '🔏', xpPct: 0.312, price: 10000, source: 'shop', desc: 'Stamped brass matrix from early trade pacts.' },
+  { id: 'sm_chalice', name: 'Silver Hearth Chalice', cat: 'small', icon: '🏆', xpPct: 0.438, price: 25500, source: 'shop', desc: 'Engraved goblet shared at feast nights.' },
+  { id: 'sm_hour', name: 'Brass Guild Hourglass', cat: 'small', icon: '⏳', xpPct: 0.562, price: 59500, source: 'shop', desc: 'Precision sand-glass tracking charter shifts.' },
+  { id: 'sm_quill', name: 'Phoenix-Quill Inkwell', cat: 'small', icon: '🖋', xpPct: 0.75, price: 129500, source: 'shop', desc: 'Gilded stand for signing royal writs.' },
+  { id: 'sm_medallion', name: 'Vaultmaster Medallion', cat: 'small', icon: '🏅', xpPct: 0.938, price: 382500, source: 'shop', desc: 'Heavy bullion medal struck for treasury milestones.' },
+  { id: 'sm_orb', name: 'Star-Crystallized Prism', cat: 'small', icon: '🔮', xpPct: 1.188, price: 1024500, source: 'shop', desc: 'Refracting relic kept in a velvet plinth.' },
   { id: 'sm_lantern', name: 'Emberglass Lantern', cat: 'small', icon: '🏮', xpPct: 0.4, price: 0, source: 'quest', desc: 'Rare relic uncovered on quests.' },
   { id: 'sm_ruby', name: 'Wyrmheart Signet', cat: 'small', icon: '💎', xpPct: 0.65, price: 0, source: 'combat', desc: 'Glowing trophy gem dropped by fierce foes.' },
   { id: 'sm_compass', name: 'Starlight Astrolabe', cat: 'small', icon: '🧭', xpPct: 0.55, price: 0, source: 'achievement', desc: 'Awarded for completing guild quests.' },
 
   // Large Collectibles (grand display pieces)
-  { id: 'lg_banner', name: 'Woven Tapestry', cat: 'large', icon: '🚩', xpPct: 0.5, price: 16000, source: 'shop', desc: 'Hand-stitched chronicle of Ironhearth.' },
-  { id: 'lg_table', name: 'Oak War Table', cat: 'large', icon: '🗺', xpPct: 0.85, price: 62000, source: 'shop', desc: 'Carved campaign table inlaid with frontier maps.' },
-  { id: 'lg_brazier', name: 'Eternal Hearth Brazier', cat: 'large', icon: '🔥', xpPct: 1.25, price: 195000, source: 'shop', desc: 'Bronze tripod burning smokeless ember-oil.' },
-  { id: 'lg_organ', name: 'Gilded Chime Organ', cat: 'large', icon: '🔔', xpPct: 1.7, price: 540000, source: 'shop', desc: 'Hall centerpiece tuned for victory banquets.' },
+  { id: 'lg_banner', name: 'Woven Tapestry', cat: 'large', icon: '🚩', xpPct: 0.675, price: 25000, source: 'shop', desc: 'Hand-stitched chronicle of Ironhearth.' },
+  { id: 'lg_table', name: 'Oak War Table', cat: 'large', icon: '🗺', xpPct: 1.147, price: 96000, source: 'shop', desc: 'Carved campaign table inlaid with frontier maps.' },
+  { id: 'lg_brazier', name: 'Eternal Hearth Brazier', cat: 'large', icon: '🔥', xpPct: 1.688, price: 408000, source: 'shop', desc: 'Bronze tripod burning smokeless ember-oil.' },
+  { id: 'lg_organ', name: 'Gilded Chime Organ', cat: 'large', icon: '🔔', xpPct: 2.295, price: 1381000, source: 'shop', desc: 'Hall centerpiece tuned for victory banquets.' },
   { id: 'lg_skull', name: 'Elder Drake Skull', cat: 'large', icon: '💀', xpPct: 2.2, price: 0, source: 'achievement', desc: 'Massive trophy won by slaying monsters.' }
  ];
  // Clean carriage emoji
@@ -3566,6 +3840,7 @@ function getSocketTotals(inst) {
    openFieldGuideModal();
    return;
   }
+
   const accBtn = e.target && e.target.closest ? e.target.closest('[data-guide-acc]') : null;
   if (accBtn) {
    e.preventDefault();
@@ -3624,7 +3899,40 @@ function getSocketTotals(inst) {
   }
  }, true);
 
- function saveState() { try { state.schemaVersion = 489; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+
+ (function(){
+  const clearAccAnim = (el) => {
+   if (!el || !el.classList || !el.classList.contains('accordion-body')) return;
+   el.style.animation = 'none';
+  };
+  document.addEventListener('animationend', (e) => {
+   const t = e.target;
+   if (!t || !t.classList) return;
+   if (t.classList.contains('accordion-body') || t.classList.contains('monster-dd-panel')) {
+    t.classList.add('acc-settled');
+    clearAccAnim(t);
+   }
+   if (t.classList.contains('accordion-header') || (t.matches && t.matches('[data-acc], [data-guide-acc], [data-story-acc], .monster-dd-header'))) {
+    t.classList.remove('acc-pressed');
+   }
+  }, true);
+ })();
+
+
+ (function(){
+  const pulsing = new WeakSet();
+  document.addEventListener('pointerdown', (e) => {
+   const acc = e.target && e.target.closest ? e.target.closest('.accordion-header, [data-acc], [data-guide-acc], [data-story-acc], .monster-dd-header') : null;
+   if (!acc || pulsing.has(acc)) return;
+   pulsing.add(acc);
+   acc.classList.add('acc-pressed');
+   setTimeout(() => {
+    acc.classList.remove('acc-pressed');
+    setTimeout(() => pulsing.delete(acc), 180);
+   }, 190);
+  }, true);
+ })();
+ function saveState() { try { state.schemaVersion = 517; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
@@ -5520,6 +5828,11 @@ function grantCombatAttackXp(m, baseXp, silent) {
    pushLog(`${sourceTag}: Looted ${stone.name} (${stone.kind === 'rune' ? 'Runestone' : 'Gemstone'})!`);
   }
  }
+ const _tNum = getGearTierNum(item);
+ if (sourceTag === 'Combat' && (item.rareDrop || _tNum >= 4)) {
+  const _sellG = Math.max(1, Math.floor((item.price || 40) * 0.40));
+  showToast(`${_sellG}g, ${item.name} tier ${_tNum}`);
+ }
  return item;
  }
  async function runCombatRound(epoch) {
@@ -6540,14 +6853,14 @@ function grantCombatAttackXp(m, baseXp, silent) {
 function getGearSlotRepairCost(m, slot) {
  const eq = (m && m.equipped) || {};
  const gid = eq[slot];
- if (!gid) return { goldCost: 0, resNeed: { scrap_ore: 0, iron_ingot: 0, mithril_bar: 0 }, dur: 0, maxDur: 0, gear: null };
+ if (!gid) return { goldCost: 0, resNeed: { scrap_bronze: 0, iron_ingot: 0, mithril_bar: 0, raw_cloth: 0, cured_leather: 0, timber_plank: 0, arcane_dust: 0, runite_shard: 0, dragon_scale: 0 }, dur: 0, maxDur: 0, gear: null };
  const g = GEAR_CATALOG.find(x => x.id === gid);
- if (!g) return { goldCost: 0, resNeed: { scrap_ore: 0, iron_ingot: 0, mithril_bar: 0 }, dur: 0, maxDur: 0, gear: null };
+ if (!g) return { goldCost: 0, resNeed: { scrap_bronze: 0, iron_ingot: 0, mithril_bar: 0, raw_cloth: 0, cured_leather: 0, timber_plank: 0, arcane_dust: 0, runite_shard: 0, dragon_scale: 0 }, dur: 0, maxDur: 0, gear: null };
  const maxDur = getGearMaxDur(g);
  const inst = (m.gearMeta && m.gearMeta[slot]) || { dur: maxDur };
  const dur = typeof inst.dur === 'number' ? inst.dur : maxDur;
  const missingPct = Math.max(0, (maxDur - dur) / Math.max(1, maxDur));
- const resNeed = { scrap_ore: 0, iron_ingot: 0, mithril_bar: 0 };
+ const resNeed = { scrap_bronze: 0, iron_ingot: 0, mithril_bar: 0, raw_cloth: 0, cured_leather: 0, timber_plank: 0, arcane_dust: 0, runite_shard: 0, dragon_scale: 0 };
  if (missingPct <= 0) return { goldCost: 0, resNeed, dur, maxDur, gear: g };
  const rid = getResourceIdForGear(g);
  resNeed[rid] = Math.max(1, Math.ceil(missingPct * 3));
@@ -6627,7 +6940,7 @@ function openAutoQuestMembersModal() {
 }
 
 function openAutoRepairModal() {
- if (!(state.upgrades && state.upgrades.autoRepairOwned)) { showToast('Purchase Auto-Repair Charter in Shop first (2,500g).'); return; }
+ const _hasSmithy = !!(state.businesses && (state.businesses.smithy || 0) > 0); const _hasAutoRep = !!(state.upgrades && state.upgrades.autoRepairOwned); if (!_hasSmithy && !_hasAutoRep) { showToast('Build Ironhearth Smithery or purchase Auto-Repair Charter in Shop first.'); return; }
  const repAll = getRepairAllCost();
  const curMode = state.autoRepairUseGold ? 'gold' : 'res';
  if (!state.repairFilter || typeof state.repairFilter !== 'object') state.repairFilter = { query: '', status: 'all' };
@@ -6671,13 +6984,13 @@ function openAutoRepairModal() {
      <div class="reserve-header"><span>Minimum Gold Reserve</span><span class="reserve-val" id="autoRepairGoldLbl">${Number(state.autoRepairMinGold) || 0}g</span></div>
      <input type="range" id="autoRepairGoldRange" min="0" max="5000" step="50" value="${Number(state.autoRepairMinGold) || 0}" />
     </div>
-    <div class="muted" style="font-size:11px;">Triggers only on items at <strong>&le;10% durability</strong> • Resources: Scrap Ore <strong>${state.resourcesInv?.scrap_ore||0}</strong> • Iron Ingot <strong>${state.resourcesInv?.iron_ingot||0}</strong> • Mithril Bar <strong>${state.resourcesInv?.mithril_bar||0}</strong></div>
+    <div class="muted" style="font-size:11px;">Triggers only on items at <strong>&le;10% durability</strong> • Resources: ${FORGE_RESOURCES.map(r => `${r.icon} ${r.name} <strong>${state.resourcesInv?.[r.id]||0}</strong>`).join(' • ')}</div>
    </div>`;
   })()}
   <div class="settings-section">
    <h3>Repair All Characters</h3>
    <div class="btn-row">
-    <button type="button" class="btn-gold btn-sm" data-smithy-repair-all="res" ${repAll.goldCost<=0||!hasEnoughResources(repAll.resNeed)?'disabled':''}>Repair All (Resources)</button>
+    <button type="button" class="${repAll.goldCost>0 && getRepairAllPlan().targets.length>0 ? 'btn-gold' : ''} btn-sm" data-smithy-repair-all="res" ${repAll.goldCost<=0?'disabled':''}>Repair All (Resources)</button>
     <button type="button" class="btn-sm" data-smithy-repair-all="gold" ${repAll.goldCost<=0||state.gold<repAll.goldCost?'disabled':''}>Repair All (${repAll.goldCost}g)</button>
    </div>
   </div>
@@ -6696,7 +7009,7 @@ function openAutoRepairModal() {
     </select>
    </div>
    ${selMember ? `<div class="btn-row">
-    <button type="button" class="btn-gold btn-xs" data-smithy-repair-all="res" ${repAll.goldCost<=0||!hasEnoughResources(repAll.resNeed)?'disabled':''}>Repair All (Res)</button>
+    <button type="button" class="${repAll.goldCost>0 && getRepairAllPlan().targets.length>0 ? 'btn-gold' : ''} btn-xs" data-smithy-repair-all="res" ${repAll.goldCost<=0?'disabled':''}>Repair All (Res)</button>
     <button type="button" class="btn-xs" data-repair-member="${selMember.id}" data-repair-mode="gold" ${!selMemberCost||selMemberCost.goldCost<=0||state.gold<selMemberCost.goldCost?'disabled':''}>Repair All (${selMemberCost?selMemberCost.goldCost:0}g)</button>
     ${selSlot && selSlotCost ? `<button type="button" class="btn-gold btn-xs" data-repair-gear-slot="${selMember.id}" data-gear-slot="${selSlot}" data-repair-mode="res" ${selSlotCost.goldCost<=0||!hasEnoughResources(selSlotCost.resNeed)?'disabled':''}>Repair Item (Res)</button>
     <button type="button" class="btn-xs" data-repair-gear-slot="${selMember.id}" data-gear-slot="${selSlot}" data-repair-mode="gold" ${selSlotCost.goldCost<=0||state.gold<selSlotCost.goldCost?'disabled':''}>Repair Item (${selSlotCost.goldCost>0?selSlotCost.goldCost+'g':'100%'})</button>` : ''}
@@ -7470,10 +7783,10 @@ function openBusinessModal(bizId) {
    return `<div class="settings-section">
     <h3>Repair All</h3>
     <div class="btn-row">
-     <button type="button" class="btn-gold btn-sm" data-smithy-repair-all="res" ${repAll.goldCost<=0||!hasEnoughResources(repAll.resNeed)?'disabled':''}>Repair All (Resources)</button>
+     <button type="button" class="${repAll.goldCost>0 && getRepairAllPlan().targets.length>0 ? 'btn-gold' : ''} btn-sm" data-smithy-repair-all="res" ${repAll.goldCost<=0?'disabled':''}>Repair All (Resources)</button>
      <button type="button" class="btn-sm" data-smithy-repair-all="gold" ${repAll.goldCost<=0||state.gold<repAll.goldCost?'disabled':''}>Repair All (${repAll.goldCost}g)</button>
     </div>
-    <div class="muted" style="font-size:11px;margin-top:4px;">Scrap Ore: <strong>${state.resourcesInv?.scrap_ore||0}</strong> • Iron Ingot: <strong>${state.resourcesInv?.iron_ingot||0}</strong> • Mithril Bar: <strong>${state.resourcesInv?.mithril_bar||0}</strong></div>
+    <div class="muted" style="font-size:11px;margin-top:4px;">${FORGE_RESOURCES.map(r => `${r.icon} ${r.name}: <strong>${state.resourcesInv?.[r.id]||0}</strong>`).join(' • ')}</div>
    </div>
    <div class="settings-section">
     <button type="button" class="accordion-header" data-toggle-repair-sec="quick"><span>${qOpen?'▼':'▶'} Quick Repair</span><span class="accordion-badge">${selM ? escapeHtml(selM.name) : 'None'}</span></button>
@@ -7491,7 +7804,7 @@ function openBusinessModal(bizId) {
       </select>
      </div>
      ${selM ? `<div class="btn-row">
-      <button type="button" class="btn-gold btn-xs" data-smithy-repair-all="res" ${repAll.goldCost<=0||!hasEnoughResources(repAll.resNeed)?'disabled':''}>Repair All (Res)</button>
+      <button type="button" class="${repAll.goldCost>0 && getRepairAllPlan().targets.length>0 ? 'btn-gold' : ''} btn-xs" data-smithy-repair-all="res" ${repAll.goldCost<=0?'disabled':''}>Repair All (Res)</button>
       <button type="button" class="btn-xs" data-repair-member="${selM.id}" data-repair-mode="gold" ${!selMCost||selMCost.goldCost<=0||state.gold<selMCost.goldCost?'disabled':''}>Repair All (${selMCost?selMCost.goldCost:0}g)</button>
       ${selSlot && selSlotCost ? `<button type="button" class="btn-gold btn-xs" data-repair-gear-slot="${selM.id}" data-gear-slot="${selSlot}" data-repair-mode="res" ${selSlotCost.goldCost<=0||!hasEnoughResources(selSlotCost.resNeed)?'disabled':''}>Repair Item (Res)</button>
       <button type="button" class="btn-xs" data-repair-gear-slot="${selM.id}" data-gear-slot="${selSlot}" data-repair-mode="gold" ${selSlotCost.goldCost<=0||state.gold<selSlotCost.goldCost?'disabled':''}>Repair Item (${selSlotCost.goldCost>0?selSlotCost.goldCost+'g':'100%'})</button>` : ''}
@@ -8048,10 +8361,12 @@ function openBusinessModal(bizId) {
   awardQuestProg(run.memberIds, run.diff, run.rewardXp, run.cat || (pDef && pDef.cat) || 'supply');
   advanceDailyQuestProgress(null, null, false, run);
   if (Math.random() < 0.25) { const tr = TREASURE_LOOT[Math.floor(Math.random()*TREASURE_LOOT.length)]; state.treasures.push(Object.assign({}, tr)); pushLog(`Quest Loot: ${tr.name}!`); }
-  rollTieredGearDrop('Quest', run.questId);
-  pushLog(`Claimed ${run.questName}: +${run.rewardGold}g, +${run.rewardXp} Quest XP, +${clanGain} Guild XP`);
+  const _qDrop = rollTieredGearDrop('Quest', run.questId);
+  const _qDrops = [];
+  if (_qDrop) _qDrops.push(`${_qDrop.name} (tier ${getGearTierNum(_qDrop)})`);
+  pushLog(`Claimed ${run.questName}: +${run.rewardGold}g, +${run.rewardXp} Quest XP, +${clanGain} Guild XP${_qDrops.length ? ` • Drops: ${_qDrops.join(', ')}` : ''}`);
   state.passiveRuns.splice(idx, 1);
-  return { run, clanGain };
+  return { run, clanGain, drops: _qDrops };
  }
  function autoAssignAvailableQuests() {
   ensurePassivePool();
@@ -8164,7 +8479,7 @@ function openBusinessModal(bizId) {
   else gearMap.get(g.id).qty++;
  });
  const gearItems = Array.from(gearMap.values());
- const resInv = state.resourcesInv || { scrap_ore: 0, iron_ingot: 0, mithril_bar: 0 };
+ const resInv = state.resourcesInv || { scrap_bronze: 0, iron_ingot: 0, mithril_bar: 0 };
  const eqFilter = state.invEquippedFilter || 'all';
  const eqTier = state.invEquippedTier || 'all';
  const equippedRows = [];
@@ -8220,7 +8535,7 @@ function openBusinessModal(bizId) {
  ${(()=>{ const resOpen = !!(state.invOpen && state.invOpen.resources); const totalRes = FORGE_RESOURCES.reduce((s,r)=>s+(resInv[r.id]||0),0); return `<div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="resources"><span>${resOpen?'▼':'▶'} Resources</span><span class="accordion-badge">${totalRes.toLocaleString()}</span></button>${resOpen?`<div class="accordion-body"><div class="res-grid-3">${FORGE_RESOURCES.map(r=>`<div class="item-card" style="padding:7px 8px;gap:3px;"><div class="row-between"><strong style="font-size:11.5px;">${r.icon} ${r.name}</strong><span class="badge ${(resInv[r.id]||0)>0?'done':'idle'}">${(resInv[r.id]||0).toLocaleString()}</span></div><span class="muted" style="font-size:10.5px;">${r.desc}</span></div>`).join('')}</div></div>`:''}</div>`; })()}
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="gear"><span>${state.invOpen.gear?'▼':'▶'} Gear</span><span class="accordion-badge">${state.inventory.length}</span></button>${state.invOpen.gear?`<div class="accordion-body">${renderGearFilterBar('inv', invSlot, invStyle, invMat)}<div class="grid-2">${gearItems.map(x=>`<div class="item-card clickable" data-inspect-gear="${x.g.id}" data-inspect-mode="inv" data-inspect-idx="${x.i}"><div class="row-between"><strong>${x.g.name}</strong>${x.g.rareDrop ? '<span class="badge purple">Rare</span>' : (x.qty > 1 ? `<span class="badge">x${x.qty}</span>` : '')}</div><span class="muted">${SLOT_LABELS[x.g.slot]} • ${x.g.spec} • ${TIER_FILTER_LABELS[getGearTierKey(x.g)]} • Req Lv.${x.g.reqLvl}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${!state.members.some(m=>!m.injured&&canEquip(x.g,m))?'disabled':''} data-open-equip-modal="${x.i}" data-gear-id="${x.g.id}">Equip</button><button type="button" class="btn-xs" data-sell-gear="${x.i}">Sell (${Math.max(5,Math.floor((x.g.price||50)*0.55))}g)</button></div></div>`).join('')||'<span class="muted">No gear matches filter.</span>'}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="equipped"><span>${state.invOpen.equipped?'▼':'▶'} Equipped Gear</span><span class="accordion-badge">${equippedRows.length}</span></button>${state.invOpen.equipped?`<div class="accordion-body">${(()=>{ const eqOpts = [['all','All'],['weapons','Weapons'],['armour','Armour'],['Melee','Melee'],['Ranged','Ranged'],['Magic','Magic'],['Defense','Defense']];const eqLbl = (eqOpts.find(x=>x[0]===eqFilter)||eqOpts[0])[1];const eqTierOpts = [['all','All Tiers'],['tier0','Tier 0'],['tier1','Tier 1'],['tier2','Tier 2'],['tier3','Tier 3'],['tier4','Tier 4'],['tier5','Tier 5'],['tier6','Tier 6']];const eqTierLbl = (eqTierOpts.find(x=>x[0]===eqTier)||eqTierOpts[0])[1];return `<div class="filter-bar"><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invEqDd">Filter: ${eqLbl} ▼</button><div class="dropdown-menu" id="invEqDd">${eqOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-eq-filter="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invEqTierDd">Tier: ${eqTierLbl} ▼</button><div class="dropdown-menu" id="invEqTierDd">${eqTierOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-eq-tier="${k}">${lbl}</button>`).join('')}</div></div></div>`;})()}<div class="grid-2">${equippedRows.map(r=>`<div class="item-card clickable" data-inspect-gear="${r.gear.id}" data-inspect-mode="equipped" data-inspect-member="${r.member.id}"><div class="row-between"><strong>${escapeHtml(r.gear.name)}</strong><span class="badge idle">${SLOT_LABELS[r.slot]}</span></div><span class="muted">${escapeHtml(r.member.name)} • ${r.gear.spec} • Dur ${Math.round(r.dur)}/${r.maxD} • Sockets ${r.sockets.length}/${getMaxSocketSlots(r.gear)}</span></div>`).join('')||'<span class="muted">No equipped gear matches filter.</span>'}</div></div>`:''}</div>
- <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="sockets"><span>${state.invOpen.sockets?'▼':'▶'} Runestones &amp; Gemstones</span><span class="accordion-badge">${totalSocketsOwned}</span></button>${state.invOpen.sockets?`<div class="accordion-body">${(()=>{ const skKind = state.invSocketKind || 'all';const skSkill = state.invSocketSkill || 'all';const skTier = state.invSocketTier || 'all';const kindOpts = [['all','All Types'],['rune','Runestone'],['gem','Gemstone']];const runeSkills = [['all','All Skills'],['melee','Melee'],['ranged','Ranged'],['magic','Magic'],['defense','Defense']];const gemSkills = [['all','All Skills'],['hospitality','Hospitality'],['craft','Craft'],['logistics','Logistics'],['finance','Finance']];const allSkills = [['all','All Skills'],['melee','Melee'],['ranged','Ranged'],['magic','Magic'],['defense','Defense'],['hospitality','Hospitality'],['craft','Craft'],['logistics','Logistics'],['finance','Finance'],['questing','Questing']];const skillOpts = skKind === 'rune' ? runeSkills : (skKind === 'gem' ? gemSkills : allSkills);const safeSkill = skillOpts.some(x=>x[0]===skSkill) ? skSkill : 'all';const tierOpts = [['all','All Tiers'],['1','Tier 1'],['2','Tier 2'],['3','Tier 3'],['4','Tier 4']];const kindLbl = (kindOpts.find(x=>x[0]===skKind)||kindOpts[0])[1];const skillLbl = (skillOpts.find(x=>x[0]===safeSkill)||skillOpts[0])[1];const tierLbl = (tierOpts.find(x=>x[0]===skTier)||tierOpts[0])[1];return `<div class="filter-bar"><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invSockKindDd">Type: ${kindLbl} ▼</button><div class="dropdown-menu" id="invSockKindDd">${kindOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-sock-kind="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invSockSkillDd">Skill: ${skillLbl} ▼</button><div class="dropdown-menu" id="invSockSkillDd">${skillOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-sock-skill="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invSockTierDd">Tier: ${tierLbl} ▼</button><div class="dropdown-menu" id="invSockTierDd">${tierOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-sock-tier="${k}">${lbl}</button>`).join('')}</div></div></div>`;})()}<div class="grid-2">${socketEntries.map(s=>`<div class="item-card"><div class="row-between"><strong>${s.kind==='rune'?'🔮':'💎'} ${escapeHtml(s.name)}</strong><span class="badge">x${sockInv[s.id]||0}</span></div><span class="muted">Tier ${s.tier} • ${s.bonusLabel} • ${s.skill.toUpperCase()}</span></div>`).join('')||'<span class="muted">No runestones or gemstones in inventory.</span>'}</div></div>`:''}</div>
+ <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="sockets"><span>${state.invOpen.sockets?'▼':'▶'} Runestones &amp; Gemstones</span><span class="accordion-badge">${totalSocketsOwned}</span></button>${state.invOpen.sockets?`<div class="accordion-body">${(()=>{ const skKind = state.invSocketKind || 'all';const skSkill = state.invSocketSkill || 'all';const skTier = state.invSocketTier || 'all';const kindOpts = [['all','All Types'],['rune','Runestone'],['gem','Gemstone']];const runeSkills = [['all','All Skills'],['melee','Melee'],['ranged','Ranged'],['magic','Magic'],['defense','Defense']];const gemSkills = [['all','All Skills'],['hospitality','Hospitality'],['craft','Craft'],['logistics','Logistics'],['finance','Finance']];const allSkills = [['all','All Skills'],['melee','Melee'],['ranged','Ranged'],['magic','Magic'],['defense','Defense'],['hospitality','Hospitality'],['craft','Craft'],['logistics','Logistics'],['finance','Finance'],['questing','Questing']];const skillOpts = skKind === 'rune' ? runeSkills : (skKind === 'gem' ? gemSkills : allSkills);const safeSkill = skillOpts.some(x=>x[0]===skSkill) ? skSkill : 'all';const tierOpts = [['all','All Tiers'],['1','Tier 1'],['2','Tier 2'],['3','Tier 3'],['4','Tier 4'],['5','Tier 5'],['6','Tier 6']];const kindLbl = (kindOpts.find(x=>x[0]===skKind)||kindOpts[0])[1];const skillLbl = (skillOpts.find(x=>x[0]===safeSkill)||skillOpts[0])[1];const tierLbl = (tierOpts.find(x=>x[0]===skTier)||tierOpts[0])[1];return `<div class="filter-bar"><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invSockKindDd">Type: ${kindLbl} ▼</button><div class="dropdown-menu" id="invSockKindDd">${kindOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-sock-kind="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invSockSkillDd">Skill: ${skillLbl} ▼</button><div class="dropdown-menu" id="invSockSkillDd">${skillOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-sock-skill="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invSockTierDd">Tier: ${tierLbl} ▼</button><div class="dropdown-menu" id="invSockTierDd">${tierOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-sock-tier="${k}">${lbl}</button>`).join('')}</div></div></div>`;})()}<div class="grid-2">${socketEntries.map(s=>`<div class="item-card"><div class="row-between"><strong>${s.kind==='rune'?'🔮':'💎'} ${escapeHtml(s.name)}</strong><span class="badge">x${sockInv[s.id]||0}</span></div><span class="muted">Tier ${s.tier} • ${s.bonusLabel} • ${s.skill.toUpperCase()}</span></div>`).join('')||'<span class="muted">No runestones or gemstones in inventory.</span>'}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="potions"><span>${state.invOpen.potions?'▼':'▶'} Potions</span><span class="accordion-badge">${totalPotions()}</span></button>${state.invOpen.potions?`<div class="accordion-body"><div class="sub-tabs">${[['hp','Health'],['en','Energy'],['mp','Magic']].map(([k,l])=>`<button type="button" class="sub-tab-btn ${potKind===k?'active':''}" data-inv-pot="${k}">${l}</button>`).join('')}</div><div class="grid-2">${pots.map(p=>`<div class="item-card"><div class="row-between"><strong>${p.name}</strong><span>x${state.potionInv[p.id]||0}</span></div><span class="muted">Restores +${p.heal}</span></div>`).join('')}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="food"><span>${state.invOpen.food?'▼':'▶'} Food</span><span class="accordion-badge">${totalFood()}</span></button>${state.invOpen.food?`<div class="accordion-body grid-2">${FOOD_CATALOG.map(f=>`<div class="item-card"><div class="row-between"><strong>${f.name}</strong><span>x${state.foodInv[f.id]||0}</span></div><span class="muted">Heals +${f.heal} HP</span></div>`).join('')}</div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="loot"><span>${state.invOpen.loot?'▼':'▶'} Loot</span><span class="accordion-badge">${lootList.length}</span></button>${state.invOpen.loot?`<div class="accordion-body grid-2">${lootList.map((t,i)=>`<div class="item-card" style="border-left:3px solid ${t.color||'var(--gold)'};"><div class="row-between"><strong>${t.icon||'🪙'} ${escapeHtml(t.name)}</strong><span class="badge ${t.band==='late'?'purple':(t.band==='mid'?'synergy':'idle')}">${(t.band||'early').toUpperCase()}</span></div><button type="button" class="btn-gold btn-sm" data-sell-treasure="${i}">Sell (${t.value}g)</button></div>`).join('')||'<span class="muted">Empty</span>'}</div>`:''}</div>`;
@@ -8237,7 +8552,7 @@ function openBusinessModal(bizId) {
  });
 return `
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="gear"><span>${state.shopOpen.gear?'▼':'▶'} Gear Armory</span><span class="accordion-badge">${gearList.length}</span></button>${state.shopOpen.gear?`<div class="accordion-body">${renderGearFilterBar('shop', sSlot, sStyle, sMat)}<div class="grid-2">${gearList.map(g=>{ const invCnt=(state.inventory||[]).filter(id=>id===g.id).length; const eqCnt=(state.members||[]).reduce((s,m)=>s+(m&&m.equipped&&m.equipped[g.slot]===g.id?1:0),0); const totOwn=invCnt+eqCnt; const ownTxt=eqCnt>0?`${totOwn} (${invCnt} bag, ${eqCnt} eq)`:`${invCnt}`; return `<div class="item-card clickable" data-inspect-gear="${g.id}" data-inspect-mode="shop"><div class="row-between"><strong>${g.name}</strong><span class="btn-row"><span class="badge ${totOwn>0?'done':'idle'}">Own: ${ownTxt}</span><span>${g.price}g</span></span></div><span class="muted">${SLOT_LABELS[g.slot]} • ${g.spec} • ${TIER_FILTER_LABELS[getGearTierKey(g)]} • Req Lv.${g.reqLvl} • ATK+${g.atk} DEF+${g.def}</span><button type="button" class="btn-gold btn-sm" ${state.gold<g.price?'disabled':''} data-buy-gear="${g.id}">Buy</button></div>`; }).join('')}</div></div>`:''}</div>
- <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="sockets"><span>${state.shopOpen.sockets?'▼':'▶'} Power Stones</span><span class="accordion-badge">${SOCKET_CATALOG.filter(s=>!s.questOnly && s.tier<=4).length}</span></button>${state.shopOpen.sockets?`<div class="accordion-body">${(()=>{ const skKind = state.shopSocketKind || 'all';const skTier = state.shopSocketTier || 'all';const kindOpts = [['all','All Types'],['rune','Runestone'],['gem','Gemstone']];const runeSkills = [['all','All Skills'],['melee','Melee'],['ranged','Ranged'],['magic','Magic'],['defense','Defense']];const gemSkills = [['all','All Skills'],['hospitality','Hospitality'],['craft','Craft'],['logistics','Logistics'],['finance','Finance']];const allSkills = [['all','All Skills'],['melee','Melee'],['ranged','Ranged'],['magic','Magic'],['defense','Defense'],['hospitality','Hospitality'],['craft','Craft'],['logistics','Logistics'],['finance','Finance'],['questing','Questing']];const skillOpts = skKind === 'rune' ? runeSkills : (skKind === 'gem' ? gemSkills : allSkills);if (!skillOpts.some(x=>x[0]===(state.shopSocketSkill||'all'))) state.shopSocketSkill = 'all';const skSkill = state.shopSocketSkill || 'all';const tierOpts = [['all','All Tiers'],['1','Tier 1'],['2','Tier 2'],['3','Tier 3'],['4','Tier 4']];const kindLbl = (kindOpts.find(x=>x[0]===skKind)||kindOpts[0])[1];const skillLbl = (skillOpts.find(x=>x[0]===skSkill)||skillOpts[0])[1];const tierLbl = (tierOpts.find(x=>x[0]===skTier)||tierOpts[0])[1];return `<div class="filter-bar"><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="shopSocketKindDd">Type: ${kindLbl} ▼</button><div class="dropdown-menu" id="shopSocketKindDd">${kindOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-shop-socket-kind="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="shopSocketSkillDd">Skill: ${skillLbl} ▼</button><div class="dropdown-menu" id="shopSocketSkillDd">${skillOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-shop-socket-skill="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="shopSocketTierDd">Tier: ${tierLbl} ▼</button><div class="dropdown-menu" id="shopSocketTierDd">${tierOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-shop-socket-tier="${k}">${lbl}</button>`).join('')}</div></div></div>`;})()}<div class="grid-2">${SOCKET_CATALOG.filter(s=>!s.questOnly && s.tier<=4 && ((state.shopSocketKind||'all')==='all'||s.kind===(state.shopSocketKind||'all')) && ((state.shopSocketSkill||'all')==='all'||s.skill===(state.shopSocketSkill||'all')) && ((state.shopSocketTier||'all')==='all'||String(s.tier)===(state.shopSocketTier||'all'))).map(s=>{ const ownS=(state.socketInv&&state.socketInv[s.id])||0; return `<div class="item-card"><div class="row-between"><strong>${s.kind==='rune'?'🔮':'💎'} ${s.name}</strong><span class="btn-row"><span class="badge ${ownS>0?'done':'idle'}">Own: ${ownS}</span><span class="badge">Tier ${s.tier}</span></span></div><span class="muted">${s.bonusLabel} • ${s.skill.toUpperCase()}</span><button type="button" class="btn-gold btn-xs" ${state.gold<s.price?'disabled':''} data-buy-socket="${s.id}">Buy (${s.price.toLocaleString()}g)</button></div>`; }).join('')}</div></div>`:''}</div>
+ <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="sockets"><span>${state.shopOpen.sockets?'▼':'▶'} Power Stones</span><span class="accordion-badge">${SOCKET_CATALOG.filter(s=>!s.questOnly).length}</span></button>${state.shopOpen.sockets?`<div class="accordion-body">${(()=>{ const skKind = state.shopSocketKind || 'all';const skTier = state.shopSocketTier || 'all';const kindOpts = [['all','All Types'],['rune','Runestone'],['gem','Gemstone']];const runeSkills = [['all','All Skills'],['melee','Melee'],['ranged','Ranged'],['magic','Magic'],['defense','Defense']];const gemSkills = [['all','All Skills'],['hospitality','Hospitality'],['craft','Craft'],['logistics','Logistics'],['finance','Finance']];const allSkills = [['all','All Skills'],['melee','Melee'],['ranged','Ranged'],['magic','Magic'],['defense','Defense'],['hospitality','Hospitality'],['craft','Craft'],['logistics','Logistics'],['finance','Finance'],['questing','Questing']];const skillOpts = skKind === 'rune' ? runeSkills : (skKind === 'gem' ? gemSkills : allSkills);if (!skillOpts.some(x=>x[0]===(state.shopSocketSkill||'all'))) state.shopSocketSkill = 'all';const skSkill = state.shopSocketSkill || 'all';const tierOpts = [['all','All Tiers'],['1','Tier 1'],['2','Tier 2'],['3','Tier 3'],['4','Tier 4'],['5','Tier 5'],['6','Tier 6']];const kindLbl = (kindOpts.find(x=>x[0]===skKind)||kindOpts[0])[1];const skillLbl = (skillOpts.find(x=>x[0]===skSkill)||skillOpts[0])[1];const tierLbl = (tierOpts.find(x=>x[0]===skTier)||tierOpts[0])[1];return `<div class="filter-bar"><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="shopSocketKindDd">Type: ${kindLbl} ▼</button><div class="dropdown-menu" id="shopSocketKindDd">${kindOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-shop-socket-kind="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="shopSocketSkillDd">Skill: ${skillLbl} ▼</button><div class="dropdown-menu" id="shopSocketSkillDd">${skillOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-shop-socket-skill="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="shopSocketTierDd">Tier: ${tierLbl} ▼</button><div class="dropdown-menu" id="shopSocketTierDd">${tierOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-shop-socket-tier="${k}">${lbl}</button>`).join('')}</div></div></div>`;})()}<div class="grid-2">${SOCKET_CATALOG.filter(s=>!s.questOnly && ((state.shopSocketKind||'all')==='all'||s.kind===(state.shopSocketKind||'all')) && ((state.shopSocketSkill||'all')==='all'||s.skill===(state.shopSocketSkill||'all')) && ((state.shopSocketTier||'all')==='all'||String(s.tier)===(state.shopSocketTier||'all'))).map(s=>{ const ownS=(state.socketInv&&state.socketInv[s.id])||0; return `<div class="item-card"><div class="row-between"><strong>${s.kind==='rune'?'🔮':'💎'} ${s.name}</strong><span class="btn-row"><span class="badge ${ownS>0?'done':'idle'}">Own: ${ownS}</span><span class="badge">Tier ${s.tier}</span></span></div><span class="muted">${s.bonusLabel} • ${s.skill.toUpperCase()}</span><button type="button" class="btn-gold btn-xs" ${state.gold<s.price?'disabled':''} data-buy-socket="${s.id}">Buy (${s.price.toLocaleString()}g)</button></div>`; }).join('')}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="potions"><span>${state.shopOpen.potions?'▼':'▶'} Potions &amp; Elixirs</span><span class="accordion-badge">${POTION_CATALOG.length}</span></button>${state.shopOpen.potions?`<div class="accordion-body"><div class="sub-tabs">${[['hp','Health'],['en','Energy'],['mp','Magic']].map(([k,l])=>`<button type="button" class="sub-tab-btn ${sPotKind===k?'active':''}" data-shop-pot="${k}">${l}</button>`).join('')}</div><div class="grid-2">${POTION_CATALOG.filter(p=>(p.kind||'hp')===sPotKind).map(p=>{ const ownP=state.potionInv[p.id]||0; return `<div class="item-card"><div class="row-between"><strong>${p.name}</strong><span class="btn-row"><span class="badge ${ownP>0?'done':'idle'}">Own: ${ownP}</span><span>${p.price}g</span></span></div><span class="muted">+${p.heal}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${state.gold<p.price?'disabled':''} data-buy-pot="${p.id}" data-qty="1">Buy 1</button><button type="button" class="btn-gold btn-xs" ${state.gold<p.price*5?'disabled':''} data-buy-pot="${p.id}" data-qty="5">Buy 5</button></div></div>`; }).join('')}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="food"><span>${state.shopOpen.food?'▼':'▶'} Food Rations</span><span class="accordion-badge">${FOOD_CATALOG.length}</span></button>${state.shopOpen.food?`<div class="accordion-body grid-2">${FOOD_CATALOG.map(f=>{ const ownF=state.foodInv[f.id]||0; return `<div class="item-card"><div class="row-between"><strong>${f.name}</strong><span class="btn-row"><span class="badge ${ownF>0?'done':'idle'}">Own: ${ownF}</span><span>${f.price}g</span></span></div><span class="muted">Heals ${f.heal} HP</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${state.gold<f.price?'disabled':''} data-buy-food="${f.id}" data-qty="1">Buy 1</button><button type="button" class="btn-gold btn-xs" ${state.gold<f.price*5?'disabled':''} data-buy-food="${f.id}" data-qty="5">Buy 5</button><button type="button" class="btn-gold btn-xs" ${state.gold<f.price*10?'disabled':''} data-buy-food="${f.id}" data-qty="10">Buy 10</button></div></div>`; }).join('')}</div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="spells"><span>${state.shopOpen.spells?'▼':'▶'} Spells &amp; Tomes</span><span class="accordion-badge">${SPELLS_SHOP.length}</span></button>${state.shopOpen.spells?`<div class="accordion-body grid-2">${SPELLS_SHOP.map(sp=>{ const cnt=(state.spellsBought&&state.spellsBought[sp.id])||0; const maxed=cnt>=MAX_SPELL_RANK; const cost=getSpellCost(sp,cnt); return `<div class=\"item-card\"><div class=\"row-between\"><strong>${sp.name}</strong><span class=\"btn-row\"><span class=\"badge ${maxed?'done':cnt>0?'synergy':'idle'}\">Lv. ${cnt}/${MAX_SPELL_RANK}</span><span>${maxed?'MAX':cost+'g'}</span></span></div><span class=\"muted\">${sp.desc}</span><button type=\"button\" class=\"btn-gold btn-sm\" ${maxed||state.gold<cost?'disabled':''} data-buy-spell=\"${sp.id}\">${maxed?'Maxed':`Buy (${cost}g)`}</button></div>`; }).join('')}</div>`:''}</div>
@@ -8516,6 +8831,8 @@ return `
   const sid = forgeItemBtn.dataset.socketId;
   const stone = SOCKET_CATALOG.find(x => x.id === sid);
   if (mm && mm.equipped && mm.equipped[sl] && stone && (state.socketInv[sid] || 0) > 0) {
+     const _gChk = GEAR_CATALOG.find(x => x.id === mm.equipped[sl]);
+     if (_gChk && !canSocketStoneOnGear(stone, _gChk)) { showToast(`Requires Tier ${stone.tier >= 5 ? stone.tier : Math.max(2, stone.tier)} gear.`); return; }
    const gg = GEAR_CATALOG.find(x => x.id === mm.equipped[sl]);
    if (gg) {
     if (!mm.gearMeta) mm.gearMeta = {};
@@ -8534,7 +8851,7 @@ return `
   return;
  }
 
- if (e.target.closest('[data-open-auto-repair-modal]')) { if (!(state.upgrades && state.upgrades.autoRepairOwned)) { showToast('Purchase Auto-Repair Charter in Shop first (2,500g).'); return; } openAutoRepairModal(); return; }
+ if (e.target.closest('[data-open-auto-repair-modal]')) { const _hasSmithy = !!(state.businesses && (state.businesses.smithy || 0) > 0); const _hasAutoRep = !!(state.upgrades && state.upgrades.autoRepairOwned); if (!_hasSmithy && !_hasAutoRep) { showToast('Build Ironhearth Smithery or purchase Auto-Repair Charter in Shop first.'); return; } openAutoRepairModal(); return; }
  if (e.target.closest('[data-toggle-auto-repair]')) {
   if (!state.upgrades.autoRepairOwned) { showToast('Buy Auto-Repair Charter in Shop first.'); return; }
   state.autoRepairEnabled = !state.autoRepairEnabled; saveState(); openAutoRepairModal(); return;
@@ -8565,11 +8882,15 @@ return `
   return;
  }
   const repAllBtn = e.target.closest('[data-smithy-repair-all]');
- if (repAllBtn) {
-  const res = repairAllGear(repAllBtn.dataset.smithyRepairAll === 'gold');
-  showToast(res.ok ? `Repaired all gear (${res.cost})` : res.msg);
-  saveState(); render(); openAutoRepairModal(); return;
- }
+  if (repAllBtn) {
+   if (repAllBtn.dataset.smithyRepairAll !== 'gold') {
+    openRepairAllResourcePopup();
+    return;
+   }
+   const res = repairAllGear(true);
+   showToast(res.ok ? `Repaired all gear (${res.cost})` : res.msg);
+   saveState(); render(); openAutoRepairModal(); return;
+  }
   const repSecBtn = e.target.closest('[data-toggle-repair-sec]');
  if (repSecBtn) {
   const sec = repSecBtn.dataset.toggleRepairSec;
@@ -8666,7 +8987,7 @@ return `
  }
  const buySockBtn = e.target.closest('[data-buy-socket]');
  if (buySockBtn) {
-  const sc = SOCKET_CATALOG.find(x => x.id === buySockBtn.dataset.buySocket && !x.questOnly && x.tier <= 4);
+  const sc = SOCKET_CATALOG.find(x => x.id === buySockBtn.dataset.buySocket && !x.questOnly);
   if (sc && state.gold >= sc.price) {
    state.gold -= sc.price;
    state.socketInv[sc.id] = (state.socketInv[sc.id] || 0) + 1;
@@ -9158,7 +9479,7 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
    }
    return;
   }
-  if (el.dataset.claimPassive) { const idx = state.passiveRuns.findIndex(r => r.runId === el.dataset.claimPassive); if (idx>=0 && Date.now()>=state.passiveRuns[idx].endsAt) { const res = claimPassiveRunById(idx); if (res) { saveState(); render(); showToast(`Claimed ${res.run.questName} (+${res.run.rewardGold}g)`); } } return; }
+  if (el.dataset.claimPassive) { const idx = state.passiveRuns.findIndex(r => r.runId === el.dataset.claimPassive); if (idx>=0 && Date.now()>=state.passiveRuns[idx].endsAt) { const res = claimPassiveRunById(idx); if (res) { saveState(); render(); showToast(`Claimed ${res.run.questName} (+${res.run.rewardGold}g)${res.drops && res.drops.length ? ` • Drop: ${res.drops.join(', ')}` : ''}`); } } return; }
  if (el.dataset.autoEquip) { e.stopPropagation(); const m = getMember(el.dataset.autoEquip); if (m) { const cnt = autoEquipMember(m); showToast(cnt ? `Equipped ${cnt} upgrade(s) on ${m.name}.` : `No better gear unlocked for ${m.name}.`); if (el.dataset.slotCtx==='roster') openMemberModal(m.id); else render(); } return; }
  if (el.dataset.pickSlot) { e.stopPropagation(); const ctx=el.dataset.slotCtx, slot=el.dataset.pickSlot; if (ctx==='combat') state.combatSlotPicker = state.combatSlotPicker===slot?null:slot; else state.rosterSlotPicker = state.rosterSlotPicker===slot?null:slot; if (ctx==='roster') openMemberModal(el.dataset.memberId); else render(); return; }
  if (el.dataset.inspectGear) { e.stopPropagation(); openMemberModalId = null; openSkillModalKey = null; openAssignBizModalId = null; openGearInspectModal(el.dataset.inspectGear, { mode: el.dataset.inspectMode || 'shop', invIdx: el.dataset.inspectIdx !== undefined ? +el.dataset.inspectIdx : undefined, memberId: el.dataset.inspectMember, slotCtx: el.dataset.slotCtx }); return; }
@@ -9828,7 +10149,206 @@ document.getElementById('tabsBar').addEventListener('click', (e) => { const btn 
   setTimeout(syncRosterAndAssignPct, 120);
  })();
 
-  } catch (e) {} }, 400);
+ 
+ (function(){
+  document.addEventListener('click', (e) => {
+   const btn = e.target && e.target.closest ? e.target.closest('[data-open-auto-repair-modal]') : null;
+   if (!btn) return;
+   if (state.upgrades && state.upgrades.autoRepairOwned && typeof openAutoRepairModal === 'function') {
+    e.preventDefault();
+    e.stopPropagation();
+    openAutoRepairModal();
+   }
+  }, true);
+  const origOpenBiz = window.openBusinessModal;
+  const renderSmithyAutoRepairAccordion = () => {
+   const mb = document.getElementById('modalBody');
+   const ov = document.getElementById('modalOverlay');
+   if (!mb || !ov || !ov.classList.contains('open')) return;
+   if (!(state.upgrades && state.upgrades.autoRepairOwned)) return;
+   const repAllBtn = mb.querySelector('[data-smithy-repair-all]');
+   if (!repAllBtn) return;
+   const sec = repAllBtn.closest('.settings-section');
+   if (!sec) return;
+   let acc = mb.querySelector('[data-smithy-auto-repair-acc]');
+   const isOpen = !!state.smithyAutoRepairOpen;
+   const arTier = getAutoRepairTier();
+   const adOn = !!state.autoDisassembleEnabled;
+   const adMaxTier = state.autoDisassembleMaxTier || 'tier0';
+   const pri = (state.autoRepairPrimary === 'res' || state.autoRepairPrimary === 'gold') ? state.autoRepairPrimary : (state.autoRepairUseGold === false ? 'res' : 'gold');
+   const fb = (state.autoRepairFallback === 'gold' || state.autoRepairFallback === 'res' || state.autoRepairFallback === 'none') ? state.autoRepairFallback : (pri === 'gold' ? 'res' : 'gold');
+   const priLbl = pri === 'gold' ? 'Gold' : 'Resources';
+   const fbLbl = fb === 'gold' ? 'Gold' : (fb === 'res' ? 'Resources' : 'None');
+   const minGold = Number(state.autoRepairMinGold) || 0;
+   const tier2Section = arTier >= 2 ? `
+     <div class="settings-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border-subtle);">
+      <div>
+       <strong>Auto-Disassemble (Tier 2)</strong>
+       <div class="muted" style="font-size:10.5px;">Separate from manual filter (Manual: ${escapeHtml(TIER_FILTER_LABELS[state.autoDisassembleTier || 'tier0'] || 'Tier 0')})</div>
+      </div>
+      <button type="button" class="btn-sm ${adOn?'btn-active-green':'btn-danger'}" data-smithy-ad-toggle>${adOn?'Auto-Disassemble: ON':'Auto-Disassemble: OFF'}</button>
+     </div>
+     <div class="btn-row" style="margin-top:6px;">
+      <span class="filter-lbl">Auto Max Tier:</span>
+      ${['tier0','tier1','tier2','tier3','tier4','tier5','tier6'].map(tk => `<button type="button" class="btn-xs ${adMaxTier===tk?'btn-gold':''}" data-smithy-ad-tier="${tk}">${TIER_FILTER_LABELS[tk]}</button>`).join('')}
+     </div>
+    ` : `
+     <div class="settings-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border-subtle);">
+      <div><strong>Tier 2: Auto-Disassemble</strong><div class="muted" style="font-size:10.5px;">Automatically salvage unequipped gear up to its own tier filter.</div></div>
+      <button type="button" class="btn-gold btn-xs" data-smithy-buy-ad-tier2 ${state.gold < AUTO_DISASSEMBLE_UPGRADE_COST ? 'disabled' : ''}>Unlock (${AUTO_DISASSEMBLE_UPGRADE_COST.toLocaleString()}g)</button>
+     </div>
+    `;
+   const htmlStr = `
+    <button type="button" class="accordion-header" data-toggle-smithy-auto-repair-acc aria-expanded="${isOpen ? 'true' : 'false'}">
+     <span>${isOpen ? '▼' : '▶'} Auto-Repair Settings${arTier>=2?' • T2':''}</span>
+     <span class="accordion-badge">${state.autoRepairEnabled ? 'ON' : 'OFF'}</span>
+    </button>
+    ${isOpen ? `<div class="accordion-body">
+     <div class="btn-row">
+      <button type="button" class="btn-sm ${state.autoRepairEnabled?'btn-active-green':'btn-danger'}" data-smithy-ar-toggle>${state.autoRepairEnabled?'Auto-Repair: ON':'Auto-Repair: OFF'}</button>
+      <button type="button" class="btn-sm ${state.autoRepairEnabled?'btn-gold':''}" ${state.autoRepairEnabled?'':'disabled'} data-smithy-ar-primary>Primary: ${priLbl}</button>
+      <button type="button" class="btn-sm" data-smithy-ar-fallback>Fallback: ${fbLbl}</button>
+     </div>
+     <div class="reserve-box" style="margin-top:6px;">
+      <div class="reserve-header"><span>Minimum Gold Reserve</span><span class="reserve-val" id="smithyArGoldLbl">${minGold}g</span></div>
+      <input type="range" id="smithyArGoldRange" min="0" max="5000" step="50" value="${minGold}" />
+     </div>
+     <div class="muted" style="font-size:11px;margin-top:4px;">Triggers only on equipped items at <strong>&le;10% durability</strong>.</div>
+     ${tier2Section}
+    </div>` : ''}
+   `;
+   if (!acc) {
+    acc = document.createElement('div');
+    acc.className = 'settings-section';
+    acc.dataset.smithyAutoRepairAcc = '1';
+    acc.style.marginTop = '8px';
+    sec.parentNode.insertBefore(acc, sec.nextSibling);
+   }
+   if (acc.dataset.renderedSig !== `${isOpen}|${arTier}|${adOn}|${adMaxTier}|${state.autoDisassembleTier}|${state.autoRepairEnabled}|${pri}|${fb}|${minGold}`) {
+    acc.innerHTML = htmlStr;
+    acc.dataset.renderedSig = `${isOpen}|${state.autoRepairEnabled}|${pri}|${fb}|${minGold}`;
+    const rng = acc.querySelector('#smithyArGoldRange');
+    if (rng) {
+     rng.addEventListener('input', (ev) => {
+      state.autoRepairMinGold = Math.max(0, +ev.target.value);
+      const lbl = acc.querySelector('#smithyArGoldLbl');
+      if (lbl) lbl.textContent = state.autoRepairMinGold + 'g';
+      acc.dataset.renderedSig = `${isOpen}|${state.autoRepairEnabled}|${pri}|${fb}|${state.autoRepairMinGold}`;
+      saveState();
+     });
+    }
+   }
+  };
+  let _smithyAccBusy = false;
+  const onSmithyAccToggle = (e) => {
+   const btn = e.target && e.target.closest ? e.target.closest('[data-toggle-smithy-auto-repair-acc]') : null;
+   if (!btn) return;
+   if (_smithyAccBusy) return;
+   _smithyAccBusy = true;
+   e.preventDefault();
+   e.stopPropagation();
+   if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+   btn.classList.add('acc-pressed');
+   state.smithyAutoRepairOpen = !state.smithyAutoRepairOpen;
+   const acc = btn.closest('[data-smithy-auto-repair-acc]');
+   if (acc) acc.dataset.renderedSig = '';
+   setTimeout(() => {
+    renderSmithyAutoRepairAccordion();
+    setTimeout(() => { _smithyAccBusy = false; }, 90);
+   }, 110);
+  };
+  document.addEventListener('pointerdown', onSmithyAccToggle, true);
+  document.addEventListener('click', (e) => {
+   if (e.target && e.target.closest && e.target.closest('[data-toggle-smithy-auto-repair-acc]')) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    return;
+   }
+   if (e.target.closest('[data-smithy-ar-toggle]')) {
+    e.preventDefault(); e.stopPropagation();
+    state.autoRepairEnabled = !state.autoRepairEnabled;
+    saveState(); renderSmithyAutoRepairAccordion();
+    return;
+   }
+   if (e.target.closest('[data-smithy-ar-primary]')) {
+    e.preventDefault(); e.stopPropagation();
+    if (!state.autoRepairEnabled) { showToast('Enable Auto-Repair first.'); return; }
+    const cur = (state.autoRepairPrimary === 'res' || state.autoRepairPrimary === 'gold') ? state.autoRepairPrimary : (state.autoRepairUseGold === false ? 'res' : 'gold');
+    const next = cur === 'gold' ? 'res' : 'gold';
+    state.autoRepairPrimary = next;
+    state.autoRepairUseGold = next === 'gold';
+    if (state.autoRepairFallback === next) state.autoRepairFallback = cur;
+    saveState(); renderSmithyAutoRepairAccordion();
+    return;
+   }
+   if (e.target.closest('[data-smithy-ar-fallback]')) {
+    e.preventDefault(); e.stopPropagation();
+    const order = ['gold', 'res', 'none'];
+    const cur = order.includes(state.autoRepairFallback) ? state.autoRepairFallback : 'res';
+    state.autoRepairFallback = order[(order.indexOf(cur) + 1) % order.length];
+    saveState(); renderSmithyAutoRepairAccordion();
+    return;
+   }
+   if (e.target.closest('[data-smithy-ad-toggle]')) {
+    e.preventDefault(); e.stopPropagation();
+    state.autoDisassembleEnabled = !state.autoDisassembleEnabled;
+    if (state.autoDisassembleEnabled) {
+     const salvaged = runAutoDisassembleUpToTier();
+     if (salvaged > 0) showToast(`Auto-disassembled ${salvaged} item(s).`);
+    }
+    saveState(); renderSmithyAutoRepairAccordion();
+    return;
+   }
+   const adTierBtn = e.target.closest('[data-smithy-ad-tier]');
+   if (adTierBtn) {
+    e.preventDefault(); e.stopPropagation();
+    state.autoDisassembleMaxTier = adTierBtn.dataset.smithyAdTier || 'tier0';
+    saveState(); renderSmithyAutoRepairAccordion();
+    return;
+   }
+   if (e.target.closest('[data-smithy-buy-ad-tier2]')) {
+    e.preventDefault(); e.stopPropagation();
+    if (state.gold < AUTO_DISASSEMBLE_UPGRADE_COST) { showToast('Not enough gold for Tier 2 Auto-Disassemble.'); return; }
+    state.gold -= AUTO_DISASSEMBLE_UPGRADE_COST;
+    state.upgrades.autoRepairOwned = true;
+    state.autoRepairTier = 2;
+    state.autoDisassembleEnabled = true;
+    saveState();
+    if (typeof renderHeader === 'function') renderHeader();
+    renderSmithyAutoRepairAccordion();
+    showToast('Tier 2 Auto-Disassemble unlocked!');
+   }
+  }, true);
+  let _obsTimer = null;
+  let _accUpdating = false;
+  const obs = new MutationObserver((mutations) => {
+   if (_accUpdating || _obsTimer) return;
+   const relevant = mutations.some(m => {
+    const t = m.target;
+    if (!t) return false;
+    if (t.closest && t.closest('[data-smithy-auto-repair-acc]')) return false;
+    return !!(t.closest && (t.closest('#modalBody') || t.closest('#modalOverlay')));
+   });
+   if (!relevant) return;
+   _obsTimer = requestAnimationFrame(() => {
+    _obsTimer = null;
+    _accUpdating = true;
+    try { renderSmithyAutoRepairAccordion(); } finally { _accUpdating = false; }
+   });
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+ })();
+
+ (function(){
+  document.addEventListener('click', (e) => {
+   const b = e.target && e.target.closest ? e.target.closest('[data-smithy-repair-all]') : null;
+   if (b && b.dataset.smithyRepairAll !== 'gold') {
+    state._repairPopupFromSmithy = !!document.getElementById('forgeRepairSearch') || state.smithyModalTab === 'forge';
+   }
+  }, true);
+ })();
+ } catch (e) {} }, 400);
  (function installGearHoldPress() {
   let holdTimer = null;
   let holdFired = false;
