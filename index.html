@@ -2620,7 +2620,7 @@ function getSocketTotals(inst) {
  potionInv: { minor_pot: 3, greater_pot: 1, superior_elixir: 0, vitality_elixir: 0, draught_vigor: 2, stamina_tonic: 0, surge_draught: 0, titan_vigor_elixir: 0, mana_vial: 2, arcane_elixir: 0, astral_phial: 0, archmage_elixir: 0 },
  resourcesInv: { scrap_ore: 4, iron_ingot: 0, mithril_bar: 0, raw_cloth: 0, cured_leather: 0, timber_plank: 0, arcane_dust: 0, runite_shard: 0, dragon_scale: 0 },
  socketInv: {},
- autoRepairEnabled: false, autoCharterEnabled: true,
+ autoRepairEnabled: false, autoRepairMinGold: 500, autoCharterEnabled: true,
  autoRepairUseGold: true,
  smithyModalTab: 'overview',
  forgeFilter: 'disassemble',
@@ -2702,6 +2702,7 @@ function getSocketTotals(inst) {
  merged.resourcesInv = Object.assign({ scrap_ore: 0, iron_ingot: 0, mithril_bar: 0, raw_cloth: 0, cured_leather: 0, timber_plank: 0, arcane_dust: 0, runite_shard: 0, dragon_scale: 0 }, parsed.resourcesInv || {});
  merged.socketInv = Object.assign({}, parsed.socketInv || {});
  merged.autoRepairEnabled = !!parsed.autoRepairEnabled;
+ merged.autoRepairMinGold = Number.isFinite(Number(parsed.autoRepairMinGold)) ? Math.max(0, Number(parsed.autoRepairMinGold)) : 500;
  merged.autoRepairUseGold = parsed.autoRepairUseGold !== false;
  merged.smithyModalTab = parsed.smithyModalTab === 'forge' ? 'forge' : 'overview';
  merged.autoDisassembleTier = parsed.autoDisassembleTier || 'tier0';
@@ -3413,7 +3414,7 @@ function getSocketTotals(inst) {
   document.getElementById('modalOverlay').classList.add('open');
  }
 
- function saveState() { try { state.schemaVersion = 450; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+ function saveState() { try { state.schemaVersion = 451; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
  function pushDevEvent(kind, msg) { devEvents.unshift(`${new Date().toISOString().slice(11,19)} [${kind}] ${msg}`); if (devEvents.length > 50) devEvents.pop(); }
@@ -5974,21 +5975,12 @@ function getMemberTrainingXpPerSec(m) {
   if (!state.stats.startedAt) state.stats.startedAt = Date.now();
  }
  if (state.upgrades && state.upgrades.autoRepairOwned && state.autoRepairEnabled) {
-  const repCheck = getRepairAllCost();
-  if (repCheck.goldCost > 0) {
-   const pri = (state.autoRepairPrimary === 'res' || state.autoRepairPrimary === 'gold') ? state.autoRepairPrimary : (state.autoRepairUseGold === false ? 'res' : 'gold');
-   const fb = (state.autoRepairFallback === 'gold' || state.autoRepairFallback === 'res' || state.autoRepairFallback === 'none') ? state.autoRepairFallback : (pri === 'gold' ? 'res' : 'gold');
-   let res = { ok: false };
-   if (pri === 'gold') {
-    res = repairAllGear(true);
-    if (!res.ok && fb === 'res') res = repairAllGear(false);
-   } else {
-    res = repairAllGear(false);
-    if (!res.ok && fb === 'gold') res = repairAllGear(true);
-   }
-   if (res.ok) {
-    pushLog(`Auto-Repair restored guild gear (${res.cost}).`);
-   }
+  const arRes = runAutoRepairAtThreshold(0.10);
+  if (arRes && arRes.repaired > 0) {
+   const parts = [];
+   if (arRes.goldSpent > 0) parts.push(`${arRes.goldSpent}g`);
+   if (arRes.resUsed > 0) parts.push(`${arRes.resUsed}x resources`);
+   pushLog(`Auto-Repair restored ${arRes.repaired} item(s) at <=10% durability (${parts.join(' + ') || 'free'}).`);
   }
  }
  if (state.upgrades && state.upgrades.autoVaultOwned) {
@@ -6229,6 +6221,45 @@ function repairMemberGearSlot(m, slot, useGold) {
  return { ok: true, cost: useGold ? `${sc.goldCost}g` : 'resources', gearName: sc.gear.name };
 }
 
+function runAutoRepairAtThreshold(thresholdRatio) {
+ const thresh = typeof thresholdRatio === 'number' ? thresholdRatio : 0.10;
+ const pri = (state.autoRepairPrimary === 'res' || state.autoRepairPrimary === 'gold') ? state.autoRepairPrimary : (state.autoRepairUseGold === false ? 'res' : 'gold');
+ const fb = (state.autoRepairFallback === 'gold' || state.autoRepairFallback === 'res' || state.autoRepairFallback === 'none') ? state.autoRepairFallback : (pri === 'gold' ? 'res' : 'gold');
+ const minGoldReserve = Math.max(0, Number(state.autoRepairMinGold) || 0);
+ const targets = [];
+ for (const m of (state.members || [])) {
+  if (!m || !m.equipped) continue;
+  for (const sl of GEAR_SLOTS) {
+   const gid = m.equipped[sl];
+   if (!gid) continue;
+   const sc = getGearSlotRepairCost(m, sl);
+   if (!sc || !sc.gear || sc.goldCost <= 0) continue;
+   const ratio = sc.maxDur > 0 ? (sc.dur / sc.maxDur) : 1;
+   if (ratio <= thresh) targets.push({ m, sl, sc });
+  }
+ }
+ if (!targets.length) return { repaired: 0, goldSpent: 0, resUsed: 0 };
+ let repaired = 0, goldSpent = 0, resUsed = 0;
+ const tryMode = (m, sl, sc, mode) => {
+  if (mode === 'gold') {
+   if ((state.gold - sc.goldCost) < minGoldReserve) return false;
+   const r = repairMemberGearSlot(m, sl, true);
+   if (r && r.ok) { repaired++; goldSpent += sc.goldCost; return true; }
+   return false;
+  } else {
+   if (!hasEnoughResources(sc.resNeed)) return false;
+   const r = repairMemberGearSlot(m, sl, false);
+   if (r && r.ok) { repaired++; resUsed++; return true; }
+   return false;
+  }
+ };
+ for (const t of targets) {
+  let ok = tryMode(t.m, t.sl, t.sc, pri);
+  if (!ok && fb !== 'none') ok = tryMode(t.m, t.sl, t.sc, fb);
+ }
+ return { repaired, goldSpent, resUsed };
+}
+
 function openAutoQuestMembersModal() {
  if (!(state.upgrades && state.upgrades.autoCharterOwned)) { showToast('Purchase Quest Ledger in Shop (450,000g) first.'); return; }
  const questMembers = state.members.filter(m => m.role === 'quest');
@@ -6287,7 +6318,11 @@ function openAutoRepairModal() {
      <button type="button" class="btn-sm ${state.autoRepairEnabled?'btn-gold':''}" ${state.autoRepairEnabled?'':'disabled'} data-cycle-repair-primary>Primary: ${priLbl}</button>
      <button type="button" class="btn-sm" data-cycle-repair-fallback>Fallback: ${fbLbl}</button>
     </div>
-    <div class="muted" style="font-size:11px;">Resources: Scrap Ore <strong>${state.resourcesInv?.scrap_ore||0}</strong> • Iron Ingot <strong>${state.resourcesInv?.iron_ingot||0}</strong> • Mithril Bar <strong>${state.resourcesInv?.mithril_bar||0}</strong></div>
+    <div class="reserve-box" style="margin-top:6px;">
+     <div class="reserve-header"><span>Minimum Gold Reserve</span><span class="reserve-val" id="autoRepairGoldLbl">${Number(state.autoRepairMinGold) || 0}g</span></div>
+     <input type="range" id="autoRepairGoldRange" min="0" max="5000" step="50" value="${Number(state.autoRepairMinGold) || 0}" />
+    </div>
+    <div class="muted" style="font-size:11px;">Triggers only on items at <strong>&le;10% durability</strong> • Resources: Scrap Ore <strong>${state.resourcesInv?.scrap_ore||0}</strong> • Iron Ingot <strong>${state.resourcesInv?.iron_ingot||0}</strong> • Mithril Bar <strong>${state.resourcesInv?.mithril_bar||0}</strong></div>
    </div>`;
   })()}
   <div class="settings-section">
@@ -6365,6 +6400,8 @@ function openAutoRepairModal() {
    </div>
   </div>`;
  document.getElementById('modalOverlay').classList.add('open');
+ const arRng = document.getElementById('autoRepairGoldRange');
+ if (arRng) arRng.addEventListener('input', (ev) => { state.autoRepairMinGold = Math.max(0, +ev.target.value); const lbl = document.getElementById('autoRepairGoldLbl'); if (lbl) lbl.textContent = state.autoRepairMinGold + 'g'; saveState(); });
  const charSel = document.getElementById('repairCharSelect');
  if (charSel) {
   charSel.addEventListener('change', (e) => {
