@@ -3611,7 +3611,7 @@ function getSocketTotals(inst) {
   }
  }, true);
 
- function saveState() { try { state.schemaVersion = 464; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+ function saveState() { try { state.schemaVersion = 465; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
  function pushDevEvent(kind, msg) { devEvents.unshift(`${new Date().toISOString().slice(11,19)} [${kind}] ${msg}`); if (devEvents.length > 50) devEvents.pop(); }
@@ -5635,6 +5635,11 @@ function grantCombatAttackXp(m, baseXp, silent) {
  }
  let offlineTrainingXp = 0;
  const trainBoostOff = state.upgrades.trainingOwned ? 1.35 : 1.0;
+ const traineeCount = (state.members || []).filter(m => m && m.role === 'training' && !m.injured).length;
+ if (traineeCount > 0 && (offlineCombatXp || 0) > 0) {
+  const combatShareXp = Math.floor((offlineCombatXp || 0) * 0.30 * trainBoostOff);
+  offlineTrainingXp += combatShareXp;
+ }
  for (const m of state.members) {
   if (m.role === 'training' && !m.injured) {
    const g = getMemberTrainingXpPerSec(m) * trainBoostOff * elapsedSec;
