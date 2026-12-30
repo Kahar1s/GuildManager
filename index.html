@@ -1664,7 +1664,13 @@
  </div>
  <div class="stat-bar-6">
  <div class="stat-tile"><div class="lbl">Gold</div><div class="val" id="hudGold">0g</div></div>
- <div class="stat-tile"><div class="lbl">Guild Level</div><div class="val" id="hudClanLvl">Lv. 1</div></div>
+ <button type="button" class="stat-tile" id="hudGuildLvlBtn" title="Inspect Guild Level thresholds &amp; buffs" style="cursor:pointer;text-align:left;width:100%;border:1px solid var(--border-subtle);background:var(--panel-alt);border-radius:9px;padding:6px 9px;display:flex;flex-direction:column;justify-content:center;gap:1px;">
+  <div class="lbl" style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px;">
+   <span>Guild Level</span>
+   <span style="color:var(--gold);font-size:10px;font-weight:700;">▸</span>
+  </div>
+  <div class="val" id="hudClanLvl">Lv. 1</div>
+ </button>
  <div class="stat-tile"><div class="lbl">Vault</div><div class="val" id="hudVault">0g</div></div>
  <div class="stat-tile" id="hudClanXpTile">
  <div class="lbl" id="hudClanXpLbl">Guild XP</div>
@@ -3374,7 +3380,7 @@ function getSocketTotals(inst) {
   document.getElementById('modalOverlay').classList.add('open');
  }
 
- function saveState() { try { state.schemaVersion = 379; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+ function saveState() { try { state.schemaVersion = 381; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
  function pushDevEvent(kind, msg) { devEvents.unshift(`${new Date().toISOString().slice(11,19)} [${kind}] ${msg}`); if (devEvents.length > 50) devEvents.pop(); }
@@ -5865,6 +5871,100 @@ function openSettingsModal() {
  };
  let skillModalLockUntil = 0;
  let openSkillModalKey = null;
+ function openGuildLevelModal() {
+  const gp = guildXpProgress(state.clanXp);
+  const lv = gp.lvl;
+  const curXp = Math.floor(state.clanXp || 0);
+  const curFloor = GUILD_XP_TABLE[lv] || 0;
+  const nextNeed = lv < MAX_GUILD_LEVEL ? (GUILD_XP_TABLE[lv + 1] || curFloor) : curFloor;
+  const xpInto = Math.max(0, curXp - curFloor);
+  const xpSpan = Math.max(1, nextNeed - curFloor);
+  const pct = lv >= MAX_GUILD_LEVEL ? 100 : Math.min(100, (xpInto / xpSpan) * 100);
+  const maxMembers = getMaxClanMembers();
+  const maxPassive = getMaxPassiveSlots();
+  const maxTrain = getMaxTrainingSlots();
+  const combatGoldMult = (1 + (lv - 1) * 0.02).toFixed(2);
+  const bizYieldMult = (1 + (lv - 1) * 0.006).toFixed(3);
+  const dailyScale = guildLevelScale(lv).toFixed(2);
+  const trainScale = getTrainingGuildScale().toFixed(2);
+
+  const milestones = [];
+  // Passive Quest Slot Unlocks
+  for (const t of (PASSIVE_SLOT_UNLOCKS || [])) {
+   milestones.push({ lv: t.lvl, title: `Quest Dispatch Slots: ${t.slots}`, detail: `Run up to ${t.slots} passive guild quests simultaneously.` });
+  }
+  // Quality Recruit Tier Unlocks
+  for (const qt of (QUALITY_TIERS || [])) {
+   if (qt.reqClanLv > 1) {
+    milestones.push({ lv: qt.reqClanLv, title: `${qt.label} Recruits Unlocked`, detail: `Recruit pool can roll ${qt.label}-tier members (${Math.round(qt.statMult * 100)}% base stats).` });
+   }
+  }
+  // Business Unlocks
+  if (Array.isArray(BUSINESSES)) {
+   BUSINESSES.forEach((b, idx) => {
+    const reqLv = getBusinessUnlockLevel(b.id);
+    if (reqLv > 1) {
+     milestones.push({ lv: reqLv, title: `Business Unlock: ${b.name}`, detail: `Unlocks ${b.name} (${b.spec}) on the Guild Hall Ledger.` });
+    }
+   });
+  }
+  // Roster Cap Increase Milestones (based on getMaxClanMembers: min(40, 5 + Math.floor((lvl - 1) * 0.45)))
+  let prevCap = Math.min(40, 5 + Math.floor((1 - 1) * 0.45));
+  for (let l = 2; l <= MAX_GUILD_LEVEL; l++) {
+   const capAtL = Math.min(40, 5 + Math.floor((l - 1) * 0.45));
+   if (capAtL > prevCap) {
+    milestones.push({
+     lv: l,
+     title: `Roster Cap: ${capAtL} Members`,
+     detail: `Increases maximum guild roster capacity from ${prevCap} to ${capAtL}.`
+    });
+    prevCap = capAtL;
+   }
+  }
+  // Sort by level ascending
+  milestones.sort((a, b) => a.lv - b.lv);
+
+  const rowsHtml = milestones.map(ms => {
+   const unlocked = lv >= ms.lv;
+   return `<div class="skill-prog-row ${unlocked ? 'unlocked' : 'locked'}">
+    <div style="min-width:0;">
+     <div style="font-weight:700;color:${unlocked ? 'var(--gold-bright)' : 'var(--text)'};">Lv. ${ms.lv} — ${escapeHtml(ms.title)}</div>
+     <div class="muted" style="font-size:11px;">${escapeHtml(ms.detail)}</div>
+    </div>
+    <span class="badge ${unlocked ? 'done' : 'idle'}" style="flex-shrink:0;">${unlocked ? 'Unlocked' : `Lv. ${ms.lv}`}</span>
+   </div>`;
+  }).join('');
+
+  document.getElementById('modalBody').innerHTML = `
+   <div class="row-between" style="margin-bottom:8px;">
+    <div>
+     <h2 style="color:var(--gold-bright);">👑 Guild Level — Lv. ${lv}/${MAX_GUILD_LEVEL}</h2>
+     <div class="muted" style="font-size:11px;">${escapeHtml(state.guildName)} • Showcase XP Bonus: <strong>+${getShowcaseXpPct().toFixed(1)}%</strong></div>
+    </div>
+    <button type="button" data-action="close-modal">Close</button>
+   </div>
+   <p class="muted" style="margin-bottom:8px;">Guild Level scales your roster capacity, passive quest slots, recruit quality tiers, business unlocks, and economic multipliers.</p>
+   <div class="reserve-box" style="margin-bottom:10px;">
+    <div class="reserve-header">
+     <span>Guild XP Progress</span>
+     <span class="reserve-val">${lv >= MAX_GUILD_LEVEL ? 'MAX' : `${xpInto.toLocaleString()} / ${xpSpan.toLocaleString()} XP (${Math.round(pct)}%)`}</span>
+    </div>
+    <div class="bar-wrap"><div class="fill-xp" style="width:${pct}%"></div></div>
+   </div>
+   <div class="metrics-grid" style="margin-bottom:10px;">
+    <div>Roster Cap: <strong>${state.members.length}/${maxMembers}</strong></div>
+    <div>Passive Quest Slots: <strong>${maxPassive}</strong></div>
+    <div>Training Slots: <strong>${maxTrain}</strong></div>
+    <div>Combat Gold Mult: <strong>${combatGoldMult}x</strong></div>
+    <div>Business Yield Mult: <strong>${bizYieldMult}x</strong></div>
+    <div>Quest &amp; Daily Scale: <strong>${dailyScale}x</strong></div>
+    <div style="grid-column:1 / -1;">Training XP Scale: <strong>${trainScale}x</strong></div>
+   </div>
+   <h3 style="font-size:12px;color:var(--gold-bright);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:4px;">Level Thresholds &amp; Unlocks</h3>
+   <div class="skill-prog-list">${rowsHtml}</div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+ }
  function openSkillProgressionModal(memberId, skillKey) {
   skillModalLockUntil = Date.now() + 600;
   openSkillModalKey = skillKey;
@@ -8151,6 +8251,13 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
   render();
   return;
  }
+ const guildLvlBtn = e.target.closest('#hudGuildLvlBtn');
+ if (guildLvlBtn) {
+  e.preventDefault();
+  e.stopPropagation();
+  openGuildLevelModal();
+  return;
+ }
  if (el.dataset.action === 'disassemble-bulk-gear') {
    if (!state.bulkDisassemblePolicy || typeof state.bulkDisassemblePolicy !== 'object') {
     state.bulkDisassemblePolicy = {
@@ -8400,6 +8507,7 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
  document.addEventListener('change', (e) => {
   if (e.target && e.target.id === 'shopSocketTierSel') { state.shopSocketTier = e.target.value; saveState(); render(); return; } if (e.target.dataset && e.target.dataset.qtyTicker) { state.tradeQty[e.target.dataset.qtyTicker] = Math.max(1, parseInt(e.target.value, 10) || 1); saveState(); } });
 document.getElementById('crestBtn').addEventListener('click', openCrestModal);
+ const glBtn = document.getElementById('hudGuildLvlBtn'); if (glBtn) glBtn.addEventListener('click', () => openGuildLevelModal());
  const cfBtn = document.getElementById('hudCashflowBtn'); if (cfBtn) cfBtn.addEventListener('click', openCashflowModal);
  document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
  document.getElementById('leaderBtn').addEventListener('click', () => { state.activeTab = 'leader'; state.interTurnPause = false; cancelCombatAnimations(); render(); });
