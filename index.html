@@ -2651,8 +2651,8 @@ function getSocketTotals(inst) {
  inventory: ['melee_tier2_mainHand', 'magic_tier2_chest', 'cape_tier0'],
  treasures: [{ id: 't_goblin_idol', name: 'Gilded Goblin Idol', value: 36 }],
  members: [
- { id: 'm1', name: 'Bram Ironfoot', gender: 'male', skinTone: 'warm', hairColor: 'chestnut', role: 'combat', assignedBusiness: null, spec: 'Melee', specialty: 'Craft', synergy: 'Melee / Craft', xp: 0, skills: { melee: 3, ranged: 3, magic: 3, defense: 3 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, hp: 135, energy: 100, magic: 65, currentHp: 135, currentEnergy: 100, currentMagic: 65, melee: 3, ranged: 3, atk: 12, def: 3, mag: 3, hospitality: 4, craft: 11, logistics: 5, finance: 4, bizBoost: 0.08, equipped: { mainHand: 'melee_tier0_mainHand' }, injured: false },
- { id: 'm2', name: 'Sera Frostveil', gender: 'female', skinTone: 'ivory', hairColor: 'silver', role: 'idle', assignedBusiness: null, spec: 'Magic', specialty: 'Hospitality', synergy: 'Magic / Hospitality', xp: 0, skills: { melee: 3, ranged: 3, magic: 3, defense: 3 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, hp: 95, energy: 90, magic: 120, currentHp: 95, currentEnergy: 90, currentMagic: 120, melee: 3, ranged: 3, atk: 8, def: 3, mag: 3, hospitality: 13, craft: 5, logistics: 8, finance: 6, bizBoost: 0.12, equipped: { mainHand: 'magic_tier0_mainHand' }, injured: false }
+ { id: 'm1', name: 'Bram Ironfoot', gender: 'male', skinTone: 'warm', hairColor: 'chestnut', role: 'combat', assignedBusiness: null, spec: 'Melee', specialty: 'Craft', synergy: 'Melee / Craft', xp: 0, skills: { melee: 3, ranged: 3, magic: 3, defense: 3 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, hp: 135, energy: 100, magic: 65, currentHp: 135, currentEnergy: 100, currentMagic: 65, melee: 3, ranged: 3, atk: 12, def: 3, mag: 3, hospitality: 4, craft: 11, logistics: 5, finance: 4, bizBoost: 0.02, equipped: { mainHand: 'melee_tier0_mainHand' }, injured: false },
+ { id: 'm2', name: 'Sera Frostveil', gender: 'female', skinTone: 'ivory', hairColor: 'silver', role: 'idle', assignedBusiness: null, spec: 'Magic', specialty: 'Hospitality', synergy: 'Magic / Hospitality', xp: 0, skills: { melee: 3, ranged: 3, magic: 3, defense: 3 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, hp: 95, energy: 90, magic: 120, currentHp: 95, currentEnergy: 90, currentMagic: 120, melee: 3, ranged: 3, atk: 8, def: 3, mag: 3, hospitality: 13, craft: 5, logistics: 8, finance: 6, bizBoost: 0.05, equipped: { mainHand: 'magic_tier0_mainHand' }, injured: false }
  ],
  recruitPool: [], recruitReadyAt: 0, rosterOpen: { members: true, recruits: true }, stockFilter: 'all', stockFavorites: ['IRON', 'GLDV'], questSubTab: 'active', storyLineFilter: 'getting_started', storyAccordionOpen: { getting_started: true, setting_roots: true }, tutorialActive: true, tutorialDismissed: false, dailyDate: '', dailyQuests: [], activeDailyQuestId: null, dailyBonusClaimed: false, passiveQuestOpen: { supply: true, scouting: false, trade: false }, passivePoolResetAt: 0, passivePool: null, passiveRuns: [],
  businesses: Object.fromEntries(BUSINESSES.map(b => [b.id, 0])),
@@ -3077,7 +3077,7 @@ function getSocketTotals(inst) {
  const rec = {
  id: 'rec_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
  name, gender: inferGenderFromName(name), skinTone: SKIN_TONES[Math.floor(Math.random()*SKIN_TONES.length)].id, hairColor: HAIR_COLORS[Math.floor(Math.random()*HAIR_COLORS.length)].id, spec, specialty, synergy: `${spec} / ${specialty}`,
- qualityTier: tier.id, bizBoost: tier.bizBonus,
+ qualityTier: tier.id, bizBoost: Number((0.02 + Math.random() * 0.03 + getTierIdx(tier.id) * 0.035).toFixed(3)),
  skills, skillXp,
  melee: skills.melee, ranged: skills.ranged, atk: Math.round(10*tier.statMult), def: Math.round(3*tier.statMult), mag: skills.magic,
  hospitality: skills.hospitality, craft: skills.craft, logistics: skills.logistics, finance: skills.finance,
@@ -3385,6 +3385,7 @@ function getSocketTotals(inst) {
    <div class="row-between" style="margin-bottom:10px;"><h2 style="color:var(--gold-bright);">Choose Leader Portrait</h2><button type="button" data-action="close-modal">Close</button></div>
    <div class="portrait-grid">${LEADER_PORTRAITS.map(p => `<button type="button" class="portrait-opt ${cur===p.id?'active':''}" data-pick-portrait="${p.id}">${renderLeaderPortraitSvg(p.id, 64)}<span style="font-size:11px;font-weight:700;color:${cur===p.id?'var(--gold-bright)':'var(--text)'};">${escapeHtml(p.label)}</span></button>`).join('')}</div>`;
   document.getElementById('modalOverlay').classList.add('open');
+ if (typeof injectBizStaffBuffBadges === 'function') setTimeout(injectBizStaffBuffBadges, 0);
   (function(){
    const mb = document.getElementById('modalBody');
    if (!mb || mb.dataset.durEnhanced) return;
@@ -3611,7 +3612,8 @@ function getSocketTotals(inst) {
   }
  }, true);
 
- function saveState() { try { state.schemaVersion = 465; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+ function saveState() { try { state.schemaVersion = 481; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
  function pushDevEvent(kind, msg) { devEvents.unshift(`${new Date().toISOString().slice(11,19)} [${kind}] ${msg}`); if (devEvents.length > 50) devEvents.pop(); }
@@ -3854,7 +3856,7 @@ function getMemberTrainingXpPerSec(m) {
  function hasCombatFighter() { return getActiveFighters().length > 0; }
  function getHighestActiveFighterLevel() { const active = getSelectedCombatMember() || getActiveFighters()[0]; return active ? getCombatLv(active) : 1; }
  function getSelectedCombatMember() { return getActiveFighters().find(f => f.id === state.selectedCombatMemberId) || getActiveFighters()[0]; }
- function getMemberGearTotals(m) { let atk = 0, def = 0, hp = 0; const eq = (m && m.equipped) || {}; for (const slot of GEAR_SLOTS) { const g = GEAR_CATALOG.find(x => x.id === eq[slot]); if (g) { atk += g.atk; def += g.def; hp += g.hp; } } return { atk, def, hp }; }
+ function getMemberGearTotals(m) { let atk = 0, def = 0, hp = 0; const eq = (m && m.equipped) || {}; const meta = (m && m.gearMeta) || {}; for (const slot of GEAR_SLOTS) { const g = GEAR_CATALOG.find(x => x.id === eq[slot]); if (!g) continue; const inst = meta[slot]; if (inst && typeof inst.dur === 'number' && inst.dur <= 0) continue; atk += g.atk; def += g.def; hp += g.hp; } return { atk, def, hp }; }
  function getMemberMaxHp(m) { const sk = ensureMemberSkills(m); return 75 + (sk.defense || 1) * 18 + getMemberGearTotals(m).hp; }
  function getMemberMaxEn(m) { const sk = ensureMemberSkills(m); return 38 + Math.max(sk.melee || 1, sk.ranged || 1) * 9; }
  function getMemberMaxMp(m) { const sk = ensureMemberSkills(m); return 38 + (sk.magic || 1) * 11; }
@@ -5107,16 +5109,37 @@ function grantCombatAttackXp(m, baseXp, silent) {
   return (custom && String(custom).trim()) || biz.name;
  }
  function getBusinessUnlockLevel(bizId) { const idx = BUSINESSES.findIndex(b => b.id === bizId); return idx < 0 ? 1 : (BUSINESS_UNLOCK_LEVELS[idx] ?? 85); }
+ const BUSINESS_GOLD_MULT = 0.22;
+ function getManagerSynergyBoost(b, mgr) {
+  if (!mgr) return 0;
+  const tier = (mgr.qualityTier || 'commoner').toLowerCase();
+  const syn = b && b.spec === mgr.specialty;
+  const synMap = { commoner: 0.07, apprentice: 0.13, master: 0.20, grandmaster: 0.28 };
+  const unsynMap = { commoner: 0.03, apprentice: 0.06, master: 0.10, grandmaster: 0.15 };
+  const base = syn ? (synMap[tier] ?? 0.07) : (unsynMap[tier] ?? 0.03);
+  const boostDelta = (typeof mgr.bizBoost === 'number' && !Number.isNaN(mgr.bizBoost))
+   ? Math.max(-0.015, Math.min(0.025, (mgr.bizBoost - 0.035) * 0.5))
+   : 0;
+  const repLv = Math.max(1, Math.min(MAX_SKILL_LV, getRepLv(mgr)));
+  const repBonus = (repLv - 1) * (syn ? 0.0010 : 0.0005);
+  const floor = syn ? 0.06 : 0.02;
+  const cap = syn ? 0.38 : 0.22;
+  return Math.max(floor, Math.min(cap, base + boostDelta + repBonus));
+ }
+ function getWorkerTierMult(tier) {
+  const t = (tier || 'commoner').toLowerCase();
+  return { commoner: 1.0, apprentice: 1.35, master: 1.8, grandmaster: 2.4 }[t] ?? 1.0;
+ }
  function getBusinessBreakdown(b) {
   const lvl = (state.businesses && state.businesses[b.id]) || 0;
-  const base = lvl * b.baseRate * PROGRESSION_GOLD_MULT;
+  const base = lvl * b.baseRate * PROGRESSION_GOLD_MULT * BUSINESS_GOLD_MULT;
   const mgr = (state.bizManagers && state.bizManagers[b.id]) ? getMember(state.bizManagers[b.id]) : null;
-  let mgrBoost = 0;
-  if (mgr) mgrBoost = (b.spec === mgr.specialty ? 0.35 : 0.15) + getRepLv(mgr) * 0.005;
+  const mgrBoost = mgr ? getManagerSynergyBoost(b, mgr) : 0;
   let workerBoost = 0;
+  const wMult = mgr ? getWorkerTierMult(mgr.qualityTier) : 1.0;
   for (const wid of ((state.bizWorkers && state.bizWorkers[b.id]) || [])) {
    const w = WORKER_POOL.find(x => x.id === wid);
-   if (w) workerBoost += w.boost;
+   if (w) workerBoost += w.boost * 0.45 * wMult;
   }
   const gScale = 1 + (guildXpProgress(state.clanXp).lvl - 1) * 0.006;
   const bannerMult = state.upgrades.bannerOwned ? 1.15 : 1.0;
@@ -5125,6 +5148,48 @@ function grantCombatAttackXp(m, baseXp, silent) {
   const staffMult = 1 + mgrBoost + workerBoost;
   const totalRate = lvl > 0 ? base * staffMult * gScale * bannerMult * focusMult : 0;
   return { lvl, base, mgrBoost, workerBoost, staffMult, gScale, bannerMult, focusMult, totalRate };
+ }
+ function getMemberManagerBuffPct(biz, m) {
+  if (!biz || !m) return 0;
+  return Number((getManagerSynergyBoost(biz, m) * 100).toFixed(2));
+ }
+ function getMemberWorkerBuffPct(biz, m) {
+  if (!biz || !m) return 0;
+  const tier = (m.qualityTier || 'commoner').toLowerCase();
+  const syn = biz.spec === m.specialty;
+  const rawPct = (typeof m.bizBoost === 'number' && !Number.isNaN(m.bizBoost))
+   ? Math.max(2.0, Math.min(5.0, m.bizBoost * 100))
+   : 3.0;
+  const synBonus = syn ? 1.5 : 0;
+  const tierScale = { commoner: 1.0, apprentice: 1.25, master: 1.55, grandmaster: 1.9 }[tier] ?? 1.0;
+  return Number(((rawPct + synBonus) * tierScale).toFixed(2));
+ }
+ function injectBizStaffBuffBadges() {
+  const mb = document.getElementById('modalBody');
+  const ov = document.getElementById('modalOverlay');
+  if (!mb || !ov || !ov.classList.contains('open')) return;
+  const titleEl = mb.querySelector('h2');
+  const titleTxt = (titleEl && titleEl.textContent) || '';
+  const isMgrModal = /manager/i.test(titleTxt);
+  const isWorkerModal = /worker/i.test(titleTxt);
+  if (!isMgrModal && !isWorkerModal) return;
+  const biz = (BUSINESSES || []).find(b => titleTxt.includes(b.name) || titleTxt.includes(getBusinessName(b)));
+  if (!biz) return;
+  const cards = mb.querySelectorAll('.item-card, .member-card, [data-member-id], [data-assign-mgr], [data-assign-worker]');
+  cards.forEach(card => {
+   if (card.dataset.staffBuffInjected === '1') return;
+   const mid = card.dataset.memberId || card.dataset.assignMgr || card.dataset.assignWorker || (card.querySelector('[data-member-id]') && card.querySelector('[data-member-id]').dataset.memberId);
+   const m = mid ? getMember(mid) : (state.members || []).find(x => (card.textContent || '').includes(x.name));
+   if (!m) return;
+   const pct = isMgrModal ? getMemberManagerBuffPct(biz, m) : getMemberWorkerBuffPct(biz, m);
+   const syn = biz.spec === m.specialty;
+   const badge = document.createElement('div');
+   badge.className = 'muted';
+   badge.style.cssText = 'font-size:11px;margin-top:4px;color:var(--gold-bright);';
+   badge.textContent = `${isMgrModal ? 'Manager' : 'Worker'} Buff: +${pct}% (${syn ? 'Synergized' : 'Unsynergized'})`;
+   card.appendChild(badge);
+   card.dataset.staffBuffInjected = '1';
+  });
  }
  function getBusinessRate() {
   let total = 0;
@@ -5681,6 +5746,13 @@ function grantCombatAttackXp(m, baseXp, silent) {
  if (vaultEarned > 0 || goldDeposited !== 0 || offlineRestockSpent > 0 || completedBuilds > 0 || completedQuests > 0 || offlineCombatKills > 0 || offlineTrainingXp > 0) {
   state.offlineReport = { elapsedSec: Math.floor(elapsedSec), vaultEarned, goldEarned: goldDeposited, restockSpent: offlineRestockSpent, completedBuilds, completedQuests, offlineCombatKills, offlineCombatXp, offlineGearDrops, offlineTreasureDrops, offlineTrainingXp };
  }
+ const hasHealthyCombatant = (state.members || []).some(m => m && m.role === 'combat' && !m.injured);
+ if (state.combatStartedOnce && hasHealthyCombatant && totalFood() > 0) {
+  state.outOfSupplies = false;
+  state.afkRunning = true;
+ } else if (!hasHealthyCombatant || totalFood() <= 0) {
+  state.afkRunning = false;
+ }
  state.lastTick = now; state.lastSavedAt = now;
  }
  function renderCrestSvg(crest, size) {
@@ -5995,9 +6067,9 @@ function grantCombatAttackXp(m, baseXp, silent) {
  if (state.recruitPoolInitialized && state.recruitReadyAt && Date.now() < state.recruitReadyAt) return;
  state.recruitPoolInitialized = true;
  const pool = [
- { name: 'Torin Ash', spec: 'Melee', specialty: 'Craft', synergy: 'Melee / Craft', bizBoost: 0.10, skills: { melee: 5, ranged: 2, magic: 1, defense: 4 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, melee: 5, ranged: 2, atk: 12, def: 4, mag: 1, hospitality: 4, craft: 14, logistics: 6, finance: 4, cost: 240 },
- { name: 'Mirelle Dawn', spec: 'Ranged', specialty: 'Logistics', synergy: 'Ranged / Logistics', bizBoost: 0.12, skills: { melee: 2, ranged: 6, magic: 2, defense: 3 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, melee: 2, ranged: 6, atk: 10, def: 3, mag: 2, hospitality: 7, craft: 7, logistics: 15, finance: 8, cost: 310 },
- { name: 'Oswin Flint', spec: 'Defense', specialty: 'Finance', synergy: 'Defense / Finance', bizBoost: 0.15, skills: { melee: 3, ranged: 1, magic: 2, defense: 7 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, melee: 3, ranged: 1, atk: 8, def: 7, mag: 2, hospitality: 8, craft: 6, logistics: 9, finance: 16, cost: 390 }
+ { name: 'Torin Ash', spec: 'Melee', specialty: 'Craft', synergy: 'Melee / Craft', bizBoost: 0.03, skills: { melee: 5, ranged: 2, magic: 1, defense: 4 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, melee: 5, ranged: 2, atk: 12, def: 4, mag: 1, hospitality: 4, craft: 14, logistics: 6, finance: 4, cost: 240 },
+ { name: 'Mirelle Dawn', spec: 'Ranged', specialty: 'Logistics', synergy: 'Ranged / Logistics', bizBoost: 0.04, skills: { melee: 2, ranged: 6, magic: 2, defense: 3 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, melee: 2, ranged: 6, atk: 10, def: 3, mag: 2, hospitality: 7, craft: 7, logistics: 15, finance: 8, cost: 310 },
+ { name: 'Oswin Flint', spec: 'Defense', specialty: 'Finance', synergy: 'Defense / Finance', bizBoost: 0.05, skills: { melee: 3, ranged: 1, magic: 2, defense: 7 }, skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 }, melee: 3, ranged: 1, atk: 8, def: 7, mag: 2, hospitality: 8, craft: 6, logistics: 9, finance: 16, cost: 390 }
  ];
  state.recruitPool = pool.slice(0, 3).map((p, i) => Object.assign({ id: 'rec_' + Date.now() + '_' + i, hp: 110 + i * 12, energy: 100, magic: 80, injured: false }, p));
  }
@@ -7120,8 +7192,8 @@ function openSettingsModal() {
  const workersAssigned = bSel ? state.members.filter(x => x.role === 'business' && x.assignedBusiness === bSel.id && state.bizManagers[bSel.id] !== x.id) : [];
  const isWorker = !!(bSel && workersAssigned.some(x => x.id === m.id));
  const isMgr = !!(bSel && state.bizManagers[bSel.id] === m.id);
-  const mgrBoostPct = bSel ? (((bSel.spec === m.specialty ? 0.35 : 0.15) + getRepLv(m) * 0.005) * 100) : 0;
-  const workerBoostPct = ((m.bizBoost || 0.08) * 100);
+  const mgrBoostPct = bSel ? getMemberManagerBuffPct(bSel, m) : 0;
+  const workerBoostPct = bSel ? getMemberWorkerBuffPct(bSel, m) : Math.max(2.0, Math.min(5.0, (m.bizBoost || 0.03) * 100));
  const mgrCount = bSel && state.bizManagers[bSel.id] ? 1 : 0;
  document.getElementById('modalBody').innerHTML = `<div class="row-between" style="margin-bottom:10px;"><div><h2 style="color:var(--gold-bright);">Assign Business — ${escapeHtml(m.name)}</h2><div class="muted" style="font-size:11px;">Specialty: <strong>${m.specialty || 'General'}</strong> • Choose a business and position</div></div>${assignBizReturnToMember ? `<button type="button" data-open-member="${m.id}">Back</button>` : `<button type="button" data-action="close-modal">Close</button>`}</div>
   ${owned.length ? `
@@ -7175,7 +7247,7 @@ function openSettingsModal() {
     const syn = m.specialty === b.spec;
     const isCur = curMgrId === m.id;
     const skLv = (m.skills && m.skills[(b.spec||'craft').toLowerCase()]) || 1;
-    const mgrBuffPct = Math.round(((syn ? 0.35 : 0.15) + getRepLv(m) * 0.005) * 100);
+    const mgrBuffPct = getMemberManagerBuffPct(b, m).toFixed(1)
     return `<div class="item-card clickable ${isCur?'active':''}" data-pick-biz-mgr="${m.id}" style="${isCur?'border-color:var(--gold-bright);background:#463225;':''}">
      <div class="row-between"><strong>${escapeHtml(m.name)}</strong><span class="badge ${isCur?'done':(syn?'synergy':'idle')}">${isCur?'Current':(syn?'Synergy':'General')}</span></div>
      <div style="display:flex;gap:10px;align-items:center;">
@@ -7238,7 +7310,7 @@ function openAssignWorkerModal(bizId) {
    ${available.length ? available.map(m => {
     const syn = b.spec === m.specialty;
     const skLv = (m.skills && m.skills[(b.spec||'craft').toLowerCase()]) || 1;
-    const wkBuffPct = Math.round(((syn ? 0.14 : 0.08) + getRepLv(m) * 0.002) * 100);
+    const wkBuffPct = getMemberWorkerBuffPct(b, m);
     const roleNote = m.role === 'combat' ? ' (Currently Combat)' : (m.role === 'business' && m.assignedBusiness ? ' (Reassign)' : '');
     return `<div class="item-card">
      <div class="row-between"><strong>${escapeHtml(m.name)}</strong><span class="badge ${syn?'synergy':'idle'}">${syn?'Synergy':'General'}</span></div>
@@ -7578,8 +7650,8 @@ function openBusinessModal(bizId) {
   <h3>Income Breakdown</h3>
   <div class="metrics-grid">
    <div>Base (${lvl} &times; ${b.baseRate} &times; ${PROGRESSION_GOLD_MULT}): <strong>${bd.base.toFixed(1)}g/s</strong></div>
-   <div>Manager Boost: <strong>+${Math.round(bd.mgrBoost*100)}%</strong></div>
-   <div>Workers Boost: <strong>+${Math.round(bd.workerBoost*100)}%</strong></div>
+   <div>Manager Boost: <strong>+${(bd.mgrBoost*100).toFixed(1)}%</strong></div>
+   <div>Workers Boost: <strong>+${(bd.workerBoost*100).toFixed(1)}%</strong></div>
    <div>Guild Lv. Scale: <strong>&times;${bd.gScale.toFixed(2)}</strong></div>
    <div>Banner: <strong>&times;${bd.bannerMult.toFixed(2)}</strong></div>
    <div>Leader Focus: <strong>&times;${bd.focusMult.toFixed(2)}</strong></div>
@@ -7591,7 +7663,7 @@ function openBusinessModal(bizId) {
    <button type="button" id="bizMgrPortraitBtn" style="width:74px;height:74px;padding:2px;border-radius:10px;background:var(--bg-deep);border:1.5px solid var(--gold);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;" ${mgrMember ? `title="Inspect ${escapeHtml(mgrMember.name)}"` : 'disabled title="No manager assigned"'}>${mgrMember ? renderHeroSvg(mgrMember).replace('width="92" height="92"','width="68" height="68"') : '<span class="muted" style="font-size:11px;">None</span>'}</button>
    <div style="flex:1;min-width:190px;">
     <div style="font-size:14px;font-weight:700;color:var(--gold-bright);">${mgrMember ? escapeHtml(mgrMember.name) : 'Unassigned'}</div>
-    <div class="muted" style="font-size:11px;">${mgrMember ? `Buff: <strong style="color:var(--gold-bright);">+${Math.round(bd.mgrBoost*100)}%</strong> (${mgrMember.specialty === b.spec ? 'Synergy' : (mgrMember.specialty || 'General')}) • Click portrait to inspect.` : 'Open modal to choose a guild member.'}</div>
+    <div class="muted" style="font-size:11px;">${mgrMember ? `Buff: <strong style="color:var(--gold-bright);">+${(bd.mgrBoost*100).toFixed(1)}%</strong> (${mgrMember.specialty === b.spec ? 'Synergy' : (mgrMember.specialty || 'General')}) • Click portrait to inspect.` : 'Open modal to choose a guild member.'}</div>
    </div>
   </div>
  </div>
@@ -9639,7 +9711,101 @@ document.getElementById('tabsBar').addEventListener('click', (e) => { const btn 
  if (!combatPaused && !turnBusy && !modalOpen && !state.editingGuildName && !(state.activeTab === 'leader' && state.leader && state.leader.editingName) && !document.querySelector('.dropdown-menu.open') && !(document.activeElement && document.activeElement.tagName === 'SELECT')) render();
  else if (modalOpen && openAssignBizModalId && !state.editingGuildName) { /* keep assign business modal open */ }
  else if (modalOpen && openMemberModalId && openSkillModalKey && !state.editingGuildName) refreshSkillProgressionModal(openMemberModalId, openSkillModalKey);
- else if (modalOpen && openMemberModalId && !openSkillModalKey && !state.editingGuildName && !(getMember(openMemberModalId) && getMember(openMemberModalId).editingName) && !document.querySelector('[data-unequip-slot]')) openMemberModal(openMemberModalId); } catch (e) {} }, 400);
+ else if (modalOpen && openMemberModalId && !openSkillModalKey && !state.editingGuildName && !(getMember(openMemberModalId) && getMember(openMemberModalId).editingName) && !document.querySelector('[data-unequip-slot]')) openMemberModal(openMemberModalId); 
+ (function(){
+  if (window.__gmSyncObsInstalled) return;
+  window.__gmSyncObsInstalled = true;
+  let obs = null;
+  let scheduled = false;
+  function getRosterSpecBuffPct(m) {
+   if (!m) return 0;
+   const tier = (m.qualityTier || 'commoner').toLowerCase();
+   const mult = { commoner: 1.0, apprentice: 1.35, master: 1.8, grandmaster: 2.4 }[tier] ?? 1.0;
+   const base = (typeof m.bizBoost === 'number' && !Number.isNaN(m.bizBoost))
+    ? (m.bizBoost * 100)
+    : 3.0;
+   return Number((base * mult).toFixed(1));
+  }
+  function syncRosterAndAssignPct() {
+   scheduled = false;
+   if (typeof getMemberWorkerBuffPct !== 'function' || typeof getMemberManagerBuffPct !== 'function') return;
+   if (obs) obs.disconnect();
+   try {
+    const members = (typeof state !== 'undefined' && Array.isArray(state.members)) ? state.members : [];
+    document.querySelectorAll('.item-card, .member-card').forEach(card => {
+     const txt = card.textContent || '';
+     const m = members.find(x => x && x.name && txt.includes(x.name));
+     if (!m) return;
+     const pct = getRosterSpecBuffPct(m);
+     card.querySelectorAll('.badge').forEach(b => {
+      const bt = (b.textContent || '').trim();
+      if (/^(HOSPITALITY|CRAFT|LOGISTICS|FINANCE)\s+\d+(?:\.\d+)?%$/i.test(bt)) {
+       const specName = bt.split(/\s+/)[0].toUpperCase();
+       const next = `${specName} ${pct}%`;
+       if (b.textContent !== next) b.textContent = next;
+      }
+     });
+    });
+    const mb = document.getElementById('modalBody');
+    const ov = document.getElementById('modalOverlay');
+    if (mb && ov && ov.classList.contains('open')) {
+     const title = (mb.querySelector('h2') && mb.querySelector('h2').textContent) || '';
+     const match = title.match(/Assign Business\s*[—-]\s*(.+)$/i);
+     if (match) {
+      const mName = match[1].trim();
+      const m = members.find(x => x && x.name === mName);
+      if (m) {
+       let activeBiz = null;
+       const bizCards = mb.querySelectorAll('[data-pick-biz], .item-card.active, .item-card.clickable');
+       for (const bc of bizCards) {
+        const btxt = bc.textContent || '';
+        const foundB = (typeof BUSINESSES !== 'undefined' && Array.isArray(BUSINESSES))
+         ? BUSINESSES.find(b => btxt.includes(b.name) || (typeof getBusinessName === 'function' && btxt.includes(getBusinessName(b))))
+         : null;
+        if (foundB && (bc.classList.contains('active') || /active/i.test(bc.getAttribute('style') || ''))) {
+         activeBiz = foundB;
+         break;
+        }
+       }
+       if (!activeBiz && typeof BUSINESSES !== 'undefined' && Array.isArray(BUSINESSES)) {
+        const mTxt = mb.textContent || '';
+        activeBiz = BUSINESSES.find(b => mTxt.includes(b.name) || (typeof getBusinessName === 'function' && mTxt.includes(getBusinessName(b)))) || null;
+       }
+       const bizCtx = activeBiz || { spec: m.specialty };
+       const wPct = getMemberWorkerBuffPct(bizCtx, m);
+       const mPct = getMemberManagerBuffPct(bizCtx, m);
+       mb.querySelectorAll('*').forEach(el => {
+        if (el.children.length === 0 && el.textContent) {
+         if (/\+\d+(?:\.\d+)?%\s*Yield/i.test(el.textContent)) {
+          const parentTxt = (el.parentElement && el.parentElement.textContent) || '';
+          let next = el.textContent;
+          if (/worker/i.test(parentTxt)) {
+           next = el.textContent.replace(/\+\d+(?:\.\d+)?%\s*Yield/i, `+${wPct.toFixed(1)}% Yield`);
+          } else if (/manager/i.test(parentTxt)) {
+           next = el.textContent.replace(/\+\d+(?:\.\d+)?%\s*Yield/i, `+${mPct.toFixed(1)}% Yield`);
+          }
+          if (next !== el.textContent) el.textContent = next;
+         }
+        }
+       });
+      }
+     }
+    }
+   } finally {
+    if (obs && document.body) obs.observe(document.body, { childList: true, subtree: true });
+   }
+  }
+  obs = new MutationObserver(() => {
+   if (!scheduled) {
+    scheduled = true;
+    requestAnimationFrame(syncRosterAndAssignPct);
+   }
+  });
+  if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+  setTimeout(syncRosterAndAssignPct, 120);
+ })();
+
+  } catch (e) {} }, 400);
  (function installGearHoldPress() {
   let holdTimer = null;
   let holdFired = false;
