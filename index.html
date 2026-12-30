@@ -4827,7 +4827,7 @@ function getSocketTotals(inst) {
   }
  })();
 
- function saveState() { try { state.schemaVersion = 554; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+ function saveState() { try { state.schemaVersion = 555; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
@@ -6761,25 +6761,28 @@ function grantCombatAttackXp(m, baseXp, silent) {
  if (!pool.length) return null;
  const item = pool[Math.floor(Math.random() * pool.length)];
  state.inventory.push(item.id);
- const dupCount = state.inventory.filter(id => id === item.id).length - 1;
- const sellVal = Math.floor((item.price || 20) * 0.40);
- pushLog(`${sourceTag}: Discovered ${item.name} (${pickedTier})${dupCount > 0 ? ` — duplicate (sellable for ${sellVal}g)` : ''}!`);
- const maxSocketTier = monLv >= 85 ? 6 : (monLv >= 70 ? 5 : (monLv >= 50 ? 4 : (monLv >= 30 ? 3 : (monLv >= 15 ? 2 : 1))));
- if (Math.random() < 0.14) {
-  const pool = SOCKET_CATALOG.filter(s => !s.questOnly && (s.tier || 1) <= maxSocketTier);
-  if (pool.length) {
-   const stone = pool[Math.floor(Math.random() * pool.length)];
-   if (!state.socketInv) state.socketInv = {};
-   state.socketInv[stone.id] = (state.socketInv[stone.id] || 0) + 1;
-   pushLog(`${sourceTag}: Looted ${stone.name} (${stone.kind === 'rune' ? 'Runestone' : 'Gemstone'})!`);
+  const maxDisTier = GEAR_TIER_TO_NUM[state.autoDisassembleMaxTier || state.autoDisassembleTier || 'tier0'] ?? 0;
+  const incRare = state.autoDisassembleIncludeRareDrops !== undefined ? !!state.autoDisassembleIncludeRareDrops : !!state.autoDisassembleIncludeRares;
+  const incQuest = state.autoDisassembleIncludeQuestGear !== undefined ? !!state.autoDisassembleIncludeQuestGear : !!state.autoDisassembleIncludeRares;
+  const canAutoDis = (getAutoRepairTier() >= 2)
+   && !!state.autoDisassembleEnabled
+   && getGearTierNum(item) <= maxDisTier
+   && (!item.rareDrop || incRare)
+   && (!item.questOnly || incQuest);
+  if (canAutoDis) {
+   const disIdx = state.inventory.lastIndexOf(item.id);
+   const res = disIdx >= 0 ? disassembleGearAt(disIdx) : null;
+   if (res) {
+    const rDef = FORGE_RESOURCES.find(x => x.id === res.rid);
+    const rLbl = rDef ? rDef.name : res.rid;
+    pushLog(`${sourceTag}: Auto-disassembled ${item.name} (Tier ${getGearTierNum(item)}) -> ${res.qty > 0 ? `+${res.qty} ${rLbl}` : 'no salvage'}.`);
+    return Object.assign({}, item, { autoDisassembled: true, salvageQty: res.qty, salvageName: rLbl });
+   }
   }
- }
- const _tNum = getGearTierNum(item);
- if (sourceTag === 'Combat' && (item.rareDrop || _tNum >= 4)) {
-  const _sellG = Math.max(1, Math.floor((item.price || 40) * 0.40));
-  showToast(`${_sellG}g, ${item.name} tier ${_tNum}`);
- }
- return item;
+  const dupCount = state.inventory.filter(id => id === item.id).length - 1;
+  const sellVal = Math.floor((item.price || 20) * 0.40);
+  pushLog(`${sourceTag}: Discovered ${item.name} (${item.slot})! Sell value ~${sellVal}g${dupCount > 0 ? ` (x${dupCount + 1} owned)` : ''}.`);
+  return item;
  }
  async function runCombatRound(epoch) {
  if (turnBusy || epoch !== combatEpoch || !state.afkRunning || state.outOfSupplies || state.activeTab !== 'combat') return;
@@ -6817,7 +6820,7 @@ function grantCombatAttackXp(m, baseXp, silent) {
  const _killDrops = [];
  if (Math.random() < 0.32) { const tr = rollMonsterTreasure(mon.id); state.treasures.push(tr); _killDrops.push(tr.name); pushLog(`Looted ${tr.name}!`); }
  const _gearDrop = rollTieredGearDrop('Combat', mon.id);
- if (_gearDrop && _gearDrop.name) _killDrops.push(_gearDrop.name);
+  if (_gearDrop && _gearDrop.name) _killDrops.push(_gearDrop.autoDisassembled ? `${_gearDrop.name} (auto-disassembled)` : _gearDrop.name);
  if (state.settings && state.settings.killDropNotify !== false) {
   const _dropText = _killDrops.length ? _killDrops.join(', ') : 'no drops';
   showToast(`${mon.name} slain: ${goldGain}g, ${_dropText}`);
@@ -7554,7 +7557,7 @@ function grantCombatAttackXp(m, baseXp, silent) {
     const _bgDrops = [];
     if (Math.random() < 0.28) { const tr = rollMonsterTreasure(mon.id); state.treasures.push(tr); state.sessionTelemetry.loot += 1; _bgDrops.push(tr.name); }
     const _bgGear = rollTieredGearDrop('Background Combat', mon.id);
-    if (_bgGear && _bgGear.name) _bgDrops.push(_bgGear.name);
+     if (_bgGear && _bgGear.name) _bgDrops.push(_bgGear.autoDisassembled ? `${_bgGear.name} (auto-disassembled)` : _bgGear.name);
     if (state.settings && state.settings.killDropNotify !== false) {
      const _dropText = _bgDrops.length ? _bgDrops.join(', ') : 'no drops';
      showToast(`${mon.name} slain: ${goldGain}g, ${_dropText}`);
@@ -9254,8 +9257,8 @@ function openBusinessModal(bizId) {
   advanceDailyQuestProgress(null, null, false, run);
   if (Math.random() < 0.25) { const tr = TREASURE_LOOT[Math.floor(Math.random()*TREASURE_LOOT.length)]; state.treasures.push(Object.assign({}, tr)); pushLog(`Quest Loot: ${tr.name}!`); }
   const _qDrop = rollTieredGearDrop('Quest', run.questId);
-  const _qDrops = [];
-  if (_qDrop) _qDrops.push(`${_qDrop.name} (tier ${getGearTierNum(_qDrop)})`);
+   const _qDrops = [];
+   if (_qDrop) _qDrops.push(`${_qDrop.name} (tier ${getGearTierNum(_qDrop)}${_qDrop.autoDisassembled ? ', auto-disassembled' : ''})`);
   pushLog(`Claimed ${run.questName}: +${run.rewardGold}g, +${run.rewardXp} Quest XP, +${clanGain} Guild XP${_qDrops.length ? ` • Drops: ${_qDrops.join(', ')}` : ''}`);
   state.passiveRuns.splice(idx, 1);
   return { run, clanGain, drops: _qDrops };
