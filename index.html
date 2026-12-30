@@ -382,6 +382,11 @@
  .fill-mp { height: 100%; background: linear-gradient(90deg, var(--blue-dark), var(--blue)); transition: width 0.15s ease; }
  .fill-xp { height: 100%; background: linear-gradient(90deg, #9a7426, var(--gold-bright)); transition: width 0.2s ease; }
  .fill-vault { height: 100%; background: linear-gradient(90deg, #216641, var(--green)); transition: width 0.2s ease; }
+ .dur-bar-wrap { background: var(--bg-deep); border: 1px solid var(--border-subtle); border-radius: 999px; height: 6px; overflow: hidden; margin-top: 3px; }
+ .dur-fill { height: 100%; transition: width 0.2s ease; }
+ .dur-fill.ok { background: linear-gradient(90deg, #216641, var(--green)); }
+ .dur-fill.warn { background: linear-gradient(90deg, var(--amber-dark), var(--amber)); }
+ .dur-fill.crit { background: linear-gradient(90deg, var(--red-dark), var(--red)); }
 
  /* Grids & Cards */
  .grid-2 {
@@ -1390,6 +1395,7 @@
  .filter-lbl { font-size:10px; color:var(--muted); text-transform:uppercase; font-weight:700; }
  .dropdown-wrap { position:relative; display:inline-block; }
  .dropdown-menu { position:absolute; top:100%; left:0; margin-top:4px; background:var(--bg-card); border:1px solid var(--gold); border-radius:8px; padding:4px; z-index:60; min-width:160px; display:none; flex-direction:column; gap:2px; box-shadow:0 8px 20px rgba(0,0,0,0.65); }
+ .modal-box .dropdown-menu.open { max-height: 210px; overflow-y: auto; }
  .dropdown-menu.open { display:flex; }
  .dropdown-item { display:flex; align-items:center; gap:7px; width:100%; text-align:left; background:transparent; border:none; border-radius:6px; padding:6px 8px; font-size:12px; color:var(--text); }
  .dropdown-item:hover { background:var(--panel); color:var(--gold-bright); }
@@ -2186,7 +2192,17 @@ function getMaxSocketSlots(g) {
   if (t >= 2) return 2;
   return 1;
  }
- function getGearMaxDur(g) { return 80 + getGearTierNum(g) * 35; }
+ function getGearMaxDur(g) {
+  const t = Math.max(0, getGearTierNum(g));
+  return Math.round(100 * Math.pow(1.42, t) + t * 25);
+ }
+ function renderDurabilityBar(dur, maxDur) {
+  const maxD = Math.max(1, Number(maxDur) || 100);
+  const curD = Math.max(0, Math.min(maxD, Number(dur ?? maxD)));
+  const pct = Math.round((curD / maxD) * 100);
+  const cls = pct > 60 ? 'ok' : (pct > 25 ? 'warn' : 'crit');
+  return `<div class="dur-wrap"><div class="res-label"><span>Durability</span><span>${Math.floor(curD)}/${Math.floor(maxD)} (${pct}%)</span></div><div class="dur-bar-wrap"><div class="dur-fill ${cls}" style="width:${pct}%"></div></div></div>`;
+ }
  function ensureGearInstance(inst) {
   if (!inst || typeof inst !== 'object') return null;
   const g = GEAR_CATALOG.find(x => x.id === inst.id);
@@ -2254,6 +2270,8 @@ function getSocketTotals(inst) {
  }
  function getResourceIdForGear(g) {
   const t = getGearTierNum(g);
+  if (t >= 6) return 'dragon_scale';
+  if (t >= 5) return 'runite_shard';
   if (t >= 4) return 'mithril_bar';
   if (t >= 2) return 'iron_ingot';
   return 'scrap_ore';
@@ -2352,7 +2370,7 @@ function getSocketTotals(inst) {
   state.inventory.splice(invIdx, 1);
   if (!state.resourcesInv) state.resourcesInv = { scrap_ore: 0, iron_ingot: 0, mithril_bar: 0 };
   const t = getGearTierNum(g);
-  const chance = Math.min(0.50, Math.max(0.30, 0.30 + t * 0.04));
+  const chance = Math.min(0.75, Math.max(0.65, 0.65 + t * 0.02));
   const rid = getResourceIdForGear(g);
   let qty = 0;
   if (Math.random() < chance) {
@@ -2361,6 +2379,16 @@ function getSocketTotals(inst) {
   }
   return { gear: g, rid, qty, chance };
  }
+ window.__gmBulk = {
+  getState: () => state,
+  getCatalog: () => GEAR_CATALOG,
+  getTierNum: (g) => getGearTierNum(g),
+  disassembleAt: (idx) => disassembleGearAt(idx),
+  save: () => saveState(),
+  render: () => render(),
+  pushLog: (m) => pushLog(m),
+  showToast: (m) => showToast(m)
+ };
 
  const TREASURE_LOOT = [
  // Early game (Tier 1: Lv 1-15)
@@ -2547,7 +2575,7 @@ function getSocketTotals(inst) {
  crest: { shape: 'heater', bg: '#5b2d8e', trim: '#c9a44c', icon: 'sword', iconColor: '#e5c675' },
  settings: { volume: 60, sfxEnabled: true, musicEnabled: true, musicVolume: 25, floatingNumbers: true, restockNotify: true },
  upgrades: { autoRestockOwned: false, treasuryRank: 0, bannerOwned: false, trainingOwned: false, autoVaultOwned: false, marketCallsOwned: false, autoTradeRank: 0, autoRepairOwned: false, autoCharterOwned: false },
- autoVaultState: { phase: 'idle', amount: 0, landsAt: 0, cooldownUntil: 0 },
+ autoVaultState: { lastTriggerAt: 0 },
  marketCalls: {},
  activeTab: 'combat', gold: 0, clanXp: 0, vault: 0, vaultDebt: 0, pendingVaultExpenses: 0, expenseCycleSec: 60,
  foodInv: { dried_fish: 6, hearth_bread: 4, salted_steak: 2, honeyed_roast: 0, venison_stew: 0 },
@@ -2589,7 +2617,7 @@ function getSocketTotals(inst) {
  showcase: { weapon: null, armour_set: null, small_1: null, small_2: null, small_3: null, small_4: null, transport: null, large_1: null, guild_hall: 'hall_basic' },
  lifestyleOwned: ['hall_basic'],
  achievementsClaimed: {},
- stats: { totalGoldEarned: 0, totalMembersHired: 2, totalQuestsCompleted: 0, totalDamageDealt: 0, totalDamageTaken: 0, totalMonstersKilled: 0 },
+ stats: { startedAt: Date.now(), activePlaySec: 0, totalGoldEarned: 0, totalMembersHired: 2, totalQuestsCompleted: 0, totalDamageDealt: 0, totalDamageTaken: 0, totalMonstersKilled: 0 },
  invOpen: { gear: true, equipped: false, sockets: false, potions: false, food: false, loot: true },
  invEquippedFilter: 'all',
  invSocketKind: 'all',
@@ -2609,7 +2637,7 @@ function getSocketTotals(inst) {
  merged.vaultDebt = Math.max(0, Number(parsed.vaultDebt) || 0);
  merged.pendingVaultExpenses = Math.max(0, Number(parsed.pendingVaultExpenses) || 0);
  merged.expenseCycleSec = Number.isFinite(Number(parsed.expenseCycleSec)) ? Math.max(0, Math.min(60, Number(parsed.expenseCycleSec))) : 60;
- merged.autoVaultState = Object.assign({ phase: 'idle', amount: 0, landsAt: 0, cooldownUntil: 0 }, parsed.autoVaultState || {});
+ merged.autoVaultState = Object.assign({ lastTriggerAt: 0 }, parsed.autoVaultState || {});
  merged.marketCalls = parsed.marketCalls && typeof parsed.marketCalls === 'object' ? parsed.marketCalls : {};
  merged.autoBuyMinGold = Number.isFinite(Number(parsed.autoBuyMinGold)) ? Math.max(0, Number(parsed.autoBuyMinGold)) : 500;
  merged.autoBuyEnabled = Object.assign({ food: true, hp: false, en: false, mp: false }, parsed.autoBuyEnabled || {}); merged.autoBuyItemId = Object.assign({ food: 'dried_fish', hp: 'minor_pot', en: 'draught_vigor', mp: 'mana_vial' }, parsed.autoBuyItemId || {});
@@ -2631,7 +2659,7 @@ function getSocketTotals(inst) {
  merged.lifestyleOwned = Array.isArray(parsed.lifestyleOwned) ? parsed.lifestyleOwned : ['hall_basic'];
  if (!merged.lifestyleOwned.includes('hall_basic')) merged.lifestyleOwned.push('hall_basic');
  merged.achievementsClaimed = parsed.achievementsClaimed && typeof parsed.achievementsClaimed === 'object' ? parsed.achievementsClaimed : {};
- merged.stats = Object.assign({ totalGoldEarned: Math.floor((parsed.gold||0)+(parsed.vault||0)), totalMembersHired: Array.isArray(parsed.members)?parsed.members.length:2, totalQuestsCompleted: 0, totalDamageDealt: 0, totalDamageTaken: 0, totalMonstersKilled: 0 }, parsed.stats || {});
+ merged.stats = Object.assign({ startedAt: parsed.lastSavedAt || Date.now(), activePlaySec: 0, totalGoldEarned: Math.floor((parsed.gold||0)+(parsed.vault||0)), totalMembersHired: Array.isArray(parsed.members)?parsed.members.length:2, totalQuestsCompleted: 0, totalDamageDealt: 0, totalDamageTaken: 0, totalMonstersKilled: 0 }, parsed.stats || {});
  merged.invOpen = Object.assign({}, DEFAULT_STATE.invOpen, parsed.invOpen || {});
  merged.resourcesInv = Object.assign({ scrap_ore: 0, iron_ingot: 0, mithril_bar: 0, raw_cloth: 0, cured_leather: 0, timber_plank: 0, arcane_dust: 0, runite_shard: 0, dragon_scale: 0 }, parsed.resourcesInv || {});
  merged.socketInv = Object.assign({}, parsed.socketInv || {});
@@ -3276,6 +3304,8 @@ function getSocketTotals(inst) {
      <div>Total Damage Dealt: <strong>${Math.floor(st.totalDamageDealt||0).toLocaleString()}</strong></div>
      <div>Total Members Hired: <strong>${st.totalMembersHired||0}</strong></div>
      <div>Total Damage Taken: <strong>${Math.floor(st.totalDamageTaken||0).toLocaleString()}</strong></div>
+     <div>Active Time Played: <strong>${formatDuration(st.activePlaySec||0)}</strong></div>
+     <div>Time Since Started: <strong>${formatDuration(Math.max(0, Math.floor((Date.now() - (st.startedAt||Date.now())) / 1000)))}</strong></div>
     </div>
     <div class="grid-2">
      ${ACHIEVEMENTS.map(a => {
@@ -3300,6 +3330,28 @@ function getSocketTotals(inst) {
    <div class="row-between" style="margin-bottom:10px;"><h2 style="color:var(--gold-bright);">Choose Leader Portrait</h2><button type="button" data-action="close-modal">Close</button></div>
    <div class="portrait-grid">${LEADER_PORTRAITS.map(p => `<button type="button" class="portrait-opt ${cur===p.id?'active':''}" data-pick-portrait="${p.id}">${renderLeaderPortraitSvg(p.id, 64)}<span style="font-size:11px;font-weight:700;color:${cur===p.id?'var(--gold-bright)':'var(--text)'};">${escapeHtml(p.label)}</span></button>`).join('')}</div>`;
   document.getElementById('modalOverlay').classList.add('open');
+  (function(){
+   const mb = document.getElementById('modalBody');
+   if (!mb || mb.dataset.durEnhanced) return;
+   const slots = mb.querySelectorAll('.slot-box');
+   if (slots.length >= 4 && !mb.querySelector('.dur-wrap')) {
+    const m = (state.members || []).find(x => mb.textContent.includes(x.name));
+    if (m && m.equipped) {
+     const wrap = document.createElement('div');
+     wrap.className = 'settings-section dur-wrap';
+     wrap.style.marginTop = '8px';
+     wrap.innerHTML = '<h3>Equipped Gear Durability</h3>' + GEAR_SLOTS.filter(s => m.equipped[s]).map(s => {
+      const g = GEAR_CATALOG.find(x => x.id === m.equipped[s]);
+      if (!g) return '';
+      const maxD = getGearMaxDur(g);
+      const curD = (m.gearMeta && m.gearMeta[s] && typeof m.gearMeta[s].dur === 'number') ? m.gearMeta[s].dur : maxD;
+      return `<div style="margin-bottom:4px;">${renderDurabilityBar(curD, maxD).replace('class="dur-wrap"', `class="dur-wrap" title="${escapeHtml(g.name)}"`)}</div>`;
+     }).join('');
+     mb.appendChild(wrap);
+     mb.dataset.durEnhanced = '1';
+    }
+   }
+  })();
  }
  function openShowcasePickerModal(slotKey) {
   const def = SHOWCASE_SLOT_DEFS.find(x => x.key === slotKey);
@@ -3322,7 +3374,7 @@ function getSocketTotals(inst) {
   document.getElementById('modalOverlay').classList.add('open');
  }
 
- function saveState() { try { state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+ function saveState() { try { state.schemaVersion = 379; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
  function pushDevEvent(kind, msg) { devEvents.unshift(`${new Date().toISOString().slice(11,19)} [${kind}] ${msg}`); if (devEvents.length > 50) devEvents.pop(); }
@@ -4221,20 +4273,14 @@ function getMemberTrainingXpPerSec(m) {
  }
  function ensureAutoVaultState() {
   if (!state.autoVaultState || typeof state.autoVaultState !== 'object') {
-   state.autoVaultState = { phase: 'idle', amount: 0, landsAt: 0, cooldownUntil: 0 };
+   state.autoVaultState = { lastTriggerAt: 0 };
   }
   return state.autoVaultState;
  }
- function isAutoVaultTransferring(nowMs) {
-  const av = ensureAutoVaultState();
-  const t = nowMs || Date.now();
-  return av.phase === 'transferring' && (av.landsAt || 0) > t;
- }
+ function isAutoVaultTransferring(nowMs) { return false; }
  function getVaultInsuranceFeePerSec(nowMs) {
   const vaultOver = Math.max(0, (state.vault || 0) - 10000);
-  const baseFee = (vaultOver * 0.01) / 3600;
-  const mult = (state.upgrades && state.upgrades.autoVaultOwned && isAutoVaultTransferring(nowMs)) ? 1.75 : 1.0;
-  return baseFee * mult;
+  return (vaultOver * 0.01) / 3600;
  }
  function getSupplyDiscountMult() { const tavLv = (state.businesses && state.businesses.tavern) || 0; const apoLv = (state.businesses && state.businesses.apothecary) || 0; return Math.max(0.75, 1 - Math.min(0.15, tavLv * 0.02) - Math.min(0.10, apoLv * 0.02)); }
  function getPortfolioStats() { let value = 0, cost = 0, divTick = 0; for (const s of state.stocks) { const pos = state.portfolio[s.ticker] || { shares: 0, avg: 0 }; value += pos.shares * s.price; cost += pos.shares * pos.avg; divTick += pos.shares * s.price * s.div; } return { value, cost, pl: value - cost, divTick }; }
@@ -4438,6 +4484,16 @@ function getMemberTrainingXpPerSec(m) {
  const dupCount = state.inventory.filter(id => id === item.id).length - 1;
  const sellVal = Math.floor((item.price || 20) * 0.40);
  pushLog(`${sourceTag}: Discovered ${item.name} (${pickedTier})${dupCount > 0 ? ` — duplicate (sellable for ${sellVal}g)` : ''}!`);
+ const maxSocketTier = monLv >= 85 ? 6 : (monLv >= 70 ? 5 : (monLv >= 50 ? 4 : (monLv >= 30 ? 3 : (monLv >= 15 ? 2 : 1))));
+ if (Math.random() < 0.14) {
+  const pool = SOCKET_CATALOG.filter(s => !s.questOnly && (s.tier || 1) <= maxSocketTier);
+  if (pool.length) {
+   const stone = pool[Math.floor(Math.random() * pool.length)];
+   if (!state.socketInv) state.socketInv = {};
+   state.socketInv[stone.id] = (state.socketInv[stone.id] || 0) + 1;
+   pushLog(`${sourceTag}: Looted ${stone.name} (${stone.kind === 'rune' ? 'Runestone' : 'Gemstone'})!`);
+  }
+ }
  return item;
  }
  async function runCombatRound(epoch) {
@@ -4603,6 +4659,7 @@ function getMemberTrainingXpPerSec(m) {
   combatGoldEarned += totalGold;
   state.clanXp += Math.floor(totalXp * 0.005 * getShowcaseXpMult());
   fighters.forEach(ff => {
+   degradeMemberDurability(ff, actualKills * 1.5);
    ff.xp += Math.floor(totalXp / fighters.length);
    grantCombatAttackXp(ff, actualKills * 12, true);
   });
@@ -5092,11 +5149,26 @@ function getMemberTrainingXpPerSec(m) {
     <div class="row-between" style="font-size:12px;border-top:1px solid var(--border-subtle);padding-top:4px;"><strong>Vault Outflow Total</strong><strong class="neg">-${fmtHr(up.vaultExpenses)} g/hr</strong></div>
     <div class="muted" style="font-size:10.5px;">If the Vault hits 0g, any shortfall accrues as Vault Debt (currently: <strong>-${Math.ceil(state.vaultDebt||0).toLocaleString()}g</strong>) and blocks claiming until repaid by business income.</div>
    </div>
-   <div class="settings-section"><h3>Purse Expenses (Deducted from Gold)</h3>
-    <div class="row-between" style="font-size:12px;align-items:flex-start;"><span>Non-Business Member Wages<br/><span class="muted" style="font-size:10.5px;">${tierCounts.commoner} Commoner • ${tierCounts.apprentice} Apprentice • ${tierCounts.master} Master • ${tierCounts.grandmaster} Grandmaster${injuredCount?' • '+injuredCount+' injured exempt':''}</span></span><strong class="neg">-${fmtHr(up.nonBizMemberWages)} g/hr</strong></div>
-    <div class="row-between" style="font-size:12px;"><span title="Active auto-trade orders and dispatched quest retainers">Charter Retainers</span><strong class="neg">-${fmtHr(up.retainers)} g/hr</strong></div>
-    <div class="row-between" style="font-size:12px;border-top:1px solid var(--border-subtle);padding-top:4px;"><strong>Purse Outflow Total</strong><strong class="neg">-${fmtHr(up.purseExpenses)} g/hr</strong></div>
-   </div>
+   ${(() => {
+    const estRestockHr = (state.upgrades && state.upgrades.autoRestockOwned && state.autoRestock) ? (() => {
+     const cfg = state.autoBuyEnabled || { food: true, hp: false, en: false, mp: false };
+     let hr = 0;
+     if (cfg.food) { const it = FOOD_CATALOG.find(x => x.id === (state.autoBuyItemId && state.autoBuyItemId.food)) || FOOD_CATALOG[0]; hr += (it ? it.price * 5 : 70) * 1.5; }
+     if (cfg.hp) { const cat = POTION_CATALOG.filter(p => (p.kind || 'hp') === 'hp'); const it = cat.find(x => x.id === (state.autoBuyItemId && state.autoBuyItemId.hp)) || cat[0]; hr += (it ? it.price * 2 : 256) * 0.6; }
+     if (cfg.en) { const cat = POTION_CATALOG.filter(p => p.kind === 'en'); const it = cat.find(x => x.id === (state.autoBuyItemId && state.autoBuyItemId.en)) || cat[0]; hr += (it ? it.price * 2 : 136) * 0.6; }
+     if (cfg.mp) { const cat = POTION_CATALOG.filter(p => p.kind === 'mp'); const it = cat.find(x => x.id === (state.autoBuyItemId && state.autoBuyItemId.mp)) || cat[0]; hr += (it ? it.price * 2 : 136) * 0.6; }
+     return Math.round(hr);
+    })() : 0;
+    const repAll = getRepairAllCost();
+    const estRepairHr = (state.upgrades && state.upgrades.autoRepairOwned && state.autoRepairEnabled && state.autoRepairUseGold !== false) ? Math.round((repAll.goldCost || 0) * 0.6) : 0;
+    return `<div class="settings-section"><h3>Purse Expenses (Deducted from Gold)</h3>
+     <div class="row-between" style="font-size:12px;align-items:flex-start;"><span>Non-Business Member Wages<br/><span class="muted" style="font-size:10.5px;">${tierCounts.commoner} Commoner • ${tierCounts.apprentice} Apprentice • ${tierCounts.master} Master • ${tierCounts.grandmaster} Grandmaster${injuredCount?' • '+injuredCount+' injured exempt':''}</span></span><strong class="neg">-${fmtHr(up.nonBizMemberWages)} g/hr</strong></div>
+     <div class="row-between" style="font-size:12px;"><span title="Active auto-trade orders and dispatched quest retainers">Charter Retainers</span><strong class="neg">-${fmtHr(up.retainers)} g/hr</strong></div>
+     <div class="row-between" style="font-size:12px;"><span title="Estimated hourly auto-restock spend (not included in recurring tick total)">Est. Auto-Restock</span><strong class="neg">-${estRestockHr.toLocaleString()} g/hr</strong></div>
+     <div class="row-between" style="font-size:12px;"><span title="Estimated hourly gold repair spend (not included in recurring tick total)">Est. Auto-Repair</span><strong class="neg">-${estRepairHr.toLocaleString()} g/hr</strong></div>
+     <div class="row-between" style="font-size:12px;border-top:1px solid var(--border-subtle);padding-top:4px;"><strong>Purse Outflow Total</strong><strong class="neg">-${fmtHr(up.purseExpenses)} g/hr</strong></div>
+    </div>`;
+   })()}
    <div class="settings-section"><h3>By Business (In / Upkeep)</h3>${bizRows}</div>`;
   document.getElementById('modalOverlay').classList.add('open');
  }
@@ -5185,35 +5257,41 @@ function getMemberTrainingXpPerSec(m) {
  }
  const goldUpkeepTick = Math.max(0, upkeepTick.purseExpenses * dtSec);
  if (goldUpkeepTick > 0 && state.gold > 0) state.gold = Math.max(0, state.gold - goldUpkeepTick);
+ if (state.stats) {
+  state.stats.activePlaySec = (state.stats.activePlaySec || 0) + dtSec;
+  if (!state.stats.startedAt) state.stats.startedAt = Date.now();
+ }
+ if (state.upgrades && state.upgrades.autoRepairOwned && state.autoRepairEnabled) {
+  const repCheck = getRepairAllCost();
+  if (repCheck.goldCost > 0) {
+   const pri = (state.autoRepairPrimary === 'res' || state.autoRepairPrimary === 'gold') ? state.autoRepairPrimary : (state.autoRepairUseGold === false ? 'res' : 'gold');
+   const fb = (state.autoRepairFallback === 'gold' || state.autoRepairFallback === 'res' || state.autoRepairFallback === 'none') ? state.autoRepairFallback : (pri === 'gold' ? 'res' : 'gold');
+   let res = { ok: false };
+   if (pri === 'gold') {
+    res = repairAllGear(true);
+    if (!res.ok && fb === 'res') res = repairAllGear(false);
+   } else {
+    res = repairAllGear(false);
+    if (!res.ok && fb === 'gold') res = repairAllGear(true);
+   }
+   if (res.ok) {
+    pushLog(`Auto-Repair restored guild gear (${res.cost}).`);
+   }
+  }
+ }
  if (state.upgrades && state.upgrades.autoVaultOwned) {
   const av = ensureAutoVaultState();
   const nowAv = Date.now();
-  if (av.phase === 'transferring' && nowAv >= (av.landsAt || 0)) {
-   const landed = Math.floor(av.amount || 0);
-   if (landed > 0) {
-    state.gold += landed;
-    if (state.stats) state.stats.totalGoldEarned = (state.stats.totalGoldEarned || 0) + landed;
-    pushLog(`Secure Vault Transfer landed: +${landed.toLocaleString()}g! 3h cooldown started.`);
-    showToast(`Vault transfer landed (+${landed.toLocaleString()}g)!`);
-   }
-   av.phase = 'cooldown';
-   av.amount = 0;
-   av.landsAt = 0;
-   av.cooldownUntil = nowAv + 3 * 3600 * 1000;
-  } else if (av.phase === 'cooldown' && nowAv >= (av.cooldownUntil || 0)) {
-   av.phase = 'idle';
-   av.cooldownUntil = 0;
-  }
-  if (av.phase === 'idle' && cap > 0 && state.vault >= cap * 0.999) {
+  const ONE_HOUR_MS = 3600 * 1000;
+  if (cap > 0 && state.vault >= cap * 0.999 && (nowAv - (av.lastTriggerAt || 0)) >= ONE_HOUR_MS) {
    const amt = Math.floor(state.vault);
    if (amt > 0) {
     state.vault -= amt;
-    av.phase = 'transferring';
-    av.amount = amt;
-    av.landsAt = nowAv + 30 * 60 * 1000;
-    av.cooldownUntil = 0;
-    pushLog(`Vault full! Secure Vault Transfer started (${amt.toLocaleString()}g, 30m to land; insurance elevated).`);
-    showToast('Vault full — 30m transfer started!');
+    state.gold += amt;
+    av.lastTriggerAt = nowAv;
+    if (state.stats) state.stats.totalGoldEarned = (state.stats.totalGoldEarned || 0) + amt;
+    pushLog(`Auto-Vault swept ${amt.toLocaleString()}g to Gold purse (next eligible in 1h).`);
+    showToast(`Auto-Vault: +${amt.toLocaleString()}g`);
    }
   }
  }
@@ -6261,7 +6339,44 @@ function openBusinessModal(bizId) {
     ? `Disassemble All (${disList.length})`
     : `Disassemble ${tierFilter.replace(/^tier/i, 'Tier ')} (${disList.length})`;
    return `<div class="settings-section" style="gap:8px;">
-    <button type="button" class="btn-gold" style="width:100%;" ${disList.length ? '' : 'disabled'} data-disassemble-all-tier="${tierFilter}">${disAllLabel}</button>
+    <button type="button" class="${disList.length ? 'btn-gold' : ''}" style="width:100%;" ${disList.length ? '' : 'disabled'} data-disassemble-all-tier="${tierFilter}">${disAllLabel}</button>
+    ${(() => {
+    if (typeof ensureBulkPolicy === 'function') {
+     ensureBulkPolicy();
+    } else if (!state.bulkDisassemblePolicy || typeof state.bulkDisassemblePolicy !== 'object') {
+     state.bulkDisassemblePolicy = { maxTier: 1, includeRare: false, includeQuest: false };
+    }
+    const pol = (typeof window.__gmBulk !== 'undefined' && window.__gmBulk && typeof window.__gmBulk.getState === 'function')
+     ? (window.__gmBulk.getState().bulkDisassemblePolicy || state.bulkDisassemblePolicy)
+     : state.bulkDisassemblePolicy;
+    return `<div class="card" data-smithy-bulk-panel="1" style="margin:0;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--panel-alt);border:1px solid var(--border);">
+     <div class="row-between"><strong>Bulk Disassemble Rules</strong><span class="badge idle">Max Tier ${pol.maxTier}</span></div>
+     <div class="filter-bar" style="margin:0;">
+      <span class="filter-lbl">Max Tier</span>
+      <div class="dropdown-wrap">
+       <button type="button" class="btn-sm" data-toggle-dd="bulkMaxTierDd">Tier ${pol.maxTier} ▼</button>
+       <div class="dropdown-menu" id="bulkMaxTierDd">
+        ${[0,1,2,3,4,5,6].map(t => `<button type="button" class="dropdown-item" data-bulk-max-tier="${t}">Tier ${t}</button>`).join('')}
+       </div>
+      </div>
+     </div>
+     <div class="btn-row">
+      <button type="button" class="btn-xs ${pol.includeRare?'btn-active-green':''}" data-bulk-toggle="includeRare">Include Rare Drops: ${pol.includeRare?'ON':'OFF'}</button>
+      <button type="button" class="btn-xs ${pol.includeQuest?'btn-active-green':''}" data-bulk-toggle="includeQuest">Include Quest Gear: ${pol.includeQuest?'ON':'OFF'}</button>
+      ${(() => {
+      const bmCnt = Array.isArray(state.inventory) ? state.inventory.filter(gid => {
+       const g = GEAR_CATALOG.find(x => x.id === gid);
+       if (!g) return false;
+       if (getGearTierNum(g) > pol.maxTier) return false;
+       if (g.rareDrop && !pol.includeRare) return false;
+       if (g.questOnly && !pol.includeQuest) return false;
+       return true;
+      }).length : 0;
+      return `<button type="button" class="${bmCnt > 0 ? 'btn-gold ' : ''}btn-xs" data-bulk-run-now="1" ${bmCnt > 0 ? '' : 'disabled'}>Disassemble Bulk Now (${bmCnt})</button>`;
+     })()}
+     </div>
+    </div>`;
+   })()}
     <button type="button" class="accordion-header" data-toggle-forge-dis-acc><span>${disOpen ? '▼' : '▶'} Disassemble List (${filterLabel})</span><span class="accordion-badge">${disList.length}</span></button>
     ${disOpen ? `<div class="accordion-body" style="display:flex;flex-direction:column;gap:8px;">
      <div class="btn-row">
@@ -6860,7 +6975,25 @@ function openBusinessModal(bizId) {
  const potKind = state.invPotKind || 'hp';
  const pots = POTION_CATALOG.filter(p => (p.kind||'hp') === potKind);
  const lootList = state.treasures || [];
- return `<div class="card"><div class="card-header"><span class="card-title">Inventory</span><div class="btn-row">${(()=>{ const hasGear = hasSellableGear(); return `<button type="button" class="${hasGear?'btn-gold ':''}btn-sm" data-action="sell-all" ${hasGear?'':'disabled'}>Sell All Unequipped</button>`; })()}${(()=>{ const hasLoot = hasSellableLoot(); return `<button type="button" class="${hasLoot?'btn-gold ':''}btn-sm" data-action="sell-all-loot" ${hasLoot?'':'disabled'}>Sell All Loot</button>`; })()}</div></div></div>
+ return `<div class="card"><div class="card-header"><span class="card-title">Inventory</span><div class="btn-row">${(()=>{
+  if (!state.bulkDisassemblePolicy || typeof state.bulkDisassemblePolicy !== 'object') {
+   state.bulkDisassemblePolicy = {
+    maxTier: (typeof GEAR_TIER_TO_NUM !== 'undefined' && state.autoDisassembleTier in GEAR_TIER_TO_NUM) ? GEAR_TIER_TO_NUM[state.autoDisassembleTier] : 1,
+    includeRare: false,
+    includeQuest: false
+   };
+  }
+  const pol = state.bulkDisassemblePolicy;
+  const matchCount = Array.isArray(state.inventory) ? state.inventory.filter(gid => {
+   const g = GEAR_CATALOG.find(x => x.id === gid);
+   if (!g) return false;
+   if (getGearTierNum(g) > pol.maxTier) return false;
+   if (g.rareDrop && !pol.includeRare) return false;
+   if (g.questOnly && !pol.includeQuest) return false;
+   return true;
+  }).length : 0;
+  return `<button type="button" class="${matchCount > 0 ? 'btn-gold ' : ''}btn-sm" data-action="disassemble-bulk-gear" title="Disassemble up to Tier ${pol.maxTier} (${matchCount} matching in bag)" ${matchCount > 0 ? '' : 'disabled'}>Disassemble Bulk (${matchCount})</button>`;
+ })()}${(()=>{ const hasGear = hasSellableGear(); return `<button type="button" class="${hasGear?'btn-gold ':''}btn-sm" data-action="sell-all" ${hasGear?'':'disabled'}>Sell All Unequipped</button>`; })()}${(()=>{ const hasLoot = hasSellableLoot(); return `<button type="button" class="${hasLoot?'btn-gold ':''}btn-sm" data-action="sell-all-loot" ${hasLoot?'':'disabled'}>Sell All Loot</button>`; })()}</div></div></div>
  ${(()=>{ const resOpen = !!(state.invOpen && state.invOpen.resources); const totalRes = FORGE_RESOURCES.reduce((s,r)=>s+(resInv[r.id]||0),0); return `<div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="resources"><span>${resOpen?'▼':'▶'} Resources</span><span class="accordion-badge">${totalRes.toLocaleString()}</span></button>${resOpen?`<div class="accordion-body"><div class="res-grid-3">${FORGE_RESOURCES.map(r=>`<div class="item-card" style="padding:7px 8px;gap:3px;"><div class="row-between"><strong style="font-size:11.5px;">${r.icon} ${r.name}</strong><span class="badge ${(resInv[r.id]||0)>0?'done':'idle'}">${(resInv[r.id]||0).toLocaleString()}</span></div><span class="muted" style="font-size:10.5px;">${r.desc}</span></div>`).join('')}</div></div>`:''}</div>`; })()}
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="gear"><span>${state.invOpen.gear?'▼':'▶'} Gear</span><span class="accordion-badge">${state.inventory.length}</span></button>${state.invOpen.gear?`<div class="accordion-body">${renderGearFilterBar('inv', invSlot, invStyle, invMat)}<div class="grid-2">${gearItems.map(x=>`<div class="item-card clickable" data-inspect-gear="${x.g.id}" data-inspect-mode="inv" data-inspect-idx="${x.i}"><div class="row-between"><strong>${x.g.name}</strong>${x.g.rareDrop ? '<span class="badge purple">Rare</span>' : (x.qty > 1 ? `<span class="badge">x${x.qty}</span>` : '')}</div><span class="muted">${SLOT_LABELS[x.g.slot]} • ${x.g.spec} • ${TIER_FILTER_LABELS[getGearTierKey(x.g)]} • Req Lv.${x.g.reqLvl}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${!state.members.some(m=>!m.injured&&canEquip(x.g,m))?'disabled':''} data-open-equip-modal="${x.i}">Equip</button><button type="button" class="btn-xs" data-sell-gear="${x.i}">Sell (${Math.max(5,Math.floor((x.g.price||50)*0.55))}g)</button></div></div>`).join('')||'<span class="muted">No gear matches filter.</span>'}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="equipped"><span>${state.invOpen.equipped?'▼':'▶'} Equipped Gear</span><span class="accordion-badge">${equippedRows.length}</span></button>${state.invOpen.equipped?`<div class="accordion-body">${(()=>{ const eqOpts = [['all','All'],['weapons','Weapons'],['armour','Armour'],['Melee','Melee'],['Ranged','Ranged'],['Magic','Magic'],['Defense','Defense']];const eqLbl = (eqOpts.find(x=>x[0]===eqFilter)||eqOpts[0])[1];const eqTierOpts = [['all','All Tiers'],['tier0','Tier 0'],['tier1','Tier 1'],['tier2','Tier 2'],['tier3','Tier 3'],['tier4','Tier 4'],['tier5','Tier 5'],['tier6','Tier 6']];const eqTierLbl = (eqTierOpts.find(x=>x[0]===eqTier)||eqTierOpts[0])[1];return `<div class="filter-bar"><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invEqDd">Filter: ${eqLbl} ▼</button><div class="dropdown-menu" id="invEqDd">${eqOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-eq-filter="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invEqTierDd">Tier: ${eqTierLbl} ▼</button><div class="dropdown-menu" id="invEqTierDd">${eqTierOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-eq-tier="${k}">${lbl}</button>`).join('')}</div></div></div>`;})()}<div class="grid-2">${equippedRows.map(r=>`<div class="item-card clickable" data-inspect-gear="${r.gear.id}" data-inspect-mode="equipped" data-inspect-member="${r.member.id}"><div class="row-between"><strong>${escapeHtml(r.gear.name)}</strong><span class="badge idle">${SLOT_LABELS[r.slot]}</span></div><span class="muted">${escapeHtml(r.member.name)} • ${r.gear.spec} • Dur ${Math.round(r.dur)}/${r.maxD} • Sockets ${r.sockets.length}/${getMaxSocketSlots(r.gear)}</span></div>`).join('')||'<span class="muted">No equipped gear matches filter.</span>'}</div></div>`:''}</div>
@@ -7270,7 +7403,13 @@ return `
  if (disIdxBtn) {
   const r = disassembleGearAt(Number(disIdxBtn.dataset.disassembleIdx));
   if (r) showToast(r.qty > 0 ? `+${r.qty} ${r.rid.replace('_',' ')}` : `No resource roll (${Math.round(r.chance*100)}%)`);
-  saveState(); render(); openBusinessModal('smithy'); return;
+  saveState(); render();
+  const ov = document.getElementById('modalOverlay');
+  const mb = document.getElementById('modalBody');
+  if (ov && mb && ov.classList.contains('open') && /smithy|forge|disassemble/i.test(mb.textContent || '')) {
+   try { openBusinessModal('smithy'); } catch (err) {}
+  }
+  return;
  }
  const disTierBtn = e.target.closest('[data-set-disassemble-tier]');
  if (disTierBtn) { state.autoDisassembleTier = disTierBtn.dataset.setDisassembleTier; saveState(); openBusinessModal('smithy'); return; }
@@ -7496,10 +7635,36 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
  if (el.dataset.action === 'dev-skip-1h' || el.dataset.action === 'dev-skip-8h') {
   const sec = el.dataset.action === 'dev-skip-8h' ? 8 * 3600 : 3600;
   cancelCombatAnimations();
-  state.lastSavedAt = Date.now() - sec * 1000;
+  const skipMs = sec * 1000;
+  let completedSkipBuilds = 0;
+  if (state.bizTimers && typeof state.bizTimers === 'object') {
+   for (const bid of Object.keys(state.bizTimers)) {
+    const t = state.bizTimers[bid];
+    if (!t || typeof t.endsAt !== 'number') continue;
+    t.endsAt -= skipMs;
+    if (typeof t.startedAt === 'number') t.startedAt -= skipMs;
+    if (Date.now() >= t.endsAt) {
+     state.businesses[bid] = (state.businesses[bid] || 0) + 1;
+     const bDef = BUSINESSES.find(x => x.id === bid);
+     delete state.bizTimers[bid];
+     completedSkipBuilds++;
+     pushLog(`${bDef ? bDef.name : bid} reached Lv. ${state.businesses[bid]}!`);
+    }
+   }
+  }
+  if (Array.isArray(state.passiveRuns)) {
+   for (const r of state.passiveRuns) {
+    if (!r || typeof r.endsAt !== 'number') continue;
+    r.endsAt -= skipMs;
+    if (typeof r.startedAt === 'number') r.startedAt -= skipMs;
+   }
+  }
+  state.lastSavedAt = Date.now() - skipMs;
   applyOfflineProgress();
   if (!state.offlineReport) {
-   state.offlineReport = { elapsedSec: sec, vaultEarned: 0, goldEarned: 0, restockSpent: 0, completedBuilds: 0, completedQuests: 0, offlineCombatKills: 0, offlineCombatXp: 0, offlineGearDrops: 0, offlineTrainingXp: 0 };
+   state.offlineReport = { elapsedSec: sec, vaultEarned: 0, goldEarned: 0, restockSpent: 0, completedBuilds: completedSkipBuilds, completedQuests: 0, offlineCombatKills: 0, offlineCombatXp: 0, offlineGearDrops: 0, offlineTrainingXp: 0 };
+  } else if (completedSkipBuilds > 0) {
+   state.offlineReport.completedBuilds = (state.offlineReport.completedBuilds || 0) + completedSkipBuilds;
   }
   pushDevEvent('SKIP', `Simulated ${sec}s offline progress.`);
   saveState(); render();
@@ -7912,6 +8077,107 @@ if (el.dataset.openSkillProg && el.dataset.skillKey) { openSkillProgressionModal
    showToast(`Sold ${count} loot item(s) for ${amt.toLocaleString()}g!`);
    saveState(); renderHeader(); render(); return;
   }
+  const bulkTierBtn = e.target.closest('[data-bulk-max-tier]');
+ if (bulkTierBtn) {
+  e.preventDefault();
+  e.stopPropagation();
+  if (!state.bulkDisassemblePolicy || typeof state.bulkDisassemblePolicy !== 'object') {
+   state.bulkDisassemblePolicy = { maxTier: 1, includeRare: false, includeQuest: false };
+  }
+  const t = Math.max(0, Math.min(6, Number(bulkTierBtn.dataset.bulkMaxTier) || 0));
+  state.bulkDisassemblePolicy.maxTier = t;
+  state.autoDisassembleTier = 'tier' + t;
+  document.querySelectorAll('.dropdown-menu.open').forEach(m => m.classList.remove('open'));
+  saveState();
+  showToast(`Bulk tier set to Tier ${t}`);
+  const ov = document.getElementById('modalOverlay');
+  if (ov && ov.classList.contains('open') && typeof window.openBusinessModal === 'function') {
+   window.openBusinessModal('smithy');
+  }
+  renderHeader();
+  render();
+  return;
+ }
+ const bulkToggleBtn = e.target.closest('[data-bulk-toggle]');
+ if (bulkToggleBtn) {
+  e.preventDefault();
+  e.stopPropagation();
+  if (!state.bulkDisassemblePolicy || typeof state.bulkDisassemblePolicy !== 'object') {
+   state.bulkDisassemblePolicy = { maxTier: 1, includeRare: false, includeQuest: false };
+  }
+  const key = bulkToggleBtn.dataset.bulkToggle;
+  if (key === 'includeRare' || key === 'includeQuest') {
+   state.bulkDisassemblePolicy[key] = !state.bulkDisassemblePolicy[key];
+   saveState();
+   const ov = document.getElementById('modalOverlay');
+   if (ov && ov.classList.contains('open') && typeof window.openBusinessModal === 'function') {
+    window.openBusinessModal('smithy');
+   }
+   renderHeader();
+   render();
+  }
+  return;
+ }
+ const bulkRunBtn = e.target.closest('[data-bulk-run-now]');
+ if (bulkRunBtn) {
+  e.preventDefault();
+  e.stopPropagation();
+  if (!state.bulkDisassemblePolicy || typeof state.bulkDisassemblePolicy !== 'object') {
+   state.bulkDisassemblePolicy = { maxTier: 1, includeRare: false, includeQuest: false };
+  }
+  const pol = state.bulkDisassemblePolicy;
+  let cnt = 0, resTotal = 0;
+  for (let i = state.inventory.length - 1; i >= 0; i--) {
+   const g = GEAR_CATALOG.find(x => x.id === state.inventory[i]);
+   if (!g) continue;
+   if (getGearTierNum(g) > pol.maxTier) continue;
+   if (g.rareDrop && !pol.includeRare) continue;
+   if (g.questOnly && !pol.includeQuest) continue;
+   const r = disassembleGearAt(i);
+   if (r) { cnt++; resTotal += r.qty || 0; }
+  }
+  if (cnt > 0) {
+   showToast(`Disassembled ${cnt} item(s) (+${resTotal} materials).`);
+   pushLog(`Bulk disassemble: salvaged ${cnt} item(s) (+${resTotal} materials).`);
+  } else {
+   showToast(`No unequipped gear matches bulk policy (up to Tier ${pol.maxTier}).`);
+  }
+  saveState();
+  const ov = document.getElementById('modalOverlay');
+  if (ov && ov.classList.contains('open') && typeof window.openBusinessModal === 'function') {
+   window.openBusinessModal('smithy');
+  }
+  renderHeader();
+  render();
+  return;
+ }
+ if (el.dataset.action === 'disassemble-bulk-gear') {
+   if (!state.bulkDisassemblePolicy || typeof state.bulkDisassemblePolicy !== 'object') {
+    state.bulkDisassemblePolicy = {
+     maxTier: (typeof GEAR_TIER_TO_NUM !== 'undefined' && state.autoDisassembleTier in GEAR_TIER_TO_NUM) ? GEAR_TIER_TO_NUM[state.autoDisassembleTier] : 1,
+     includeRare: false,
+     includeQuest: false
+    };
+   }
+   const pol = state.bulkDisassemblePolicy;
+   let cnt = 0, resTotal = 0;
+   for (let i = state.inventory.length - 1; i >= 0; i--) {
+    const g = GEAR_CATALOG.find(x => x.id === state.inventory[i]);
+    if (!g) continue;
+    if (getGearTierNum(g) > pol.maxTier) continue;
+    if (g.rareDrop && !pol.includeRare) continue;
+    if (g.questOnly && !pol.includeQuest) continue;
+    const r = disassembleGearAt(i);
+    if (r) { cnt++; resTotal += r.qty || 0; }
+   }
+   if (cnt > 0) {
+    showToast(`Disassembled ${cnt} item(s) (+${resTotal} materials).`);
+    pushLog(`Bulk disassemble: salvaged ${cnt} item(s) (+${resTotal} materials).`);
+   } else {
+    showToast(`No unequipped gear matches bulk policy (up to Tier ${pol.maxTier}).`);
+   }
+   saveState(); renderHeader(); render(); return;
+  }
   if (el.dataset.action === 'sell-all') {
    const inv = state.inventory || [];
    const count = inv.length;
@@ -8140,9 +8406,15 @@ document.getElementById('crestBtn').addEventListener('click', openCrestModal);
  document.getElementById('tabContent').addEventListener('click', (e) => {
  const card = e.target.closest('[data-open-biz]');
  if (!card || e.target.closest('button[data-buy-biz]')) return;
- if (((state.businesses && state.businesses[card.dataset.openBiz]) || 0) < 1) return;
+ const bId = card.dataset.openBiz;
+ if (((state.businesses && state.businesses[bId]) || 0) < 1) return;
  e.stopPropagation();
- openBusinessModal(card.dataset.openBiz);
+ try {
+  openBusinessModal(bId);
+ } catch (err) {
+  if (typeof pushDevEvent === 'function') pushDevEvent('OPEN_BIZ_TAB', err && err.message ? err.message : String(err));
+  if (typeof showToast === 'function') showToast('Could not open business modal.');
+ }
 });
 document.getElementById('tabsBar').addEventListener('click', (e) => { const btn = e.target.closest('.icon-tab-btn'); if (!btn) return; state.activeTab = btn.dataset.tab; state.interTurnPause = false; if (state.activeTab !== 'combat') { cancelCombatAnimations(); } else if (state.afkRunning && !state.outOfSupplies) { cancelCombatAnimations(); scheduleNextRound(350); } render(); });
  state.members.forEach(m => { const maxHp = getMemberMaxHp(m); if (typeof m.currentHp !== 'number' || m.currentHp <= 0 || (!state.lastSavedAt && m.currentHp < maxHp)) m.currentHp = maxHp; if (typeof m.currentEnergy !== 'number') m.currentEnergy = getMemberMaxEn(m); if (typeof m.currentMagic !== 'number') m.currentMagic = getMemberMaxMp(m); }); ensureDailyQuests(); applyOfflineProgress(); render();
@@ -8244,5 +8516,6 @@ document.getElementById('tabsBar').addEventListener('click', (e) => { const btn 
   }
  });
  </script>
+ 
 </body>
 </html>
