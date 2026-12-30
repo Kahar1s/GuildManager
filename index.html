@@ -1774,6 +1774,35 @@
  .monster-dd-panel.acc-settled {
   animation: none !important;
  }
+ .tab-screen-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 3px;
+  background: linear-gradient(180deg, rgba(58, 41, 31, 0.94) 0%, rgba(35, 25, 18, 0.98) 100%);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--gold-bright);
+  border-radius: 10px;
+  padding: 9px 14px;
+  margin-bottom: 10px;
+ }
+ .tab-screen-header-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  letter-spacing: 0.4px;
+  line-height: 1.25;
+ }
+ .tab-screen-header-desc {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.35;
+  max-width: 680px;
+ }
 </style>
 </head>
 <body>
@@ -1828,7 +1857,7 @@
  <button type="button" class="icon-tab-btn" data-tab="exchange" title="Guild Exchange" aria-label="Guild Exchange">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>
  </button>
- <button type="button" class="icon-tab-btn" data-tab="ledger" title="Guild Hall Ledger" aria-label="Guild Hall Ledger">
+ <button type="button" class="icon-tab-btn" data-tab="ledger" title="Guild Hall" aria-label="Guild Hall">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h7M9 15h4"/></svg>
  </button>
  <button type="button" class="icon-tab-btn" data-tab="roster" title="Guild Roster" aria-label="Guild Roster">
@@ -4087,13 +4116,14 @@ function getSocketTotals(inst) {
 
   function syncShopUpgrades() {
    if (typeof state === 'undefined' || state.activeTab !== 'shop') return;
+   const main = document.getElementById('tabContent');
+   if (!main || main.dataset.shopSynced === '1') return;
    const extra = document.getElementById('guildUpgradesShopCard');
    if (extra) extra.remove();
-   const main = document.getElementById('tabContent');
-   if (!main) return;
    const tier = (state.upgrades && state.upgrades.autoRepairOwned)
     ? ((Number(state.autoRepairTier || 0) >= 2) ? 2 : 1)
     : 0;
+   let touched = false;
    main.querySelectorAll('.item-card').forEach(card => {
     if (card.closest && card.closest('#modalOverlay')) return;
     const title = ((card.querySelector('strong') && card.querySelector('strong').textContent) || '').trim();
@@ -4101,19 +4131,22 @@ function getSocketTotals(inst) {
      card.querySelectorAll('button').forEach(b => {
       const t = (b.textContent || '').trim();
       if (/^(Active|Inactive|ON|OFF|Toggle)/i.test(t) || b.hasAttribute('data-toggle-auto-restock')) {
-       b.textContent = 'Owned';
-       b.disabled = true;
-       b.classList.remove('btn-active-green', 'btn-danger', 'btn-gold');
+       if (b.textContent !== 'Owned' || !b.disabled) {
+        b.textContent = 'Owned';
+        b.disabled = true;
+        b.classList.remove('btn-active-green', 'btn-danger', 'btn-gold');
+        touched = true;
+       }
       }
      });
     }
     if (/Quartermaster Repairs/i.test(title)) {
      card.querySelectorAll('button').forEach(b => {
       const t = (b.textContent || '').trim();
-      if (/auto-?repair/i.test(t) || b.hasAttribute('data-toggle-auto-repair')) b.remove();
+      if (/auto-?repair/i.test(t) || b.hasAttribute('data-toggle-auto-repair')) { b.remove(); touched = true; }
      });
      const topBadge = card.querySelector('.row-between .badge, .row-between span:last-child');
-     if (topBadge && tier >= 2) topBadge.textContent = 'Rank 2/2';
+     if (topBadge && tier >= 2 && topBadge.textContent !== 'Rank 2/2') { topBadge.textContent = 'Rank 2/2'; touched = true; }
      let upgBtn = card.querySelector('[data-upg-disassemble]');
      if (tier === 1 && !upgBtn) {
       upgBtn = document.createElement('button');
@@ -4123,6 +4156,7 @@ function getSocketTotals(inst) {
       upgBtn.style.width = '100%';
       upgBtn.textContent = `Unlock Tier 2: Auto-Disassemble (${DIS_COST.toLocaleString()}g)`;
       card.appendChild(upgBtn);
+      touched = true;
      } else if (tier >= 2) {
       if (!upgBtn) {
        upgBtn = document.createElement('button');
@@ -4131,13 +4165,18 @@ function getSocketTotals(inst) {
        upgBtn.setAttribute('data-upg-disassemble', '1');
        upgBtn.style.width = '100%';
        card.appendChild(upgBtn);
+       touched = true;
       }
-      upgBtn.textContent = 'Owned';
-      upgBtn.disabled = true;
-      upgBtn.classList.remove('btn-gold');
+      if (upgBtn.textContent !== 'Owned' || !upgBtn.disabled) {
+       upgBtn.textContent = 'Owned';
+       upgBtn.disabled = true;
+       upgBtn.classList.remove('btn-gold');
+       touched = true;
+      }
      }
     }
    });
+   if (touched || main.querySelector('.item-card')) main.dataset.shopSynced = '1';
   }
 
   function syncSupplyModalRow() {
@@ -4245,31 +4284,84 @@ function getSocketTotals(inst) {
    });
   }
 
+  const TAB_SCREEN_META = {
+   combat: { title: 'Combat', desc: 'Send your vanguard against frontier beasts, stock rations and potions, and hone combat mastery.' },
+   exchange: { title: 'Guild Exchange', desc: 'Trade company shares, follow shifting market prices, and collect dividends.' },
+   ledger: { title: 'Guild Hall', desc: 'Raise and expand guild enterprises, appoint stewards, and balance the treasury vault.' },
+   roster: { title: 'Guild Roster', desc: 'Command your ranks, tend injured members, review disciplines, and recruit new banners.' },
+   inventory: { title: 'Inventory', desc: 'Arm your ranks, maintain gear durability, socket runes & gems, and liquidate spoils.' },
+   quests: { title: 'Quests', desc: 'Chart the guild chronicle, fulfill daily bounties, and dispatch timed charters.' },
+   shop: { title: 'Shop', desc: 'Acquire guild charters, provisions, elixirs, armaments, sockets, and hall relics.' },
+   leader: { title: 'Guild Leader', desc: 'Bear your portrait and focus, curate the hall showcase, and claim renown milestones.' }
+  };
+  function syncTabScreenHeader() {
+   if (typeof state === 'undefined') return;
+   const main = document.getElementById('tabContent');
+   if (!main) return;
+   const tabKey = state.activeTab || 'combat';
+   const meta = TAB_SCREEN_META[tabKey] || TAB_SCREEN_META.combat;
+   let bar = document.getElementById('tabScreenHeaderBar');
+   if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'tabScreenHeaderBar';
+    bar.className = 'tab-screen-header';
+    main.insertBefore(bar, main.firstChild);
+   } else if (main.firstChild !== bar) {
+    main.insertBefore(bar, main.firstChild);
+   }
+   const nextHtml = `<span class="tab-screen-header-title">${escapeHtml(meta.title)}</span><span class="tab-screen-header-desc">${escapeHtml(meta.desc)}</span>`;
+   if (bar.innerHTML !== nextHtml) bar.innerHTML = nextHtml;
+   bar.dataset.tabKey = tabKey;
+   bar.style.opacity = '1';
+  }
+  let _syncTimer = 0;
   function runSafeSync() {
    if (_syncGuard) return;
    _syncGuard = true;
    try {
+    syncTabScreenHeader();
     syncShopUpgrades();
     stripModalRestockToggle();
     syncCombatRestockBar();
     syncSmithyAutoDisassembleUI();
    } finally {
-    setTimeout(() => { _syncGuard = false; }, 0);
+    _syncGuard = false;
    }
+  }
+  function scheduleSafeSync() {
+   if (_syncTimer) return;
+   _syncTimer = setTimeout(() => {
+    _syncTimer = 0;
+    runSafeSync();
+   }, 40);
   }
 
   const mo = new MutationObserver((mutations) => {
    if (_syncGuard) return;
    const relevant = mutations.some(m => {
+    if (m.type === 'characterData') return false;
     const t = m.target;
-    if (!t) return false;
-    if (t.id === 'combatAutoRestockBar' || (t.closest && t.closest('#combatAutoRestockBar'))) return false;
-    return t.id === 'tabContent' || t.id === 'modalBody' || t.id === 'modalOverlay' ||
-     (t.closest && (t.closest('#tabContent') || t.closest('#modalBody')));
+    if (!t || !t.id) return false;
+    if (t.id === 'combatAutoRestockBar' || t.id === 'tabScreenHeaderBar') return false;
+    return t.id === 'tabContent' || t.id === 'modalBody' || t.id === 'modalOverlay';
    });
-   if (relevant) runSafeSync();
+   if (relevant) {
+    const main = document.getElementById('tabContent');
+    if (main && main.dataset.lastTab !== (state.activeTab || 'combat')) {
+     main.dataset.lastTab = state.activeTab || 'combat';
+     delete main.dataset.shopSynced;
+    }
+    runSafeSync();
+   }
   });
   mo.observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('click', (e) => {
+   if (e.target && e.target.closest && e.target.closest('.icon-tab-btn[data-tab], #leaderBtn')) {
+    const main = document.getElementById('tabContent');
+    if (main) delete main.dataset.shopSynced;
+    scheduleSafeSync();
+   }
+  }, true);
   if (document.readyState === 'complete' || document.readyState === 'interactive') {
    setTimeout(runSafeSync, 0);
   } else {
@@ -4827,7 +4919,7 @@ function getSocketTotals(inst) {
   }
  })();
 
- function saveState() { try { state.schemaVersion = 557; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+ function saveState() { try { state.schemaVersion = 565; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
