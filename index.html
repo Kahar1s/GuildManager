@@ -3599,7 +3599,7 @@ function getSocketTotals(inst) {
   }
  }, true);
 
- function saveState() { try { state.schemaVersion = 458; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+ function saveState() { try { state.schemaVersion = 461; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
  function pushDevEvent(kind, msg) { devEvents.unshift(`${new Date().toISOString().slice(11,19)} [${kind}] ${msg}`); if (devEvents.length > 50) devEvents.pop(); }
@@ -3816,6 +3816,22 @@ function getMemberTrainingXpPerSec(m) {
  if (rng) rng.addEventListener('input', (e) => { state.autoBuyMinGold = Math.max(0, +e.target.value); const lbl = document.getElementById('autoBuyGoldLbl'); if (lbl) lbl.textContent = state.autoBuyMinGold + 'g'; saveState(); });
  document.querySelectorAll('[data-autobuy-toggle]').forEach(chk => chk.addEventListener('change', (e) => { const k = e.target.dataset.autobuyToggle; if (!state.autoBuyEnabled) state.autoBuyEnabled = { food: true, hp: false, en: false, mp: false }; state.autoBuyEnabled[k] = e.target.checked; saveState(); }));
  }
+  function formatMemberRoleDetail(m) {
+  if (!m) return 'Idle';
+  if (m.role === 'combat') return 'Combat';
+  if (m.role === 'training') return 'Training';
+  if (m.role === 'quest') return 'Questing';
+  if (m.role === 'resting') return 'Resting';
+  if (m.role === 'business') {
+   const bizId = m.assignedBusiness || Object.keys(state.bizManagers || {}).find(k => state.bizManagers[k] === m.id);
+   const biz = bizId ? BUSINESSES.find(x => x.id === bizId) : null;
+   const bizName = biz ? getBusinessName(biz) : 'Business';
+   const isMgr = bizId && state.bizManagers && state.bizManagers[bizId] === m.id;
+   return `${isMgr ? 'Manager' : 'Worker'} of ${bizName}`;
+  }
+  return 'Idle';
+ }
+
  function getMember(id) { return state.members.find(m => m.id === id); }
  function getMaxCombatSlots() { return 1; }
  function getMaxPassiveSlots() { const lvl = guildXpProgress(state.clanXp).lvl; let slots = 1; for (const tier of PASSIVE_SLOT_UNLOCKS) if (lvl >= tier.lvl) slots = tier.slots; return slots; }
@@ -7084,9 +7100,10 @@ function openSettingsModal() {
  const workersAssigned = bSel ? state.members.filter(x => x.role === 'business' && x.assignedBusiness === bSel.id && state.bizManagers[bSel.id] !== x.id) : [];
  const isWorker = !!(bSel && workersAssigned.some(x => x.id === m.id));
  const isMgr = !!(bSel && state.bizManagers[bSel.id] === m.id);
+  const mgrBoostPct = bSel ? (((bSel.spec === m.specialty ? 0.35 : 0.15) + getRepLv(m) * 0.005) * 100) : 0;
+  const workerBoostPct = ((m.bizBoost || 0.08) * 100);
  const mgrCount = bSel && state.bizManagers[bSel.id] ? 1 : 0;
- document.getElementById('modalBody').innerHTML = `
-  <div class="row-between" style="margin-bottom:10px;"><div><h2 style="color:var(--gold-bright);">Assign Business — ${escapeHtml(m.name)}</h2><div class="muted" style="font-size:11px;">Specialty: <strong>${m.specialty || 'General'}</strong> • Choose a business and position</div></div>${assignBizReturnToMember ? `<button type="button" data-open-member="${m.id}">Back</button>` : `<button type="button" data-action="close-modal">Close</button>`}</div>
+ document.getElementById('modalBody').innerHTML = `<div class="row-between" style="margin-bottom:10px;"><div><h2 style="color:var(--gold-bright);">Assign Business — ${escapeHtml(m.name)}</h2><div class="muted" style="font-size:11px;">Specialty: <strong>${m.specialty || 'General'}</strong> • Choose a business and position</div></div>${assignBizReturnToMember ? `<button type="button" data-open-member="${m.id}">Back</button>` : `<button type="button" data-action="close-modal">Close</button>`}</div>
   ${owned.length ? `
    <div class="settings-section">
     <h3>1. Choose Business</h3>
@@ -7105,11 +7122,11 @@ function openSettingsModal() {
     <div class="grid-2">
      <button type="button" class="item-card clickable ${pickedPos==='worker'?'active':''}" data-pick-assign-pos="worker" data-member-id="${m.id}" style="border-color:${pickedPos==='worker'?'var(--gold-bright)':'var(--border-subtle)'};background:${pickedPos==='worker'?'#463225':'var(--panel)'};">
       <div class="row-between"><strong>Worker</strong><span class="badge ${isWorker?'done':'idle'}">${workersAssigned.length}/${workerCap}</span></div>
-      <div class="muted" style="font-size:11px;">Steady business output &amp; skill XP.</div>
+      <div class="muted" style="font-size:11px;"><strong class="pos">+${workerBoostPct.toFixed(1)}% Yield</strong> • Steady output &amp; skill XP</div>
      </button>
      <button type="button" class="item-card clickable ${pickedPos==='manager'?'active':''}" data-pick-assign-pos="manager" data-member-id="${m.id}" style="border-color:${pickedPos==='manager'?'var(--gold-bright)':'var(--border-subtle)'};background:${pickedPos==='manager'?'#463225':'var(--panel)'};">
       <div class="row-between"><strong>Manager</strong><span class="badge ${isMgr?'done':'idle'}">${mgrCount}/1</span></div>
-      <div class="muted" style="font-size:11px;">${bSel && bSel.spec===m.specialty?'+35% Synergy Boost':'+15% General Boost'} + Rep scaling.</div>
+      <div class="muted" style="font-size:11px;"><strong class="pos">+${mgrBoostPct.toFixed(1)}% Yield</strong> • ${bSel && bSel.spec===m.specialty?'Synergy':'General'} + Rep</div>
      </button>
     </div>
    </div>
@@ -7280,6 +7297,8 @@ function openForgeSocketModal(memberId, slot, slotIdx) {
 function openBusinessModal(bizId) {
  if (typeof window !== 'undefined') window.openBusinessModal = openBusinessModal;
  const b = BUSINESSES.find(x => x.id === bizId); if (!b) return;
+ if (b.id === 'smithy' && !state._smithyTabSwitched) { state.smithyModalTab = 'overview'; }
+ state._smithyTabSwitched = false;
  if (((state.businesses && state.businesses[b.id]) || 0) < 1) { showToast('Purchase this business to Lv. 1 first.'); return; }
  if (!state.bizNames || typeof state.bizNames !== 'object') state.bizNames = {};
  if (!state.bizEditingName || typeof state.bizEditingName !== 'object') state.bizEditingName = {};
@@ -7888,14 +7907,14 @@ function openBusinessModal(bizId) {
   const qualOk = qFilter === 'all' ? true : (m.qualityTier || 'commoner') === qFilter;
   return assignOk && qualOk;
  });
- return `<div class="card"><button type="button" class="accordion-header" data-acc="rosterOpen" data-key="members"><span>${membersOpen?'▼':'▶'} Guild Roster (${filteredMembers.length}/${state.members.length} • Max ${maxSlots})</span><span class="accordion-badge">Training: ${state.members.filter(x=>x.role==='training').length}/${getMaxTrainingSlots()}</span></button>${membersOpen?`<div class="accordion-body"><div class="filter-bar"><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="rosterAssignDd">${curAssignLbl} ▼</button><div class="dropdown-menu" id="rosterAssignDd">${assignDefs.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-roster-filter="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="rosterQualityDd">${curQualLbl} ▼</button><div class="dropdown-menu" id="rosterQualityDd">${qualityDefs.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-roster-quality="${k}">${lbl}</button>`).join('')}</div></div></div><div class="row-between" style="margin-bottom:8px;"><span class="muted">Click any card for stats &amp; gear</span>${(()=>{ const canEq = hasAnyAutoEquipUpgrade(); return `<button type="button" class="${canEq?'btn-gold ':''}btn-sm" data-action="auto-equip-all" ${canEq?'':'disabled'}>Auto-Equip Best Gear</button>`; })()}</div><div class="grid-2">${filteredMembers.length ? filteredMembers.map(m => `<div class="item-card clickable" data-open-member="${m.id}"><div class="row-between"><div style="display:flex;align-items:center;gap:8px;"><div style="width:44px;height:44px;border-radius:8px;overflow:hidden;background:var(--bg-deep);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;">${renderHeroSvg(m).replace('width="92" height="92"','width="42" height="42"')}</div><div><strong>${m.name}</strong><div class="muted" style="font-size:10px;">Cmb Lv.${getCombatLv(m)} • Rep Lv.${getRepLv(m)} • <span style="color:${getQualityTierColor(m.qualityTier)};font-weight:700;">${m.qualityTier||'commoner'}</span></div></div></div><div class="btn-row"><span class="badge">${m.spec}</span><span class="badge synergy">${m.specialty||'General'} ${Math.round((m.bizBoost||0.08)*100)}%</span></div></div>${(() => {
+ return `<div class="card"><button type="button" class="accordion-header" data-acc="rosterOpen" data-key="members"><span>${membersOpen?'▼':'▶'} Guild Roster (${filteredMembers.length}/${state.members.length} • Max ${maxSlots})</span><span class="accordion-badge">Training: ${state.members.filter(x=>x.role==='training').length}/${getMaxTrainingSlots()}</span></button>${membersOpen?`<div class="accordion-body"><div class="filter-bar"><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="rosterAssignDd">${curAssignLbl} ▼</button><div class="dropdown-menu" id="rosterAssignDd">${assignDefs.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-roster-filter="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="rosterQualityDd">${curQualLbl} ▼</button><div class="dropdown-menu" id="rosterQualityDd">${qualityDefs.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-roster-quality="${k}">${lbl}</button>`).join('')}</div></div></div><div class="row-between" style="margin-bottom:8px;"><span class="muted">Click any card for stats &amp; gear</span>${(()=>{ const canEq = hasAnyAutoEquipUpgrade(); return `<button type="button" class="${canEq?'btn-gold ':''}btn-sm" data-action="auto-equip-all" ${canEq?'':'disabled'}>Auto-Equip Best Gear</button>`; })()}</div><div class="grid-2">${filteredMembers.length ? filteredMembers.map(m => `<div class="item-card clickable" data-open-member="${m.id}"><div style="display:flex;align-items:center;gap:8px;"><div style="width:44px;height:44px;border-radius:8px;overflow:hidden;background:var(--bg-deep);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;">${renderHeroSvg(m).replace('width="92" height="92"','width="42" height="42"')}</div><div><strong>${m.name}</strong><div class="muted" style="font-size:10px;">Cmb Lv.${getCombatLv(m)} • Rep Lv.${getRepLv(m)} • <span style="color:${getQualityTierColor(m.qualityTier)};font-weight:700;">${m.qualityTier||'commoner'}</span></div></div></div><div class="btn-row" style="margin-top:4px;"><span class="badge">${m.spec}</span><span class="badge synergy">${m.specialty||'General'} ${Math.round((m.bizBoost||0.08)*100)}%</span></div>${(() => {
  const trainCount = state.members.filter(x => x.role === 'training').length;
  const trainCap = getMaxTrainingSlots();
  const busyIds = new Set(state.passiveRuns.flatMap(r => r.memberIds || []));
  const questCount = state.members.filter(x => x.role === 'quest' && !busyIds.has(x.id)).length;
  const questCap = getMaxPassiveSlots();
  const trainRate = getMemberTrainingXpPerSec(m) * (state.upgrades.trainingOwned ? 1.25 : 1.0);
- return `<div class="muted">Role: ${m.role}${m.injured?' • <span class="neg">Injured</span>':''}${m.role==='training'?` • <strong style="color:var(--gold-bright);">+${trainRate.toFixed(1)} XP/s</strong>`:''}</div><div class="btn-row">${['combat','training','quest','business','resting','idle'].map(r=>{
+ return `<div class="muted">Role: ${escapeHtml(formatMemberRoleDetail(m))}${m.injured?' • <span class="neg">Injured</span>':''}${m.role==='training'?` • <strong style="color:var(--gold-bright);">+${trainRate.toFixed(1)} XP/s</strong>`:''}</div><div class="btn-row">${['combat','training','quest','business','resting','idle'].map(r=>{
   const dis = (m.injured && r!=='idle' && r!=='resting') || (r==='training' && m.role!=='training' && trainCount>=trainCap) || (r==='quest' && m.role!=='quest' && questCount>=questCap);
   return `<button type="button" class="btn-xs ${m.role===r?'btn-gold':''}" ${dis?'disabled':''} data-set-role="${r}" data-member-id="${m.id}">${r[0].toUpperCase()+r.slice(1)}</button>`;
  }).join('')}</div>`;
