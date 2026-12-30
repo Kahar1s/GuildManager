@@ -3484,6 +3484,16 @@ function getSocketTotals(inst) {
   ov.classList.add('open');
  }
  document.addEventListener('click', (e) => {
+  const smTab = e.target && e.target.closest ? e.target.closest('[data-smithy-tab]') : null;
+  if (smTab) {
+   e.preventDefault();
+   e.stopPropagation();
+   state.smithyModalTab = smTab.dataset.smithyTab === 'forge' ? 'forge' : 'overview';
+   state._smithyTabSwitched = true;
+   saveState();
+   if (typeof openBusinessModal === 'function') openBusinessModal('smithy');
+   return;
+  }
   const infoBtn = e.target && e.target.closest ? e.target.closest('[data-open-info]') : null;
   if (infoBtn) {
    e.preventDefault();
@@ -3614,7 +3624,7 @@ function getSocketTotals(inst) {
   }
  }, true);
 
- function saveState() { try { state.schemaVersion = 482; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+ function saveState() { try { state.schemaVersion = 489; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
@@ -4870,7 +4880,7 @@ function grantCombatAttackXp(m, baseXp, silent) {
   if (closeModBtn) {
    e.preventDefault();
    e.stopPropagation();
-   if (typeof closeModal === 'function') closeModal();
+   state._smithyModalActive = false; state._smithyTabSwitched = false; if (typeof closeModal === 'function') closeModal();
    return;
   }
   const equipIdxBtn = e.target && e.target.closest ? e.target.closest('#modalOverlay [data-equip-idx]') : null;
@@ -4892,7 +4902,7 @@ function grantCombatAttackXp(m, baseXp, silent) {
     if (typeof saveState === 'function') saveState();
     if (typeof renderHeader === 'function') renderHeader();
     if (typeof render === 'function') render();
-    if (typeof closeModal === 'function') closeModal();
+    state._smithyModalActive = false; state._smithyTabSwitched = false; if (typeof closeModal === 'function') closeModal();
    }
    return;
   }
@@ -6429,7 +6439,7 @@ function grantCombatAttackXp(m, baseXp, silent) {
  }
  }
  }
- function closeModal() { resetConfirmArmed = false; removeMemberConfirmArmed = false; removeMemberArmedId = null; openMemberModalId = null; openSkillModalKey = null; openAssignBizModalId = null; assignBizReturnToMember = false; const ov = document.getElementById('modalOverlay'); if (ov) { ov.classList.remove('open'); ov.style.display = ''; ov.style.zIndex = ''; } if (typeof setTutorialScrollLock === 'function') setTutorialScrollLock(false); }
+ function closeModal() { state._smithyModalActive = false; state._smithyTabSwitched = false; resetConfirmArmed = false; removeMemberConfirmArmed = false; removeMemberArmedId = null; openMemberModalId = null; openSkillModalKey = null; openAssignBizModalId = null; assignBizReturnToMember = false; const ov = document.getElementById('modalOverlay'); if (ov) { ov.classList.remove('open'); ov.style.display = ''; ov.style.zIndex = ''; } if (typeof setTutorialScrollLock === 'function') setTutorialScrollLock(false); }
  function openCrestModal() {
  const c = state.crest;
  const icColor = c.iconColor || c.trim || '#e5c675';
@@ -7218,7 +7228,7 @@ function openSettingsModal() {
      const active = bSel && b.id === bSel.id;
      return `<button type="button" class="item-card clickable ${active?'active':''}" data-pick-assign-biz="${b.id}" data-member-id="${m.id}" style="border-color:${active?'var(--gold-bright)':'var(--border-subtle)'};background:${active?'#463225':'var(--panel)'};">
       <div class="row-between"><strong>${escapeHtml(getBusinessName(b))} (Lv.${lvl})</strong><span class="badge ${syn?'synergy':'idle'}">${b.spec}</span></div>
-      <div class="muted" style="font-size:11px;">${getBusinessBreakdown(b).totalRate.toFixed(1)}g/s • ${syn?'Synergy':'General'}</div>
+      <div class="muted" style="font-size:11px;">${(() => { const r = getBusinessBreakdown(b).totalRate; return `${r.toFixed(1)}g/s (${(r*60).toFixed(1)}g/m)`; })()} • ${syn?'Synergy':'General'}</div>
      </button>`;
     }).join('')}</div>
    </div>
@@ -7402,8 +7412,8 @@ function openForgeSocketModal(memberId, slot, slotIdx) {
 function openBusinessModal(bizId) {
  if (typeof window !== 'undefined') window.openBusinessModal = openBusinessModal;
  const b = BUSINESSES.find(x => x.id === bizId); if (!b) return;
- if (b.id === 'smithy' && !state._smithyTabSwitched) { state.smithyModalTab = 'overview'; }
- state._smithyTabSwitched = false;
+ if (b.id === 'smithy' && !state._smithyModalActive) { state.smithyModalTab = 'overview'; }
+ if (b.id === 'smithy') state._smithyModalActive = true;
  if (((state.businesses && state.businesses[b.id]) || 0) < 1) { showToast('Purchase this business to Lv. 1 first.'); return; }
  if (!state.bizNames || typeof state.bizNames !== 'object') state.bizNames = {};
  if (!state.bizEditingName || typeof state.bizEditingName !== 'object') state.bizEditingName = {};
@@ -7538,7 +7548,7 @@ function openBusinessModal(bizId) {
    </div>`;
   })() : ''}
   ${ff==='disassemble' ? (() => {
-   const disOpen = state.forgeDisassembleOpen !== false;
+   const disOpen = !!state.forgeDisassembleOpen;
    const filterLabel = tierFilter === 'all' ? 'All Gear' : tierFilter.toUpperCase() + ' Gear';
    const disAllLabel = tierFilter === 'all'
     ? `Disassemble All (${disList.length})`
@@ -7597,7 +7607,7 @@ function openBusinessModal(bizId) {
     <div class="row-between"><h3>Enhance &amp; Socket (Chest / Main Hand / Offhand)</h3><button type="button" class="btn-gold btn-xs" data-smithy-enhance-all>Enhance All</button></div>
     <div class="muted" style="font-size:11px;">Expand a character, then click any stone pill or <strong>+</strong> slot to open the Gemstone/Runestone picker.</div>
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">${(state.members||[]).map(mm=>{
-     const isOpen = state.forgeEnhanceOpen[mm.id] !== false;
+     const isOpen = !!state.forgeEnhanceOpen[mm.id];
      const eq = mm.equipped || {};
      const slots = FORGE_SLOTS.filter(sl=>eq[sl]);
      const bodyHtml = slots.length ? `<div class="grid-2" style="margin-top:8px;">${slots.map(sl=>{
@@ -7651,7 +7661,7 @@ function openBusinessModal(bizId) {
      <h2 id="bizNameTitle" class="guild-name-display" style="font-size:20px;" title="Click to rename">${escapeHtml(bizName)} ✎</h2>
      <span class="badge">${lvl > 0 ? 'Lv.' + lvl : 'Unowned'}</span>
     </div>`}
-   <div class="muted" style="margin-top:2px;">${escapeHtml(b.name)} • ${escapeHtml(b.spec.toLowerCase())} • Income: <strong style="color:var(--gold-bright);">${bd.totalRate.toFixed(1)} g/s</strong></div>
+   <div class="muted" style="margin-top:2px;">${escapeHtml(b.name)} • ${escapeHtml(b.spec.toLowerCase())} • Income: <strong style="color:var(--gold-bright);">${bd.totalRate.toFixed(1)} g/s (${(bd.totalRate*60).toFixed(1)} g/m)</strong></div>
    ${flavorTxt ? `<div class="muted" style="font-style:italic;margin-top:2px;">${escapeHtml(flavorTxt)}</div>` : ''}
   </div>
   <button type="button" data-action="close-modal">Close</button>
@@ -8240,8 +8250,8 @@ return `
  const remaining = Math.max(0, cap - state.vault);
  const fullEtaText = remaining <= 0.01 ? 'Full' : (rate > 0 ? formatDuration(Math.ceil(remaining / rate)) : 'No income');
  const fmtHr = (gps) => Math.round(gps * 3600).toLocaleString();
- return `<div class="card"><div class="card-header"><span class="card-title" style="display:inline-flex;align-items:center;gap:6px;">Guild Vault <button type="button" class="btn-xs" data-action="open-money-help" title="How online &amp; offline money works" aria-label="How online and offline money works" style="width:20px;height:20px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold-bright);border-color:var(--gold);">?</button></span><div class="btn-row">${(state.vaultDebt||0)>0 ? `<button type="button" class="btn-danger" data-action="repay-vault-debt" ${Math.floor(state.gold)<=0 ? 'disabled' : ''}>Repay (${Math.min(Math.floor(state.gold), Math.ceil(state.vaultDebt)).toLocaleString()}g)</button>` : ''}<button type="button" class="btn-gold" ${(Math.max(0, Math.floor((Number(state.vault)||0) - getProjectedVaultExpenseReserve()))<=0 || (state.vaultDebt||0)>0)?'disabled':''} data-action="collect-vault" title="Reserves ${getProjectedVaultExpenseReserve().toLocaleString()}g for projected Vault expenses when the clock hits 0">${(state.vaultDebt||0)>0 ? `Debt: -${Math.ceil(state.vaultDebt).toLocaleString()}g` : `Collect ${Math.max(0, Math.floor((Number(state.vault)||0) - getProjectedVaultExpenseReserve())).toLocaleString()}g`}</button></div></div><div class="bar-wrap"><div class="fill-vault" style="width:${Math.min(100,(state.vault/cap)*100)}%"></div></div><div class="muted">${(state.vaultDebt||0)>0 ? `<span class="neg">Vault Debt: -${Math.ceil(state.vaultDebt).toLocaleString()}g</span> (repaid by business income before claiming) • ` : ''}${Math.floor(state.vault).toLocaleString()} / ${cap.toLocaleString()}g • +${rate.toFixed(1)}g/s gross • Est. time to full: ${fullEtaText} • expenses due in: ${formatDuration(state.expenseCycleSec ?? 60)} • bill: ${getVaultCycleExpenseBill().toLocaleString()}g</div></div>
-  <div class="card"><div class="card-title" style="margin-bottom:8px;">Guild Businesses</div><div class="ledger-grid">${BUSINESSES.map(b => { const lvl = state.businesses[b.id] || 0, req = getBusinessUnlockLevel(b.id), locked = lvl===0 && guildLvl<req, cost = getBizUpgradeCost(b, lvl), timer = state.bizTimers[b.id], isBuilding = !!timer, blocked = !isBuilding && busyBizId && busyBizId!==b.id; const bd = getBusinessBreakdown(b); const staffGold = lvl > 0 ? bd.base * Math.max(0, bd.staffMult - 1) * bd.gScale * bd.bannerMult * bd.focusMult : 0; const nextDelta = b.baseRate * PROGRESSION_GOLD_MULT * bd.staffMult * bd.gScale * bd.bannerMult * bd.focusMult; const nextStaffGold = nextDelta * Math.max(0, bd.staffMult - 1) / Math.max(0.0001, bd.staffMult); const cls = locked ? 'idle' : (lvl > 0 ? 'synergy' : 'idle'); const badgeTxt = locked ? ('Req Guild Lv.' + req) : (lvl > 0 ? ('Lv.' + lvl) : 'Unowned'); const buildBar = isBuilding ? ('<div class="bar-wrap slim"><div class="fill-xp" style="width:' + Math.min(100,Math.max(0,((Date.now()-timer.startedAt)/Math.max(1,timer.endsAt-timer.startedAt))*100)) + '%"></div></div><span class="muted" style="font-size:11px;">Building: ' + formatDuration(Math.max(0,Math.ceil((timer.endsAt-Date.now())/1000))) + '</span>') : ''; const btnLbl = isBuilding ? (lvl===0?'Building...':'Upgrading...') : ((lvl===0?'Purchase':'Upgrade') + ' (' + cost + 'g • +' + nextDelta.toFixed(2) + 'g/s [+' + nextStaffGold.toFixed(2) + 'g/s])'); const ownedCard = lvl >= 1; return '<div class="item-card' + (ownedCard ? ' clickable' : '') + '"' + (ownedCard ? ' data-open-biz="' + b.id + '"' : '') + ' style="' + (locked?'opacity:0.6;':'') + '"><div class="row-between"><strong>' + escapeHtml(getBusinessName(b)) + '</strong><span class="badge ' + cls + '">' + badgeTxt + '</span></div><span class="muted">' + b.spec + ' • ' + bd.totalRate.toFixed(2) + 'g/s (+' + staffGold.toFixed(2) + 'g/s)</span>' + buildBar + '<div class="btn-row"><button type="button" class="btn-gold btn-sm" ' + (isBuilding||locked||state.gold<cost||blocked?'disabled':'') + ' data-buy-biz="' + b.id + '">' + btnLbl + '</button></div></div>'; }).join('')}</div></div>`;
+ return `<div class="card"><div class="card-header"><span class="card-title" style="display:inline-flex;align-items:center;gap:6px;">Guild Vault <button type="button" class="btn-xs" data-action="open-money-help" title="How online &amp; offline money works" aria-label="How online and offline money works" style="width:20px;height:20px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold-bright);border-color:var(--gold);">?</button></span><div class="btn-row">${(state.vaultDebt||0)>0 ? `<button type="button" class="btn-danger" data-action="repay-vault-debt" ${Math.floor(state.gold)<=0 ? 'disabled' : ''}>Repay (${Math.min(Math.floor(state.gold), Math.ceil(state.vaultDebt)).toLocaleString()}g)</button>` : ''}<button type="button" class="btn-gold" ${(Math.max(0, Math.floor((Number(state.vault)||0) - getProjectedVaultExpenseReserve()))<=0 || (state.vaultDebt||0)>0)?'disabled':''} data-action="collect-vault" title="Reserves ${getProjectedVaultExpenseReserve().toLocaleString()}g for projected Vault expenses when the clock hits 0">${(state.vaultDebt||0)>0 ? `Debt: -${Math.ceil(state.vaultDebt).toLocaleString()}g` : `Collect ${Math.max(0, Math.floor((Number(state.vault)||0) - getProjectedVaultExpenseReserve())).toLocaleString()}g`}</button></div></div><div class="bar-wrap"><div class="fill-vault" style="width:${Math.min(100,(state.vault/cap)*100)}%"></div></div><div class="muted">${(state.vaultDebt||0)>0 ? `<span class="neg">Vault Debt: -${Math.ceil(state.vaultDebt).toLocaleString()}g</span> (repaid by business income before claiming) • ` : ''}${Math.floor(state.vault).toLocaleString()} / ${cap.toLocaleString()}g • +${rate.toFixed(1)}g/s (+${(rate*60).toFixed(1)}g/m) gross • Est. time to full: ${fullEtaText} • expenses due in: ${formatDuration(state.expenseCycleSec ?? 60)} • bill: ${getVaultCycleExpenseBill().toLocaleString()}g</div></div>
+  <div class="card"><div class="card-title" style="margin-bottom:8px;">Guild Businesses</div><div class="ledger-grid">${BUSINESSES.map(b => { const lvl = state.businesses[b.id] || 0, req = getBusinessUnlockLevel(b.id), locked = lvl===0 && guildLvl<req, cost = getBizUpgradeCost(b, lvl), timer = state.bizTimers[b.id], isBuilding = !!timer, blocked = !isBuilding && busyBizId && busyBizId!==b.id; const bd = getBusinessBreakdown(b); const staffGold = lvl > 0 ? bd.base * Math.max(0, bd.staffMult - 1) * bd.gScale * bd.bannerMult * bd.focusMult : 0; const nextDelta = b.baseRate * PROGRESSION_GOLD_MULT * bd.staffMult * bd.gScale * bd.bannerMult * bd.focusMult; const nextStaffGold = nextDelta * Math.max(0, bd.staffMult - 1) / Math.max(0.0001, bd.staffMult); const cls = locked ? 'idle' : (lvl > 0 ? 'synergy' : 'idle'); const badgeTxt = locked ? ('Req Guild Lv.' + req) : (lvl > 0 ? ('Lv.' + lvl) : 'Unowned'); const buildBar = isBuilding ? ('<div class="bar-wrap slim"><div class="fill-xp" style="width:' + Math.min(100,Math.max(0,((Date.now()-timer.startedAt)/Math.max(1,timer.endsAt-timer.startedAt))*100)) + '%"></div></div><span class="muted" style="font-size:11px;">Building: ' + formatDuration(Math.max(0,Math.ceil((timer.endsAt-Date.now())/1000))) + '</span>') : ''; const btnLbl = isBuilding ? (lvl===0?'Building...':'Upgrading...') : ((lvl===0?'Purchase':'Upgrade') + ' (' + cost + 'g • +' + (nextDelta*60).toFixed(1) + 'g/m [+' + (nextStaffGold*60).toFixed(1) + 'g/m])'); const ownedCard = lvl >= 1; return '<div class="item-card' + (ownedCard ? ' clickable' : '') + '"' + (ownedCard ? ' data-open-biz="' + b.id + '"' : '') + ' style="' + (locked?'opacity:0.6;':'') + '"><div class="row-between"><strong>' + escapeHtml(getBusinessName(b)) + '</strong><span class="badge ' + cls + '">' + badgeTxt + '</span></div><span class="muted">' + b.spec + ' • ' + (bd.totalRate*60).toFixed(1) + 'g/m (+' + (staffGold*60).toFixed(1) + 'g/m)</span>' + buildBar + '<div class="btn-row"><button type="button" class="btn-gold btn-sm" ' + (isBuilding||locked||state.gold<cost||blocked?'disabled':'') + ' data-buy-biz="' + b.id + '">' + btnLbl + '</button></div></div>'; }).join('')}</div></div>`;
  }
  function renderExchange() {
  const ps = getPortfolioStats(), news = state.stocks[state.newsIdx % state.stocks.length], fMode = state.stockFilter || 'all', favs = new Set(state.stockFavorites || []);
@@ -8402,7 +8412,7 @@ return `
  const sskTierBtn = e.target.closest('[data-shop-socket-tier]');
  if (sskTierBtn) { state.shopSocketTier = sskTierBtn.dataset.shopSocketTier; document.querySelectorAll('.dropdown-menu.open').forEach(x=>x.classList.remove('open')); saveState(); render(); return; }
   const smithyTabBtn = e.target.closest('[data-smithy-tab]');
- if (smithyTabBtn) { state.smithyModalTab = smithyTabBtn.dataset.smithyTab; saveState(); openBusinessModal('smithy'); return; }
+ if (smithyTabBtn) { state.smithyModalTab = smithyTabBtn.dataset.smithyTab; state._smithyTabSwitched = true; saveState(); openBusinessModal('smithy'); return; }
  const openSockModalBtn = e.target.closest('[data-open-forge-socket-modal]');
  if (openSockModalBtn) {
   state.forgeSocketCtx = { memberId: openSockModalBtn.dataset.openForgeSocketModal, slot: openSockModalBtn.dataset.forgeSlot, slotIdx: Number(openSockModalBtn.dataset.forgeSlotIdx) || 0 };
@@ -8441,7 +8451,7 @@ return `
  }
 
  const smithyTierBtn = e.target.closest('[data-smithy-tier]'); if (smithyTierBtn) { state.autoDisassembleTier = smithyTierBtn.dataset.smithyTier || 'all'; saveState(); openBusinessModal('smithy'); return; }
- if (e.target.closest('[data-toggle-forge-dis-acc]')) { state.forgeDisassembleOpen = state.forgeDisassembleOpen === false ? true : false; saveState(); openBusinessModal('smithy'); return; }
+ if (e.target.closest('[data-toggle-forge-dis-acc]')) { state.forgeDisassembleOpen = !state.forgeDisassembleOpen; saveState(); openBusinessModal('smithy'); return; }
  const disAllBtn = e.target.closest('[data-disassemble-all-tier]');
  if (disAllBtn) {
   const tf = disAllBtn.dataset.disassembleAllTier || 'all';
@@ -8461,7 +8471,7 @@ return `
  if (forgeMemBtn) {
   const mid = forgeMemBtn.dataset.toggleForgeMember;
   if (!state.forgeEnhanceOpen || typeof state.forgeEnhanceOpen !== 'object') state.forgeEnhanceOpen = {};
-  state.forgeEnhanceOpen[mid] = state.forgeEnhanceOpen[mid] === false ? true : false;
+  state.forgeEnhanceOpen[mid] = !state.forgeEnhanceOpen[mid];
   saveState(); openBusinessModal('smithy'); return;
  }
  const forgeCardBtn = e.target.closest('[data-forge-pick-card]');
