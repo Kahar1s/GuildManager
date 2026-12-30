@@ -2630,7 +2630,7 @@ function getSocketTotals(inst) {
  upgrades: { autoRestockOwned: false, treasuryRank: 0, bannerOwned: false, trainingOwned: false, autoVaultOwned: false, marketCallsOwned: false, autoTradeRank: 0, autoRepairOwned: false, autoCharterOwned: false },
  autoVaultState: { lastTriggerAt: 0 },
  marketCalls: {},
- activeTab: 'combat', gold: 0, clanXp: 0, vault: 0, vaultDebt: 0, pendingVaultExpenses: 0, expenseCycleSec: 60,
+ activeTab: 'combat', gold: 0, clanXp: 0, vault: 0, vaultDebt: 0, pendingVaultExpenses: 0, expenseCycleSec: 60, wageCycleSec: 3600, pendingPurseWages: 0,
  foodInv: { dried_fish: 6, hearth_bread: 4, salted_steak: 2, honeyed_roast: 0, venison_stew: 0 },
  potionInv: { minor_pot: 3, greater_pot: 1, superior_elixir: 0, vitality_elixir: 0, draught_vigor: 2, stamina_tonic: 0, surge_draught: 0, titan_vigor_elixir: 0, mana_vial: 2, arcane_elixir: 0, astral_phial: 0, archmage_elixir: 0 },
  resourcesInv: { scrap_ore: 4, iron_ingot: 0, mithril_bar: 0, raw_cloth: 0, cured_leather: 0, timber_plank: 0, arcane_dust: 0, runite_shard: 0, dragon_scale: 0 },
@@ -2690,6 +2690,8 @@ function getSocketTotals(inst) {
  merged.vaultDebt = Math.max(0, Number(parsed.vaultDebt) || 0);
  merged.pendingVaultExpenses = Math.max(0, Number(parsed.pendingVaultExpenses) || 0);
  merged.expenseCycleSec = Number.isFinite(Number(parsed.expenseCycleSec)) ? Math.max(0, Math.min(60, Number(parsed.expenseCycleSec))) : 60;
+ merged.wageCycleSec = Number.isFinite(Number(parsed.wageCycleSec)) ? Math.max(0, Math.min(3600, Number(parsed.wageCycleSec))) : 3600;
+ merged.pendingPurseWages = Math.max(0, Number(parsed.pendingPurseWages) || 0);
  merged.autoVaultState = Object.assign({ lastTriggerAt: 0 }, parsed.autoVaultState || {});
  merged.marketCalls = parsed.marketCalls && typeof parsed.marketCalls === 'object' ? parsed.marketCalls : {};
  merged.autoBuyMinGold = Number.isFinite(Number(parsed.autoBuyMinGold)) ? Math.max(0, Number(parsed.autoBuyMinGold)) : 500;
@@ -3612,7 +3614,7 @@ function getSocketTotals(inst) {
   }
  }, true);
 
- function saveState() { try { state.schemaVersion = 481; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+ function saveState() { try { state.schemaVersion = 482; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
@@ -6294,8 +6296,19 @@ function grantCombatAttackXp(m, baseXp, silent) {
    }
   }
  }
- const goldUpkeepTick = Math.max(0, upkeepTick.purseExpenses * dtSec);
- if (goldUpkeepTick > 0 && state.gold > 0) state.gold = Math.max(0, state.gold - goldUpkeepTick);
+ const purseTick = Math.max(0, upkeepTick.purseExpenses * dtSec);
+ if (purseTick > 0) state.pendingPurseWages = (state.pendingPurseWages || 0) + purseTick;
+ state.wageCycleSec = (state.wageCycleSec ?? 3600) - dtSec;
+ if (state.wageCycleSec <= 0) {
+  state.wageCycleSec = 3600;
+  const wageDue = Math.floor(state.pendingPurseWages || 0);
+  state.pendingPurseWages = 0;
+  if (wageDue > 0 && state.gold > 0) {
+   const paid = Math.min(state.gold, wageDue);
+   state.gold = Math.max(0, state.gold - paid);
+   pushLog(`Paid ${paid.toLocaleString()}g in hourly guild wages.`);
+  }
+ }
  if (state.stats) {
   state.stats.activePlaySec = (state.stats.activePlaySec || 0) + dtSec;
   if (!state.stats.startedAt) state.stats.startedAt = Date.now();
