@@ -2694,6 +2694,13 @@ function getSocketTotals(inst) {
    </div>
   `;
   ov.classList.add('open');
+  mb.querySelectorAll('[data-preview-track]').forEach(btn => {
+   btn.onclick = (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    playTrackPreview(btn.dataset.previewTrack);
+   };
+  });
 
   const cancelBtn = document.getElementById('cancelRepairAllResBtn');
   if (cancelBtn) cancelBtn.onclick = returnToRepair;
@@ -2954,7 +2961,7 @@ function getSocketTotals(inst) {
  const DEFAULT_STATE = {
  guildName: 'Ironhearth', editingGuildName: false,
  crest: { shape: 'heater', bg: '#5b2d8e', trim: '#c9a44c', icon: 'sword', iconColor: '#e5c675' },
- settings: { volume: 60, sfxEnabled: true, musicEnabled: true, musicVolume: 25, floatingNumbers: true, restockNotify: true, killDropNotify: true },
+ settings: { volume: 60, sfxEnabled: true, musicEnabled: true, musicVolume: 25, musicPlaylistMode: 'all', musicSelectedTracks: ['hearth_dawn', 'silver_vale', 'elder_boughs', 'tavern_jig'], floatingNumbers: true, restockNotify: true, killDropNotify: true },
  upgrades: { autoRestockOwned: false, treasuryRank: 0, bannerOwned: false, trainingOwned: false, autoVaultOwned: false, marketCallsOwned: false, autoTradeRank: 0, autoRepairOwned: false, autoCharterOwned: false },
  autoVaultState: { lastTriggerAt: 0 },
  marketCalls: {},
@@ -4514,8 +4521,16 @@ function getSocketTotals(inst) {
 
   // Return to Inventory after closing modal if opened from Inventory Repair
   document.addEventListener('click', (e) => {
+   const prevBtn = e.target && e.target.closest ? e.target.closest('[data-preview-track]') : null;
+   if (prevBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof playTrackPreview === 'function') playTrackPreview(prevBtn.dataset.previewTrack);
+    return;
+   }
    const closeBtn = e.target && e.target.closest ? e.target.closest('[data-action="close-modal"]') : null;
    if (!closeBtn) return;
+   if (typeof stopTrackPreview === 'function') stopTrackPreview();
    if (typeof state !== 'undefined' && state._returnTabAfterModal === 'inventory') {
     state._returnTabAfterModal = null;
     if (state.activeTab !== 'inventory') {
@@ -4725,6 +4740,30 @@ function getSocketTotals(inst) {
      <label for="setMusicVolRng">Music Volume (<span id="setMusicVolLbl">${mVol}</span>%)</label>
      <input type="range" id="setMusicVolRng" min="0" max="100" value="${mVol}" style="max-width:180px;" />
     </div>
+    <div class="settings-row">
+     <label for="setMusicModeSel">Background Loop</label>
+     <select id="setMusicModeSel">
+      <option value="all" ${(s.musicPlaylistMode || 'all') === 'all' ? 'selected' : ''}>All Songs (Loop)</option>
+      <option value="single" ${s.musicPlaylistMode === 'single' ? 'selected' : ''}>One Song (Loop)</option>
+      <option value="selected" ${s.musicPlaylistMode === 'selected' ? 'selected' : ''}>Custom Selection (Loop)</option>
+     </select>
+    </div>
+    <div id="setMusicTrackPicker" style="display:flex;flex-direction:column;gap:5px;padding-top:4px;border-top:1px solid var(--border-subtle);">
+     <div class="muted" style="font-size:11px;">Choose songs:</div>
+     ${[
+      ['hearth_dawn', 'Hearthstone Dawn'],
+      ['silver_vale', 'Silvervale Nocturne'],
+      ['elder_boughs', 'Elderwood Hymnal'],
+      ['tavern_jig', 'Flagons & Hearthfire']
+     ].map(([tid, tname]) => {
+      const mode = s.musicPlaylistMode || 'all';
+      const selList = Array.isArray(s.musicSelectedTracks) ? s.musicSelectedTracks : ['hearth_dawn', 'silver_vale', 'elder_boughs'];
+      const checked = mode === 'all' ? true : (mode === 'single' ? (selList[0] === tid) : selList.includes(tid));
+      const disabled = mode === 'all' ? 'disabled' : '';
+      const isPrev = previewTrackId === tid;
+      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><label style="display:flex;align-items:center;gap:7px;font-size:12px;cursor:pointer;flex:1;min-width:0;"><input type="checkbox" class="setMusicTrackChk" data-track-id="${tid}" ${checked ? 'checked' : ''} ${disabled} /><span>${tname}</span></label><button type="button" class="btn-xs ${isPrev ? 'btn-active-green' : ''}" data-preview-track="${tid}" aria-pressed="${isPrev ? 'true' : 'false'}" title="${isPrev ? 'Stop preview' : 'Preview song'}" aria-label="Preview ${tname}" style="padding:2px 6px;line-height:1.1;">${isPrev ? '⏹' : '🔊'}</button></div>`;
+     }).join('')}
+    </div>
    </div>
    <div class="settings-section">
     <h3>Combat &amp; UI</h3>
@@ -4834,6 +4873,37 @@ function getSocketTotals(inst) {
    const lbl = document.getElementById('setMusicVolLbl');
    if (lbl) lbl.textContent = String(mVolRng.value);
   });
+  const modeSelEl = document.getElementById('setMusicModeSel');
+  if (modeSelEl) {
+   const syncTrackChecks = () => {
+    const mVal = modeSelEl.value;
+    const chks = Array.from(document.querySelectorAll('.setMusicTrackChk'));
+    if (mVal === 'all') {
+     chks.forEach(c => { c.checked = true; c.disabled = true; });
+    } else if (mVal === 'single') {
+     let kept = false;
+     chks.forEach(c => {
+      c.disabled = false;
+      if (c.checked && !kept) kept = true;
+      else c.checked = false;
+     });
+     if (!kept && chks[0]) chks[0].checked = true;
+    } else {
+     chks.forEach(c => { c.disabled = false; });
+     if (!chks.some(c => c.checked) && chks[0]) chks[0].checked = true;
+    }
+   };
+   modeSelEl.addEventListener('change', syncTrackChecks);
+   document.querySelectorAll('.setMusicTrackChk').forEach(chk => {
+    chk.addEventListener('change', () => {
+     if (modeSelEl.value === 'single' && chk.checked) {
+      document.querySelectorAll('.setMusicTrackChk').forEach(other => {
+       if (other !== chk) other.checked = false;
+      });
+     }
+    });
+   });
+  }
 
   const tutBtn = document.getElementById('setDismissTutBtn');
   if (tutBtn) tutBtn.onclick = () => {
@@ -5049,6 +5119,23 @@ function getSocketTotals(inst) {
      restockNotify: !!(rNotify && rNotify.checked),
      killDropNotify: !!(kdNotify && kdNotify.checked)
     });
+    const modeSel = document.getElementById('setMusicModeSel');
+    const chosenMode = modeSel ? modeSel.value : 'all';
+    const checkedTracks = Array.from(document.querySelectorAll('.setMusicTrackChk:checked')).map(el => el.dataset.trackId).filter(Boolean);
+    if (chosenMode === 'single') {
+     state.settings.musicPlaylistMode = 'single';
+     state.settings.musicSelectedTracks = [checkedTracks[0] || 'hearth_dawn'];
+    } else if (chosenMode === 'selected') {
+     state.settings.musicPlaylistMode = 'selected';
+     state.settings.musicSelectedTracks = checkedTracks.length ? checkedTracks : ['hearth_dawn', 'silver_vale', 'elder_boughs'];
+    } else {
+     state.settings.musicPlaylistMode = 'all';
+     state.settings.musicSelectedTracks = ['hearth_dawn', 'silver_vale', 'elder_boughs'];
+    }
+    musicTrackIdx = 0;
+    musicStep = 0;
+    stopTrackPreview(true);
+    if (typeof stopMusicLoop === 'function') stopMusicLoop();
     if (typeof updateMusicVolume === 'function') updateMusicVolume();
     if (state.settings.musicEnabled && typeof startMusicLoop === 'function') startMusicLoop();
     saveState();
@@ -5242,7 +5329,7 @@ function getSocketTotals(inst) {
   }
  })();
 
- function saveState() { try { state.schemaVersion = 601; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+ function saveState() { try { state.schemaVersion = 607; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
@@ -7120,10 +7207,66 @@ function grantCombatAttackXp(m, baseXp, silent) {
     146.83, 293.66, 329.63, 392.00, 293.66, 329.63, 220.00, 293.66,
     196.00, 293.66, 349.23, 440.00, 293.66, 349.23, 196.00, 246.94
    ]
+  },
+  {
+   id: 'tavern_jig',
+   name: 'Flagons & Hearthfire',
+   stepMs: 680,
+   steps: 64,
+   chords: [
+    [146.83, 220.00, 293.66, 369.99],
+    [196.00, 293.66, 392.00, 493.88],
+    [220.00, 329.63, 440.00, 554.37],
+    [146.83, 220.00, 293.66, 369.99],
+    [146.83, 220.00, 293.66, 369.99],
+    [196.00, 293.66, 392.00, 493.88],
+    [220.00, 329.63, 440.00, 554.37],
+    [110.00, 220.00, 293.66, 369.99]
+   ],
+   flute: [
+    587.33, 659.25, 739.99, 0, 659.25, 587.33, 440.00, 0,
+    587.33, 0, 659.25, 739.99, 783.99, 0, 659.25, 0,
+    659.25, 739.99, 880.00, 0, 739.99, 659.25, 587.33, 0,
+    587.33, 440.00, 587.33, 0, 440.00, 0, 369.99, 0,
+    587.33, 659.25, 739.99, 0, 880.00, 739.99, 659.25, 0,
+    587.33, 0, 493.88, 587.33, 659.25, 0, 587.33, 0,
+    659.25, 739.99, 880.00, 0, 739.99, 659.25, 587.33, 440.00,
+    587.33, 0, 440.00, 0, 369.99, 0, 293.66, 0
+   ],
+   lute: [
+    146.83, 293.66, 369.99, 440.00, 293.66, 369.99, 220.00, 369.99,
+    196.00, 293.66, 392.00, 493.88, 293.66, 392.00, 220.00, 392.00,
+    220.00, 329.63, 440.00, 554.37, 329.63, 440.00, 220.00, 440.00,
+    146.83, 293.66, 369.99, 440.00, 293.66, 369.99, 220.00, 293.66,
+    146.83, 293.66, 369.99, 440.00, 293.66, 369.99, 220.00, 369.99,
+    196.00, 293.66, 392.00, 493.88, 293.66, 392.00, 220.00, 392.00,
+    220.00, 329.63, 440.00, 554.37, 329.63, 440.00, 220.00, 440.00,
+    110.00, 220.00, 293.66, 369.99, 220.00, 293.66, 146.83, 220.00
+   ]
   }
  ];
  let musicTrackIdx = 0;
  let musicBusFilter = null;
+ function getActivePlaylistTracks() {
+  const s = (typeof state !== 'undefined' && state && state.settings) || {};
+  const mode = s.musicPlaylistMode || 'all';
+  const allIds = ORCHESTRA_TRACKS.map(t => t.id);
+  if (mode === 'single') {
+   const pickedId = (Array.isArray(s.musicSelectedTracks) && s.musicSelectedTracks[0]) || allIds[0];
+   const hit = ORCHESTRA_TRACKS.filter(t => t.id === pickedId);
+   return hit.length ? hit : [ORCHESTRA_TRACKS[0]];
+  }
+  if (mode === 'selected') {
+   const sel = Array.isArray(s.musicSelectedTracks) ? s.musicSelectedTracks.filter(id => allIds.includes(id)) : [];
+   const hit = ORCHESTRA_TRACKS.filter(t => sel.includes(t.id));
+   return hit.length ? hit : ORCHESTRA_TRACKS.slice();
+  }
+  return ORCHESTRA_TRACKS.slice();
+ }
+ function getCurrentMusicTrack() {
+  const list = getActivePlaylistTracks();
+  return list[musicTrackIdx % list.length] || ORCHESTRA_TRACKS[0];
+ }
  function ensureMusicBus(ctx) {
   if (!musicGain) {
    musicGain = ctx.createGain();
@@ -7240,23 +7383,30 @@ function grantCombatAttackXp(m, baseXp, silent) {
  }
  function startMusicLoop() {
   if (musicTimerId !== null) return;
+  if (typeof previewTrackId !== 'undefined' && previewTrackId !== null) return;
   const ctx = ensureAudioCtx();
   if (!ctx) return;
   ensureMusicBus(ctx);
-  const track = ORCHESTRA_TRACKS[musicTrackIdx % ORCHESTRA_TRACKS.length] || ORCHESTRA_TRACKS[0];
+  const playlist = getActivePlaylistTracks();
+  const track = playlist[musicTrackIdx % playlist.length] || ORCHESTRA_TRACKS[0];
   scheduleTrackStep(track, musicStep, ctx.currentTime + 0.04);
   musicStep = (musicStep + 1) % track.steps;
   musicTimerId = setInterval(() => {
    if (typeof document !== 'undefined' && document.hidden) return;
    if (!state.settings || state.settings.musicEnabled === false) return;
    if (!audioCtx || audioCtx.state !== 'running') return;
-   const curTrack = ORCHESTRA_TRACKS[musicTrackIdx % ORCHESTRA_TRACKS.length] || ORCHESTRA_TRACKS[0];
+   const curPlaylist = getActivePlaylistTracks();
+   const curTrack = curPlaylist[musicTrackIdx % curPlaylist.length] || ORCHESTRA_TRACKS[0];
    const t = audioCtx.currentTime + 0.04;
    scheduleTrackStep(curTrack, musicStep, t);
    musicStep++;
    if (musicStep >= curTrack.steps) {
     musicStep = 0;
-    musicTrackIdx = (musicTrackIdx + 1) % ORCHESTRA_TRACKS.length;
+    if (curPlaylist.length > 1) {
+     musicTrackIdx = (musicTrackIdx + 1) % curPlaylist.length;
+    } else {
+     musicTrackIdx = 0;
+    }
    }
   }, track.stepMs);
  }
@@ -7265,6 +7415,126 @@ function grantCombatAttackXp(m, baseXp, silent) {
    clearInterval(musicTimerId);
    musicTimerId = null;
   }
+ }
+ let previewTimerId = null;
+ let previewTrackId = null;
+ let _resumeMusicAfterPreview = false;
+ function stopTrackPreview(skipResume) {
+  if (previewTimerId !== null) {
+   clearInterval(previewTimerId);
+   previewTimerId = null;
+  }
+  previewTrackId = null;
+  document.querySelectorAll('[data-preview-track]').forEach(btn => {
+   btn.classList.remove('btn-active-green');
+   btn.setAttribute('aria-pressed', 'false');
+   btn.title = 'Preview song';
+   btn.textContent = '🔊';
+  });
+  if (!skipResume && _resumeMusicAfterPreview) {
+   _resumeMusicAfterPreview = false;
+   if (typeof state !== 'undefined' && state.settings && state.settings.musicEnabled && typeof startMusicLoop === 'function') {
+    startMusicLoop();
+   }
+  }
+ }
+ const PREVIEW_PATTERNS = {
+  hearth_dawn: { stepMs: 360, notes: [293.66, 369.99, 440.00, 587.33, 440.00, 369.99, 329.63, 440.00, 392.00, 493.88, 587.33, 440.00], type: 'triangle' },
+  silver_vale: { stepMs: 380, notes: [261.63, 329.63, 392.00, 523.25, 493.88, 392.00, 349.23, 440.00, 523.25, 587.33, 523.25, 392.00], type: 'sine' },
+  elder_boughs: { stepMs: 370, notes: [220.00, 261.63, 329.63, 440.00, 392.00, 329.63, 293.66, 392.00, 440.00, 523.25, 440.00, 329.63], type: 'triangle' },
+  tavern_jig: { stepMs: 260, notes: [587.33, 659.25, 739.99, 587.33, 659.25, 739.99, 783.99, 659.25, 659.25, 739.99, 880.00, 739.99], type: 'sawtooth' }
+ };
+ function getPreviewAudioContext() {
+  try {
+   if (typeof ensureAudioCtx === 'function') {
+    const c = ensureAudioCtx();
+    if (c) {
+     if (c.state === 'suspended' && c.resume) c.resume().catch(() => {});
+     if (typeof ensureMusicBus === 'function') ensureMusicBus(c);
+     audioCtx = c;
+     return c;
+    }
+   }
+  } catch (e) {}
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!audioCtx) audioCtx = new AC();
+  if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume().catch(() => {});
+  return audioCtx;
+ }
+ function playPreviewNote(ctx, freq, durSec, type, gainLevel) {
+  if (!ctx || !freq) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  osc.type = type || 'triangle';
+  osc.frequency.setValueAtTime(freq, now);
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(type === 'sawtooth' ? 1800 : 2400, now);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.005, gainLevel), now + 0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+  osc.connect(filter);
+  filter.connect(gain);
+  if (typeof musicGain !== 'undefined' && musicGain && musicGain.connect) {
+   gain.connect(musicGain);
+  } else {
+   gain.connect(ctx.destination);
+  }
+  osc.start(now);
+  osc.stop(now + durSec + 0.02);
+ }
+ function playTrackPreview(trackId) {
+  if (!trackId) return;
+  if (previewTrackId === trackId) {
+   stopTrackPreview(false);
+   return;
+  }
+  const wasLoopRunning = (typeof musicTimerId !== 'undefined' && musicTimerId !== null) || (typeof state !== 'undefined' && state.settings && state.settings.musicEnabled);
+  stopTrackPreview(true);
+  if (typeof stopMusicLoop === 'function') stopMusicLoop();
+  _resumeMusicAfterPreview = !!wasLoopRunning;
+  const ctx = getPreviewAudioContext();
+  if (!ctx) {
+   if (typeof showToast === 'function') showToast('Web Audio is not supported in this browser.');
+   return;
+  }
+  const tracks = (typeof ORCHESTRA_TRACKS !== 'undefined' && Array.isArray(ORCHESTRA_TRACKS)) ? ORCHESTRA_TRACKS : [];
+  const track = tracks.find(t => t.id === trackId) || null;
+  const pat = PREVIEW_PATTERNS[trackId] || PREVIEW_PATTERNS.hearth_dawn;
+  previewTrackId = trackId;
+  let step = 0;
+  const maxSteps = 12;
+  const stepMs = track ? Math.max(260, Math.min(520, Math.round(track.stepMs * 0.55))) : pat.stepMs;
+  const s = (typeof state !== 'undefined' && state && state.settings) || {};
+  const volScale = Math.max(0.08, Math.min(0.45, ((s.musicVolume ?? 25) / 100) * ((s.volume ?? 60) / 100) * 0.9 || 0.14));
+  const tick = () => {
+   if (!audioCtx) return;
+   if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume().catch(() => {});
+   const t = audioCtx.currentTime + 0.03;
+   const freq = pat.notes[step % pat.notes.length];
+   if (track && typeof scheduleTrackStep === 'function') {
+    try {
+     scheduleTrackStep(track, step % track.steps, t);
+    } catch (e) {
+     playPreviewNote(audioCtx, freq, (stepMs / 1000) * 0.9, pat.type, volScale);
+    }
+   } else {
+    playPreviewNote(audioCtx, freq, (stepMs / 1000) * 0.9, pat.type, volScale);
+   }
+   step++;
+   if (step >= maxSteps) stopTrackPreview(false);
+  };
+  tick();
+  previewTimerId = setInterval(tick, stepMs);
+  document.querySelectorAll('[data-preview-track]').forEach(btn => {
+   const active = btn.dataset.previewTrack === trackId;
+   btn.classList.toggle('btn-active-green', active);
+   btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+   btn.title = active ? 'Stop preview' : 'Preview song';
+   btn.textContent = active ? '⏹' : '🔊';
+  });
  }
  function playSfx(type) {
  try {
