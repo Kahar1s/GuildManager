@@ -1444,14 +1444,29 @@
  .icon-tabs {
  display: grid;
  grid-template-columns: 1fr 1fr 1fr 1.25fr 1fr 1fr 1fr;
- gap: 6px;
- margin-bottom: 10px;
- align-items: center;
+ gap: 8px;
+ padding: 3px;
+ margin-bottom: 12px;
+ align-items: stretch;
+ overflow: visible;
+ isolation: isolate;
+ }
+ @keyframes combatTabBounce {
+ 0% { transform: translateY(0); }
+ 45% { transform: translateY(1.5px); }
+ 100% { transform: translateY(0); }
  }
  .icon-tab-btn[data-tab="combat"] {
- padding: 12px 6px;
- transform: scale(1.03);
- z-index: 2;
+ padding: 8px 6px;
+ border-bottom-width: 2.5px !important;
+ z-index: 1;
+ overflow: visible;
+ will-change: transform;
+ }
+ .icon-tab-btn[data-tab="combat"]:active,
+ .icon-tab-btn[data-tab="combat"].combat-press-bounce {
+ transform: translateY(1.5px) !important;
+ animation: combatTabBounce 120ms ease-out 1 forwards !important;
  }
  .icon-tab-btn[data-tab="combat"] svg {
  width: 26px;
@@ -1469,7 +1484,7 @@
  align-items: center;
  justify-content: center;
  position: relative;
- transition: none;
+ transform: none !important; transition: none;
  }
  .icon-tab-btn svg { width: 22px; height: 22px; display: block; }
  .icon-tab-btn .tab-alert-dot {
@@ -1502,8 +1517,9 @@
   background: linear-gradient(180deg, #543b24, #332317);
   color: var(--gold-bright);
   border-color: var(--gold-bright) !important;
-  box-shadow: 0 0 0 2px var(--gold-bright), 0 0 12px rgba(229, 198, 117, 0.35) !important;
-  transition: none;
+  outline: 2px solid var(--gold-bright) !important;
+  outline-offset: -1px;
+  box-shadow: inset 0 0 0 1px rgba(229, 198, 117, 0.45) !important;
  }
  .leader-info-bar {
  display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
@@ -1775,6 +1791,7 @@
   animation: none !important;
  }
  .tab-screen-header {
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1786,7 +1803,11 @@
   border-top: 2px solid var(--gold-bright);
   border-radius: 10px;
   padding: 9px 14px;
+  margin-top: 6px;
   margin-bottom: 10px;
+  clear: both;
+  transition: none !important;
+  animation: none !important;
  }
  .tab-screen-header-title {
   font-family: Georgia, 'Times New Roman', serif;
@@ -1877,6 +1898,7 @@
  </button>
  </nav>
 
+ <div id="tabScreenHeaderBar" class="tab-screen-header" data-tab-key="combat"><span class="tab-screen-header-title">Combat</span><span class="tab-screen-header-desc">Send your vanguard against frontier beasts, stock rations and potions, and hone combat mastery.</span></div>
  <main id="tabContent"></main>
  </div>
 
@@ -3532,7 +3554,7 @@ function getSocketTotals(inst) {
   { id: 'sm_orb', name: 'Star-Crystallized Prism', cat: 'small', icon: '🔮', xpPct: 1.188, price: 1024500, source: 'shop', desc: 'Refracting relic kept in a velvet plinth.' },
   { id: 'sm_lantern', name: 'Emberglass Lantern', cat: 'small', icon: '🏮', xpPct: 0.4, price: 0, source: 'quest', desc: 'Rare relic uncovered on quests.' },
   { id: 'sm_ruby', name: 'Wyrmheart Signet', cat: 'small', icon: '💎', xpPct: 0.65, price: 0, source: 'combat', desc: 'Glowing trophy gem dropped by fierce foes.' },
-  { id: 'sm_compass', name: 'Starlight Astrolabe', cat: 'small', icon: '🧭', xpPct: 0.55, price: 0, source: 'achievement', desc: 'Awarded for completing guild quests.' },
+  { id: 'sm_compass', name: 'Starlight Astrolabe', cat: 'small', icon: '🧭', xpPct: 0.55, price: 0, source: 'achievement', desc: 'Awarded for completing Guild Charters.' },
 
   // Large Collectibles (grand display pieces)
   { id: 'lg_banner', name: 'Woven Tapestry', cat: 'large', icon: '🚩', xpPct: 0.675, price: 25000, source: 'shop', desc: 'Hand-stitched chronicle of Ironhearth.' },
@@ -3821,7 +3843,7 @@ function getSocketTotals(inst) {
     title: 'Quests Guide',
     sections: [
      { heading: 'Quest Tracks', bullets: [
-      '<strong>Story, Daily &amp; Guild Quests:</strong> Complete tutorial steps to unlock full roster/ledger freedom, then run Daily bounties and timed Guild charters.'
+      '<strong>Story, Daily &amp; Guild Charters:</strong> Complete tutorial steps to unlock full roster/ledger freedom, then run Daily bounties and timed Guild charters.'
      ]}
     ]
    };
@@ -3956,7 +3978,7 @@ function getSocketTotals(inst) {
   { id: 'quests', title: 'Quests (Story, Daily & Guild)', items: [
    '<strong>Story Line:</strong> Follow the Getting Started spotlight for early guidance, then work through Setting Roots, Building Renown, and Golden Guild milestones.',
    '<strong>Daily Bounties:</strong> Complete rotating combat and dispatch goals before midnight (with reroll support).',
-   '<strong>Passive Guild Quests:</strong> Dispatch parties on timed Supply, Scouting, Trade, Combat, and Boss charters within matching level bands.'
+   '<strong>Passive Guild Charters:</strong> Dispatch parties on timed Supply, Scouting, Trade, Combat, and Boss charters within matching level bands.'
   ]},
   { id: 'exchange', title: 'Guild Exchange', items: [
    '<strong>Stocks &amp; Dividends:</strong> Prices update every 20 seconds across risk tiers; shares pay dividends every 30 minutes (including offline catch-up).',
@@ -4242,7 +4264,7 @@ function getSocketTotals(inst) {
    }
   }, true);
 
-  let _syncGuard = false;
+  let _syncGuard = false; let _hdrSyncing = false;
   function syncCombatRestockBar() {
    if (typeof state === 'undefined' || state.activeTab !== 'combat') return;
    const main = document.getElementById('tabContent');
@@ -4258,8 +4280,11 @@ function getSocketTotals(inst) {
     bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:7px 10px;margin:8px 0 4px;background:var(--panel-alt);border:1px solid var(--border);border-radius:9px;font-size:12px;';
     supBar.parentNode.insertBefore(bar, supBar);
    }
-   const desiredHtml = `<span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;"><strong>Auto-Restock</strong>${owned ? `<button type="button" class="btn-xs ${on ? 'btn-active-green' : 'btn-danger'}" id="combatAutoRestockToggleBtn">${on ? 'ON' : 'OFF'}</button>` : '<span class="badge idle">Locked</span>'}</span><span style="font-size:11px;color:var(--muted);text-decoration:none;">click supply to setup</span>`;
-   if (bar.innerHTML !== desiredHtml) bar.innerHTML = desiredHtml;
+   const sig = `${owned ? 1 : 0}:${on ? 1 : 0}`;
+   if (bar.dataset.sig !== sig) {
+    bar.dataset.sig = sig;
+    bar.innerHTML = `<span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;"><strong>Auto-Restock</strong>${owned ? `<button type="button" class="btn-xs ${on ? 'btn-active-green' : 'btn-danger'}" id="combatAutoRestockToggleBtn">${on ? 'ON' : 'OFF'}</button>` : '<span class="badge idle">Locked</span>'}</span><span style="font-size:11px;color:var(--muted);text-decoration:none;">click supply to setup</span>`;
+   }
    const tBtn = document.getElementById('combatAutoRestockToggleBtn');
    if (tBtn && !tBtn.dataset.bound) {
     tBtn.dataset.bound = '1';
@@ -4294,26 +4319,48 @@ function getSocketTotals(inst) {
    shop: { title: 'Shop', desc: 'Acquire guild charters, provisions, elixirs, armaments, sockets, and hall relics.' },
    leader: { title: 'Guild Leader', desc: 'Bear your portrait and focus, curate the hall showcase, and claim renown milestones.' }
   };
+  function _safeEsc(v) {
+   if (typeof escapeHtml === 'function') return escapeHtml(v);
+   return String(v || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
   function syncTabScreenHeader() {
-   if (typeof state === 'undefined') return;
-   const main = document.getElementById('tabContent');
-   if (!main) return;
-   const tabKey = state.activeTab || 'combat';
+   if (_hdrSyncing) return;
+   _hdrSyncing = true;
+   try {
+    _syncTabScreenHeaderInner();
+   } finally {
+    _hdrSyncing = false;
+   }
+  }
+  function _syncTabScreenHeaderInner() {
+   let tabKey = 'combat';
+   try {
+    if (typeof state !== 'undefined' && state && state.activeTab) tabKey = state.activeTab;
+   } catch (e) {
+    tabKey = 'combat';
+   }
    const meta = TAB_SCREEN_META[tabKey] || TAB_SCREEN_META.combat;
    let bar = document.getElementById('tabScreenHeaderBar');
    if (!bar) {
+    const main = document.getElementById('tabContent');
+    if (!main || !main.parentNode) return;
     bar = document.createElement('div');
     bar.id = 'tabScreenHeaderBar';
     bar.className = 'tab-screen-header';
-    main.insertBefore(bar, main.firstChild);
-   } else if (main.firstChild !== bar) {
-    main.insertBefore(bar, main.firstChild);
+    bar.innerHTML = `<span class="tab-screen-header-title"></span><span class="tab-screen-header-desc"></span>`;
+    main.parentNode.insertBefore(bar, main);
    }
-   const nextHtml = `<span class="tab-screen-header-title">${escapeHtml(meta.title)}</span><span class="tab-screen-header-desc">${escapeHtml(meta.desc)}</span>`;
-   if (bar.innerHTML !== nextHtml) bar.innerHTML = nextHtml;
+   const tEl = bar.querySelector('.tab-screen-header-title');
+   const dEl = bar.querySelector('.tab-screen-header-desc');
+   if (tEl) tEl.textContent = meta.title;
+   if (dEl) dEl.textContent = meta.desc;
    bar.dataset.tabKey = tabKey;
+   bar.style.display = 'flex';
+   bar.style.visibility = 'visible';
    bar.style.opacity = '1';
   }
+  if (typeof window !== 'undefined') window.syncTabScreenHeader = syncTabScreenHeader;
+  if (typeof globalThis !== 'undefined') globalThis.syncTabScreenHeader = syncTabScreenHeader;
   let _syncTimer = 0;
   function runSafeSync() {
    if (_syncGuard) return;
@@ -4332,10 +4379,11 @@ function getSocketTotals(inst) {
    if (_syncTimer) return;
    _syncTimer = setTimeout(() => {
     _syncTimer = 0;
-    runSafeSync();
+    (typeof runSafeSyncWithInventory === 'function' ? runSafeSyncWithInventory : runSafeSync)();
    }, 40);
   }
 
+  let _moRaf = 0;
   const mo = new MutationObserver((mutations) => {
    if (_syncGuard) return;
    const relevant = mutations.some(m => {
@@ -4345,20 +4393,50 @@ function getSocketTotals(inst) {
     if (t.id === 'combatAutoRestockBar' || t.id === 'tabScreenHeaderBar') return false;
     return t.id === 'tabContent' || t.id === 'modalBody' || t.id === 'modalOverlay';
    });
-   if (relevant) {
-    const main = document.getElementById('tabContent');
-    if (main && main.dataset.lastTab !== (state.activeTab || 'combat')) {
-     main.dataset.lastTab = state.activeTab || 'combat';
-     delete main.dataset.shopSynced;
-    }
-    runSafeSync();
+   if (relevant && !_moRaf) {
+    _moRaf = requestAnimationFrame(() => {
+     _moRaf = 0;
+     const main = document.getElementById('tabContent');
+     if (main && typeof state !== 'undefined' && main.dataset.lastTab !== (state.activeTab || 'combat')) {
+      main.dataset.lastTab = state.activeTab || 'combat';
+      delete main.dataset.shopSynced;
+     }
+     (typeof runSafeSyncWithInventory === 'function' ? runSafeSyncWithInventory : runSafeSync)();
+    });
    }
   });
   mo.observe(document.body, { childList: true, subtree: true });
+  let _lastTabSwitchAt = 0;
+  const triggerCombatBounce = (e) => {
+   const cBtn = e.target && e.target.closest ? e.target.closest('.icon-tab-btn[data-tab="combat"]') : null;
+   if (!cBtn) return;
+   cBtn.classList.remove('combat-press-bounce');
+   void cBtn.offsetWidth;
+   cBtn.classList.add('combat-press-bounce');
+   cBtn.style.transform = 'translateY(1.5px)';
+   setTimeout(() => {
+    cBtn.style.transform = '';
+   }, 65);
+   setTimeout(() => {
+    cBtn.classList.remove('combat-press-bounce');
+   }, 140);
+  };
+  document.addEventListener('pointerdown', triggerCombatBounce, true);
+  document.addEventListener('touchstart', triggerCombatBounce, { capture: true, passive: true });
   document.addEventListener('click', (e) => {
-   if (e.target && e.target.closest && e.target.closest('.icon-tab-btn[data-tab], #leaderBtn')) {
+   const tabBtn = e.target && e.target.closest ? e.target.closest('.icon-tab-btn[data-tab], #leaderBtn') : null;
+   if (tabBtn) {
+    const nextTab = tabBtn.id === 'leaderBtn' ? 'leader' : (tabBtn.dataset.tab || 'combat');
+    const now = Date.now();
+    if (typeof state !== 'undefined' && state.activeTab === nextTab && now - _lastTabSwitchAt < 260) {
+     return;
+    }
+    _lastTabSwitchAt = now;
     const main = document.getElementById('tabContent');
     if (main) delete main.dataset.shopSynced;
+    if (typeof window.syncTabScreenHeader === 'function') {
+     try { window.syncTabScreenHeader(nextTab); } catch (err) {}
+    }
     scheduleSafeSync();
    }
   }, true);
@@ -4368,6 +4446,250 @@ function getSocketTotals(inst) {
    window.addEventListener('DOMContentLoaded', runSafeSync, { once: true });
   }
  })();
+
+  // Inventory Repair button & Smithy return-to-inventory flow
+  function openInventoryRepairScreen() {
+   state._returnTabAfterModal = 'inventory';
+   state._repairPopupFromSmithy = true;
+   state._smithyModalActive = true;
+   state.smithyModalTab = 'forge';
+   state.forgeFilter = 'repair';
+   if (typeof openAutoRepairModal === 'function' && state.upgrades && state.upgrades.autoRepairOwned) {
+    openAutoRepairModal('inventory');
+    return;
+   }
+   if (typeof openBusinessModal === 'function') {
+    openBusinessModal('smithy');
+    setTimeout(() => {
+     const mb = document.getElementById('modalBody');
+     if (!mb) return;
+     const forgeTab = mb.querySelector('[data-smithy-tab="forge"]');
+     if (forgeTab) forgeTab.click();
+     const repFilter = mb.querySelector('[data-forge-filter="repair"], [data-repair-filter]');
+     if (repFilter) repFilter.click();
+    }, 0);
+   } else {
+    showToast('Repair screen unavailable.');
+   }
+  }
+  function syncInventoryRepairBtn() {
+   if (typeof state === 'undefined' || state.activeTab !== 'inventory') return;
+   const main = document.getElementById('tabContent');
+   if (!main) return;
+   const allBtns = Array.from(main.querySelectorAll('button')).filter(b => !b.closest('#modalOverlay') && b.id !== 'invSmithyRepairBtn');
+   const sellLootBtn = allBtns.find(b => /sell all loot/i.test((b.textContent || '').trim()));
+   const rowParent = (sellLootBtn && sellLootBtn.parentElement) || allBtns[0]?.parentElement;
+   if (!rowParent) return;
+   rowParent.className = 'btn-row';
+   rowParent.style.cssText = 'display:flex;flex-wrap:nowrap;gap:5px;align-items:stretch;width:100%;flex:1 1 100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;';
+   const styleRowBtn = (b) => {
+    b.style.width = 'auto';
+    b.style.flex = '1 0 auto';
+    b.style.minHeight = '30px';
+    b.style.padding = '5px 7px';
+    b.style.fontSize = '10.5px';
+    b.style.display = 'inline-flex';
+    b.style.alignItems = 'center';
+    b.style.justifyContent = 'center';
+    b.style.textAlign = 'center';
+    b.style.whiteSpace = 'nowrap';
+   };
+   rowParent.querySelectorAll('button').forEach(styleRowBtn);
+   let btn = document.getElementById('invSmithyRepairBtn');
+   if (!btn) {
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'invSmithyRepairBtn';
+    btn.className = 'btn-gold btn-sm';
+    btn.addEventListener('click', (ev) => {
+     ev.preventDefault();
+     ev.stopPropagation();
+     openInventoryRepairScreen();
+    });
+   }
+   btn.textContent = 'Repair';
+   styleRowBtn(btn);
+   rowParent.appendChild(btn);
+  }
+
+  // Return to Inventory after closing modal if opened from Inventory Repair
+  document.addEventListener('click', (e) => {
+   const closeBtn = e.target && e.target.closest ? e.target.closest('[data-action="close-modal"]') : null;
+   if (!closeBtn) return;
+   if (typeof state !== 'undefined' && state._returnTabAfterModal === 'inventory') {
+    state._returnTabAfterModal = null;
+    if (state.activeTab !== 'inventory') {
+     state.activeTab = 'inventory';
+     setTimeout(() => { if (typeof render === 'function') render(); }, 0);
+    }
+   }
+  }, true);
+
+  // Suitable power stones helper for empty socket picker
+  function getSuitableStonesForContext(member, gear) {
+   const inv = (state && state.socketInv) || {};
+   const isBiz = !!(member && member.role === 'business');
+   const prefKind = isBiz ? 'gem' : 'rune';
+   const prefSkill = isBiz ? String((member && member.specialty) || '').toLowerCase() : (typeof getSpecSkillKey === 'function' ? getSpecSkillKey(member && member.spec) : 'melee');
+   return (SOCKET_CATALOG || [])
+    .filter(s => (inv[s.id] || 0) > 0 && (!gear || typeof canSocketStoneOnGear !== 'function' || canSocketStoneOnGear(s, gear)))
+    .sort((a, b) => {
+     const ak = a.kind === prefKind ? 1 : 0;
+     const bk = b.kind === prefKind ? 1 : 0;
+     if (ak !== bk) return bk - ak;
+     const as = a.skill === prefSkill ? 1 : 0;
+     const bs = b.skill === prefSkill ? 1 : 0;
+     if (as !== bs) return bs - as;
+     return (b.tier || 0) - (a.tier || 0);
+    });
+  }
+
+  function openSocketStonePickerModal(memberId, slotKey, socketIdx) {
+   const mb = document.getElementById('modalBody');
+   const ov = document.getElementById('modalOverlay');
+   if (!mb || !ov) return;
+   const m = (state.members || []).find(x => x.id === memberId) || state.members[0];
+   const gearId = m && m.equipped && m.equipped[slotKey];
+   const gear = GEAR_CATALOG.find(g => g.id === gearId) || null;
+   const inv = (state && state.socketInv) || {};
+   const suitable = getSuitableStonesForContext(m, gear);
+   const runesList = suitable.filter(s => s.kind === 'rune');
+   const gemsList = suitable.filter(s => s.kind === 'gem');
+
+   if (!state.socketPickerOpen || typeof state.socketPickerOpen !== 'object') {
+    state.socketPickerOpen = { runes: true, gems: true };
+   }
+   const openMap = state.socketPickerOpen;
+
+   const renderStoneCards = (list) => list.map(s => {
+    const count = inv[s.id] || 0;
+    const tierOk = !gear || typeof canSocketStoneOnGear !== 'function' || canSocketStoneOnGear(s, gear);
+    const canApply = count > 0 && tierOk;
+    return `<button type="button" class="item-card clickable" ${canApply ? '' : 'disabled'} data-apply-socket-stone="${escapeHtml(s.id)}" data-socket-member="${escapeHtml(memberId)}" data-socket-slot="${escapeHtml(slotKey)}" data-socket-idx="${Number(socketIdx) || 0}">
+     <div class="row-between"><strong>${s.kind === 'rune' ? '🔮' : '💎'} ${escapeHtml(s.name)}</strong><span class="badge purple">x${count}</span></div>
+     <span class="muted" style="font-size:11px;">${escapeHtml(s.bonusLabel || '')} • Tier ${s.tier || 1}${!tierOk ? ' • Gear tier too low' : ''}</span>
+    </button>`;
+   }).join('');
+
+   const accBlock = (key, title, list) => {
+    const isOpen = !!openMap[key];
+    return `<div class="card" style="margin-bottom:8px;">
+     <button type="button" class="accordion-header" data-sock-picker-acc="${key}" aria-expanded="${isOpen ? 'true' : 'false'}">
+      <span>${isOpen ? '▼' : '▶'} ${escapeHtml(title)}</span>
+      <span class="accordion-badge">${list.length}</span>
+     </button>
+     ${isOpen ? `<div class="accordion-body">${list.length ? `<div class="grid-2">${renderStoneCards(list)}</div>` : '<div class="muted" style="font-size:12px;">None in inventory.</div>'}</div>` : ''}
+    </div>`;
+   };
+
+   const hasAny = runesList.length || gemsList.length;
+   mb.innerHTML = `
+    <div class="row-between" style="margin-bottom:10px;">
+     <div>
+      <h2 style="color:var(--gold-bright);">Socket Power Stone</h2>
+      <div class="muted" style="font-size:11px;">${m ? escapeHtml(m.name) : 'Member'}${gear ? ` • ${escapeHtml(gear.name)} (${escapeHtml(SLOT_LABELS[slotKey] || slotKey)})` : ''}</div>
+     </div>
+     <button type="button" data-action="close-modal">Close</button>
+    </div>
+    ${hasAny ? `
+     ${accBlock('runes', 'Runes', runesList)}
+     ${accBlock('gems', 'Gems', gemsList)}
+    ` : '<div class="muted">No suitable runes or gems in your socket inventory.</div>'}
+   `;
+   ov.classList.add('open');
+
+   mb.querySelectorAll('[data-sock-picker-acc]').forEach(btn => {
+    btn.addEventListener('click', (ev) => {
+     ev.preventDefault();
+     ev.stopPropagation();
+     const k = btn.getAttribute('data-sock-picker-acc');
+     state.socketPickerOpen[k] = !state.socketPickerOpen[k];
+     openSocketStonePickerModal(memberId, slotKey, socketIdx);
+    });
+   });
+  }
+
+  // Intercept empty socket clicks inside item/member modals & apply chosen stone
+  document.addEventListener('click', (e) => {
+   const applyBtn = e.target && e.target.closest ? e.target.closest('[data-apply-socket-stone]') : null;
+   if (applyBtn) {
+    e.preventDefault(); e.stopPropagation();
+    const sid = applyBtn.getAttribute('data-apply-socket-stone');
+    const mid = applyBtn.getAttribute('data-socket-member');
+    const sl = applyBtn.getAttribute('data-socket-slot');
+    const idx = Math.max(0, Number(applyBtn.getAttribute('data-socket-idx')) || 0);
+    const stone = (SOCKET_CATALOG || []).find(x => x.id === sid);
+    const m = (state.members || []).find(x => x.id === mid);
+    if (!stone || !m || !(state.socketInv && state.socketInv[sid] > 0)) return;
+    if (!m.gearMeta) m.gearMeta = {};
+    const gear = GEAR_CATALOG.find(g => g.id === (m.equipped && m.equipped[sl]));
+    const meta = Object.assign({ dur: gear ? getGearMaxDur(gear) : 100, sockets: [] }, m.gearMeta[sl] || {});
+    if (!Array.isArray(meta.sockets)) meta.sockets = [];
+    meta.sockets[idx] = sid;
+    m.gearMeta[sl] = meta;
+    state.socketInv[sid] = Math.max(0, (state.socketInv[sid] || 0) - 1);
+    saveState();
+    if (typeof render === 'function') render();
+    showToast(`Socketed ${stone.name}.`);
+    if (typeof closeModal === 'function') closeModal();
+    return;
+   }
+   const mbCheck = document.getElementById('modalBody');
+   if (!mbCheck || !mbCheck.contains(e.target)) return;
+   let sockEl = e.target.closest('[data-socket-slot], .socket-slot.empty, .empty-socket');
+   if (!sockEl) {
+    const cand = e.target.closest('button, div');
+    if (cand && cand !== mbCheck && /empty socket/i.test(cand.textContent || '') && (cand.textContent || '').length < 120) {
+     sockEl = cand;
+    }
+   }
+   if (!sockEl) return;
+   const title = ((mbCheck.querySelector('h2') && mbCheck.querySelector('h2').textContent) || '').trim();
+   let matchedMember = null;
+   let matchedSlot = sockEl.getAttribute('data-socket-slot') || null;
+   for (const mem of (state.members || [])) {
+    if (!mem || !mem.equipped) continue;
+    for (const sl of GEAR_SLOTS) {
+     const g = GEAR_CATALOG.find(x => x.id === mem.equipped[sl]);
+     if (g && title.toLowerCase().includes(g.name.toLowerCase())) {
+      matchedMember = mem;
+      if (!matchedSlot) matchedSlot = sl;
+      break;
+     }
+    }
+    if (matchedMember) break;
+   }
+   if (!matchedMember) {
+    matchedMember = (state.members || []).find(x => title.includes(x.name)) || (state.members && state.members[0]);
+   }
+   if (!matchedSlot) {
+    matchedSlot = (matchedMember && matchedMember.equipped && matchedMember.equipped.mainHand) ? 'mainHand' : 'chest';
+   }
+   let idx = Math.max(0, Number(sockEl.getAttribute('data-socket-idx')) || 0);
+   if (!sockEl.hasAttribute('data-socket-idx') && sockEl.parentElement) {
+    const siblings = Array.from(sockEl.parentElement.children);
+    const pos = siblings.indexOf(sockEl);
+    if (pos >= 0) idx = pos;
+   }
+   e.preventDefault(); e.stopPropagation();
+   openSocketStonePickerModal(matchedMember ? matchedMember.id : 'm1', matchedSlot, idx);
+  }, true);
+
+  const _prevRunSafeSync = (typeof runSafeSync === 'function') ? runSafeSync : null;
+  function runSafeSyncWithInventory() {
+   if (_prevRunSafeSync) _prevRunSafeSync();
+   syncInventoryRepairBtn();
+  }
+  if (typeof window !== 'undefined') {
+   window.runSafeSync = runSafeSyncWithInventory;
+   window.__gmSyncTabHeader = syncTabScreenHeader;
+  }
+  setTimeout(() => {
+   try { syncTabScreenHeader(); } catch (e) {}
+   try { syncInventoryRepairBtn(); } catch (e) {}
+  }, 50);
+
+
 
  function openSettingsModal() {
   const ov = document.getElementById('modalOverlay');
@@ -4518,7 +4840,8 @@ function getSocketTotals(inst) {
    state.tutorialDismissed = true;
    state.tutorialActive = false;
    saveState();
-   if (typeof renderTutorialSpotlight === 'function') renderTutorialSpotlight();
+   if (typeof window.__gmSyncTabHeader === 'function') { try { window.__gmSyncTabHeader(); } catch (e) {} }
+ if (typeof renderTutorialSpotlight === 'function') renderTutorialSpotlight();
    showToast('Tutorial spotlight dismissed.');
    openSettingsModal();
   };
@@ -4776,7 +5099,7 @@ function getSocketTotals(inst) {
     }
     return true;
    });
-   if (changed) { saveState(); if (typeof render === 'function') render(); }
+   if (changed) { saveState(); }
    if (!injuredMembers.length) {
     document.querySelectorAll('.injury-recovery-timer').forEach(n => n.remove());
     return;
@@ -4919,7 +5242,7 @@ function getSocketTotals(inst) {
   }
  })();
 
- function saveState() { try { state.schemaVersion = 565; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+ function saveState() { try { state.schemaVersion = 601; state.lastSavedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   } catch (e) {} }
  let state = loadState(), toastTimer = null, resetConfirmArmed = false, audioCtx = null, musicGain = null, musicTimerId = null, musicStep = 0, combatEpoch = 0, turnBusy = false, roundTimerId = null;
  const devEvents = [];
@@ -4928,6 +5251,7 @@ function getSocketTotals(inst) {
  window.addEventListener('unhandledrejection', (ev) => pushDevEvent('PROMISE', String(ev.reason || 'Unhandled rejection')));
  const animState = { hero: {}, monster: { type: null, at: 0 }, proj: { icon: null, kind: 'swing', at: 0 }, monsterFloat: { text: '', cls: '', at: 0 }, heroFloat: { text: '', cls: '', at: 0 }, restoreFloat: { text: '', at: 0 } };
  function cancelCombatAnimations() {
+ if (turnBusy && typeof state !== 'undefined' && state.activeTab === 'combat') return;
  combatEpoch++;
  turnBusy = false;
  if (roundTimerId !== null) { clearTimeout(roundTimerId); roundTimerId = null; }
@@ -5541,8 +5865,8 @@ function grantCombatAttackXp(m, baseXp, silent) {
     out.push({
      id: 'dq_' + i + '_quest_hours',
      type: 'quest_hours',
-     title: `Complete ${hrs}h of Guild Quests`,
-     hint: 'Claim completed guild quests totaling target hours',
+     title: `Complete ${hrs}h of Guild Charters`,
+     hint: 'Claim completed Guild Charters totaling target hours',
      monsterId: null,
      monsterName: null,
      target: hrs,
@@ -5557,7 +5881,7 @@ function grantCombatAttackXp(m, baseXp, silent) {
      id: 'dq_' + i + '_member_quests',
      type: 'dispatch_member_quests',
      title: `Send One Member on ${runs} Quests`,
-     hint: 'Have the same guild member claim multiple guild quests',
+     hint: 'Have the same guild member claim multiple Guild Charters',
      memberCounts: {},
      monsterId: null,
      monsterName: null,
@@ -5575,7 +5899,7 @@ function grantCombatAttackXp(m, baseXp, silent) {
      type: 'quest_type_count',
      questCat: cat,
      title: `Complete ${cnt} ${cat[0].toUpperCase() + cat.slice(1)} Quests`,
-     hint: `Claim ${cnt} guild quests in the ${cat} category`,
+     hint: `Claim ${cnt} Guild Charters in the ${cat} category`,
      monsterId: null,
      monsterName: null,
      target: cnt,
@@ -5621,10 +5945,10 @@ function grantCombatAttackXp(m, baseXp, silent) {
   // Line 1: Getting Started (Guided Tutorial)
   { id: 'gs_1', line: 'getting_started', step: 1, chapter: 'Tutorial 1', title: 'First Blood', tab: 'combat', target: 1, rewardGold: 95, rewardXp: 35,
     desc: 'Start combat and defeat your first monster.',
-    tutText: 'Click the glowing Start Combat button to engage your first foe. Once defeated, return to Quests → Story Quests to claim your reward.',
+    tutText: 'Click the glowing Start Combat button to engage your first foe. Once defeated, return to Quests → Guild Chronicles to claim your reward.',
     tutTarget: 'combat_start' },
   { id: 'gs_2', line: 'getting_started', step: 2, chapter: 'Tutorial 2', title: 'Claim the Bounty', tab: 'quests', target: 1, rewardGold: 75, rewardXp: 25,
-    desc: 'Open Quests → Story Quests and claim the reward for First Blood.',
+    desc: 'Open Quests → Guild Chronicles and claim the reward for First Blood.',
     tutText: 'Head to the Quests tab and claim your First Blood reward so your guild purse has starting coin.',
     tutTarget: 'tab_quests' },
   { id: 'gs_3', line: 'getting_started', step: 3, chapter: 'Tutorial 3', title: 'Seal the Charter', tab: 'combat', target: 1, rewardGold: 120, rewardXp: 40,
@@ -5649,7 +5973,7 @@ function grantCombatAttackXp(m, baseXp, silent) {
     desc: 'Assign a manager to Hearthstone Tavern in the Guild Hall Ledger.',
     tutText: null, tutTarget: null },
   { id: 'sr_4', line: 'setting_roots', step: 4, chapter: 'Roots 4', title: 'Beyond the Walls', tab: 'quests', target: 1, rewardGold: 280, rewardXp: 100,
-    desc: 'Dispatch a guild member on a passive Guild Quest.',
+    desc: 'Dispatch a guild member on a passive Guild Charter.',
     tutText: null, tutTarget: null },
   { id: 'sr_5', line: 'setting_roots', step: 5, chapter: 'Roots 5', title: 'Coin in the Vault', tab: 'ledger', target: 1, rewardGold: 320, rewardXp: 115,
     desc: 'Collect accrued gold from the Guild Vault.',
@@ -5674,7 +5998,7 @@ function grantCombatAttackXp(m, baseXp, silent) {
     desc: 'Defeat 50 monsters across combat expeditions.',
     tutText: null, tutTarget: null },
   { id: 'br_4', line: 'building_renown', step: 4, chapter: 'Renown 4', title: 'Seasoned Dispatches', tab: 'quests', target: 15, rewardGold: 4500, rewardXp: 260,
-    desc: 'Complete 15 passive Guild Quests.',
+    desc: 'Complete 15 passive Guild Charters.',
     tutText: null, tutTarget: null },
   { id: 'br_5', line: 'building_renown', step: 5, chapter: 'Renown 5', title: 'Portfolio Patron', tab: 'exchange', target: 10000, rewardGold: 6200, rewardXp: 350,
     desc: 'Hold at least 10,000g in stock holdings on the Guild Exchange.',
@@ -5690,7 +6014,7 @@ function grantCombatAttackXp(m, baseXp, silent) {
     desc: 'Defeat 500 total monsters across all hunts.',
     tutText: null, tutTarget: null },
   { id: 'gg_3', line: 'golden_guild', step: 3, chapter: 'Golden 3', title: 'Grandmaster Ledger', tab: 'quests', target: 100, rewardGold: 65000, rewardXp: 2700,
-    desc: 'Complete 100 total Guild Quests.',
+    desc: 'Complete 100 total Guild Charters.',
     tutText: null, tutTarget: null },
   { id: 'gg_4', line: 'golden_guild', step: 4, chapter: 'Golden 4', title: 'Vault Sovereign', tab: 'exchange', target: 250000, rewardGold: 8500,
     desc: 'Build a stock portfolio valued at 250,000g or more.',
@@ -5749,13 +6073,13 @@ function grantCombatAttackXp(m, baseXp, silent) {
      return {
       key: 'gs1_daily_goblin',
       title: 'Start Goblin Daily Quest',
-      body: `Start the Goblin daily quest (${gProg}/${goblinQ.target}), then open Story Quests.`,
+      body: `Start the Goblin daily quest (${gProg}/${goblinQ.target}), then open Guild Chronicles.`,
       selector: `[data-accept-daily="${goblinQ.id}"]`,
       forceTab: null,
       lockScroll: true
      };
     }
-    if (!onStory) return { key: 'gs1_sub_story', title: 'Open Story Quests', body: 'Click the Story Quests tab to claim your tutorial reward.', selector: '[data-quest-subtab="story"]', forceTab: null, lockScroll: true };
+    if (!onStory) return { key: 'gs1_sub_story', title: 'Open Guild Chronicles', body: 'Click the Guild Chronicles tab to claim your tutorial reward.', selector: '[data-quest-subtab="story"]', forceTab: null, lockScroll: true };
     return { key: 'gs1_claim', title: 'Claim First Blood', body: 'Click Claim Reward on First Blood to receive your starting gold.', selector: '[data-claim-story="gs_1"]', forceTab: null, lockScroll: true };
    }
    if (state.afkRunning) {
@@ -5766,13 +6090,13 @@ function grantCombatAttackXp(m, baseXp, silent) {
   if (q.id === 'gs_2') {
    state.storyProgress.gs_2 = Math.max(state.storyProgress.gs_2 || 0, 1);
    if (!onQuests) return { key: 'gs2_tab', title: 'Open Quests', body: 'Click the Quests tab to claim your bounty.', selector: '.icon-tab-btn[data-tab="quests"]', forceTab: null, lockScroll: true };
-   if (!onStory) return { key: 'gs2_sub_story', title: 'Open Story Quests', body: 'Click the Story Quests tab.', selector: '[data-quest-subtab="story"]', forceTab: null, lockScroll: true };
+   if (!onStory) return { key: 'gs2_sub_story', title: 'Open Guild Chronicles', body: 'Click the Guild Chronicles tab.', selector: '[data-quest-subtab="story"]', forceTab: null, lockScroll: true };
    return { key: 'gs2_claim', title: 'Claim the Bounty', body: 'Click Claim Reward on Claim the Bounty.', selector: '[data-claim-story="gs_2"]', forceTab: null, lockScroll: true };
   }
   if (q.id === 'gs_3') {
    if (ready) {
     if (!onQuests) return { key: 'gs3_tab', title: 'Open Quests', body: 'Charter sealed! Click Quests to claim your reward.', selector: '.icon-tab-btn[data-tab="quests"]', forceTab: null, lockScroll: true };
-    if (!onStory) return { key: 'gs3_sub_story', title: 'Open Story Quests', body: 'Click the Story Quests tab.', selector: '[data-quest-subtab="story"]', forceTab: null, lockScroll: true };
+    if (!onStory) return { key: 'gs3_sub_story', title: 'Open Guild Chronicles', body: 'Click the Guild Chronicles tab.', selector: '[data-quest-subtab="story"]', forceTab: null, lockScroll: true };
     return { key: 'gs3_claim', title: 'Claim Charter Reward', body: 'Click Claim Reward on Seal the Charter.', selector: '[data-claim-story="gs_3"]', forceTab: null, lockScroll: true };
    }
    if (state.editingGuildName) {
@@ -5793,7 +6117,7 @@ function grantCombatAttackXp(m, baseXp, silent) {
    const isGs4Ready = ready || tavernBuilt;
    if (isGs4Ready) {
     if (!onQuests) return { key: 'gs4_tab', title: 'Open Quests', body: 'Tavern finished! Open Quests to claim your final tutorial reward.', selector: '.icon-tab-btn[data-tab="quests"]', forceTab: null, lockScroll: true };
-    if (!onStory) return { key: 'gs4_sub_story', title: 'Open Story Quests', body: 'Click the Story Quests tab to claim your reward.', selector: '[data-quest-subtab="story"]', forceTab: null, lockScroll: true };
+    if (!onStory) return { key: 'gs4_sub_story', title: 'Open Guild Chronicles', body: 'Click the Guild Chronicles tab to claim your reward.', selector: '[data-quest-subtab="story"]', forceTab: null, lockScroll: true };
     return { key: 'gs4_claim', title: 'Claim Tavern Reward', body: 'Click Claim Reward on Open the Tavern.', selector: '[data-claim-story="gs_4"]', forceTab: null, lockScroll: true };
    }
    if (state.activeTab !== 'ledger') return { key: 'gs4_ledger', title: 'Open Guild Hall Ledger', body: 'Click the Guild Hall Ledger tab to purchase Hearthstone Tavern.', selector: '.icon-tab-btn[data-tab="ledger"]', forceTab: null, lockScroll: true };
@@ -5844,13 +6168,15 @@ function grantCombatAttackXp(m, baseXp, silent) {
    if (!targetEl && step.key === 'gs3_claim') targetEl = document.querySelector('[data-open-quest-id="gs_3"]');
    if (!targetEl && step.key === 'gs4_claim') targetEl = document.querySelector('[data-open-quest-id="gs_4"]') || document.querySelector('.icon-tab-btn[data-tab="quests"]');
    setTutorialScrollLock(true);
-   if (targetEl && tutLastScrolledStepKey !== step.key) {
+   if (targetEl && tutLastScrolledStepKey !== step.key && state.activeTab !== 'combat') {
     tutLastScrolledStepKey = step.key;
     document.body.style.overflow = '';
     document.documentElement.style.overflow = '';
     try { targetEl.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }); } catch (e) {}
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
+   } else if (targetEl && tutLastScrolledStepKey !== step.key) {
+    tutLastScrolledStepKey = step.key;
    }
    if (targetEl) {
     tutPrevElevatedEl = targetEl;
@@ -6066,8 +6392,8 @@ function grantCombatAttackXp(m, baseXp, silent) {
    state.storyProgress.gs_2 = Math.max(state.storyProgress.gs_2 || 0, 1);
   }
   if (next >= q.target) {
-   showToast(`Story Quest ready to claim: ${q.title}`);
-   pushLog(`Story Quest complete: ${q.title} — claim your reward in Quests > Story Quests.`);
+   showToast(`Guild Chronicle ready to claim: ${q.title}`);
+   pushLog(`Guild Chronicle complete: ${q.title} — claim your reward in Quests > Guild Chronicles.`);
   }
  }
  saveState();
@@ -6080,8 +6406,8 @@ function grantCombatAttackXp(m, baseXp, silent) {
  const next = Math.min(q.target, cur + (amount || 1));
  state.storyProgress[qid] = next;
  if (next >= q.target) {
- showToast(`Story Quest ready to claim: ${q.title}`);
- pushLog(`Story Quest complete: ${q.title} — claim your reward in Quests > Story Quests.`);
+ showToast(`Guild Chronicle ready to claim: ${q.title}`);
+ pushLog(`Guild Chronicle complete: ${q.title} — claim your reward in Quests > Guild Chronicles.`);
  }
  }
 
@@ -6101,7 +6427,7 @@ function grantCombatAttackXp(m, baseXp, silent) {
    const claimed = !!state.storyClaimed[q.id];
    const ready = !claimed && prog >= q.target;
    document.getElementById('modalBody').innerHTML = `
-    <div class="row-between" style="margin-bottom:8px;"><div><h2 style="color:var(--gold-bright);">${escapeHtml(q.chapter)}: ${escapeHtml(q.title)}</h2><span class="badge purple">Story Quest</span></div><button type="button" data-action="close-modal">Close</button></div>
+    <div class="row-between" style="margin-bottom:8px;"><div><h2 style="color:var(--gold-bright);">${escapeHtml(q.chapter)}: ${escapeHtml(q.title)}</h2><span class="badge purple">Guild Chronicle</span></div><button type="button" data-action="close-modal">Close</button></div>
     <p class="muted" style="font-style:italic;margin-bottom:10px;">"Every great hall begins with a single charter stamped in wax and iron."</p>
     <p style="font-size:13px;margin-bottom:10px;">${escapeHtml(q.desc)}</p>
     <div class="metrics-grid" style="margin-bottom:10px;">
@@ -6167,7 +6493,7 @@ function grantCombatAttackXp(m, baseXp, silent) {
    <div class="btn-row" style="justify-content:center;gap:8px;flex-wrap:wrap;">
     <button type="button" class="btn-gold btn-sm" id="congratsGoCombatBtn">Go to Combat</button>
     <button type="button" class="btn-purple btn-sm" data-jump-tab="roster" data-action="close-modal">Go to Guild Roster</button>
-    <button type="button" class="btn-sm" data-tut-open-quests="1" data-action="close-modal">Open Story Quests</button>
+    <button type="button" class="btn-sm" data-tut-open-quests="1" data-action="close-modal">Open Guild Chronicles</button>
    </div>
   `;
   overlay.classList.add('open');
@@ -6399,8 +6725,8 @@ function grantCombatAttackXp(m, baseXp, silent) {
   return `
   <div class="card">
    <button type="button" class="accordion-header" data-story-acc="${lineObj.id}" aria-expanded="${isOpen ? 'true' : 'false'}">
-    <span>${isOpen ? '▼' : '▶'} ${escapeHtml(lineObj.label)}</span>
-    <span class="accordion-badge">${claimedCount}/${lineQuests.length} (${pct}%)</span>
+    <span style="display:inline-flex;align-items:center;gap:7px;">${isOpen ? '▼' : '▶'} ${escapeHtml(lineObj.label)}${readyCount > 0 ? `<span class="sub-tab-dot" style="position:static;display:inline-block;flex-shrink:0;box-shadow:0 0 6px rgba(217,67,54,0.85);" title="${readyCount} ready to claim"></span>` : ''}</span>
+    <span style="display:inline-flex;align-items:center;gap:6px;">${readyCount > 0 ? `<span class="badge synergy">${readyCount} Ready</span>` : ''}<span class="accordion-badge">${claimedCount}/${lineQuests.length} (${pct}%)</span></span>
    </button>
    ${isOpen ? `<div class="accordion-body">
     <div class="daily-bonus-card" style="margin-bottom:8px;">
@@ -6685,60 +7011,261 @@ function grantCombatAttackXp(m, baseXp, silent) {
   const target = enabled ? (master * mVol * 0.22) : 0;
   try { musicGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.08); } catch (e) { musicGain.gain.value = target; }
  }
- // Chill medieval/RuneScape-inspired procedural lute + flute + warm pad loop (D Dorian)
- const MUSIC_CHORDS = [
-  [146.83, 220.00, 261.63, 329.63], // Dm7
-  [174.61, 220.00, 261.63, 329.63], // Fmaj7
-  [130.81, 196.00, 246.94, 293.66], // Cmaj7
-  [196.00, 246.94, 293.66, 349.23]  // G7
+ // Three calming orchestral medieval fantasy tracks with gentle lute, flute, and warm strings
+ const ORCHESTRA_TRACKS = [
+  {
+   id: 'hearth_dawn',
+   name: 'Hearthstone Dawn',
+   stepMs: 920,
+   steps: 64,
+   chords: [
+    [146.83, 220.00, 293.66, 349.23],
+    [174.61, 261.63, 329.63, 440.00],
+    [130.81, 196.00, 261.63, 329.63],
+    [110.00, 164.81, 220.00, 293.66],
+    [146.83, 220.00, 293.66, 392.00],
+    [196.00, 293.66, 349.23, 440.00],
+    [174.61, 261.63, 349.23, 440.00],
+    [130.81, 196.00, 293.66, 329.63]
+   ],
+   flute: [
+    587.33, 0, 0, 523.25, 440.00, 0, 392.00, 0,
+    440.00, 0, 523.25, 0, 587.33, 0, 659.25, 0,
+    523.25, 0, 0, 440.00, 392.00, 0, 329.63, 0,
+    392.00, 0, 440.00, 0, 329.63, 0, 293.66, 0,
+    587.33, 0, 659.25, 0, 698.46, 0, 587.33, 0,
+    523.25, 0, 440.00, 0, 392.00, 0, 440.00, 0,
+    523.25, 0, 587.33, 0, 440.00, 0, 349.23, 0,
+    392.00, 0, 329.63, 0, 293.66, 0, 0, 0
+   ],
+   lute: [
+    146.83, 293.66, 349.23, 440.00, 293.66, 349.23, 220.00, 293.66,
+    174.61, 261.63, 329.63, 440.00, 261.63, 329.63, 220.00, 261.63,
+    130.81, 261.63, 329.63, 392.00, 261.63, 329.63, 196.00, 261.63,
+    110.00, 220.00, 293.66, 329.63, 220.00, 293.66, 164.81, 220.00,
+    146.83, 293.66, 392.00, 440.00, 293.66, 392.00, 220.00, 293.66,
+    196.00, 293.66, 349.23, 440.00, 293.66, 349.23, 220.00, 293.66,
+    174.61, 261.63, 349.23, 440.00, 261.63, 349.23, 220.00, 261.63,
+    130.81, 196.00, 293.66, 329.63, 196.00, 293.66, 146.83, 196.00
+   ]
+  },
+  {
+   id: 'silver_vale',
+   name: 'Silvervale Nocturne',
+   stepMs: 980,
+   steps: 64,
+   chords: [
+    [110.00, 164.81, 220.00, 261.63],
+    [130.81, 196.00, 246.94, 329.63],
+    [146.83, 220.00, 293.66, 349.23],
+    [164.81, 246.94, 329.63, 392.00],
+    [110.00, 164.81, 220.00, 329.63],
+    [98.00,  146.83, 196.00, 246.94],
+    [130.81, 196.00, 261.63, 329.63],
+    [164.81, 246.94, 329.63, 392.00]
+   ],
+   flute: [
+    440.00, 0, 0, 493.88, 523.25, 0, 440.00, 0,
+    392.00, 0, 440.00, 0, 493.88, 0, 523.25, 0,
+    587.33, 0, 0, 523.25, 440.00, 0, 392.00, 0,
+    493.88, 0, 587.33, 0, 659.25, 0, 587.33, 0,
+    523.25, 0, 0, 440.00, 392.00, 0, 329.63, 0,
+    293.66, 0, 329.63, 0, 392.00, 0, 440.00, 0,
+    523.25, 0, 493.88, 0, 440.00, 0, 392.00, 0,
+    329.63, 0, 293.66, 0, 261.63, 0, 0, 0
+   ],
+   lute: [
+    110.00, 220.00, 261.63, 329.63, 220.00, 261.63, 164.81, 220.00,
+    130.81, 246.94, 329.63, 392.00, 246.94, 329.63, 196.00, 246.94,
+    146.83, 293.66, 349.23, 440.00, 293.66, 349.23, 220.00, 293.66,
+    164.81, 246.94, 329.63, 392.00, 246.94, 329.63, 196.00, 246.94,
+    110.00, 220.00, 329.63, 440.00, 220.00, 329.63, 164.81, 220.00,
+    98.00,  196.00, 246.94, 293.66, 196.00, 246.94, 146.83, 196.00,
+    130.81, 261.63, 329.63, 392.00, 261.63, 329.63, 196.00, 261.63,
+    164.81, 246.94, 329.63, 392.00, 246.94, 293.66, 220.00, 246.94
+   ]
+  },
+  {
+   id: 'elder_boughs',
+   name: 'Elderwood Hymnal',
+   stepMs: 950,
+   steps: 64,
+   chords: [
+    [130.81, 196.00, 261.63, 349.23],
+    [110.00, 164.81, 261.63, 329.63],
+    [146.83, 220.00, 293.66, 392.00],
+    [196.00, 293.66, 392.00, 493.88],
+    [130.81, 196.00, 293.66, 329.63],
+    [110.00, 164.81, 220.00, 293.66],
+    [146.83, 220.00, 329.63, 392.00],
+    [196.00, 293.66, 349.23, 440.00]
+   ],
+   flute: [
+    523.25, 0, 0, 587.33, 659.25, 0, 587.33, 0,
+    523.25, 0, 440.00, 0, 392.00, 0, 329.63, 0,
+    440.00, 0, 0, 493.88, 587.33, 0, 523.25, 0,
+    493.88, 0, 392.00, 0, 329.63, 0, 293.66, 0,
+    523.25, 0, 659.25, 0, 783.99, 0, 659.25, 0,
+    587.33, 0, 523.25, 0, 440.00, 0, 392.00, 0,
+    440.00, 0, 523.25, 0, 587.33, 0, 523.25, 0,
+    440.00, 0, 392.00, 0, 329.63, 0, 0, 0
+   ],
+   lute: [
+    130.81, 261.63, 349.23, 392.00, 261.63, 349.23, 196.00, 261.63,
+    110.00, 220.00, 261.63, 329.63, 220.00, 261.63, 164.81, 220.00,
+    146.83, 293.66, 392.00, 440.00, 293.66, 392.00, 220.00, 293.66,
+    196.00, 293.66, 392.00, 493.88, 293.66, 392.00, 246.94, 293.66,
+    130.81, 261.63, 329.63, 392.00, 261.63, 329.63, 196.00, 261.63,
+    110.00, 220.00, 293.66, 329.63, 220.00, 293.66, 164.81, 220.00,
+    146.83, 293.66, 329.63, 392.00, 293.66, 329.63, 220.00, 293.66,
+    196.00, 293.66, 349.23, 440.00, 293.66, 349.23, 196.00, 246.94
+   ]
+  }
  ];
- const MUSIC_MELODY = [
-  587.33, 0, 523.25, 440.00, 392.00, 0, 440.00, 523.25,
-  587.33, 659.25, 587.33, 0, 440.00, 0, 349.23, 392.00,
-  440.00, 0, 523.25, 587.33, 523.25, 440.00, 392.00, 0,
-  329.63, 392.00, 440.00, 0, 392.00, 0, 293.66, 0
- ];
- function playMusicNote(freq, dur, type, vol, time) {
+ let musicTrackIdx = 0;
+ let musicBusFilter = null;
+ function ensureMusicBus(ctx) {
+  if (!musicGain) {
+   musicGain = ctx.createGain();
+   musicBusFilter = ctx.createBiquadFilter();
+   musicBusFilter.type = 'lowpass';
+   musicBusFilter.frequency.value = 1850;
+   musicBusFilter.Q.value = 0.5;
+   musicGain.connect(musicBusFilter);
+   musicBusFilter.connect(ctx.destination);
+  }
+  updateMusicVolume();
+ }
+ function playStringPadNote(freq, dur, vol, time) {
   if (!freq || !audioCtx || !musicGain) return;
-  const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, time);
+  const oscA = audioCtx.createOscillator();
+  const oscB = audioCtx.createOscillator();
+  const filter = audioCtx.createBiquadFilter();
+  const g = audioCtx.createGain();
+  oscA.type = 'triangle';
+  oscB.type = 'sine';
+  oscA.frequency.setValueAtTime(freq, time);
+  oscB.frequency.setValueAtTime(freq * 1.003, time);
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(920, time);
+  filter.frequency.exponentialRampToValueAtTime(480, time + dur);
+  const attack = Math.min(0.65, dur * 0.35);
+  const release = Math.min(0.85, dur * 0.45);
   g.gain.setValueAtTime(0.0001, time);
-  g.gain.linearRampToValueAtTime(vol, time + (type === 'sine' ? 0.08 : 0.02));
-  g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
-  osc.connect(g); g.connect(musicGain);
-  osc.start(time); osc.stop(time + dur + 0.04);
+  g.gain.linearRampToValueAtTime(Math.max(0.0002, vol), time + attack);
+  g.gain.setValueAtTime(Math.max(0.0002, vol * 0.85), Math.max(time + attack, time + dur - release));
+  g.gain.exponentialRampToValueAtTime(0.0001, time + dur + 0.08);
+  oscA.connect(filter);
+  oscB.connect(filter);
+  filter.connect(g);
+  g.connect(musicGain);
+  oscA.start(time);
+  oscB.start(time);
+  oscA.stop(time + dur + 0.14);
+  oscB.stop(time + dur + 0.14);
+ }
+ function playPluckedLuteNote(freq, dur, vol, time) {
+  if (!freq || !audioCtx || !musicGain) return;
+  const osc = audioCtx.createOscillator();
+  const over = audioCtx.createOscillator();
+  const filter = audioCtx.createBiquadFilter();
+  const g = audioCtx.createGain();
+  osc.type = 'triangle';
+  over.type = 'sine';
+  osc.frequency.setValueAtTime(freq, time);
+  over.frequency.setValueAtTime(freq * 2, time);
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(freq * 4.2, time);
+  filter.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.25), time + Math.min(0.55, dur));
+  const og = audioCtx.createGain();
+  og.gain.setValueAtTime(0.18, time);
+  og.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+  over.connect(og);
+  og.connect(filter);
+  g.gain.setValueAtTime(0.0001, time);
+  g.gain.linearRampToValueAtTime(Math.max(0.0002, vol), time + 0.016);
+  g.gain.exponentialRampToValueAtTime(0.0001, time + dur + 0.08);
+  osc.connect(filter);
+  filter.connect(g);
+  g.connect(musicGain);
+  osc.start(time);
+  over.start(time);
+  osc.stop(time + dur + 0.14);
+  over.stop(time + dur + 0.14);
+ }
+ function playBreathFluteNote(freq, dur, vol, time) {
+  if (!freq || !audioCtx || !musicGain) return;
+  const osc = audioCtx.createOscillator();
+  const vib = audioCtx.createOscillator();
+  const vibGain = audioCtx.createGain();
+  const filter = audioCtx.createBiquadFilter();
+  const g = audioCtx.createGain();
+  osc.type = 'sine';
+  vib.type = 'sine';
+  vib.frequency.setValueAtTime(4.8, time);
+  vibGain.gain.setValueAtTime(freq * 0.008, time);
+  vib.connect(vibGain);
+  vibGain.connect(osc.frequency);
+  osc.frequency.setValueAtTime(freq, time);
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(freq * 1.05, time);
+  filter.Q.setValueAtTime(1.4, time);
+  const atk = Math.min(0.22, dur * 0.25);
+  g.gain.setValueAtTime(0.0001, time);
+  g.gain.linearRampToValueAtTime(Math.max(0.0002, vol), time + atk);
+  g.gain.exponentialRampToValueAtTime(0.0001, time + dur + 0.12);
+  osc.connect(filter);
+  filter.connect(g);
+  g.connect(musicGain);
+  vib.start(time);
+  osc.start(time);
+  vib.stop(time + dur + 0.16);
+  osc.stop(time + dur + 0.16);
+ }
+ function scheduleTrackStep(track, stepIdx, time) {
+  const chordIdx = Math.floor(stepIdx / 8) % track.chords.length;
+  const chord = track.chords[chordIdx];
+  if (stepIdx % 8 === 0 && chord) {
+   const padDur = (track.stepMs / 1000) * 7.8;
+   chord.forEach((f, i) => playStringPadNote(f * 0.5, padDur, i === 0 ? 0.12 : 0.065, time));
+  }
+  const luteFreq = track.lute[stepIdx % track.lute.length];
+  if (luteFreq) {
+   playPluckedLuteNote(luteFreq, (track.stepMs / 1000) * 1.15, 0.11, time);
+  }
+  const fluteFreq = track.flute[stepIdx % track.flute.length];
+  if (fluteFreq) {
+   playBreathFluteNote(fluteFreq, (track.stepMs / 1000) * 2.2, 0.095, time);
+  }
  }
  function startMusicLoop() {
   if (musicTimerId !== null) return;
   const ctx = ensureAudioCtx();
   if (!ctx) return;
-  if (!musicGain) {
-   musicGain = ctx.createGain();
-   musicGain.connect(ctx.destination);
-  }
-  updateMusicVolume();
+  ensureMusicBus(ctx);
+  const track = ORCHESTRA_TRACKS[musicTrackIdx % ORCHESTRA_TRACKS.length] || ORCHESTRA_TRACKS[0];
+  scheduleTrackStep(track, musicStep, ctx.currentTime + 0.04);
+  musicStep = (musicStep + 1) % track.steps;
   musicTimerId = setInterval(() => {
+   if (typeof document !== 'undefined' && document.hidden) return;
    if (!state.settings || state.settings.musicEnabled === false) return;
    if (!audioCtx || audioCtx.state !== 'running') return;
-   const t = audioCtx.currentTime;
-   const step = musicStep % 32;
-   const chord = MUSIC_CHORDS[Math.floor(step / 8)];
-   // Soft lute arpeggio every beat
-   playMusicNote(chord[step % 4], 0.95, 'triangle', 0.28, t);
-   // Warm low pad on downbeat of each chord
-   if (step % 8 === 0) {
-    playMusicNote(chord[0] * 0.5, 4.2, 'sine', 0.35, t);
-    playMusicNote(chord[1] * 0.5, 4.2, 'sine', 0.20, t);
-   }
-   // Gentle flute-like melody
-   const mel = MUSIC_MELODY[step];
-   if (mel > 0) playMusicNote(mel, 0.85, 'sine', 0.22, t);
+   const curTrack = ORCHESTRA_TRACKS[musicTrackIdx % ORCHESTRA_TRACKS.length] || ORCHESTRA_TRACKS[0];
+   const t = audioCtx.currentTime + 0.04;
+   scheduleTrackStep(curTrack, musicStep, t);
    musicStep++;
-  }, 540);
+   if (musicStep >= curTrack.steps) {
+    musicStep = 0;
+    musicTrackIdx = (musicTrackIdx + 1) % ORCHESTRA_TRACKS.length;
+   }
+  }, track.stepMs);
  }
- document.addEventListener('pointerdown', () => { if (state.settings && state.settings.musicEnabled !== false) startMusicLoop(); }, { once: true });
-
+ function stopMusicLoop() {
+  if (musicTimerId !== null) {
+   clearInterval(musicTimerId);
+   musicTimerId = null;
+  }
+ }
  function playSfx(type) {
  try {
  if (!state.settings || !state.settings.sfxEnabled) return;
@@ -8248,7 +8775,7 @@ function openAutoRepairModal(source) {
     { lv: 75, label: 'Sovereign banking prestige' },
     { lv: 99, label: 'Mastery: +1 Enhance Point (EP) awarded' }
    ] },
-  questing: { icon: '📜', name: 'Questing', desc: 'Gained from guild quests. Raises Reputation Level to unlock higher-tier dispatches & Quest Tokens.',
+  questing: { icon: '📜', name: 'Questing', desc: 'Gained from Guild Charters. Raises Reputation Level to unlock higher-tier dispatches & Quest Tokens.',
    milestones: [
     { lv: 1, label: 'Easy Supply, Scouting & Trade quests unlocked' },
     { lv: 8, label: 'Moderate quests begin unlocking (Rep Lv.8–22)' },
@@ -8280,7 +8807,7 @@ function openAutoRepairModal(source) {
   const milestones = [];
   // Passive Quest Slot Unlocks
   for (const t of (PASSIVE_SLOT_UNLOCKS || [])) {
-   milestones.push({ lv: t.lvl, title: `Quest Dispatch Slots: ${t.slots}`, detail: `Run up to ${t.slots} passive guild quests simultaneously.` });
+   milestones.push({ lv: t.lvl, title: `Quest Dispatch Slots: ${t.slots}`, detail: `Run up to ${t.slots} passive Guild Charters simultaneously.` });
   }
   // Quality Recruit Tier Unlocks
   for (const qt of (QUALITY_TIERS || [])) {
@@ -9449,7 +9976,7 @@ function openBusinessModal(bizId) {
  const selLabel = autoFilterIsAll ? `All Questing (${questRoleMembers.length})` : (!selectedAutoIds.length ? 'None' : `${selectedAutoIds.length} Selected`);
  const questMemberPickerHtml = `<div class="card" style="padding:9px 12px;margin-bottom:8px;"><div class="row-between" style="gap:8px;flex-wrap:wrap;"><div class="filter-bar" style="margin:0;padding:4px 8px;flex:1;min-width:240px;"><span class="filter-lbl">Auto-Quest</span><button type="button" class="btn-sm ${autoQuestActive ? 'btn-active-green' : 'btn-danger'}" data-action="toggle-auto-quest" ${questLedgerOwned ? '' : 'disabled'}>${autoQuestActive ? 'Active' : 'Inactive'}</button><div class="dropdown-wrap"><button type="button" class="btn-sm" data-action="open-auto-quest-members-modal" ${questLedgerOwned ? '' : 'disabled'}>Characters: ${escapeHtml(selLabel)} ▼</button></div></div><button type="button" class="btn-gold btn-sm" data-action="auto-assign-quests" ${questReady.length && state.passiveRuns.length < maxPassive ? '' : 'disabled'}>Auto-Assign Quests</button></div></div>`; 
  const totalTokens = state.members.reduce((a,m)=>a+(m.questTokens||0),0);
- const ongoingHtml = state.passiveRuns.length ? `<div class="card"><div class="card-header"><span class="card-title">Ongoing Guild Quests (${state.passiveRuns.length}/${maxPassive})</span><div class="btn-row"><span class="badge purple">Tokens: ${totalTokens}</span><button type="button" class="btn-gold btn-xs" data-action="claim-all-passive" ${state.passiveRuns.some(r => now >= r.endsAt) ? '' : 'disabled'}>Claim All</button></div></div><div class="grid-2">${state.passiveRuns.map(run=>{ const ready = now >= run.endsAt, left = Math.max(0, Math.ceil((run.endsAt - now)/1000)); return `<div class="item-card clickable" data-open-quest-kind="passive" data-open-quest-id="${run.questId}"><div class="row-between"><strong>${escapeHtml(run.questName || run.name || 'Guild Quest')}</strong><span class="badge ${ready?'done':'purple'}">${ready?'Ready':formatDuration(left)}</span></div><div class="muted">${escapeHtml((run.memberIds||[]).map(id => (getMember(id)||{}).name || id).join(', ') || 'Party')} • +${run.rewardGold}g • +${run.rewardXp} XP</div><div class="btn-row">${ready?`<button class="btn-gold btn-sm" data-claim-passive="${run.runId}">Claim</button>`:`<button class="btn-purple btn-xs" ${totalTokens<1?'disabled':''} data-auto-complete-passive="${run.runId}">Use Token</button>`}</div></div>`; }).join('')}</div></div>` : '';
+ const ongoingHtml = state.passiveRuns.length ? `<div class="card"><div class="card-header"><span class="card-title">Ongoing Guild Charters (${state.passiveRuns.length}/${maxPassive})</span><div class="btn-row"><span class="badge purple">Tokens: ${totalTokens}</span><button type="button" class="btn-gold btn-xs" data-action="claim-all-passive" ${state.passiveRuns.some(r => now >= r.endsAt) ? '' : 'disabled'}>Claim All</button></div></div><div class="grid-2">${state.passiveRuns.map(run=>{ const ready = now >= run.endsAt, left = Math.max(0, Math.ceil((run.endsAt - now)/1000)); return `<div class="item-card clickable" data-open-quest-kind="passive" data-open-quest-id="${run.questId}"><div class="row-between"><strong>${escapeHtml(run.questName || run.name || 'Guild Charter')}</strong><span class="badge ${ready?'done':'purple'}">${ready?'Ready':formatDuration(left)}</span></div><div class="muted">${escapeHtml((run.memberIds||[]).map(id => (getMember(id)||{}).name || id).join(', ') || 'Party')} • +${run.rewardGold}g • +${run.rewardXp} XP</div><div class="btn-row">${ready?`<button class="btn-gold btn-sm" data-claim-passive="${run.runId}">Claim</button>`:`<button class="btn-purple btn-xs" ${totalTokens<1?'disabled':''} data-auto-complete-passive="${run.runId}">Use Token</button>`}</div></div>`; }).join('')}</div></div>` : '';
  const diffs = ['Easy','Moderate','Hard','Elite','Grandmaster'];
  if (!state.passiveDiffOpen) state.passiveDiffOpen = { Easy: true, Moderate: false, Hard: false, Elite: false, Grandmaster: false };
  if (!state.passiveDiffStyle) state.passiveDiffStyle = { Easy: 'supply', Moderate: 'supply', Hard: 'supply', Elite: 'supply', Grandmaster: 'supply' };
@@ -9464,7 +9991,7 @@ function openBusinessModal(bizId) {
  return `<div class="card"><button type="button" class="accordion-header" data-acc="passiveDiffOpen" data-key="${d}"><span>${open?'▼':'▶'} ${d} Quests</span><span class="accordion-badge">${totalInDiff}</span></button>${open?`<div class="accordion-body"><div class="sub-tabs">${[['supply','Supply Runs'],['scouting','Scouting'],['trade','Trade'],['combat','Mercenary'],['special','Special Boss']].map(([k,l])=>`<button type="button" class="sub-tab-btn ${activeStyle===k?'active':''}" data-pdiff-style="${d}" data-pstyle="${k}">${l} (${(buckets[k]||[]).length})</button>`).join('')}</div><div class="grid-2">${items.map(q=>{ const isQuestRunning = state.passiveRuns.some(r => r.questId === q.id); const ok = !isQuestRunning && state.passiveRuns.length < maxPassive && !!selectPassiveQuestParty(q, activeStyle, questReady, selQuestMemberId); return `<div class="item-card clickable" data-open-quest-kind="passive" data-open-quest-id="${q.id}"><div class="row-between"><strong>${q.name}</strong><span class="badge ${isQuestRunning?'purple':''}">${isQuestRunning?'Active':q.diff}</span></div><span class="muted">${q.desc}</span><div class="muted" style="font-size:11px;">${activeStyle==='special'?'Req Rep':'Req Quest'} Lv.${q.reqLvl||1} • Party ${q.reqMembers} • ${formatDuration(q.durSec)}</div><div style="font-size:11px;color:var(--gold-bright);">Est. Reward: +${Math.floor(q.baseGold*gScale*0.85)}g • +${Math.floor(q.baseXp*gScale*0.75)} Quest XP • +${Math.floor(q.baseXp*gScale*0.75*0.10)} Guild XP (${(Math.floor(q.baseGold*gScale*0.85)/Math.max(1,q.durSec/60)).toFixed(1)}g/m)</div><button type="button" class="btn-gold btn-sm" ${ok?'':'disabled'} data-start-passive="${q.id}">${isQuestRunning?'In Progress':(ok?'Dispatch':'Need Quest Member')}</button></div>`; }).join('')}</div></div>`:''}</div>`;
  }).join('');
  const passiveHtml = `${questMemberPickerHtml}${ongoingHtml}${diffAccordions}`;
- ensureStoryState(); const storyReady = STORY_QUESTS.filter(q=>!state.storyClaimed[q.id]&&(state.storyProgress[q.id]||0)>=q.target).length; const dailyReady = Array.isArray(state.dailyQuests) && state.dailyQuests.some(q=>!q.claimed&&q.progress>=q.target); const passiveReady = Array.isArray(state.passiveRuns) && state.passiveRuns.some(r=>now>=r.endsAt); return `<div class="sub-tabs"><button type="button" class="sub-tab-btn ${state.questSubTab==='story'?'active':''}" data-quest-subtab="story">Story Quests${storyReady?'<span class="sub-tab-dot"></span>':''}</button><button type="button" class="sub-tab-btn ${state.questSubTab==='active'?'active':''}" data-quest-subtab="active">Daily Quests${dailyReady?'<span class="sub-tab-dot"></span>':''}</button><button type="button" class="sub-tab-btn ${state.questSubTab==='passive'?'active':''}" data-quest-subtab="passive">Guild Quests (${state.passiveRuns.length}/${maxPassive})${passiveReady?'<span class="sub-tab-dot"></span>':''}</button></div>${state.questSubTab==='story'?renderStoryQuests():(state.questSubTab==='active'?activeHtml:passiveHtml)}`;
+ ensureStoryState(); const storyReady = STORY_QUESTS.filter(q=>!state.storyClaimed[q.id]&&(state.storyProgress[q.id]||0)>=q.target).length; const dailyReady = Array.isArray(state.dailyQuests) && state.dailyQuests.some(q=>!q.claimed&&q.progress>=q.target); const passiveReady = Array.isArray(state.passiveRuns) && state.passiveRuns.some(r=>now>=r.endsAt); return `<div class="sub-tabs"><button type="button" class="sub-tab-btn ${state.questSubTab==='story'?'active':''}" data-quest-subtab="story">Guild Chronicles${storyReady?'<span class="sub-tab-dot"></span>':''}</button><button type="button" class="sub-tab-btn ${state.questSubTab==='active'?'active':''}" data-quest-subtab="active">Daily Quests${dailyReady?'<span class="sub-tab-dot"></span>':''}</button><button type="button" class="sub-tab-btn ${state.questSubTab==='passive'?'active':''}" data-quest-subtab="passive">Guild Charters (${state.passiveRuns.length}/${maxPassive})${passiveReady?'<span class="sub-tab-dot"></span>':''}</button></div>${state.questSubTab==='story'?renderStoryQuests():(state.questSubTab==='active'?activeHtml:passiveHtml)}`;
  }
  function renderInventory() {
  const sel = getSelectedCombatMember();
@@ -9512,7 +10039,7 @@ function openBusinessModal(bizId) {
  const potKind = state.invPotKind || 'hp';
  const pots = POTION_CATALOG.filter(p => (p.kind||'hp') === potKind);
  const lootList = state.treasures || [];
- return `<div class="card"><div class="card-header"><span class="card-title">Inventory</span><div class="btn-row">${(()=>{
+ return `<div class="card" style="padding:8px 10px;"><div class="btn-row">${(()=>{
   if (!state.bulkDisassemblePolicy || typeof state.bulkDisassemblePolicy !== 'object') {
    state.bulkDisassemblePolicy = {
     maxTier: (typeof GEAR_TIER_TO_NUM !== 'undefined' && state.autoDisassembleTier in GEAR_TIER_TO_NUM) ? GEAR_TIER_TO_NUM[state.autoDisassembleTier] : 1,
@@ -9542,7 +10069,7 @@ function openBusinessModal(bizId) {
  ${(()=>{ const resOpen = !!(state.invOpen && state.invOpen.resources); const totalRes = FORGE_RESOURCES.reduce((s,r)=>s+(resInv[r.id]||0),0); return `<div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="resources"><span>${resOpen?'▼':'▶'} Resources</span><span class="accordion-badge">${totalRes.toLocaleString()}</span></button>${resOpen?`<div class="accordion-body"><div class="res-grid-3">${FORGE_RESOURCES.map(r=>`<div class="item-card" style="padding:7px 8px;gap:3px;"><div class="row-between"><strong style="font-size:11.5px;">${r.icon} ${r.name}</strong><span class="badge ${(resInv[r.id]||0)>0?'done':'idle'}">${(resInv[r.id]||0).toLocaleString()}</span></div><span class="muted" style="font-size:10.5px;">${r.desc}</span></div>`).join('')}</div></div>`:''}</div>`; })()}
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="gear"><span>${state.invOpen.gear?'▼':'▶'} Gear</span><span class="accordion-badge">${state.inventory.length}</span></button>${state.invOpen.gear?`<div class="accordion-body">${renderGearFilterBar('inv', invSlot, invStyle, invMat)}<div class="grid-2">${gearItems.map(x=>`<div class="item-card clickable" data-inspect-gear="${x.g.id}" data-inspect-mode="inv" data-inspect-idx="${x.i}"><div class="row-between"><strong>${x.g.name}</strong>${x.g.rareDrop ? '<span class="badge purple">Rare</span>' : (x.qty > 1 ? `<span class="badge">x${x.qty}</span>` : '')}</div><span class="muted">${SLOT_LABELS[x.g.slot]} • ${x.g.spec} • ${TIER_FILTER_LABELS[getGearTierKey(x.g)]} • Req Lv.${x.g.reqLvl}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${!state.members.some(m=>!m.injured&&canEquip(x.g,m))?'disabled':''} data-open-equip-modal="${x.i}" data-gear-id="${x.g.id}">Equip</button><button type="button" class="btn-xs" data-sell-gear="${x.i}">Sell (${Math.max(5,Math.floor((x.g.price||50)*0.55))}g)</button></div></div>`).join('')||'<span class="muted">No gear matches filter.</span>'}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="equipped"><span>${state.invOpen.equipped?'▼':'▶'} Equipped Gear</span><span class="accordion-badge">${equippedRows.length}</span></button>${state.invOpen.equipped?`<div class="accordion-body">${(()=>{ const eqOpts = [['all','All'],['weapons','Weapons'],['armour','Armour'],['Melee','Melee'],['Ranged','Ranged'],['Magic','Magic'],['Defense','Defense']];const eqLbl = (eqOpts.find(x=>x[0]===eqFilter)||eqOpts[0])[1];const eqTierOpts = [['all','All Tiers'],['tier0','Tier 0'],['tier1','Tier 1'],['tier2','Tier 2'],['tier3','Tier 3'],['tier4','Tier 4'],['tier5','Tier 5'],['tier6','Tier 6']];const eqTierLbl = (eqTierOpts.find(x=>x[0]===eqTier)||eqTierOpts[0])[1];return `<div class="filter-bar"><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invEqDd">Filter: ${eqLbl} ▼</button><div class="dropdown-menu" id="invEqDd">${eqOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-eq-filter="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invEqTierDd">Tier: ${eqTierLbl} ▼</button><div class="dropdown-menu" id="invEqTierDd">${eqTierOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-eq-tier="${k}">${lbl}</button>`).join('')}</div></div></div>`;})()}<div class="grid-2">${equippedRows.map(r=>`<div class="item-card clickable" data-inspect-gear="${r.gear.id}" data-inspect-mode="equipped" data-inspect-member="${r.member.id}"><div class="row-between"><strong>${escapeHtml(r.gear.name)}</strong><span class="badge idle">${SLOT_LABELS[r.slot]}</span></div><span class="muted">${escapeHtml(r.member.name)} • ${r.gear.spec} • Dur ${Math.round(r.dur)}/${r.maxD} • Sockets ${r.sockets.length}/${getMaxSocketSlots(r.gear)}</span></div>`).join('')||'<span class="muted">No equipped gear matches filter.</span>'}</div></div>`:''}</div>
- <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="sockets"><span>${state.invOpen.sockets?'▼':'▶'} Runestones &amp; Gemstones</span><span class="accordion-badge">${totalSocketsOwned}</span></button>${state.invOpen.sockets?`<div class="accordion-body">${(()=>{ const skKind = state.invSocketKind || 'all';const skSkill = state.invSocketSkill || 'all';const skTier = state.invSocketTier || 'all';const kindOpts = [['all','All Types'],['rune','Runestone'],['gem','Gemstone']];const runeSkills = [['all','All Skills'],['melee','Melee'],['ranged','Ranged'],['magic','Magic'],['defense','Defense']];const gemSkills = [['all','All Skills'],['hospitality','Hospitality'],['craft','Craft'],['logistics','Logistics'],['finance','Finance']];const allSkills = [['all','All Skills'],['melee','Melee'],['ranged','Ranged'],['magic','Magic'],['defense','Defense'],['hospitality','Hospitality'],['craft','Craft'],['logistics','Logistics'],['finance','Finance'],['questing','Questing']];const skillOpts = skKind === 'rune' ? runeSkills : (skKind === 'gem' ? gemSkills : allSkills);const safeSkill = skillOpts.some(x=>x[0]===skSkill) ? skSkill : 'all';const tierOpts = [['all','All Tiers'],['1','Tier 1'],['2','Tier 2'],['3','Tier 3'],['4','Tier 4'],['5','Tier 5'],['6','Tier 6']];const kindLbl = (kindOpts.find(x=>x[0]===skKind)||kindOpts[0])[1];const skillLbl = (skillOpts.find(x=>x[0]===safeSkill)||skillOpts[0])[1];const tierLbl = (tierOpts.find(x=>x[0]===skTier)||tierOpts[0])[1];return `<div class="filter-bar"><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invSockKindDd">Type: ${kindLbl} ▼</button><div class="dropdown-menu" id="invSockKindDd">${kindOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-sock-kind="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invSockSkillDd">Skill: ${skillLbl} ▼</button><div class="dropdown-menu" id="invSockSkillDd">${skillOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-sock-skill="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invSockTierDd">Tier: ${tierLbl} ▼</button><div class="dropdown-menu" id="invSockTierDd">${tierOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-sock-tier="${k}">${lbl}</button>`).join('')}</div></div></div>`;})()}<div class="grid-2">${socketEntries.map(s=>`<div class="item-card"><div class="row-between"><strong>${s.kind==='rune'?'🔮':'💎'} ${escapeHtml(s.name)}</strong><span class="badge">x${sockInv[s.id]||0}</span></div><span class="muted">Tier ${s.tier} • ${s.bonusLabel} • ${s.skill.toUpperCase()}</span></div>`).join('')||'<span class="muted">No runestones or gemstones in inventory.</span>'}</div></div>`:''}</div>
+ <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="sockets"><span>${state.invOpen.sockets?'▼':'▶'} Gems &amp; Runes</span><span class="accordion-badge">${totalSocketsOwned}</span></button>${state.invOpen.sockets?`<div class="accordion-body">${(()=>{ const skKind = state.invSocketKind || 'all';const skSkill = state.invSocketSkill || 'all';const skTier = state.invSocketTier || 'all';const kindOpts = [['all','All Types'],['rune','Runestone'],['gem','Gemstone']];const runeSkills = [['all','All Skills'],['melee','Melee'],['ranged','Ranged'],['magic','Magic'],['defense','Defense']];const gemSkills = [['all','All Skills'],['hospitality','Hospitality'],['craft','Craft'],['logistics','Logistics'],['finance','Finance']];const allSkills = [['all','All Skills'],['melee','Melee'],['ranged','Ranged'],['magic','Magic'],['defense','Defense'],['hospitality','Hospitality'],['craft','Craft'],['logistics','Logistics'],['finance','Finance'],['questing','Questing']];const skillOpts = skKind === 'rune' ? runeSkills : (skKind === 'gem' ? gemSkills : allSkills);const safeSkill = skillOpts.some(x=>x[0]===skSkill) ? skSkill : 'all';const tierOpts = [['all','All Tiers'],['1','Tier 1'],['2','Tier 2'],['3','Tier 3'],['4','Tier 4'],['5','Tier 5'],['6','Tier 6']];const kindLbl = (kindOpts.find(x=>x[0]===skKind)||kindOpts[0])[1];const skillLbl = (skillOpts.find(x=>x[0]===safeSkill)||skillOpts[0])[1];const tierLbl = (tierOpts.find(x=>x[0]===skTier)||tierOpts[0])[1];return `<div class="filter-bar"><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invSockKindDd">Type: ${kindLbl} ▼</button><div class="dropdown-menu" id="invSockKindDd">${kindOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-sock-kind="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invSockSkillDd">Skill: ${skillLbl} ▼</button><div class="dropdown-menu" id="invSockSkillDd">${skillOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-sock-skill="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="invSockTierDd">Tier: ${tierLbl} ▼</button><div class="dropdown-menu" id="invSockTierDd">${tierOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-inv-sock-tier="${k}">${lbl}</button>`).join('')}</div></div></div>`;})()}<div class="grid-2">${socketEntries.map(s=>`<div class="item-card"><div class="row-between"><strong>${s.kind==='rune'?'🔮':'💎'} ${escapeHtml(s.name)}</strong><span class="badge">x${sockInv[s.id]||0}</span></div><span class="muted">Tier ${s.tier} • ${s.bonusLabel} • ${s.skill.toUpperCase()}</span></div>`).join('')||'<span class="muted">No runestones or gemstones in inventory.</span>'}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="potions"><span>${state.invOpen.potions?'▼':'▶'} Potions</span><span class="accordion-badge">${totalPotions()}</span></button>${state.invOpen.potions?`<div class="accordion-body"><div class="sub-tabs">${[['hp','Health'],['en','Energy'],['mp','Magic']].map(([k,l])=>`<button type="button" class="sub-tab-btn ${potKind===k?'active':''}" data-inv-pot="${k}">${l}</button>`).join('')}</div><div class="grid-2">${pots.map(p=>`<div class="item-card"><div class="row-between"><strong>${p.name}</strong><span>x${state.potionInv[p.id]||0}</span></div><span class="muted">Restores +${p.heal}</span></div>`).join('')}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="food"><span>${state.invOpen.food?'▼':'▶'} Food</span><span class="accordion-badge">${totalFood()}</span></button>${state.invOpen.food?`<div class="accordion-body grid-2">${FOOD_CATALOG.map(f=>`<div class="item-card"><div class="row-between"><strong>${f.name}</strong><span>x${state.foodInv[f.id]||0}</span></div><span class="muted">Heals +${f.heal} HP</span></div>`).join('')}</div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="loot"><span>${state.invOpen.loot?'▼':'▶'} Loot</span><span class="accordion-badge">${lootList.length}</span></button>${state.invOpen.loot?`<div class="accordion-body grid-2">${lootList.map((t,i)=>`<div class="item-card" style="border-left:3px solid ${t.color||'var(--gold)'};"><div class="row-between"><strong>${t.icon||'🪙'} ${escapeHtml(t.name)}</strong><span class="badge ${t.band==='late'?'purple':(t.band==='mid'?'synergy':'idle')}">${(t.band||'early').toUpperCase()}</span></div><button type="button" class="btn-gold btn-sm" data-sell-treasure="${i}">Sell (${t.value}g)</button></div>`).join('')||'<span class="muted">Empty</span>'}</div>`:''}</div>`;
@@ -9559,7 +10086,7 @@ function openBusinessModal(bizId) {
  });
 return `
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="gear"><span>${state.shopOpen.gear?'▼':'▶'} Gear Armory</span><span class="accordion-badge">${gearList.length}</span></button>${state.shopOpen.gear?`<div class="accordion-body">${renderGearFilterBar('shop', sSlot, sStyle, sMat)}<div class="grid-2">${gearList.map(g=>{ const invCnt=(state.inventory||[]).filter(id=>id===g.id).length; const eqCnt=(state.members||[]).reduce((s,m)=>s+(m&&m.equipped&&m.equipped[g.slot]===g.id?1:0),0); const totOwn=invCnt+eqCnt; const ownTxt=eqCnt>0?`${totOwn} (${invCnt} bag, ${eqCnt} eq)`:`${invCnt}`; return `<div class="item-card clickable" data-inspect-gear="${g.id}" data-inspect-mode="shop"><div class="row-between"><strong>${g.name}</strong><span class="btn-row"><span class="badge ${totOwn>0?'done':'idle'}">Own: ${ownTxt}</span><span>${g.price}g</span></span></div><span class="muted">${SLOT_LABELS[g.slot]} • ${g.spec} • ${TIER_FILTER_LABELS[getGearTierKey(g)]} • Req Lv.${g.reqLvl} • ATK+${g.atk} DEF+${g.def}</span><button type="button" class="btn-gold btn-sm" ${state.gold<g.price?'disabled':''} data-buy-gear="${g.id}">Buy</button></div>`; }).join('')}</div></div>`:''}</div>
- <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="sockets"><span>${state.shopOpen.sockets?'▼':'▶'} Power Stones</span><span class="accordion-badge">${SOCKET_CATALOG.filter(s=>!s.questOnly).length}</span></button>${state.shopOpen.sockets?`<div class="accordion-body">${(()=>{ const skKind = state.shopSocketKind || 'all';const skTier = state.shopSocketTier || 'all';const kindOpts = [['all','All Types'],['rune','Runestone'],['gem','Gemstone']];const runeSkills = [['all','All Skills'],['melee','Melee'],['ranged','Ranged'],['magic','Magic'],['defense','Defense']];const gemSkills = [['all','All Skills'],['hospitality','Hospitality'],['craft','Craft'],['logistics','Logistics'],['finance','Finance']];const allSkills = [['all','All Skills'],['melee','Melee'],['ranged','Ranged'],['magic','Magic'],['defense','Defense'],['hospitality','Hospitality'],['craft','Craft'],['logistics','Logistics'],['finance','Finance'],['questing','Questing']];const skillOpts = skKind === 'rune' ? runeSkills : (skKind === 'gem' ? gemSkills : allSkills);if (!skillOpts.some(x=>x[0]===(state.shopSocketSkill||'all'))) state.shopSocketSkill = 'all';const skSkill = state.shopSocketSkill || 'all';const tierOpts = [['all','All Tiers'],['1','Tier 1'],['2','Tier 2'],['3','Tier 3'],['4','Tier 4'],['5','Tier 5'],['6','Tier 6']];const kindLbl = (kindOpts.find(x=>x[0]===skKind)||kindOpts[0])[1];const skillLbl = (skillOpts.find(x=>x[0]===skSkill)||skillOpts[0])[1];const tierLbl = (tierOpts.find(x=>x[0]===skTier)||tierOpts[0])[1];return `<div class="filter-bar"><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="shopSocketKindDd">Type: ${kindLbl} ▼</button><div class="dropdown-menu" id="shopSocketKindDd">${kindOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-shop-socket-kind="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="shopSocketSkillDd">Skill: ${skillLbl} ▼</button><div class="dropdown-menu" id="shopSocketSkillDd">${skillOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-shop-socket-skill="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="shopSocketTierDd">Tier: ${tierLbl} ▼</button><div class="dropdown-menu" id="shopSocketTierDd">${tierOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-shop-socket-tier="${k}">${lbl}</button>`).join('')}</div></div></div>`;})()}<div class="grid-2">${SOCKET_CATALOG.filter(s=>!s.questOnly && ((state.shopSocketKind||'all')==='all'||s.kind===(state.shopSocketKind||'all')) && ((state.shopSocketSkill||'all')==='all'||s.skill===(state.shopSocketSkill||'all')) && ((state.shopSocketTier||'all')==='all'||String(s.tier)===(state.shopSocketTier||'all'))).map(s=>{ const ownS=(state.socketInv&&state.socketInv[s.id])||0; return `<div class="item-card"><div class="row-between"><strong>${s.kind==='rune'?'🔮':'💎'} ${s.name}</strong><span class="btn-row"><span class="badge ${ownS>0?'done':'idle'}">Own: ${ownS}</span><span class="badge">Tier ${s.tier}</span></span></div><span class="muted">${s.bonusLabel} • ${s.skill.toUpperCase()}</span><button type="button" class="btn-gold btn-xs" ${state.gold<s.price?'disabled':''} data-buy-socket="${s.id}">Buy (${s.price.toLocaleString()}g)</button></div>`; }).join('')}</div></div>`:''}</div>
+ <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="sockets"><span>${state.shopOpen.sockets?'▼':'▶'} Gems &amp; Runes</span><span class="accordion-badge">${SOCKET_CATALOG.filter(s=>!s.questOnly).length}</span></button>${state.shopOpen.sockets?`<div class="accordion-body">${(()=>{ const skKind = state.shopSocketKind || 'all';const skTier = state.shopSocketTier || 'all';const kindOpts = [['all','All Types'],['rune','Runestone'],['gem','Gemstone']];const runeSkills = [['all','All Skills'],['melee','Melee'],['ranged','Ranged'],['magic','Magic'],['defense','Defense']];const gemSkills = [['all','All Skills'],['hospitality','Hospitality'],['craft','Craft'],['logistics','Logistics'],['finance','Finance']];const allSkills = [['all','All Skills'],['melee','Melee'],['ranged','Ranged'],['magic','Magic'],['defense','Defense'],['hospitality','Hospitality'],['craft','Craft'],['logistics','Logistics'],['finance','Finance'],['questing','Questing']];const skillOpts = skKind === 'rune' ? runeSkills : (skKind === 'gem' ? gemSkills : allSkills);if (!skillOpts.some(x=>x[0]===(state.shopSocketSkill||'all'))) state.shopSocketSkill = 'all';const skSkill = state.shopSocketSkill || 'all';const tierOpts = [['all','All Tiers'],['1','Tier 1'],['2','Tier 2'],['3','Tier 3'],['4','Tier 4'],['5','Tier 5'],['6','Tier 6']];const kindLbl = (kindOpts.find(x=>x[0]===skKind)||kindOpts[0])[1];const skillLbl = (skillOpts.find(x=>x[0]===skSkill)||skillOpts[0])[1];const tierLbl = (tierOpts.find(x=>x[0]===skTier)||tierOpts[0])[1];return `<div class="filter-bar"><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="shopSocketKindDd">Type: ${kindLbl} ▼</button><div class="dropdown-menu" id="shopSocketKindDd">${kindOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-shop-socket-kind="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="shopSocketSkillDd">Skill: ${skillLbl} ▼</button><div class="dropdown-menu" id="shopSocketSkillDd">${skillOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-shop-socket-skill="${k}">${lbl}</button>`).join('')}</div></div><div class="dropdown-wrap"><button type="button" class="btn-sm" data-toggle-dd="shopSocketTierDd">Tier: ${tierLbl} ▼</button><div class="dropdown-menu" id="shopSocketTierDd">${tierOpts.map(([k,lbl])=>`<button type="button" class="dropdown-item" data-shop-socket-tier="${k}">${lbl}</button>`).join('')}</div></div></div>`;})()}<div class="grid-2">${SOCKET_CATALOG.filter(s=>!s.questOnly && ((state.shopSocketKind||'all')==='all'||s.kind===(state.shopSocketKind||'all')) && ((state.shopSocketSkill||'all')==='all'||s.skill===(state.shopSocketSkill||'all')) && ((state.shopSocketTier||'all')==='all'||String(s.tier)===(state.shopSocketTier||'all'))).map(s=>{ const ownS=(state.socketInv&&state.socketInv[s.id])||0; return `<div class="item-card"><div class="row-between"><strong>${s.kind==='rune'?'🔮':'💎'} ${s.name}</strong><span class="btn-row"><span class="badge ${ownS>0?'done':'idle'}">Own: ${ownS}</span><span class="badge">Tier ${s.tier}</span></span></div><span class="muted">${s.bonusLabel} • ${s.skill.toUpperCase()}</span><button type="button" class="btn-gold btn-xs" ${state.gold<s.price?'disabled':''} data-buy-socket="${s.id}">Buy (${s.price.toLocaleString()}g)</button></div>`; }).join('')}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="potions"><span>${state.shopOpen.potions?'▼':'▶'} Potions &amp; Elixirs</span><span class="accordion-badge">${POTION_CATALOG.length}</span></button>${state.shopOpen.potions?`<div class="accordion-body"><div class="sub-tabs">${[['hp','Health'],['en','Energy'],['mp','Magic']].map(([k,l])=>`<button type="button" class="sub-tab-btn ${sPotKind===k?'active':''}" data-shop-pot="${k}">${l}</button>`).join('')}</div><div class="grid-2">${POTION_CATALOG.filter(p=>(p.kind||'hp')===sPotKind).map(p=>{ const ownP=state.potionInv[p.id]||0; return `<div class="item-card"><div class="row-between"><strong>${p.name}</strong><span class="btn-row"><span class="badge ${ownP>0?'done':'idle'}">Own: ${ownP}</span><span>${p.price}g</span></span></div><span class="muted">+${p.heal}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${state.gold<p.price?'disabled':''} data-buy-pot="${p.id}" data-qty="1">Buy 1</button><button type="button" class="btn-gold btn-xs" ${state.gold<p.price*5?'disabled':''} data-buy-pot="${p.id}" data-qty="5">Buy 5</button></div></div>`; }).join('')}</div></div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="food"><span>${state.shopOpen.food?'▼':'▶'} Food Rations</span><span class="accordion-badge">${FOOD_CATALOG.length}</span></button>${state.shopOpen.food?`<div class="accordion-body grid-2">${FOOD_CATALOG.map(f=>{ const ownF=state.foodInv[f.id]||0; return `<div class="item-card"><div class="row-between"><strong>${f.name}</strong><span class="btn-row"><span class="badge ${ownF>0?'done':'idle'}">Own: ${ownF}</span><span>${f.price}g</span></span></div><span class="muted">Heals ${f.heal} HP</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${state.gold<f.price?'disabled':''} data-buy-food="${f.id}" data-qty="1">Buy 1</button><button type="button" class="btn-gold btn-xs" ${state.gold<f.price*5?'disabled':''} data-buy-food="${f.id}" data-qty="5">Buy 5</button><button type="button" class="btn-gold btn-xs" ${state.gold<f.price*10?'disabled':''} data-buy-food="${f.id}" data-qty="10">Buy 10</button></div></div>`; }).join('')}</div>`:''}</div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="spells"><span>${state.shopOpen.spells?'▼':'▶'} Spells &amp; Tomes</span><span class="accordion-badge">${SPELLS_SHOP.length}</span></button>${state.shopOpen.spells?`<div class="accordion-body grid-2">${SPELLS_SHOP.map(sp=>{ const cnt=(state.spellsBought&&state.spellsBought[sp.id])||0; const maxed=cnt>=MAX_SPELL_RANK; const cost=getSpellCost(sp,cnt); return `<div class=\"item-card\"><div class=\"row-between\"><strong>${sp.name}</strong><span class=\"btn-row\"><span class=\"badge ${maxed?'done':cnt>0?'synergy':'idle'}\">Lv. ${cnt}/${MAX_SPELL_RANK}</span><span>${maxed?'MAX':cost+'g'}</span></span></div><span class=\"muted\">${sp.desc}</span><button type=\"button\" class=\"btn-gold btn-sm\" ${maxed||state.gold<cost?'disabled':''} data-buy-spell=\"${sp.id}\">${maxed?'Maxed':`Buy (${cost}g)`}</button></div>`; }).join('')}</div>`:''}</div>
@@ -9609,7 +10136,7 @@ return `
   const isAct = tabKey === state.activeTab;
   b.classList.toggle('active', isAct);
   b.style.borderColor = isAct ? 'var(--gold-bright)' : 'var(--border-subtle)';
-  b.style.boxShadow = isAct ? '0 0 0 2px var(--gold-bright), 0 0 12px rgba(229, 198, 117, 0.35)' : 'none';
+  b.style.boxShadow = isAct ? 'inset 0 0 0 1px rgba(229, 198, 117, 0.45)' : 'none';
   let dot = b.querySelector('.tab-alert-dot');
   if (tabAlerts[tabKey]) {
    if (!dot) { dot = document.createElement('span'); dot.className = 'tab-alert-dot'; b.appendChild(dot); }
@@ -11050,11 +11577,20 @@ document.getElementById('crestBtn').addEventListener('click', openCrestModal);
   if (typeof showToast === 'function') showToast('Could not open business modal.');
  }
 });
-document.getElementById('tabsBar').addEventListener('click', (e) => { const btn = e.target.closest('.icon-tab-btn'); if (!btn) return; state.activeTab = btn.dataset.tab;
-    if (state.activeTab === 'quests') {
+document.getElementById('tabsBar').addEventListener('click', (e) => { const btn = e.target.closest('.icon-tab-btn'); if (!btn) return; const prevTab = state.activeTab; const nextTab = btn.dataset.tab; state.activeTab = nextTab;
+    if (nextTab === 'quests') {
      state.questSubTab = 'active';
      tutLastScrolledStepKey = '';
-    } state.interTurnPause = false; tutLastScrolledStepKey = ''; if (state.activeTab !== 'combat') { cancelCombatAnimations(); } else if (state.afkRunning && !state.outOfSupplies) { cancelCombatAnimations(); scheduleNextRound(350); } render(); if (typeof renderTutorialSpotlight === 'function') renderTutorialSpotlight(); });
+    } state.interTurnPause = false; tutLastScrolledStepKey = '';
+    if (nextTab !== 'combat') {
+     cancelCombatAnimations();
+     render();
+    } else if (prevTab !== 'combat') {
+     render();
+     if (state.afkRunning && !state.outOfSupplies && !turnBusy) scheduleNextRound(350);
+    }
+    if (typeof window.syncTabScreenHeader === 'function') { try { window.syncTabScreenHeader(nextTab); } catch (err) {} }
+    if (typeof renderTutorialSpotlight === 'function') renderTutorialSpotlight(); });
  state.members.forEach(m => { const maxHp = getMemberMaxHp(m); if (typeof m.currentHp !== 'number' || m.currentHp <= 0 || (!state.lastSavedAt && m.currentHp < maxHp)) m.currentHp = maxHp; if (typeof m.currentEnergy !== 'number') m.currentEnergy = getMemberMaxEn(m); if (typeof m.currentMagic !== 'number') m.currentMagic = getMemberMaxMp(m); }); ensureDailyQuests(); applyOfflineProgress(); render();
  if (state.offlineReport) {
  const r = state.offlineReport;
@@ -11449,5 +11985,87 @@ document.getElementById('tabsBar').addEventListener('click', (e) => { const btn 
  });
  </script>
  
+<script>
+if (typeof window !== 'undefined') {
+ window.__gmTabMeta = {
+  combat: { title: 'Combat', desc: 'Send your vanguard against frontier beasts, stock rations and potions, and hone combat mastery.' },
+  exchange: { title: 'Guild Exchange', desc: 'Trade company shares, follow shifting market prices, and collect dividends.' },
+  ledger: { title: 'Guild Hall', desc: 'Raise and expand guild enterprises, appoint stewards, and balance the treasury vault.' },
+  roster: { title: 'Guild Roster', desc: 'Command your ranks, tend injured members, review disciplines, and recruit new banners.' },
+  inventory: { title: 'Inventory', desc: 'Arm your ranks, maintain gear durability, socket runes & gems, and liquidate spoils.' },
+  quests: { title: 'Quests', desc: 'Chart the guild chronicle, fulfill daily bounties, and dispatch timed charters.' },
+  shop: { title: 'Shop', desc: 'Acquire guild charters, provisions, elixirs, armaments, sockets, and hall relics.' },
+  leader: { title: 'Guild Leader', desc: 'Bear your portrait and focus, curate the hall showcase, and claim renown milestones.' }
+ };
+ window.syncTabScreenHeader = function(explicitTab) {
+  const tabKey = explicitTab || (typeof state !== 'undefined' && state && state.activeTab) || 'combat';
+  const meta = window.__gmTabMeta[tabKey] || window.__gmTabMeta.combat;
+  const bar = document.getElementById('tabScreenHeaderBar');
+  if (!bar) return;
+  const tEl = bar.querySelector('.tab-screen-header-title');
+  const dEl = bar.querySelector('.tab-screen-header-desc');
+  if (tEl) tEl.textContent = meta.title;
+  if (dEl) dEl.textContent = meta.desc;
+  bar.dataset.tabKey = tabKey;
+  bar.style.display = 'flex';
+  bar.style.visibility = 'visible';
+  bar.style.opacity = '1';
+ };
+}
+var syncTabScreenHeader = window.syncTabScreenHeader;
+</script>
+
+<script>
+(function() {
+  let _wasAway = false;
+  function suspendSoundAndSave() {
+    if (_wasAway) return;
+    _wasAway = true;
+    try {
+      if (typeof musicTimerId !== 'undefined' && musicTimerId !== null) {
+        clearInterval(musicTimerId);
+        musicTimerId = null;
+      }
+    } catch (e) {}
+    try {
+      if (typeof musicGain !== 'undefined' && musicGain && typeof audioCtx !== 'undefined' && audioCtx) {
+        musicGain.gain.setValueAtTime(0, audioCtx.currentTime);
+      }
+    } catch (e) {}
+    try {
+      if (typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'running' && typeof audioCtx.suspend === 'function') {
+        audioCtx.suspend().catch(() => {});
+      }
+    } catch (e) {}
+    try {
+      if (typeof saveState === 'function') saveState();
+    } catch (e) {}
+  }
+  function resumeSoundIfAllowed() {
+    if (!_wasAway) return;
+    _wasAway = false;
+    try {
+      if (typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') {
+        audioCtx.resume().catch(() => {});
+      }
+    } catch (e) {}
+    try {
+      if (typeof state !== 'undefined' && state && state.settings && state.settings.musicEnabled !== false) {
+        if (typeof updateMusicVolume === 'function') updateMusicVolume();
+        if (typeof startMusicLoop === 'function') startMusicLoop();
+      }
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) suspendSoundAndSave();
+    else resumeSoundIfAllowed();
+  });
+  window.addEventListener('pagehide', suspendSoundAndSave);
+  window.addEventListener('beforeunload', suspendSoundAndSave);
+  window.addEventListener('pageshow', () => {
+    if (!document.hidden) resumeSoundIfAllowed();
+  });
+})();
+</script>
 </body>
 </html>
